@@ -1,7 +1,7 @@
 name: Plugin submission
 description: Ask for your plugin to be listed on the Community plugins page.
 title: "Plugin: "
-labels: ["plugin submission"]
+labels: ["plugin submission", "needs triage"]
 body:
   - type: markdown
     attributes:

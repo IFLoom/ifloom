@@ -188,7 +188,15 @@ npm run check        # the format, lint and typecheck
 npm run docs:build   # checks the docs' links, then builds the site (needs ../ifloom-site)
 ```
 
-[AGENTS.md](AGENTS.md) has the conventions the code follows.
+[AGENTS.md](AGENTS.md) has the conventions the code follows, and
+[CONTRIBUTING.md](CONTRIBUTING.md) how a change is made.
+
+## Community
+
+Ask a question, share a game or a plugin, or talk through an idea in
+[Discussions](https://github.com/IFLoom/ifloom/discussions). Report a bug or ask for a feature in an
+[issue](https://github.com/IFLoom/ifloom/issues/new/choose), and a security problem privately, as
+[SECURITY.md](.github/SECURITY.md) says.
 
 ## Licence
 

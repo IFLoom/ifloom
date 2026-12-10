@@ -1,0 +1,71 @@
+name: Bug report
+description: Something in the engine, a plugin, a UI package or the CLI doesn't do what the docs say.
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting it. For a question about how to do something, ask in
+        [Discussions](https://github.com/IFLoom/ifloom/discussions) instead. Report a security problem
+        [privately](https://github.com/IFLoom/ifloom/security/advisories/new), never here.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      description: Where it goes wrong, if you know.
+      options:
+        - "@ifloom/engine"
+        - "@ifloom/react"
+        - "@ifloom/browser"
+        - "@ifloom/audio"
+        - "@ifloom/cli, create-ifloom or ifloom"
+        - "A template (react, vue, svelte, vanilla, next, plugin)"
+        - "@ifloom/plugin-achievements"
+        - "@ifloom/plugin-calendar"
+        - "@ifloom/plugin-cast"
+        - "@ifloom/plugin-debug"
+        - "@ifloom/plugin-devices"
+        - "@ifloom/plugin-feed"
+        - "@ifloom/plugin-generators"
+        - "@ifloom/plugin-inventory"
+        - "@ifloom/plugin-jobs"
+        - "@ifloom/plugin-messages"
+        - "@ifloom/plugin-places"
+        - "@ifloom/plugin-quests"
+        - "@ifloom/plugin-shop"
+        - "@ifloom/plugin-statuses"
+        - "@ifloom/plugin-unlocks"
+        - "@ifloom/plugin-wardrobe"
+        - "Not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Paste any error in full.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to see it
+      description: |
+        The smallest content or steps that show it: a scene or two, a command log, or a repository. A game from
+        `npm create ifloom` with the change that breaks it is ideal.
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: "The output of `npm ls --depth=0 | grep ifloom`, and your Node version (`node -v`)."
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Browser and system
+      description: If it shows while playing, such as "Firefox 140 on Windows 11", or "opened from disk".

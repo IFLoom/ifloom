@@ -2,7 +2,9 @@ name: CI
 
 # On every push to main and every pull request, and by hand. Vercel builds and
 # deploys the site itself, from IFLoom/ifloom-site. The docs' check needs that
-# repo too: SITE_TOKEN is a secret that can read it while it's private.
+# repo too: SITE_TOKEN is a secret that can read it while it's private. GitHub
+# gives no secrets to a pull request from a fork (or from Dependabot), so there
+# CI runs everything but the website's check.
 on:
   push:
     branches: [main]
@@ -15,18 +17,22 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      HAS_SITE: ${{ secrets.SITE_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
           # The whole history, so the site can tell when each page last changed.
           fetch-depth: 0
-      - uses: actions/checkout@v7
+      - if: env.HAS_SITE == 'true'
+        uses: actions/checkout@v7
         with:
           repository: IFLoom/ifloom-site
           token: ${{ secrets.SITE_TOKEN }}
           path: ifloom-site
       # Beside this checkout, as it sits locally, so neither repo's format and lint settings reach into the other.
-      - run: mv ifloom-site ../ifloom-site
+      - if: env.HAS_SITE == 'true'
+        run: mv ifloom-site ../ifloom-site
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -39,6 +45,7 @@ jobs:
       # Every package's dist/, as a game installed from npm gets it.
       - run: npm run build
       # Tests, the format, lint and typecheck (vp check, tsc), the docs' links and build, and the examples, all from src/.
-      - run: bash scripts/verify.sh --full
+      # Without the site (a fork's pull request), --no-docs leaves out the website's check.
+      - run: bash scripts/verify.sh --full ${{ env.HAS_SITE != 'true' && '--no-docs' || '' }}
       # The built packages, used as their users will: plain Node, and a type-check against the .d.ts files.
       - run: bash scripts/try-dist.sh --no-build

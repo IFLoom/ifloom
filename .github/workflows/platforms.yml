@@ -48,6 +48,8 @@ jobs:
       - run: npm run build
       # The built packages in plain Node, a type-check against the .d.ts files, and npx ifloom.
       - run: bash scripts/try-dist.sh --no-build
-      # A game from the react template and one from create-ifloom, installed from the packed tarballs, then checked,
-      # played, built and type-checked.
-      - run: bash scripts/try-templates.sh --pm npm
+      # A game from each template and one from create-ifloom, installed from the packed tarballs, then checked, played,
+      # built and type-checked. Not on Windows yet: pack.ts's npm pack doesn't run there (the CLI's own commands do,
+      # as try-dist's npx ifloom shows).
+      - if: runner.os != 'Windows'
+        run: bash scripts/try-templates.sh --pm npm

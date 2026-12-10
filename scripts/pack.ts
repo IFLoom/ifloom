@@ -7,7 +7,7 @@
  *   npm run pack                 into packs/
  *   node scripts/pack.ts <dir>   into another folder
  */
-import { execFileSync, execSync, type ExecSyncOptions } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
@@ -31,11 +31,7 @@ const workspaces = readdirSync(join(root, 'packages'))
   .map((dir) => JSON.parse(readFileSync(join(root, 'packages', dir, 'package.json'), 'utf8')) as { name: string })
   .flatMap((manifest) => ['-w', manifest.name])
 mkdirSync(packs, { recursive: true })
-const pack = ['pack', ...workspaces, '--pack-destination', packs, '--silent']
-const quiet: ExecSyncOptions = { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] }
-// On Windows npm is npm.cmd, which only a shell runs, so there the command is one line with each argument quoted.
-if (process.platform === 'win32') execSync(['npm', ...pack].map((arg) => `"${arg}"`).join(' '), quiet)
-else execFileSync('npm', pack, quiet)
+execFileSync('npm', ['pack', ...workspaces, '--pack-destination', packs, '--silent'], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] })
 console.log(
   `\nPacked into ${packs}: ${readdirSync(packs)
     .filter((file) => file.endsWith('.tgz'))

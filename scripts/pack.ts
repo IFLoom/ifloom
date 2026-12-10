@@ -19,7 +19,12 @@ const packs = resolve(process.argv[2] ?? join(root, 'packs'))
 // .npmrc to its scripts but plain `node scripts/pack.ts` (as try-templates.sh runs it) doesn't have.
 const conditions = '--conditions=ifloom-source'
 const nodeOptions = process.env.NODE_OPTIONS?.includes(conditions) ? process.env.NODE_OPTIONS : `${process.env.NODE_OPTIONS ?? ''} ${conditions}`.trim()
-execFileSync(join(root, 'node_modules/.bin/vp'), ['run', 'build:all'], { cwd: root, stdio: 'inherit', env: { ...process.env, NODE_OPTIONS: nodeOptions } })
+// vp's own script through this Node, not node_modules/.bin/vp, which on Windows is a .cmd that only a shell can run.
+execFileSync(process.execPath, [join(root, 'node_modules/vite-plus/bin/vp'), 'run', 'build:all'], {
+  cwd: root,
+  stdio: 'inherit',
+  env: { ...process.env, NODE_OPTIONS: nodeOptions },
+})
 
 const workspaces = readdirSync(join(root, 'packages'))
   .sort()

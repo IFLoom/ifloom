@@ -1,0 +1,23 @@
+# Weekly updates, grouped so each week brings at most one pull request per ecosystem for minor and patch versions.
+# The @ifloom packages are the workspace's own, so they're left out.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "@ifloom/*"
+      - dependency-name: "create-ifloom"
+      - dependency-name: "ifloom"
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

@@ -1,0 +1,19 @@
+name: Docs problem
+description: A page on ifloom.dev is wrong, unclear or missing.
+labels: ["documentation", "needs triage"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Its URL, or the page you looked for and didn't find.
+      placeholder: https://ifloom.dev/docs/...
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong
+      description: What the page says, and what it should say or what was missing.
+    validations:
+      required: true

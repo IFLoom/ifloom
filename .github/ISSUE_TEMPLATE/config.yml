@@ -1,5 +1,11 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
+  - name: Questions and ideas
+    url: https://github.com/IFLoom/ifloom/discussions
+    about: How to do something, help with a game, or an idea to talk through before it's an issue.
+  - name: Report a security problem
+    url: https://github.com/IFLoom/ifloom/security/advisories/new
+    about: Privately, never in a public issue.
   - name: Writing a plugin
     url: https://ifloom.dev/docs/reference/plugins
     about: How a plugin is built, from its state to its tests.

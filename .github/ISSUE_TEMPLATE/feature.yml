@@ -1,0 +1,39 @@
+name: Feature request
+description: Something a game can't do yet, or does only awkwardly.
+labels: ["enhancement", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For an idea you'd like to talk through first, start a thread in
+        [Discussions → Ideas](https://github.com/IFLoom/ifloom/discussions/categories/ideas). Much of what a game
+        needs can be a plugin of its own: [Writing a plugin](https://ifloom.dev/docs/reference/plugins) says how.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you're trying to make
+      description: The game, or the part of it, and what stands in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: shape
+    attributes:
+      label: What it could look like
+      description: The content you'd like to write, or the API you'd like to call.
+      render: ts
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it belongs
+      options:
+        - The engine's core
+        - An existing plugin
+        - A new plugin
+        - The React UI
+        - The CLI or a template
+        - Not sure
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you've tried
+      description: Workarounds in content, rules or a plugin of your own, and where they fall short.

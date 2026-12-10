@@ -37,8 +37,8 @@
   },
   "devDependencies": {
     "@ifloom/cli": "^0.2.0",
-    "@tailwindcss/vite": "4.3.3",
-    "@vitejs/plugin-react": "6.1.1",
-    "tailwindcss": "4.3.3"
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "6.3.1",
+    "tailwindcss": "4.3.5"
   }
 }

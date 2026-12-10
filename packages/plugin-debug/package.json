@@ -71,6 +71,6 @@
   },
   "devDependencies": {
     "@ifloom/react": "^0.2.0",
-    "@types/react": "^19.3.0"
+    "@types/react": "^19.3.3"
   }
 }

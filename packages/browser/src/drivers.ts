@@ -113,8 +113,12 @@ export function indexedDbDriver(options: { database?: string; store?: string; in
       const value = await settle((await store('readonly')).get(key))
       return typeof value === 'string' ? value : null
     },
-    set: async (key, value) => void (await settle((await store('readwrite')).put(value, key))),
-    remove: async (key) => void (await settle((await store('readwrite')).delete(key))),
+    set: async (key, value) => {
+      await settle((await store('readwrite')).put(value, key))
+    },
+    remove: async (key) => {
+      await settle((await store('readwrite')).delete(key))
+    },
     keys: async (prefix) => {
       const keys = await settle((await store('readonly')).getAllKeys())
       return keys.filter((key): key is string => typeof key === 'string' && key.startsWith(prefix))

@@ -91,7 +91,9 @@ function Bare() {
 describe('the one root every entry draws', () => {
   it('applies the text size with a page of your own', async () => {
     page()
-    await act(async () => void (await mountGame(porch(), { layout: Bare, audio: false })))
+    await act(async () => {
+      await mountGame(porch(), { layout: Bare, audio: false })
+    })
     expect(document.querySelector('[data-own]')).toBeTruthy()
     expect(document.documentElement.dataset.textSize).toBe('large')
   })

@@ -8,9 +8,7 @@ import { runner, view } from './runner.ts'
 
 <template>
   <section v-for="device in view.plugins.devices?.devices" :key="device.id" class="device" :data-device="device.id">
-    <h3>
-      {{ device.name }}<template v-if="device.badge"> ({{ device.badge }})</template>
-    </h3>
+    <h3>{{ device.name }}<template v-if="device.badge"> ({{ device.badge }})</template></h3>
     <button v-if="!device.shown" @click="runner.apply(device.home.command)">Take out the {{ device.name }}</button>
     <template v-else-if="device.open">
       <template v-for="(section, at) in device.open.sections" :key="at">

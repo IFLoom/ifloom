@@ -1,0 +1,51 @@
+name: Platforms
+
+# The packages as a game maker gets them, on what the CLI promises to run on (`engines`: Node 22.18 or later) beyond
+# CI's Linux and Node 22: the oldest Node it allows, the newest one, and Windows. Every push to main, every Monday and
+# by hand. It's not a required check, so it never blocks a pull request: a failure here says a platform broke.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platforms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    name: ${{ matrix.os }}, Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: "22.18.0" }
+          - { os: ubuntu-latest, node: "24" }
+          - { os: windows-latest, node: "22" }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      # The npm the release publishes with (Node 22's own npm 10 can't install the plugin template).
+      - run: npm install -g npm@11.21.3
+      - run: npm ci
+      - run: npm run build
+      # The built packages in plain Node, a type-check against the .d.ts files, and npx ifloom.
+      - run: bash scripts/try-dist.sh --no-build
+      # A game from the react template and one from create-ifloom, installed from the packed tarballs, then checked,
+      # played, built and type-checked.
+      - run: bash scripts/try-templates.sh --pm npm

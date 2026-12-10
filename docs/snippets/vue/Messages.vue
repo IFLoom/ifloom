@@ -6,7 +6,9 @@ import { runner, view } from './runner.ts'
 
 <template>
   <template v-for="channel in view.plugins.messages?.channels" :key="channel.id">
-    <h3>{{ channel.name }}<template v-if="channel.unread"> ({{ channel.unread }})</template></h3>
+    <h3>
+      {{ channel.name }}<template v-if="channel.unread"> ({{ channel.unread }})</template>
+    </h3>
     <section v-for="thread in channel.threads" :key="thread.id" class="thread">
       <h4>{{ thread.name }}</h4>
       <div v-for="message in thread.messages" :key="message.key" class="message" :data-unread="message.read ? undefined : ''">

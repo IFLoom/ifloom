@@ -7,9 +7,7 @@ import { view } from './runner.ts'
 <template>
   <dl class="stats">
     <template v-for="stat in view.stats" :key="stat.key">
-      <dt>
-        {{ stat.label }}<template v-if="stat.level"> (level {{ stat.level.level }})</template>
-      </dt>
+      <dt>{{ stat.label }}<template v-if="stat.level"> (level {{ stat.level.level }})</template></dt>
       <dd>
         {{ stat.text }}
         <meter :min="stat.min" :max="stat.max" :value="stat.value" />

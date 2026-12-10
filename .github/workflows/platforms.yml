@@ -1,11 +1,14 @@
 name: Platforms
 
-# The packages as a game maker gets them, on what the CLI promises to run on (`engines`: Node 22.18 or later) beyond
-# CI's Linux and Node 22: the oldest Node it allows, the newest one, and Windows. Every push to main, every Monday and
-# by hand. It's not a required check, so it never blocks a pull request: a failure here says a platform broke.
+# The packages as a game maker gets them, beyond CI's Linux and Node 22: the newest Node, and Windows. Every push to
+# main, every Monday, by hand, and on a pull request that changes this file. It's not a required check, so it never
+# blocks a pull request: a failure here says a platform broke. (The oldest Node the packages' `engines` allow, 20.19
+# and 22.12, can't run the checkout's own scripts, which need 22.18 to strip types, so it isn't tried here.)
 on:
   push:
     branches: [main]
+  pull_request:
+    paths: [.github/workflows/platforms.yml]
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
@@ -26,7 +29,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, node: "22.18.0" }
           - { os: ubuntu-latest, node: "24" }
           - { os: windows-latest, node: "22" }
     defaults:

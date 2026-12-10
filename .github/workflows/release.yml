@@ -6,10 +6,14 @@ name: Release
 #   `npm run release:version` (scripts/release-version.ts) bumps the packages they name, and any a bump leaves out of
 #   range, and writes the changelogs. Nothing is published.
 # - With none waiting, which is once that pull request is merged, it publishes each package whose version isn't on
-#   npm yet: `npm run release:publish` (scripts/release-publish.ts), after the build and the trials. A push that
-#   changes no version publishes nothing.
+#   npm yet: `npm run release:publish` (scripts/release-publish.ts), after the trials, and pushes a tag for each. A push
+#   that changes no version publishes nothing.
 #
 # Run by hand, it lists what would be published and runs the trials, and publishes nothing.
+#
+# Two jobs, so the code the trials install and run never holds a token that can write: `trials` installs games from
+# each template with no lock file, and has read access only. `release` runs only this repository's locked dependencies
+# and changesets/action, with the rights to push, open the pull request and publish.
 #
 # npm signs in with the NPM_TOKEN secret while it's set; without it, changesets/action uses trusted publishing, with
 # this workflow as each package's trusted publisher on npmjs.com. The pull request is opened with
@@ -20,46 +24,69 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  # The version commit and the tags it pushes, and the pull request it opens.
-  contents: write
-  pull-requests: write
-  # Trusted publishing and provenance: npm swaps the workflow's OIDC token for its own.
-  id-token: write
+permissions: {}
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  release:
+  trials:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      count: ${{ steps.unpublished.outputs.count }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # What would be published: each package whose version isn't on npm yet. The trials run only then, or by hand.
+      - id: unpublished
+        run: node scripts/release-publish.ts --list
+      # Every package's dist/, as it will be published.
+      - if: steps.unpublished.outputs.count != '0' || github.event_name == 'workflow_dispatch'
+        run: npm run build
+      # The built packages, used as their users will: plain Node, a type-check against the .d.ts files, and npx ifloom.
+      - if: steps.unpublished.outputs.count != '0' || github.event_name == 'workflow_dispatch'
+        run: bash scripts/try-dist.sh --no-build
+      # A game from each template, installed from the packed tarballs, checked, playtested, built and type-checked.
+      - if: steps.unpublished.outputs.count != '0' || github.event_name == 'workflow_dispatch'
+        run: bash scripts/try-templates.sh --pm npm
+
+  release:
+    needs: trials
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      # The version commit and the tags it pushes, and the pull request it opens.
+      contents: write
+      pull-requests: write
+      # Trusted publishing and provenance: npm swaps the workflow's OIDC token for its own.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
           cache: npm
-      # Trusted publishing needs npm 11.5 or later.
-      - run: npm install -g npm@latest
+      # Trusted publishing needs npm 11.5 or later. A fixed version, so what signs in to npm changes only on purpose.
+      - run: npm install -g npm@11.21.3
       - run: npm ci
-      # What would be published: each package whose version isn't on npm yet. The build and trials run only then.
-      - id: unpublished
-        run: node scripts/release-publish.ts --list
-      # Every package's dist/, as it will be published.
-      - if: steps.unpublished.outputs.count != '0'
+      # Every package's dist/, built again here from the same locked dependencies the trials checked.
+      - if: needs.trials.outputs.count != '0'
         run: npm run build
-      # The built packages, used as their users will: plain Node, a type-check against the .d.ts files, and npx ifloom.
-      - if: steps.unpublished.outputs.count != '0'
-        run: bash scripts/try-dist.sh --no-build
-      # A game from each template, installed from the packed tarballs, checked, playtested, built and type-checked.
-      - if: steps.unpublished.outputs.count != '0'
-        run: bash scripts/try-templates.sh --pm npm
-      - if: github.event_name == 'push'
-        uses: changesets/action@v1
+      - uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1
         with:
           version: npm run release:version
           publish: npm run release:publish

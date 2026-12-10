@@ -46,6 +46,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # The npm the release publishes with. Node 22's own npm 10 fails to install the plugin template in try-templates.
+      - run: npm install -g npm@11.21.3
       - run: npm ci
       # A pull request that changes a published package says what changed, in a changeset (.changeset/README.md). The
       # docs, the examples and the tooling need none, and nor does the "Version packages" pull request, which uses them up,

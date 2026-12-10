@@ -46,6 +46,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # The npm the release publishes with. Node 22's own npm 10 fails to install the plugin template in try-templates.
+      - run: npm install -g npm@11.21.3
       - run: npm ci
       # What would be published: each package whose version isn't on npm yet. The trials run only then, or by hand.
       - id: unpublished

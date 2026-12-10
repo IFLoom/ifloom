@@ -26,13 +26,13 @@
     "@ifloom/plugin-wardrobe": "^0.2.0",
     "@ifloom/react": "^0.2.0",
     "@ifloom/showcase": "^0.0.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "vue": "3.5.44"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vue": "3.5.47"
   },
   "devDependencies": {
     "@ifloom/cli": "^0.2.0",
     "typescript": "~6.0.2",
-    "vue-tsc": "3.3.13"
+    "vue-tsc": "3.4.1"
   }
 }

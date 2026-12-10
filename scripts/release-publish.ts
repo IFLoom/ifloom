@@ -1,9 +1,9 @@
 /**
  * The publish step of a release, which changesets/action runs once the "Version packages" pull request is merged
  * (.github/workflows/release.yml). It publishes each package whose version isn't on npm yet, in the order they use
- * each other, through `changeset publish`, which also tags each one `<name>@<version>`. Then it waits until each new
- * version's tarball can be downloaded, which can lag minutes behind the publish: a release is done when a game can
- * install it.
+ * each other, through `changeset publish`. Then it waits until each new version's tarball can be downloaded, which can
+ * lag minutes behind the publish, and pushes a tag `<name>@<version>` for each on the commit it published from: a
+ * release is done when a game can install it and git can find it.
  *
  *   node scripts/release-publish.ts          publish
  *   node scripts/release-publish.ts --list   the packages it would publish, and their count in $GITHUB_OUTPUT
@@ -59,6 +59,13 @@ for (const { name, version } of unpublished) {
   }
   console.log(`${name}@${version} can be downloaded.`)
 }
+
+// `changeset publish` tags what it publishes only in this checkout, and changesets/action doesn't always push them, so
+// push them here. A tag already made, here or on GitHub, is left as it is, so a re-run after a failure is safe.
+const tags = unpublished.map(({ name, version }) => `${name}@${version}`)
+for (const tag of tags)
+  if (spawnSync('git', ['rev-parse', '-q', '--verify', `refs/tags/${tag}`], { cwd: root }).status !== 0) execFileSync('git', ['tag', tag], { cwd: root })
+if (tags.length) execFileSync('git', ['push', 'origin', ...tags.map((tag) => `refs/tags/${tag}`)], { cwd: root, stdio: 'inherit' })
 
 /** Whether npm has this version of the package. An E404 is no; any other failure to ask stops the release. */
 function onNpm({ name, version }: Manifest): boolean {

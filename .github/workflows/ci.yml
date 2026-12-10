@@ -14,34 +14,48 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run; every commit on main gets a result of its own.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       HAS_SITE: ${{ secrets.SITE_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # The whole history, so the site can tell when each page last changed.
           fetch-depth: 0
+          # Nothing here pushes, so no token stays on disk while third-party code runs.
+          persist-credentials: false
       - if: env.HAS_SITE == 'true'
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: IFLoom/ifloom-site
           token: ${{ secrets.SITE_TOKEN }}
           path: ifloom-site
+          persist-credentials: false
       # Beside this checkout, as it sits locally, so neither repo's format and lint settings reach into the other.
       - if: env.HAS_SITE == 'true'
         run: mv ifloom-site ../ifloom-site
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      # The npm the release publishes with. Node 22's own npm 10 fails to install the plugin template in try-templates.
+      - run: npm install -g npm@11.21.3
       - run: npm ci
       # A pull request that changes a published package says what changed, in a changeset (.changeset/README.md). The
-      # docs, the examples and the tooling need none, and nor does the "Version packages" pull request, which uses them up.
-      - if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
-        run: npx changeset status --since=origin/${{ github.base_ref }}
+      # docs, the examples and the tooling need none, and nor does the "Version packages" pull request, which uses them up,
+      # or Dependabot's, which bump development dependencies (add a changeset to one that bumps what a package ships).
+      - if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main' && github.actor != 'dependabot[bot]'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: npx changeset status --since="origin/$BASE"
       # Every package's dist/, as a game installed from npm gets it.
       - run: npm run build
       # Tests, the format, lint and typecheck (vp check, tsc), the docs' links and build, and the examples, all from src/.
@@ -49,3 +63,6 @@ jobs:
       - run: bash scripts/verify.sh --full ${{ env.HAS_SITE != 'true' && '--no-docs' || '' }}
       # The built packages, used as their users will: plain Node, and a type-check against the .d.ts files.
       - run: bash scripts/try-dist.sh --no-build
+      # A game from each template, installed from the packed tarballs as a game maker's would be, then checked, played,
+      # built and type-checked, so a change that breaks a template fails here and not first at release.
+      - run: bash scripts/try-templates.sh --pm npm

@@ -11,9 +11,7 @@ const buttons = (...all: (RenderedChoice | null)[]) => all.filter((button) => bu
 
 <template>
   <section v-for="job in jobs" :key="job.id" class="job">
-    <h3>
-      {{ job.name }}<template v-if="job.rank">: {{ job.rank.name }}</template>
-    </h3>
+    <h3>{{ job.name }}<template v-if="job.rank">: {{ job.rank.name }}</template></h3>
     <p>{{ job.description }}</p>
     <p v-if="job.pay">Pays {{ job.pay.text }} a shift</p>
     <p v-if="job.nextShift">{{ job.nextShift.inDays ? `Next shift in ${job.nextShift.inDays} days` : 'A shift today' }}</p>

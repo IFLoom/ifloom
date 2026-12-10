@@ -15,6 +15,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite-plus'
 
 type Manifest = { name: string; scripts?: Record<string, string> } & Partial<
@@ -58,7 +59,11 @@ for (const project of projects) {
   tasks[`typecheck:${project.split('/')[1]}`] = { command: `tsc --noEmit -p ${project}`, cache: { input: [{ auto: true }, '!**/dist/**'], output: [] } }
 }
 // The docs' snippets, with vue-tsc, which checks their .vue files as well as the .ts and .tsx (docs/snippets/).
-tasks['typecheck:snippets'] = { command: 'vue-tsc --noEmit -p docs/snippets', cache: { input: [{ auto: true }, '!**/dist/**'], output: [] } }
+// Through npm exec in the snippets' workspace, so it finds vue-tsc wherever npm installs it (their node_modules or the root's).
+tasks['typecheck:snippets'] = {
+  command: 'npm exec --workspace docs/snippets -- vue-tsc --noEmit -p .',
+  cache: { input: [{ auto: true }, '!**/dist/**'], output: [] },
+}
 tasks['typecheck:all'] = { command: 'echo "Every project type-checks."', dependsOn: Object.keys(tasks).filter((name) => name.startsWith('typecheck:')) }
 
 // Test: one Vitest run over every package and example (vitest.config.ts).
@@ -92,7 +97,11 @@ export default defineConfig({
       // Without noUncheckedIndexedAccess an index read never looks undefined, so a default on one (`const [a, b = 0] = ...`) looks useless.
       'typescript/no-useless-default-assignment': 'off',
       // mountGame is a page's entry: a failure to mount shows in the console as it is, so its promise is left on its own.
-      'typescript/no-floating-promises': ['warn', { allowForKnownSafeCalls: [{ from: 'file', name: 'mountGame', path: 'packages/react/src/game/mount.tsx' }] }],
+      // tsgolint matches the file by its absolute path.
+      'typescript/no-floating-promises': [
+        'warn',
+        { allowForKnownSafeCalls: [{ from: 'file', name: 'mountGame', path: fileURLToPath(new URL('packages/react/src/game/mount.tsx', import.meta.url)) }] },
+      ],
       // On top of tsgolint's defaults, the rules that find real mistakes here and say nothing false.
       // An async handler on a JSX attribute is fine: React ignores what it returns, and each one catches its own failure.
       'typescript/no-misused-promises': ['warn', { checksVoidReturn: { attributes: false } }],

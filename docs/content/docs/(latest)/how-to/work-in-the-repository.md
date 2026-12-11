@@ -81,12 +81,12 @@ work/
    {
      "dependencies": {
        "@ifloom/engine": "file:../ifloom/packs/ifloom-engine-0.2.0.tgz",
-       "@ifloom/react": "file:../ifloom/packs/ifloom-react-0.2.0.tgz",
+       "@ifloom/react": "file:../ifloom/packs/ifloom-react-0.2.1.tgz",
        "@ifloom/audio": "file:../ifloom/packs/ifloom-audio-0.2.0.tgz",
        "@ifloom/browser": "file:../ifloom/packs/ifloom-browser-0.2.0.tgz"
      },
      "devDependencies": {
-       "@ifloom/cli": "file:../ifloom/packs/ifloom-cli-0.2.0.tgz"
+       "@ifloom/cli": "file:../ifloom/packs/ifloom-cli-0.2.1.tgz"
      }
    }
    ```

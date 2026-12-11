@@ -1,6 +1,6 @@
 {
   "name": "@ifloom/cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "MIT",
   "description": "The IFLoom command line: dev, build a game into one HTML file, and check it.",
   "keywords": [

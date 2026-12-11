@@ -1,6 +1,6 @@
 {
   "name": "@ifloom/react",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "MIT",
   "description": "The React UI for IFLoom games: components that draw the view, for authors to use, restyle and extend. Other frameworks use the engine directly.",
   "keywords": [

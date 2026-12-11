@@ -17,7 +17,7 @@
     "svelte": "5.57.2"
   },
   "devDependencies": {
-    "@ifloom/cli": "^0.2.0",
+    "@ifloom/cli": "^0.2.1",
     "@sveltejs/vite-plugin-svelte": "7.3.1",
     "svelte-check": "4.7.7",
     "typescript": "6.0.3"

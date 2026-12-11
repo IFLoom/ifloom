@@ -24,14 +24,14 @@
     "@ifloom/plugin-statuses": "^0.2.0",
     "@ifloom/plugin-unlocks": "^0.2.0",
     "@ifloom/plugin-wardrobe": "^0.2.0",
-    "@ifloom/react": "^0.2.0",
+    "@ifloom/react": "^0.2.1",
     "@ifloom/showcase": "^0.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vue": "3.5.47"
   },
   "devDependencies": {
-    "@ifloom/cli": "^0.2.0",
+    "@ifloom/cli": "^0.2.1",
     "typescript": "~6.0.2",
     "vue-tsc": "3.4.1"
   }

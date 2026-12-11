@@ -17,7 +17,7 @@
     "vue": "3.5.44"
   },
   "devDependencies": {
-    "@ifloom/cli": "^0.2.0",
+    "@ifloom/cli": "^0.2.1",
     "@vitejs/plugin-vue": "6.0.10",
     "typescript": "6.0.3",
     "vue-tsc": "3.3.13"

@@ -33,10 +33,10 @@
     "@ifloom/plugin-shop": "^0.2.0",
     "@ifloom/plugin-unlocks": "^0.2.0",
     "@ifloom/plugin-wardrobe": "^0.2.0",
-    "@ifloom/react": "^0.2.0"
+    "@ifloom/react": "^0.2.1"
   },
   "devDependencies": {
-    "@ifloom/cli": "^0.2.0",
+    "@ifloom/cli": "^0.2.1",
     "@tailwindcss/vite": "4.3.5",
     "@vitejs/plugin-react": "6.3.1",
     "tailwindcss": "4.3.5"

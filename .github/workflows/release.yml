@@ -113,8 +113,8 @@ jobs:
           push-git-tags: false
           github-token: ${{ steps.app.outputs.token || github.token }}
         env:
-          # .changeset/changelog.mjs links each entry's pull request when it has a token; the action itself reads only
-          # github-token.
-          GITHUB_TOKEN: ${{ github.token }}
+          # .changeset/changelog.mjs links each entry's pull request when it has a token. It must be the same token as
+          # github-token: changesets/action v2 stops when the two differ.
+          GITHUB_TOKEN: ${{ steps.app.outputs.token || github.token }}
           # setup-node's .npmrc reads NODE_AUTH_TOKEN; while NPM_TOKEN is unset, npm uses trusted publishing (OIDC).
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

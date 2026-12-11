@@ -15,7 +15,7 @@ name: Release
 # each template with no lock file, and has read access only. `release` runs only this repository's locked dependencies
 # and changesets/action, with the rights to push, open the pull request and publish.
 #
-# npm signs in with the NPM_TOKEN secret while it's set; without it, changesets/action uses trusted publishing, with
+# npm signs in with the NPM_TOKEN secret while it's set; without it, npm uses trusted publishing, with
 # this workflow as each package's trusted publisher on npmjs.com. The pull request is opened with
 # RELEASE_TOKEN when it's set, so CI runs on it too; a pull request opened with the workflow's own token starts no
 # other workflow.
@@ -88,15 +88,19 @@ jobs:
       # Every package's dist/, built again here from the same locked dependencies the trials checked.
       - if: needs.trials.outputs.count != '0'
         run: npm run build
-      - uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          version: npm run release:version
-          publish: npm run release:publish
-          title: Version packages
-          commit: Version packages
-          createGithubReleases: false
+          version-script: npm run release:version
+          publish-script: npm run release:publish
+          pr-title: Version packages
+          commit-message: Version packages
+          create-github-releases: false
+          # scripts/release-publish.ts tags each package it publishes and pushes the tags itself.
+          push-git-tags: false
+          github-token: ${{ secrets.RELEASE_TOKEN || github.token }}
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
-          # changesets/action signs npm in with NPM_TOKEN when it's set, and with trusted publishing (OIDC) once it isn't.
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # .changeset/changelog.mjs links each entry's pull request when it has a token; the action itself reads only
+          # github-token.
+          GITHUB_TOKEN: ${{ github.token }}
+          # setup-node's .npmrc reads NODE_AUTH_TOKEN; while NPM_TOKEN is unset, npm uses trusted publishing (OIDC).
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

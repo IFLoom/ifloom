@@ -16,9 +16,11 @@ name: Release
 # and changesets/action, with the rights to push, open the pull request and publish.
 #
 # npm signs in with the NPM_TOKEN secret while it's set; without it, npm uses trusted publishing, with
-# this workflow as each package's trusted publisher on npmjs.com. The pull request is opened with
-# RELEASE_TOKEN when it's set, so CI runs on it too; a pull request opened with the workflow's own token starts no
-# other workflow.
+# this workflow as each package's trusted publisher on npmjs.com. The pull request and its commit are made by the
+# IFLoom Release GitHub App (the RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY secrets), with an hour's token for
+# this repository alone, so CI runs on the pull request and the commit is the App's. Without those secrets it falls
+# back to the workflow's own token, whose pull request starts no other workflow, and which works only while the
+# repository lets Actions create pull requests.
 on:
   push:
     branches: [main]
@@ -65,6 +67,8 @@ jobs:
   release:
     needs: trials
     if: github.event_name == 'push'
+    env:
+      HAS_APP: ${{ secrets.RELEASE_APP_CLIENT_ID != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -88,6 +92,16 @@ jobs:
       # Every package's dist/, built again here from the same locked dependencies the trials checked.
       - if: needs.trials.outputs.count != '0'
         run: npm run build
+      # A token for the IFLoom Release App, limited to what changesets/action needs: the version commit and the pull
+      # request. Tags are pushed by scripts/release-publish.ts with the checkout's token.
+      - id: app
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: npm run release:version
@@ -97,7 +111,7 @@ jobs:
           create-github-releases: false
           # scripts/release-publish.ts tags each package it publishes and pushes the tags itself.
           push-git-tags: false
-          github-token: ${{ secrets.RELEASE_TOKEN || github.token }}
+          github-token: ${{ steps.app.outputs.token || github.token }}
         env:
           # .changeset/changelog.mjs links each entry's pull request when it has a token; the action itself reads only
           # github-token.

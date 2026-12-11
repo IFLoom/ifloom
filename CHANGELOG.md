@@ -6,6 +6,15 @@ From 0.1.2, each package has its own version, and a release publishes only the p
 
 IFLoom is before 1.0, so nothing is a stable API yet: a new minor version of a package, such as 0.2.0, can change what the one before it offered.
 
+## 2026-12-11
+
+`@ifloom/cli` 0.2.1, `@ifloom/react` 0.2.1, `create-ifloom` 0.2.1, `ifloom` 0.2.1.
+
+### Changed
+
+- Newer dependencies. `@ifloom/react` needs the current Radix UI primitives, lucide-react 1.88 and tailwind-merge 3.7.3, and `@ifloom/cli` needs Vite 8.4.1 and vite-plugin-singlefile 2.3.4; a game that installs them gets these with no change to its code. (`@ifloom/react`, `@ifloom/cli`)
+- Tests only: each @ifloom package's range is checked against its own version. No release.
+
 ## 2026-11-28
 
 `@ifloom/audio` 0.2.0, `@ifloom/browser` 0.2.0, `@ifloom/cli` 0.2.0, `@ifloom/engine` 0.2.0, `@ifloom/plugin-achievements` 0.2.0, `@ifloom/plugin-calendar` 0.2.0, `@ifloom/plugin-cast` 0.2.0, `@ifloom/plugin-debug` 0.2.0, `@ifloom/plugin-devices` 0.2.0, `@ifloom/plugin-feed` 0.2.0, `@ifloom/plugin-generators` 0.2.0, `@ifloom/plugin-inventory` 0.2.0, `@ifloom/plugin-jobs` 0.2.0, `@ifloom/plugin-messages` 0.2.0, `@ifloom/plugin-places` 0.2.0, `@ifloom/plugin-quests` 0.2.0, `@ifloom/plugin-shop` 0.2.0, `@ifloom/plugin-statuses` 0.2.0, `@ifloom/plugin-unlocks` 0.2.0, `@ifloom/plugin-wardrobe` 0.2.0, `@ifloom/react` 0.2.0, `create-ifloom` 0.2.0, `ifloom` 0.2.0.

@@ -16,7 +16,7 @@
     "@ifloom/engine": "^0.2.0"
   },
   "devDependencies": {
-    "@ifloom/cli": "^0.2.0",
+    "@ifloom/cli": "^0.2.1",
     "typescript": "6.0.3"
   }
 }

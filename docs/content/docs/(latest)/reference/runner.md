@@ -37,7 +37,7 @@ To render the backlog and undo, see [Render the backlog and undo](/docs/how-to/r
 
 Runs a [`Command`](/docs/reference/commands#command), or a plugin's call in its short form, and returns a [`Result`](/docs/reference/common#result) whose `value` is the next state. A refused command changes nothing, adds no history or log entry and calls no listener.
 
-A [`newGame`](/docs/reference/commands#newgame) command, sent on its own or by a choice such as an ending's Play again, starts a new game in place as [`newGame()`](#newgame) does with no options. The choice's effects, the triggers and the plugins' hooks don't run, because they belong to the run that ended, and the choice isn't counted in [`chosen`](/docs/reference/state#chosen). The settings are the profile's as the runner last read them, since `apply` doesn't wait for a read.
+A [`newGame`](/docs/reference/commands#newgame) command, sent on its own or by a choice such as an ending's Play again, starts a new game in place as [`newGame()`](#newgame) does with no options, or as `newGame({ carry })` does from the state it ran in when the command has `carry: true`. The choice's effects, the triggers and the plugins' hooks don't run, because they belong to the run that ended, and the choice isn't counted in [`chosen`](/docs/reference/state#chosen). The settings are the profile's as the runner last read them, since `apply` doesn't wait for a read.
 
 After each command that took, the runner tests the content's [`finished`](/docs/reference/content#content) condition and gives each plugin with a [`profile`](/docs/reference/plugin-api#plugin) provider its turn to update its namespace (see [`profile`](#profile)).
 
@@ -312,5 +312,5 @@ The runner adds nothing to the [view](/docs/reference/view). The snapshot holds 
 
 - `runner.view()` keeps only the latest state's view. Calling [`view`](/docs/reference/view#view-1) yourself builds a new one, and one built without the runner shows no plugin the profile.
 - A UI that renders only when `runner.state` changes misses a changed `ui` setting, a profile write a plugin's view reads, the saves list and the helpers. Render from the snapshot.
-- A `newGame` command from a choice isn't New Game+. Nothing carries over unless a button calls `runner.newGame({ carry: runner.state })`.
+- A `newGame` command from a choice is a New Game+ only with `carry: true`. Without it, nothing carries over.
 - A load and a new game each start the command log again, so a log replays only the run since then.

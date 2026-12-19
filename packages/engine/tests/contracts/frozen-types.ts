@@ -88,6 +88,7 @@
  * The view words what it can: `View.changes` is a `ChangeView`, each change
  * with the `name` that says what moved. A `{ ui }` reference says what
  * it's written on (`on`) and that thing's `id`, for `uiInContent`.
+ * New Game+ from content: the `newGame` command's `carry`.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -310,7 +311,7 @@ export type FrozenCommand =
    * scene: a name asked for on a title screen, a difficulty.
    */
   | { type: 'start'; seed?: number; kv?: Record<string, KvValue> }
-  | { type: 'newGame' }
+  | { type: 'newGame'; carry?: boolean }
   /** An action, by its id: the game's, or a plugin's as `'<plugin>/<id>'`. */
   | { type: 'action'; id: string }
   | { type: 'scene'; id: string }

@@ -61,6 +61,12 @@ body: [
 
 The React UI's title screen shows a New Game+ button once `core:finished` is in the profile and the game has a `carryOver`. Turn the title screen on with `pages`, as [Add a title screen](/docs/how-to/add-a-title-screen) shows. The button carries over from the newest save, or from the game in play if there's no save.
 
+An ending can start one itself. Give its choice the [`newGame`](/docs/reference/commands#newgame) command with `carry: true`, and the new game carries from the state the player chose it in:
+
+```ts fragment
+{ id: 'again', label: 'Read it again', command: { type: 'newGame', carry: true }, effects: [] }
+```
+
 On a title screen of your own, offer it once the profile has `core:finished`, and start it with [`runner.newGame({ carry })`](/docs/reference/runner#newgame), where `carry` is the state to carry over from:
 
 ```ts given

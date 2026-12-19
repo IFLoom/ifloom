@@ -181,8 +181,12 @@ export type CoreCommands = {
    *
    * Without a runner, `apply` makes the new game from the state's play settings and a seed drawn from this one, and
    * reports it with `newGame: true`.
+   *
+   * With `carry: true` the new game is a New Game+, carrying what the game's `carryOver` lists from the state this one
+   * ends on, as `runner.newGame({ carry })` does. A choice sends its command before its effects, so it carries the
+   * state the choice was chosen in, and the choice's effects never run.
    */
-  newGame: { type: 'newGame' }
+  newGame: { type: 'newGame'; carry?: boolean }
   /** The command that runs a plugin's or the game's command by full name, as in `{ type: 'custom', name: 'quests/track', with: { id: 'bakery' } }`. */
   custom: { type: 'custom'; name: string; with?: Record<string, unknown> }
 }

@@ -134,11 +134,12 @@ Type. Explained in [Commands](/docs/reference/commands#applied).
 The answer `apply` gives for a command, a `Result` with the state on both sides. When `ok` is false, the command was
 refused, `state` is unchanged and `reason` says why.
 
-`newGame` is true when the command was a `newGame` and `state` is the new game's first state.
+`newGame` is true when the command was a `newGame` and `state` is the new game's first state. `carry` is then the
+state the game ended on, when the command carried it into a New Game+.
 
 ```ts shape
 import type { Applied } from '@ifloom/engine'
-type Applied = { ok: true; state: GameState; reason?: never; newGame?: true } | { ok: false; state: GameState; reason: string }
+type Applied = { ok: true; state: GameState; reason?: never; newGame?: true; carry?: GameState } | { ok: false; state: GameState; reason: string }
 ```
 
 Uses: [`GameState`](#gamestate).
@@ -843,7 +844,7 @@ type Command =
   | { type: 'input'; id: string; to?: KvValue; }
   | { type: 'minigame'; input: string; }
   | { type: 'start'; seed?: number; kv?: Record<string, KvValue>; }
-  | { type: 'newGame'; }
+  | { type: 'newGame'; carry?: boolean; }
   | { type: 'custom'; name: string; with?: Record<string, unknown>; }
   | { type: 'dismiss'; id?: string; }
   | { type: 'choose'; id: string; }
@@ -4230,7 +4231,7 @@ type Runner = {
 | `game` | [`Game`](#game) |  |  | The game this runner plays. |
 | `state` | [`GameState`](#gamestate) |  |  | The state in play. |
 | `view` | `() =>` [`View`](#view) |  |  | Returns the view of the state in play. It returns the same object for the same state, so a UI, the audio player and the backlog can all read it. Each plugin's view reads that plugin's profile namespace. When a namespace changes, the runner builds that plugin's view again into a new view object and tells listeners, though the state is the same. |
-| `apply` | `(ref:` [`CommandRef`](#commandref)`) =>` [`Result`](#result)`<`[`GameState`](#gamestate)`>` |  |  | Runs a command and returns the next state. A refused command leaves the state as it was and returns the reason. The runner logs a `tick` like any command, but undo steps over it, it adds nothing to the backlog, and it autosaves only when it changes the scene or the turn. A `newGame`, sent on its own or by a choice, starts a new game as `newGame()` does, with the profile's play settings as last read. |
+| `apply` | `(ref:` [`CommandRef`](#commandref)`) =>` [`Result`](#result)`<`[`GameState`](#gamestate)`>` |  |  | Runs a command and returns the next state. A refused command leaves the state as it was and returns the reason. The runner logs a `tick` like any command, but undo steps over it, it adds nothing to the backlog, and it autosaves only when it changes the scene or the turn. A `newGame`, sent on its own or by a choice, starts a new game as `newGame()` does, with the profile's play settings as last read, and one with `carry: true` as `newGame({ carry })` does from the state it ended on. |
 | `undo` | `() => boolean` |  |  | Steps back one command. Returns false when there is nothing to undo. |
 | `redo` | `() => boolean` |  |  | Steps forward one command after an undo. Returns false when there is nothing to redo. |
 | `log` | `() =>` [`CommandLog`](#commandlog) |  |  | Returns the `CommandLog` of this game, its start state and every command since, for `replay`. |

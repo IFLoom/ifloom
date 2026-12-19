@@ -32,7 +32,7 @@ While a [minigame](/docs/reference/minigames) runs, every command but `tick`, `m
 
 The answer of [`apply`](#apply), with the state on both sides. Every form is in [`Applied`](/docs/api/engine#applied).
 
-On success, `ok` is `true` and `state` is the next state, with `newGame: true` when the command started a new game. On a refusal, `ok` is `false`, `state` is the state passed in, and `reason` says why. It has the shape of a [`Result`](/docs/reference/common#result), and the runner's own `apply` gives a plain `Result` with the next state as its `value`.
+On success, `ok` is `true` and `state` is the next state, with `newGame: true` when the command started a new game, and `carry` when that game is a New Game+. On a refusal, `ok` is `false`, `state` is the state passed in, and `reason` says why. It has the shape of a [`Result`](/docs/reference/common#result), and the runner's own `apply` gives a plain `Result` with the next state as its `value`.
 
 ## StartOptions
 
@@ -63,7 +63,13 @@ Starts over, a new game in place of the one in play. Content sends it from a cho
 
 A [runner](/docs/reference/runner#newgame)'s `apply` starts it as `runner.newGame()` does, with the player's play settings from the profile, a random seed and a fresh history, backlog and command log. `apply` on its own answers `{ ok: true, newGame: true, state }`, where `state` is a new game with the play settings of the run that ended and a seed drawn from its seed and turn. The same state and command always give the same new game, so a [replay](/docs/reference/runner#replay) is exact.
 
-The run ends where the command is sent. The choice that sends it isn't counted in [`chosen`](/docs/reference/state#chosen), its effects don't run, and no trigger or hook runs after it. Nothing carries over, so it isn't a New Game+. [`ifloom playtest`](/docs/reference/cli#ifloom-playtest) stops when it meets one.
+The run ends where the command is sent. The choice that sends it isn't counted in [`chosen`](/docs/reference/state#chosen), its effects don't run, and no trigger or hook runs after it. [`ifloom playtest`](/docs/reference/cli#ifloom-playtest) stops when it meets one.
+
+With `carry: true` the new game is a [New Game+](/docs/how-to/offer-new-game-plus). It carries what the game's `carryOver` lists from the state the command ran in, which for a choice is the state it was chosen in. A runner starts it as `runner.newGame({ carry })` does, and `apply` on its own answers with `carry`, the state it carried from, beside `newGame: true`. Without `carry`, nothing carries over.
+
+```ts fragment
+{ id: 'again', label: 'Read it again', command: { type: 'newGame', carry: true }, effects: [] }
+```
 
 ### action
 

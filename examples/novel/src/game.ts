@@ -6,7 +6,7 @@
  * the engine remembers on its own (`{ chose }`), a kv key counted up
  * (`{ kv, by }`), a chapter as a turn, a migration step for
  * saves from the game's first version, no saving until the reader has typed
- * a name, and endings that start the story over with `newGame`.
+ * a name, and endings that start a New Game+ with `newGame`.
  *
  * This file only puts the game together. The stat is in `world/stats.ts`,
  * and each chapter is a file of its own in `story/`, its words written in

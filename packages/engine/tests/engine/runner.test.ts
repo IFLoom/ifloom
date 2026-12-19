@@ -370,4 +370,33 @@ describe('starting over from content', () => {
     expect(apply(at, game, { type: 'choose', id: 'again' }).state).toEqual(first.state)
     expect(first.state.seed).not.toBe(at.seed)
   })
+
+  // A New Game+ chosen in content: it carries from the state the choice was chosen in, as `newGame({ carry })` does.
+  const carrying = (): Game => {
+    const game = ending()
+    game.carryOver = { kv: ['after'] }
+    game.scenes = game.scenes.map((scene) =>
+      scene.id === 'end'
+        ? { ...scene, choices: [{ id: 'again', label: 'Race again', command: { type: 'newGame', carry: true }, effects: [{ kv: 'after', to: true }] }] }
+        : scene,
+    )
+    return game
+  }
+
+  it('starts a New Game+ from a choice in a runner, carrying what carryOver lists', () => {
+    const game = carrying()
+    const runner = createRunner(game, begin(game, { sceneId: 'end', turn: 9, kv: { after: 'kept' } }))
+    expect(runner.apply({ type: 'choose', id: 'again' }).ok).toBe(true)
+    expect(runner.state).toMatchObject({ turn: 0, sceneId: 'start' })
+    expect(runner.state.kv.after).toBe('kept')
+  })
+
+  it('makes the New Game+ itself in apply, and hands back the state it carried from', () => {
+    const game = carrying()
+    const at = begin(game, { sceneId: 'end', turn: 9, kv: { after: 'kept' } })
+    const first = apply(at, game, { type: 'choose', id: 'again' })
+    expect(first).toMatchObject({ ok: true, newGame: true, state: { turn: 0, kv: { after: 'kept' } } })
+    expect(first.ok && first.carry?.kv.after).toBe('kept')
+    expect(apply(at, game, { type: 'newGame' })).not.toHaveProperty('carry')
+  })
 })

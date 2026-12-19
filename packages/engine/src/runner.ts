@@ -178,7 +178,8 @@ export interface Runner {
    *
    * The runner logs a `tick` like any command, but undo steps over it, it adds nothing to the backlog, and it autosaves
    * only when it changes the scene or the turn. A `newGame`, sent on its own or by a choice, starts a new game as
-   * `newGame()` does, with the profile's play settings as last read.
+   * `newGame()` does, with the profile's play settings as last read, and one with `carry: true` as
+   * `newGame({ carry })` does from the state it ended on.
    */
   apply(ref: CommandRef): Result<GameState>
   /** Steps back one command. Returns false when there is nothing to undo. */
@@ -415,8 +416,8 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     const fromView = () => (from ??= viewOf(before))
     const result = apply(before, game, command)
     if (!result.ok) return fail(result.reason)
-    // A `newGame`, sent or chosen: this runner starts it as `newGame()` does, with a fresh log.
-    if (result.newGame) return ok(startOver({}))
+    // A `newGame`, sent or chosen: this runner starts it as `newGame()` does, with a fresh log, a New Game+ when it carries.
+    if (result.newGame) return ok(startOver(result.carry ? { carry: result.carry } : {}))
     const prior = here()
     state = result.state
     log = { ...log, commands: [...log.commands, command] }

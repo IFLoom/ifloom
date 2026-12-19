@@ -138,7 +138,7 @@ const DETAILS = [
 ] as const
 
 /** A command's own fields: `id` for its one target, and what the command carries. */
-const COMMAND_FIELDS = ['type', 'id', 'to', 'kv', 'seed', 'ms', 'input', 'name', 'with'] as const
+const COMMAND_FIELDS = ['type', 'id', 'to', 'kv', 'seed', 'ms', 'input', 'name', 'with', 'carry'] as const
 
 type KeysOf<T> = T extends unknown ? keyof T : never
 type Exactly<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false

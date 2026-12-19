@@ -37,7 +37,7 @@ import { draw, weighted } from './random.ts'
 import type { Reference } from './references.ts'
 import { type CommandContext, type EffectContext, type FeatureContext, type Rendering } from './features/feature.ts'
 import { withCore, type FeatureCommands, type FeatureConditions, type FeatureEffects } from './features/registry.ts'
-import type { Command, Condition, ConditionKey, CoreCommands, CoreConditions, CoreEffects, Effect, EffectKey } from './types.ts'
+import type { Command, Condition, ConditionKey, CoreCommands, CoreConditions, CoreEffects, Effect, EffectKey, GameState } from './types.ts'
 import type { CommandEntry, ConditionEntry, EffectEntry } from './features/feature.ts'
 
 let context: FeatureContext | undefined
@@ -173,8 +173,12 @@ const callEffect: EffectEntry<Effect> = {
  * makes the new game. Internal.
  */
 export class StartOver extends Error {
-  constructor() {
+  /** The state the run ended on, for a New Game+ that carries from it. */
+  readonly carry: GameState | undefined
+
+  constructor(carry?: GameState) {
     super('newGame')
+    this.carry = carry
     this.name = 'StartOver'
   }
 }
@@ -189,9 +193,10 @@ const commands: { [K in keyof CoreCommands]: CommandEntry<CoreCommands[K]> } = {
   newGame: {
     // Always offered: the game decides where, by the choices and buttons that send it.
     whyNot: () => undefined,
-    // The run in play ends here, so nothing after it in a choice runs; `apply` starts the next.
-    run: () => {
-      throw new StartOver()
+    // The run in play ends here, so nothing after it in a choice runs; `apply` starts the next, a New Game+ from this
+    // state when it carries.
+    run: (state, command) => {
+      throw new StartOver(command.carry ? state : undefined)
     },
     // No lock keeps a player in a run that's over.
     ignoresLocks: () => true,

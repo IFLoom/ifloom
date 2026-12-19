@@ -18,7 +18,19 @@ const FRAMEWORK_DEPS: Partial<Record<(typeof TEMPLATES)[number], string[]>> = {
   vanilla: ['typescript', 'vitest'],
   vue: ['vue', '@vitejs/plugin-vue', 'typescript', 'vitest', 'vue-tsc'],
   svelte: ['svelte', '@sveltejs/vite-plugin-svelte', 'svelte-check', 'typescript', 'vitest'],
-  next: ['next', 'react', 'react-dom', '@tailwindcss/postcss', '@types/node', '@types/react', '@types/react-dom', 'postcss', 'tailwindcss', 'typescript', 'vitest'],
+  next: [
+    'next',
+    'react',
+    'react-dom',
+    '@tailwindcss/postcss',
+    '@types/node',
+    '@types/react',
+    '@types/react-dom',
+    'postcss',
+    'tailwindcss',
+    'typescript',
+    'vitest',
+  ],
 }
 
 /** The templates of our own, which start with the door, its room and a test; the rest are copied examples. */

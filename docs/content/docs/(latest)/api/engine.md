@@ -969,6 +969,7 @@ type Condition =
   | { seen: string; } & Range
   | { since: string; last?: boolean; } & Range
   | { scene: string[]; }
+  | { drawable: string; }
   | { timer: string; } & Range
   | { roll: string; passed?: boolean; critical?: boolean | 'max' | 'min'; }
   | ConditionCall

@@ -232,7 +232,7 @@ A call to a plugin's condition is also checked for what the plugin's [references
 | `plugin "…" has no trait "…"` | An `each`'s `trait`, or a trait in a `create`'s `with.traits`, isn't declared by its plugin. |
 | `unknown storyline "…"` | A `kv` effect's `of: 'storyline:…'` or a `closeStoryline` effect names a storyline nobody declares. |
 | `goes to unknown scene "…"` | A `scene` effect, or a [storylet](/docs/reference/storylets) draw's `otherwise`, names a scene that doesn't exist. |
-| `draws from "…", but no scene is drawn from it` | A storylet draw, `{ scene: { from } }`, names a set no scene's `drawnFrom` includes. |
+| `draws from "…", but no scene is drawn from it` | A storylet draw, `{ scene: { from } }`, or a `drawable` condition names a set no scene's `drawnFrom` includes. |
 | `unknown minigame "…"` | A `minigame` effect names a minigame the game doesn't declare. |
 | `minigame key "…" is not in any minigame's kv` | A `kv` effect with `of: 'minigame'` names a key no minigame declares. |
 | `dice "…" is not dice notation such as "2d6+1", "1d20" or "d100"` | A [`roll`](/docs/reference/rolls) effect's `dice` isn't notation. It rolls nothing. |

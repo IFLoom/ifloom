@@ -89,7 +89,7 @@
  * with the `name` that says what moved. A `{ ui }` reference says what
  * it's written on (`on`) and that thing's `id`, for `uiInContent`.
  * New Game+ from content: the `newGame` command's `carry`. Capped stat changes:
- * the `stat` effect's `upTo` and `downTo`.
+ * the `stat` effect's `upTo` and `downTo`. Draws: the `drawable` condition.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -233,6 +233,7 @@ export type FrozenCondition =
   | { storyline: string; open?: boolean }
   /** The scene on screen is one of these. */
   | { scene: string[] }
+  | { drawable: string }
   /** How many turns have passed. Turn 0 is the first, so `{ turn: { gte: 3 } }` is the fourth on. */
   | { turn: FrozenRange }
   /** A timer: bare, whether it is running; with a range, its milliseconds left. */

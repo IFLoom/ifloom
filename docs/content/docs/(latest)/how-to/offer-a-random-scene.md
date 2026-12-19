@@ -53,6 +53,12 @@ export const quiet: DataScene = {
 
 In the showcase, `sit` is one of the café location's actions. The draw is seeded from the save, so reloading doesn't change what comes up.
 
+To offer the action only while there's something left to draw, and no `otherwise`, give it the [`drawable`](/docs/reference/storylets#drawable) condition:
+
+```ts fragment
+{ id: 'chat', label: 'Chat with Ava', when: { drawable: 'ava.chat' }, effects: [{ scene: { from: 'ava.chat' } }] }
+```
+
 ## Limit how often each comes up
 
 Write the limit in the scene's `when`:

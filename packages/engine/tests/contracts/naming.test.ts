@@ -69,6 +69,8 @@ const TARGETS = [
   // the latest roll under a key, for the roll condition
   'roll',
   'timer',
+  // a set of scenes a draw picks from, for the drawable condition
+  'drawable',
   // a plugin's or the game's value by name, for the value condition only
   'value',
   // a thing someone has, across the plugins that keep things

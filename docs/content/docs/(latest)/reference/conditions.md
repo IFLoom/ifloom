@@ -247,6 +247,14 @@ Holds while the scene on screen is one of a list. It's false when no scene is op
 { scene: ['ava.hi'] }
 ```
 
+### drawable
+
+Holds while a [storylet](/docs/reference/storylets#drawable) draw from the set would find a scene: some scene whose `drawnFrom` names it has its `when` holding. It draws nothing.
+
+```ts fragment
+{ drawable: 'cafe' }
+```
+
 ### turn
 
 Tests the number of [turns](/docs/reference/state#turn) passed, from 0, against a range given as its value. `{ turn: {} }` is false in turn 0. The time of day, the weekday and the day are the [calendar plugin](/docs/reference/plugins/calendar)'s conditions, such as `calendar.period('morning')`.

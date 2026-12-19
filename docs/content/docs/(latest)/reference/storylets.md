@@ -40,6 +40,20 @@ export const avasBreak: DataScene = {
 }
 ```
 
+## Conditions
+
+### drawable
+
+Holds while a draw from the set would find a scene, that is while some scene whose `drawnFrom` names it has its `when` holding. It's a [condition](/docs/reference/conditions#condition), so it goes in an action's or a choice's `when` or `blocked`, and an action that draws from a set can go once the set is spent:
+
+```ts
+import type { ActionDef } from '@ifloom/engine'
+
+export const chat: ActionDef = { id: 'chat', label: 'Chat with Ava', when: { drawable: 'ava.chat' }, effects: [{ scene: { from: 'ava.chat' } }] }
+```
+
+It reads the same `when`s as a draw does, in the state it's asked in, and draws nothing, so asking it changes no draw.
+
 ## Effects
 
 ### scene

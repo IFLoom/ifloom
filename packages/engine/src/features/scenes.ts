@@ -101,6 +101,11 @@ export type ScenesShape = {
     since: { since: string; last?: boolean } & Range
     /** A condition that holds while the open scene is one of those listed. */
     scene: { scene: string[] }
+    /**
+     * A condition that holds while a `{ scene: { from } }` effect on the set would draw a scene: some scene whose
+     * `drawnFrom` names it has its `when` holding and a weight above 0, as in `{ drawable: 'cafe' }`.
+     */
+    drawable: { drawable: string }
   }
   effects: {
     /**
@@ -365,6 +370,14 @@ function oneMore(times: Times | undefined, turn: number): Times {
   return times ? { n: times.n + 1, first: times.first, last: turn } : { n: 1, first: turn, last: turn }
 }
 
+/** The scenes a draw from the set could open now: each whose `drawnFrom` names it, whose `when` holds and whose weight is above 0. */
+function drawableIn(state: GameState, game: Game, from: string, cx: FeatureContext): DataScene[] {
+  return game.scenes.filter((scene) => {
+    const weight = scene.weight ?? 1
+    return scene.drawnFrom?.includes(from) && Number.isFinite(weight) && weight > 0 && cx.holds(state, game, scene.when)
+  })
+}
+
 /**
  * Open a scene drawn from a named set: one whose `drawnFrom` names it and
  * whose `when` holds, by weight. The draw is seeded by the save, the turn and
@@ -373,7 +386,7 @@ function oneMore(times: Times | undefined, turn: number): Times {
 function drawStorylet(state: GameState, game: Game, from: string, otherwise: string | undefined, cx: FeatureContext): GameState {
   const key = `storylet:${from}`
   const used = typeof state.kv[key] === 'number' ? (state.kv[key] as number) : 0
-  const eligible = game.scenes.filter((scene) => scene.drawnFrom?.includes(from) && cx.holds(state, game, scene.when))
+  const eligible = drawableIn(state, game, from, cx)
   const drawn = cx.weighted(eligible, (scene) => scene.weight, 'storylet', from, state.seed, state.turn, used)
   const counted = { ...state, kv: { ...state.kv, [key]: used + 1 } }
   if (drawn) return { ...counted, sceneId: drawn.id }
@@ -450,6 +463,12 @@ export const scenes = defineFeature<ScenesShape>({
       holds: (state, condition) => state.sceneId !== null && condition.scene.includes(state.sceneId),
       explain: (state, condition) => `scene on screen is ${state.sceneId ?? 'none'}; wants one of ${condition.scene.join(', ')}`,
       references: (condition) => condition.scene.map((scene) => ({ scene, as: 'gate' as const })),
+    },
+    drawable: {
+      holds: (state, condition, game, cx) => drawableIn(state, game, condition.drawable, cx).length > 0,
+      explain: (state, condition, game, cx) =>
+        `set ${condition.drawable} has ${drawableIn(state, game, condition.drawable, cx).length} scenes to draw; wants one or more`,
+      references: (condition) => [{ drawnFrom: condition.drawable }],
     },
   },
   effects: {

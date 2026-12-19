@@ -89,6 +89,7 @@ Uses: [`DefinedPlugin`](/docs/api/engine-plugin#definedplugin), [`AchievementsSt
 | Helper | Signature | Description |
 |---|---|---|
 | `achievements.earned` | `(id: string):` [`Condition`](/docs/api/engine#condition) | Returns the `achievements/earned` condition, which holds when this save has earned the achievement. |
+| `achievements.carried` | `(id: string):` [`Condition`](/docs/api/engine#condition) | Returns the `achievements/carried` condition, which holds when a game before this one earned the achievement and a New Game+ carried it. |
 | `achievements.grant` | `(id: string):` [`EffectRef`](/docs/api/engine#effectref) | Returns the `achievements/grant` effect, which earns the achievement now unless it's already earned. |
 
 ### achievementsOf
@@ -131,12 +132,14 @@ The achievements a save keeps for the player. The plugin reads definitions from 
 import type { AchievementsState } from '@ifloom/plugin-achievements'
 type AchievementsState = {
   earned: Record<string, number>
+  carried?: string[]
 }
 ```
 
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `earned` | `Record<string, number>` |  |  | The save's earned achievements, each id mapped to the turn it was earned. |
+| `carried` | `string[]` | yes |  | The ids of the achievements earned in the games before this one, carried into a New Game+, in the order they were earned. Empty in a game that didn't start as a New Game+. |
 
 ### AchievementsView
 

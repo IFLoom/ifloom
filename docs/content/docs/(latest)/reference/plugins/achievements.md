@@ -25,6 +25,8 @@ The plugin's factory, which returns the plugin with the id `achievements`. It ta
 
 Nothing is earned in a new game. After each command that goes through, the plugin's [`onCommand`](/docs/reference/plugin-api#oncommand) hook checks every achievement not yet earned and records each one earned with the [turn](/docs/reference/state#turn). Each one raises a [notice](/docs/reference/notices) with the id `achievement.<id>`, the tag `achievements` and the title `Achievement: <name>`. Then the plugin's [`profile`](/docs/reference/plugin-api#profile) provider adds what's newly earned to the profile.
 
+A [New Game+](/docs/how-to/offer-new-game-plus) starts with nothing earned too. The plugin's [`carry`](/docs/reference/plugin-api#carry) copies the ids the game before earned, and those it carried in turn, into the new save's `carried`, which the [`achievements/carried`](#achievementscarried) condition reads. It carries whatever the game's `carryOver` lists.
+
 ```ts
 import { loadGame, type Content } from '@ifloom/engine'
 import { achievements } from '@ifloom/plugin-achievements'
@@ -86,6 +88,18 @@ Holds when this save has earned the achievement. It reads the save, never the pr
 { 'achievements/earned': { achievement: 'river' } } // achievements.earned('river')
 ```
 
+### achievements/carried
+
+Holds when a game before this one earned the achievement and a New Game+ carried it into this save. It reads the save, so a replay reads the same, and it never holds in a game that didn't start as a New Game+. A perk for a second run is a trigger or a choice that asks it.
+
+```ts
+import type { TriggerDef } from '@ifloom/engine'
+import { achievements } from '@ifloom/plugin-achievements'
+
+// A regular from the last run starts this one with a loyalty card.
+export const loyalty: TriggerDef = { id: 'loyalty', when: achievements.carried('regular'), once: { per: 'game' }, effects: [{ kv: 'loyaltyCard', to: true }] }
+```
+
 ## Effects
 
 ### achievements/grant
@@ -108,7 +122,7 @@ Prose prints this as a token.
 
 ### AchievementsState
 
-The achievements a save keeps at `state.plugins.achievements`, each id this save has earned with the turn it was earned. Every field is in [`AchievementsState`](/docs/api/plugin-achievements#achievementsstate).
+The achievements a save keeps at `state.plugins.achievements`: each id this save has earned with the turn it was earned, and in `carried` the ids a New Game+ carried from the games before. Every field is in [`AchievementsState`](/docs/api/plugin-achievements#achievementsstate).
 
 The save keeps no achievement's name or condition, which the plugin reads from content. A save made before the game had the plugin loads with nothing earned, and earns what it qualifies for after its next command. A UI reads [`AchievementsView`](#achievementsview) instead.
 
@@ -199,6 +213,7 @@ Returns the achievements' [`AchievementsView`](#achievementsview) from the runni
 The helpers are properties of `achievements` and write its calls, typed:
 
 - **`achievements.earned(id)`** returns the [`achievements/earned`](#achievementsearned) condition.
+- **`achievements.carried(id)`** returns the [`achievements/carried`](#achievementscarried) condition.
 - **`achievements.grant(id)`** returns the [`achievements/grant`](#achievementsgrant) effect.
 
 A choice grants an achievement that no condition describes:

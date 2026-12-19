@@ -34,13 +34,13 @@ Things the player has belong to the plugin that keeps them, and each plugin carr
 plugins: [inventory({ carryOver: ['clothing:umbrella'] })]
 ```
 
-A game that keeps things in kv keys lists those keys in `carryOver.kv` instead.
+A game that keeps things in kv keys lists those keys in `carryOver.kv` instead. The [achievements](/docs/reference/plugins/achievements) plugin always carries the achievements earned before, which its [`achievements/carried`](/docs/reference/plugins/achievements#achievementscarried) condition reads, for a perk in the next run.
 
 A New Game+ starts like any new game, then copies these from the finished game's state:
 
 - **Each stat** in `stats`, held to its range.
 - **Each kv key** in `kv` that is set.
-- **What each plugin carries**, such as the things the inventory's `carryOver` lists. A thing made in play, such as a photo, comes with its record.
+- **What each plugin carries**, such as the things the inventory's `carryOver` lists and the achievements earned. A thing made in play, such as a photo, comes with its record.
 
 Nothing else comes across. The turn, the scenes seen, the storylines, the entities and the state of every plugin that carries nothing all start fresh.
 

@@ -6,6 +6,7 @@ import {
   loadGame,
   loadState,
   memoryDriver,
+  startingState,
   profile,
   replay,
   view,
@@ -109,6 +110,21 @@ describe('achievements', () => {
     const state = run(freshState(g), g, 'kindness')
     expect(shown(state, g)).toMatchObject({ earned: 1 })
     expect(view(state, g).notices.unseen[0].title).toBe('Achievement: A kind word')
+  })
+
+  it('carry into a New Game+, where achievements/carried reads them and the new game earns its own', () => {
+    const g = game()
+    const first = run(freshState(g), g, 'kindness', 'dusk')
+    expect(holds(first, g, achievements.carried('kind'))).toBe(false)
+    const second = startingState(g, { carry: first })
+    expect(holds(second, g, achievements.carried('kind'))).toBe(true)
+    expect(holds(second, g, achievements.carried('river'))).toBe(true)
+    expect(holds(second, g, achievements.earned('kind'))).toBe(false)
+    expect(shown(second, g)).toMatchObject({ earned: 0 })
+    // A third run keeps what the first carried and what the second earned, in the order earned.
+    const third = startingState(g, { carry: run(second, g, 'earn', 'bank') })
+    expect(third.plugins.achievements.state).toEqual({ earned: {}, carried: ['kind', 'river', 'saver'] })
+    expect(startingState(g).plugins.achievements.state).toEqual({ earned: {} })
   })
 
   it('are kept in the profile, which outlives saves, and shown earned from it', async () => {

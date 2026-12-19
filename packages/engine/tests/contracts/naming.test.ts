@@ -165,6 +165,7 @@ type Call = { custom: string; with?: Record<string, unknown> } | { type: 'custom
 
 const SAMPLES: Record<string, Call> = {
   'conditions:achievements/earned': achievements.earned('regular'),
+  'conditions:achievements/carried': achievements.carried('regular'),
   'effects:achievements/grant': achievements.grant('regular'),
   'conditions:calendar/period': calendar.period('morning'),
   'conditions:calendar/weekday': calendar.weekday(0),

@@ -33,7 +33,7 @@ export const regularAtTheCafe: Condition = {
 
 These fields take a condition:
 
-- A scene's blocks (`when`), its choices (`when`, `blocked` and `labels`) and a `variants` block's `gate`. See [`DataScene`](/docs/reference/scenes#datascene).
+- A scene's blocks (`when`), its choices (`when`, `blocked` and `labels`) and a `variants` block's `gate`. See [`SceneDef`](/docs/reference/scenes#scenedef).
 - An [action](/docs/reference/actions#actiondef)'s `when` and `blocked`.
 - A [lock](/docs/reference/locks)'s, a [trigger](/docs/reference/triggers)'s and an [input](/docs/reference/inputs)'s `when`.
 - The game's `finished` and `saveable`. See [`Game`](/docs/reference/game#game).

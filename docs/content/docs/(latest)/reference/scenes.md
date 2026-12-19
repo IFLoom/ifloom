@@ -2,17 +2,19 @@
 title: "Scenes"
 description: "A scene is one screen of story, a body of blocks and the choices under it, declared as data in content's scenes."
 ---
-A scene is one screen of story: a body of words and the choices under it. Your content declares scenes in `scenes`, each a [`DataScene`](#datascene) written as data, so the [content checker](/docs/reference/checks) can check every id it names. [Turns, scenes and the room](/docs/explanation/turns-and-time#a-scene-and-the-room) explains a scene beside the room, [Write a flowing scene](/docs/how-to/write-a-flowing-scene) writes one that reads on as the player chooses, and [End the game](/docs/how-to/end-the-game) writes an ending.
+A scene is one screen of story: a body of words and the choices under it. Your content declares scenes in `scenes`, each a [`SceneDef`](#scenedef) written as data, so the [content checker](/docs/reference/checks) can check every id it names. [Turns, scenes and the room](/docs/explanation/turns-and-time#a-scene-and-the-room) explains a scene beside the room, [Write a flowing scene](/docs/how-to/write-a-flowing-scene) writes one that reads on as the player chooses, and [End the game](/docs/how-to/end-the-game) writes an ending.
 
 In the showcase: `examples/showcase/src/story/ava.ts`, whose `ava.hi` scene has a speaker, a variants block, a line under a condition and a choice limited to once a turn.
 
 ```ts
-import type { Block, Choice, DataScene, SceneMedia } from '@ifloom/engine'
+import type { Block, Choice, SceneDef, SceneMedia } from '@ifloom/engine'
 ```
 
-## DataScene
+## SceneDef
 
-A scene the game declares in `scenes`, with its body and its choices. Every field is in [`DataScene`](/docs/api/engine#datascene).
+A scene the game declares in `scenes`, with its body and its choices. Every field is in [`SceneDef`](/docs/api/engine#scenedef).
+
+`DataScene` is the old name of the same type. The engine still exports it, marked deprecated, until its next minor release.
 
 The scene's `id` is unique across the game, and the [`scene` effect](/docs/reference/effects#scene) opens it by that id. Its `title` shows above the body, and the room's or the game's title shows when it's left out. `tags` reach the view for a UI to style the scene by, and the engine gives them no meaning, as it gives none to `ui`, its [presentation hints](/docs/reference/ui-hints). A scene with `minigame` starts that [minigame](/docs/reference/minigames#minigamescenefields) when it opens.
 
@@ -21,10 +23,10 @@ The engine renders the body's [blocks](#block) in order, then offers the scene's
 This is Ava's hello from the showcase:
 
 ```ts
-import { text, type DataScene } from '@ifloom/engine'
+import { text, type SceneDef } from '@ifloom/engine'
 import { cast } from '@ifloom/plugin-cast'
 
-export const hello: DataScene = {
+export const hello: SceneDef = {
   id: 'ava.hi',
   title: 'Ava',
   speaker: 'ava',

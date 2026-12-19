@@ -8,14 +8,14 @@ import { describeProblem } from '../../src/check.ts'
 import { choice, decide, fold, jump, minigame, panel, point, say, text, when } from '../../src/flow.ts'
 import type { Command, GameState } from '../../src/types.ts'
 import type { SceneBeat } from '../../src/sceneBody.ts'
-import type { DataScene } from '../../src/scene.ts'
+import type { SceneDef } from '../../src/scene.ts'
 
 /**
  * Ava at the counter, a flowing scene: she greets you, you ask about the
  * beans or the cake as often as you like (each once), a stamp card game,
  * a panel to look at the menu, then you leave.
  */
-const counter: DataScene = {
+const counter: SceneDef = {
   id: 'cafe.counter',
   speaker: 'ava',
   body: [
@@ -50,7 +50,7 @@ const counter: DataScene = {
 }
 
 /** A stall with a game of hoops and the price list, each played where it stands. */
-const stall: DataScene = {
+const stall: SceneDef = {
   id: 'market.stall',
   body: [text(`The hoop stall.`), minigame('hoops'), text(`You put the hoops back.`), panel('prices', { stall: 'hoops' }), text(`Done.`)],
   choices: [{ id: 'leave', label: 'Leave', effects: [{ scene: null }] }],
@@ -131,7 +131,7 @@ describe('flowing scenes', () => {
 
   it('jump to a point in a section or in a choice’s then, and read on from there to the end of the scene', () => {
     // A walk home: the bridge is a point inside a section, and the bench one inside a pick's then.
-    const walk: DataScene = {
+    const walk: SceneDef = {
       id: 'walk.home',
       body: [
         text(`You leave the café.`),
@@ -238,7 +238,7 @@ describe('flowing scenes', () => {
 
 describe('the flow checks', () => {
   it('report duplicate ids, a jump to nowhere, a variants block, an unknown minigame, a stuck decision and what can’t be reached', () => {
-    const broken: DataScene = {
+    const broken: SceneDef = {
       id: 'broken',
       body: [
         point('top'),
@@ -249,7 +249,7 @@ describe('the flow checks', () => {
         decide('stuck', [choice('s', 'S', { blocked: [{ when: { chose: 'broken#s' }, reason: 'Done.', hide: true }] })]),
         minigame('darts'),
       ],
-      choices: [{ id: 'end', label: 'End', then: [text('Nope.')] } as DataScene['choices'][number]],
+      choices: [{ id: 'end', label: 'End', then: [text('Nope.')] } as SceneDef['choices'][number]],
     }
     const { problems } = loadGame([{ name: 'broken', scenes: [broken], variants: { 'broken.lines': ['broken.a'] }, prose: { 'broken.a': 'A line.' } }], {
       id: 'broken',
@@ -273,7 +273,7 @@ describe('the flow checks', () => {
 
   it('say where a jump goes when one is written in a choice’s then, where it reads as a second point', () => {
     // jump('ask') and point('ask') are the same object, so in a then it's a point, and the loop never happens.
-    const loop: DataScene = {
+    const loop: SceneDef = {
       id: 'loop',
       body: [point('ask'), decide('d', [choice('again', 'Ask again', { then: [text('Once more.'), jump('ask')] }), choice('done', 'Done')])],
       choices: [],
@@ -286,7 +286,7 @@ describe('the flow checks', () => {
   })
 
   it('let a decision at the end of a pick’s then jump back, since the other picks carry on', () => {
-    const hub: DataScene = {
+    const hub: SceneDef = {
       id: 'hub',
       body: [
         point('top'),
@@ -313,7 +313,7 @@ describe('the flow checks', () => {
   })
 
   it('still report a decision nested in a section whose every choice jumps, with blocks after the section', () => {
-    const stuck: DataScene = {
+    const stuck: SceneDef = {
       id: 'stuck',
       body: [point('top'), { blocks: [decide('inner', [choice('x', 'X', { effects: [jump('top')] })])] }, text('Never reached.')],
       choices: [],

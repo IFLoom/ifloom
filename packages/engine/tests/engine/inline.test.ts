@@ -10,7 +10,7 @@ import { inlineMarkup, parseBeats, styledBeats } from '../../src/sceneBody.ts'
 import { inlineChoices, screen } from '../../src/screen.ts'
 import { view } from '../../src/view.ts'
 import type { Game } from '../../src/game.ts'
-import type { DataScene } from '../../src/scene.ts'
+import type { SceneDef } from '../../src/scene.ts'
 import type { GameState } from '../../src/types.ts'
 import { unwrap } from '../fixtures/result.ts'
 
@@ -28,7 +28,7 @@ const phone = definePlugin<{ open: boolean }>({
   },
 })
 
-const hall: DataScene = {
+const hall: SceneDef = {
   id: 'hall',
   body: [{ prose: 'hall.ring' }, { prose: 'hall.door' }],
   choices: [
@@ -163,7 +163,7 @@ describe('inline actions and tooltips', () => {
   })
 
   it('are checked: unknown ids, twice, tooltips with no words, malformed markup, a choice that sends a choice', () => {
-    const bad: DataScene = {
+    const bad: SceneDef = {
       id: 'bad',
       body: [{ prose: 'bad.one' }, { prose: 'bad.two' }],
       choices: [

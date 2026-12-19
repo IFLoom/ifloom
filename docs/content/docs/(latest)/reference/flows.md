@@ -21,9 +21,9 @@ Once the player chooses, the flow shows the choice's `then`, then carries on aft
 This counter scene waits for an order, then loops back to the questions until the player thanks Ava:
 
 ```ts
-import { choice, decide, jump, point, say, text, type DataScene } from '@ifloom/engine'
+import { choice, decide, jump, point, say, text, type SceneDef } from '@ifloom/engine'
 
-export const counter: DataScene = {
+export const counter: SceneDef = {
   id: 'cafe.counter',
   speaker: 'ava',
   body: [

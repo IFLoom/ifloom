@@ -9,10 +9,10 @@ Use this when a choice reads better as part of the sentence than as a button und
 Write `[[act:id|words]]` where the link should go. `id` names one of the scene's choices, and `words` are what the link says:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 import { text } from '@ifloom/engine'
 
-export const hall: DataScene = {
+export const hall: SceneDef = {
   id: 'hall.phone',
   title: 'The hall',
   body: [text('Your phone is ringing on the hall table. [[act:answer|Pick it up]], or let it ring.')],

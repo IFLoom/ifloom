@@ -9,9 +9,9 @@ Use this when the story should stop. An ending is a scene the story doesn't move
 Write the ending as a scene whose one choice sends the [`newGame`](/docs/reference/commands#newgame) command. Every UI renders it like any other choice, so it needs no code:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const posted: DataScene = {
+export const posted: SceneDef = {
   id: 'end.posted',
   title: 'The end',
   body: [{ text: 'You write the address she gives you on a fresh envelope. It goes in the postbox on the corner, and that is that.' }],

@@ -9,9 +9,9 @@ Use this to make a scene fade in, the next location slide in from the side, or a
 Add `ui.transition` to the scene. A name on its own is used both ways, coming in and going out:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const river: DataScene = {
+export const river: SceneDef = {
   id: 'ava.river',
   title: 'By the river',
   ui: { transition: 'fade' },

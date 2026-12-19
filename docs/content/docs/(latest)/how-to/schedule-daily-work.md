@@ -66,9 +66,9 @@ With a turn of a day this runs every turn. With a turn of a period it runs on th
 The [`since`](/docs/reference/conditions#since) condition counts whole turns since a scene was seen or a choice was chosen, and `last: true` counts from the latest time. A café [storylet](/docs/reference/glossary#storylet) that rests for three days after it's drawn:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const crossword: DataScene = {
+export const crossword: SceneDef = {
   id: 'cafe.crossword',
   title: 'Seven down',
   drawnFrom: ['cafe'],

@@ -25,10 +25,10 @@ A storylet is an ordinary scene in `game.scenes`. It renders, counts as [seen](/
 A set has no list of its members. Every scene that names the set in `drawnFrom` is one, so another content file or a [mod](/docs/reference/mods) adds to a set by declaring a scene.
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 import { cast } from '@ifloom/plugin-cast'
 
-export const avasBreak: DataScene = {
+export const avasBreak: SceneDef = {
   id: 'cafe.break',
   title: 'Ava’s break',
   speaker: 'ava',

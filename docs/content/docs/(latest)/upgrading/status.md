@@ -15,7 +15,7 @@ The engine has three entries:
 - **`@ifloom/engine/testing`** exports the test helpers, such as `loadChecked` and `play`.
 
 ```ts
-import { loadGame, startingState, apply, view, type DataScene, type StorylineDef } from '@ifloom/engine'
+import { loadGame, startingState, apply, view, type SceneDef, type StorylineDef } from '@ifloom/engine'
 ```
 
 The [reference](/docs/reference) documents every export of the three entries, and a test fails on an export no reference page names. Each [first-party plugin](/docs/reference/plugins) is a package of its own, imported the same way, and so are the [CLI](/docs/reference/cli), `@ifloom/cli`, the [browser helpers](/docs/reference/browser), `@ifloom/browser`, and the [React UI](/docs/reference/react), `@ifloom/react`.

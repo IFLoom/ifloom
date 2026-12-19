@@ -6,7 +6,7 @@
 import { stringOf } from '../strings.ts'
 import type { Game } from '../game.ts'
 import type { Reference } from '../references.ts'
-import type { Block, Choice, DataScene } from '../scene.ts'
+import type { Block, Choice, SceneDef } from '../scene.ts'
 import type { Condition, GameState, Range } from '../types.ts'
 import { emphasis, INLINE_MARKUP, inlineMarkup } from '../sceneBody.ts'
 import { commandOf } from '../calls.ts'
@@ -24,9 +24,9 @@ import { everyBlock, flowBlockReferences, jumpOf, sceneChoices, stepped, without
  * `dropChoice` names the choice to drop, and `replaceChoice` takes the place of the choice with its id.
  */
 export type Patch =
-  | { scene: string; addChoice: DataScene['choices'][number]; before?: string }
+  | { scene: string; addChoice: SceneDef['choices'][number]; before?: string }
   | { scene: string; dropChoice: string }
-  | { scene: string; replaceChoice: DataScene['choices'][number] }
+  | { scene: string; replaceChoice: SceneDef['choices'][number] }
 
 /**
  * The fields that make a scene a storylet, a scene the `{ scene: { from } }` effect draws at random from a named set.
@@ -130,11 +130,11 @@ export type ScenesShape = {
     /** The scene open on the first frame. The game opens on the room if left out. */
     introScene?: string
     /** The game's scenes, as data. */
-    scenes: DataScene[]
+    scenes: SceneDef[]
   }
   pack: {
     /** The pack's scenes. A later pack's scene replaces an earlier one with the same id. */
-    scenes?: DataScene[]
+    scenes?: SceneDef[]
     /** The pack's patches to the choices of scenes declared before it. */
     patches?: Patch[]
     /** The scene open on the first frame. A later pack's replaces an earlier one's. */
@@ -215,7 +215,7 @@ function choiceReferences(choice: Choice, oldKey?: string): Reference[] {
  * Returns the references a data scene makes, for the content checker. They cover its body, its choices' labels,
  * conditions and effects, and its audio, panel and picture.
  */
-export function dataSceneReferences(scene: DataScene): Reference[] {
+export function dataSceneReferences(scene: SceneDef): Reference[] {
   const out: Reference[] = [{ blocks: scene.body }]
   out.push({ actionsIn: scene.body, offers: sceneChoices(scene).map((choice) => choice.id) })
   for (const choice of scene.choices) {
@@ -236,7 +236,7 @@ export function dataSceneReferences(scene: DataScene): Reference[] {
  * patches to the data scenes merged so far. The base game's own aren't merged.
  */
 function merge(problem: (from: string, where: string, what: string) => void): PackMerge<ScenesShape['game'], ScenesShape['pack']> {
-  const scenes = new Map<string, { value: DataScene; from: string }>()
+  const scenes = new Map<string, { value: SceneDef; from: string }>()
   return {
     base: () => {},
     add: (pack, from) => {
@@ -371,7 +371,7 @@ function oneMore(times: Times | undefined, turn: number): Times {
 }
 
 /** The scenes a draw from the set could open now: each whose `drawnFrom` names it, whose `when` holds and whose weight is above 0. */
-function drawableIn(state: GameState, game: Game, from: string, cx: FeatureContext): DataScene[] {
+function drawableIn(state: GameState, game: Game, from: string, cx: FeatureContext): SceneDef[] {
   return game.scenes.filter((scene) => {
     const weight = scene.weight ?? 1
     return scene.drawnFrom?.includes(from) && Number.isFinite(weight) && weight > 0 && cx.holds(state, game, scene.when)

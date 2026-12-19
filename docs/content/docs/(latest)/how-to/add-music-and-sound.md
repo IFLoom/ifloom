@@ -69,9 +69,9 @@ export const cafe = places.location({
 Play a one-shot sound with the [`sound` effect](/docs/reference/effects#sound), on a choice or an action: `{ sound: 'knock' }`. In a scene's words, `[[sound:knock]]` plays it while the scene is on screen, and `[[voice:ava.hello]]` after a spoken line voices it:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const hello: DataScene = {
+export const hello: SceneDef = {
   id: 'ava.hi',
   speaker: 'ava',
   body: [{ text: '@ava: "Hi! You must be the new neighbour." [[voice:ava.hello]]' }],

@@ -8,10 +8,10 @@ import { walkFlow } from '../../src/features/flows.ts'
 import { cases, choice, decide, point, say, text, when } from '../../src/flow.ts'
 import type { Command, GameState } from '../../src/types.ts'
 import type { SceneBeat } from '../../src/sceneBody.ts'
-import type { DataScene } from '../../src/scene.ts'
+import type { SceneDef } from '../../src/scene.ts'
 
 /** The kitchen in the morning: what's on the table depends on who got up first. */
-const kitchen: DataScene = {
+const kitchen: SceneDef = {
   id: 'flat.kitchen',
   body: [
     text(`You come into the kitchen.`),
@@ -107,7 +107,7 @@ describe('cases', () => {
   })
 
   it('are checked: empty, a block after the otherwise, and a point inside', () => {
-    const broken: DataScene = {
+    const broken: SceneDef = {
       id: 'broken',
       body: [cases([]), cases([text(`Always.`), text(`Never.`, { when: { kv: 'x' } })]), cases([when({ kv: 'x' }, [point('mid')]), text(`Else.`)])],
       choices: [],

@@ -5,7 +5,7 @@ import { apply } from '../../src/reduce.ts'
 import { startingState } from '../../src/intake.ts'
 import { view } from '../../src/view.ts'
 import type { Game } from '../../src/game.ts'
-import type { DataScene } from '../../src/scene.ts'
+import type { SceneDef } from '../../src/scene.ts'
 import type { Ui, SceneUi } from '../../src/index.ts'
 
 // A UI package types its hints by augmenting the interfaces, as this test does for a made-up `mood`.
@@ -15,7 +15,7 @@ declare module '@ifloom/engine' {
   }
 }
 
-const porch: DataScene = {
+const porch: SceneDef = {
   id: 'porch',
   ui: { mood: 'calm', backdrop: 'dusk' },
   body: [
@@ -99,10 +99,10 @@ describe('ui hints', () => {
   })
 
   it('are reported when they are not data', () => {
-    const odd: DataScene = {
+    const odd: SceneDef = {
       ...porch,
-      ui: { mood: 'calm', onShow: () => 1 } as unknown as DataScene['ui'],
-      body: [{ prose: 'porch.text', ui: 'fade' as unknown as DataScene['ui'] }],
+      ui: { mood: 'calm', onShow: () => 1 } as unknown as SceneDef['ui'],
+      body: [{ prose: 'porch.text', ui: 'fade' as unknown as SceneDef['ui'] }],
       choices: [{ id: 'in', ui: { list: [1, new Date(0)] }, effects: [] }],
     }
     const problems = make({ scenes: [odd], ui: { fine: true } }).problems.map(describeProblem)

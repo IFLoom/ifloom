@@ -42,9 +42,9 @@ export const ringing: TriggerDef = {
 Give every choice that leaves the scene `{ timer: 'flat.ring', to: null }`, which stops the timer without running its effects. A timer keeps running after its scene closes, so a way out that forgets would close whatever is open ten seconds later:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const phone: DataScene = {
+export const phone: SceneDef = {
   id: 'flat.ring',
   title: 'The phone',
   speaker: 'ava',

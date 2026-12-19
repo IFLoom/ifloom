@@ -103,7 +103,7 @@ import type {
   AudioState,
   AudioView,
   CarryOver,
-  DataScene,
+  SceneDef,
   EffectRef,
   EntitiesView,
   EntityDef,
@@ -456,7 +456,7 @@ export type FrozenGame = {
   /** The scene on screen on the first frame. Left out, the game opens on its idle screen. */
   introScene?: string
   /** Hand-written scenes and data scenes, side by side. */
-  scenes: DataScene[]
+  scenes: SceneDef[]
   storylines?: StorylineDef[]
   prose?: ProseStore
   rules?: GameRules
@@ -505,7 +505,7 @@ export type FrozenPack = {
   schema: number
   /** The version of each plugin's content it was written for. */
   plugins?: Record<string, number>
-  scenes?: DataScene[]
+  scenes?: SceneDef[]
   storylines?: StorylineDef[]
   /** Stats the game keeps. A later pack can redeclare one by id. */
   stats?: StatDef[]

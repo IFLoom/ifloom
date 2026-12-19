@@ -488,9 +488,9 @@ IFLoom has no runtime randomness. The engine works every draw out from the save'
 This storylet and the effect that draws from its set give the café a window seat:
 
 ```ts
-import { text, type DataScene, type Effect } from '@ifloom/engine'
+import { text, type SceneDef, type Effect } from '@ifloom/engine'
 
-export const windowSeat: DataScene = {
+export const windowSeat: SceneDef = {
   id: 'cafe.window',
   drawnFrom: ['cafe'],
   weight: 3,

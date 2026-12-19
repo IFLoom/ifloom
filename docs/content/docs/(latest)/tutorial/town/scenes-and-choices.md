@@ -20,7 +20,7 @@ The template's stat, Courage, stays in the side column until step 3 replaces it.
 
 Each choice has an `id`, a `label` for its button, and a list of `effects` that run when the player chooses it. `{ scene: 'kitchen' }` is an effect that opens the scene with that id. The kitchen's choice opens the bedroom again with `{ scene: 'bedroom' }`, so the player can go back and forth as often as they like.
 
-An effect is plain data, which is why the engine can check a choice before anyone plays it. [State, commands and the view](/docs/explanation/state-and-commands#effects-and-conditions-are-data) says why, and [Scenes](/docs/reference/scenes#datascene) lists every field a scene has.
+An effect is plain data, which is why the engine can check a choice before anyone plays it. [State, commands and the view](/docs/explanation/state-and-commands#effects-and-conditions-are-data) says why, and [Scenes](/docs/reference/scenes#scenedef) lists every field a scene has.
 
 :::tip[Checkpoint]
 The page shows "Moving day" with one choice, **Go down to the kitchen**. Press it and the page shows "The kitchen". Press **Go back upstairs** and you're in the bedroom again.

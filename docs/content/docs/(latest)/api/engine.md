@@ -6,7 +6,7 @@ Generated from the source of `@ifloom/engine` and its TSDoc by `npm run api-docs
 
 - Functions: [`actionOf`](#actionof), [`amountOf`](#amountof), [`apply`](#apply), [`applyEffects`](#applyeffects), [`artSrc`](#artsrc), [`audioSrc`](#audiosrc), [`buildEffects`](#buildeffects), [`callOf`](#callof), [`cases`](#cases), [`chance`](#chance), [`checkGame`](#checkgame), [`choice`](#choice-1), [`clampStat`](#clampstat), [`commandOf`](#commandof), [`createRunner`](#createrunner), [`creditsOf`](#creditsof), [`decide`](#decide), [`declaredTrait`](#declaredtrait), [`declaredWithTrait`](#declaredwithtrait), [`describeProblem`](#describeproblem), [`dismiss`](#dismiss), [`draw`](#draw), [`drawOne`](#drawone), [`effectsOf`](#effectsof), [`entitiesOf`](#entitiesof), [`entityDescription`](#entitydescription), [`entityImage`](#entityimage), [`entityKv`](#entitykv), [`entityName`](#entityname), [`entityOf`](#entityof), [`entityTags`](#entitytags), [`explain`](#explain), [`explainText`](#explaintext), [`fillTokens`](#filltokens), [`fold`](#fold), [`hash`](#hash), [`holds`](#holds), [`image`](#image), [`inlineChoices`](#inlinechoices), [`inlineMarkup`](#inlinemarkup), [`inRange`](#inrange), [`isUnique`](#isunique), [`jump`](#jump), [`lackingLine`](#lackingline), [`loadGame`](#loadgame), [`loadState`](#loadstate), [`mediaType`](#mediatype), [`memoryDriver`](#memorydriver), [`minigame`](#minigame), [`mods`](#mods-1), [`need`](#need), [`notify`](#notify), [`ownedCount`](#ownedcount), [`panel`](#panel), [`parseRef`](#parseref), [`pluginQuery`](#pluginquery), [`point`](#point), [`profile`](#profile-1), [`proseBeats`](#prosebeats), [`protagonist`](#protagonist), [`reasonOf`](#reasonof), [`receiversOf`](#receiversof), [`receiveThing`](#receivething), [`releaseThing`](#releasething), [`replay`](#replay), [`resolveYou`](#resolveyou), [`saves`](#saves-1), [`say`](#say), [`sceneOf`](#sceneof), [`screen`](#screen-1), [`startingState`](#startingstate), [`statLevel`](#statlevel), [`statOf`](#statof), [`statValue`](#statvalue), [`storylineOpen`](#storylineopen), [`stringOf`](#stringof), [`text`](#text), [`traitOf`](#traitof), [`translatableFields`](#translatablefields), [`uiInContent`](#uiincontent-1), [`upgradePack`](#upgradepack), [`view`](#view-1), [`weighted`](#weighted), [`when`](#when), [`whyNot`](#whynot), [`withTrait`](#withtrait), [`writeEntity`](#writeentity)
 - Constants: [`PLAYER`](#player), [`SAVE_VERSION`](#save_version), [`SCHEMA`](#schema), [`STRINGS`](#strings), [`YOU`](#you)
-- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
+- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
 
 ## ActionCost
 
@@ -1046,7 +1046,7 @@ type Content = {
   settings?: SettingDef[]
   stats?: StatDef[]
   introScene?: string
-  scenes?: DataScene[]
+  scenes?: SceneDef[]
   minigames?: MinigameDef[]
   timers?: TimerDef[]
   audio?: Partial<GameAudio>
@@ -1083,7 +1083,7 @@ type Content = {
 | `settings` | [`SettingDef[]`](#settingdef) | yes |  | The pack's settings. A later pack's setting replaces an earlier one with the same id. |
 | `stats` | [`StatDef[]`](#statdef) | yes |  | The pack's stats. A later pack's stat replaces an earlier one with the same id. |
 | `introScene` | `string` | yes |  | The scene open on the first frame. A later pack's replaces an earlier one's. |
-| `scenes` | [`DataScene[]`](#datascene) | yes |  | The pack's scenes. A later pack's scene replaces an earlier one with the same id. |
+| `scenes` | [`SceneDef[]`](#scenedef) | yes |  | The pack's scenes. A later pack's scene replaces an earlier one with the same id. |
 | `minigames` | [`MinigameDef[]`](#minigamedef) | yes |  | The pack's minigames. A later pack's minigame replaces an earlier one with the same id. |
 | `timers` | [`TimerDef[]`](#timerdef) | yes |  | The pack's timers. A later pack's timer replaces an earlier one with the same id. |
 | `audio` | `Partial<`[`GameAudio`](#gameaudio)`>` | yes |  | The pack's tracks, channels and defaults, over the content's. A later pack's track or channel replaces an earlier one with the same id, and its `mute`, `sound` and `default` entries win too. |
@@ -1257,9 +1257,11 @@ type CustomContext = {
 
 ## DataScene
 
-Type. Explained in [Scenes](/docs/reference/scenes#datascene).
+Type.
 
-A scene the game declares in `scenes`, with its body and its choices. Its id is unique across the game.
+Deprecated: Use `SceneDef`.
+
+The old name of `SceneDef`, a scene the game declares in `scenes`. It goes in the engine's next minor release.
 
 ```ts shape
 import type { DataScene } from '@ifloom/engine'
@@ -2020,7 +2022,7 @@ type Game = {
   settings?: SettingDef[]
   stats?: StatDef[]
   introScene?: string
-  scenes: DataScene[]
+  scenes: SceneDef[]
   minigames?: MinigameDef[]
   timers?: TimerDef[]
   audio?: GameAudio
@@ -2061,7 +2063,7 @@ type Game = {
 | `settings` | [`SettingDef[]`](#settingdef) | yes |  | The game's settings, which the player changes from a settings page. None if left out. |
 | `stats` | [`StatDef[]`](#statdef) | yes |  | The game's stats. The engine has none of its own. |
 | `introScene` | `string` | yes |  | The scene open on the first frame. The game opens on the room if left out. |
-| `scenes` | [`DataScene[]`](#datascene) |  |  | The game's scenes, as data. |
+| `scenes` | [`SceneDef[]`](#scenedef) |  |  | The game's scenes, as data. |
 | `minigames` | [`MinigameDef[]`](#minigamedef) | yes |  | The game's minigames. None if left out. |
 | `timers` | [`TimerDef[]`](#timerdef) | yes |  | The game's timers. None if left out. |
 | `audio` | [`GameAudio`](#gameaudio) | yes |  | The game's tracks and channels. No audio if left out. |
@@ -3373,7 +3375,7 @@ type Pack = {
   inputs?: InputDef[]
   settings?: SettingDef[]
   stats?: StatDef[]
-  scenes?: DataScene[]
+  scenes?: SceneDef[]
   patches?: Patch[]
   introScene?: string
   minigames?: MinigameDef[]
@@ -3413,7 +3415,7 @@ type Pack = {
 | `inputs` | [`InputDef[]`](#inputdef) | yes |  | The pack's inputs, merged by id over the content's. |
 | `settings` | [`SettingDef[]`](#settingdef) | yes |  | The pack's settings. A later pack's setting replaces an earlier one with the same id. |
 | `stats` | [`StatDef[]`](#statdef) | yes |  | The pack's stats. A later pack's stat replaces an earlier one with the same id. |
-| `scenes` | [`DataScene[]`](#datascene) | yes |  | The pack's scenes. A later pack's scene replaces an earlier one with the same id. |
+| `scenes` | [`SceneDef[]`](#scenedef) | yes |  | The pack's scenes. A later pack's scene replaces an earlier one with the same id. |
 | `patches` | [`Patch[]`](#patch) | yes |  | The pack's patches to the choices of scenes declared before it. |
 | `introScene` | `string` | yes |  | The scene open on the first frame. A later pack's replaces an earlier one's. |
 | `minigames` | [`MinigameDef[]`](#minigamedef) | yes |  | The pack's minigames. A later pack's minigame replaces an earlier one with the same id. |
@@ -3465,10 +3467,10 @@ It adds, drops or replaces the choice.
 
 ```ts shape
 import type { Patch } from '@ifloom/engine'
-type Patch = { scene: string; addChoice: DataScene['choices'][number]; before?: string } | { scene: string; dropChoice: string } | { scene: string; replaceChoice: DataScene['choices'][number] }
+type Patch = { scene: string; addChoice: SceneDef['choices'][number]; before?: string } | { scene: string; dropChoice: string } | { scene: string; replaceChoice: SceneDef['choices'][number] }
 ```
 
-Uses: [`DataScene`](#datascene).
+Uses: [`SceneDef`](#scenedef).
 
 ## Phrase
 
@@ -4575,6 +4577,49 @@ type SceneBeat = ({ type: 'text'; text: string; spans?: InlineSpan[] } | { type:
 
 Uses: [`InlineSpan`](#inlinespan), [`EntityRef`](#entityref), [`BeatSize`](#beatsize), [`Ui`](#ui), [`BlockUi`](#blockui).
 
+## SceneDef
+
+Type. Explained in [Scenes](/docs/reference/scenes#scenedef).
+
+A scene the game declares in `scenes`, with its body and its choices. Its id is unique across the game.
+
+```ts shape
+import type { SceneDef } from '@ifloom/engine'
+type SceneDef = {
+  drawnFrom?: string[]
+  weight?: number
+  when?: Condition
+  minigame?: string
+  id: string
+  title?: string
+  speaker?: string
+  tags?: string[]
+  panel?: ScenePanel
+  audio?: Record<string, string | null>
+  picture?: PictureDef
+  ui?: Ui<SceneUi>
+  body: Block[]
+  choices: Choice[]
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `drawnFrom` | `string[]` | yes |  | The sets the scene can be drawn from, by name, such as `['cafe']`. A `{ scene: { from: 'cafe' } }` effect draws one of the scenes that name `'cafe'` here. It's separate from `tags`, which only style the scene. |
+| `weight` | `number` | yes |  | The scene's weight in a draw, against the other scenes it could be drawn with. 1 if left out, and it needs `drawnFrom`. |
+| `when` | [`Condition`](#condition) | yes |  | The storylet's condition. The scene can be drawn only while it holds, but a `scene` command or effect that names the scene opens it regardless. |
+| `minigame` | `string` | yes |  | The id of the minigame that starts when the scene is entered. The scene shows again once it ends. |
+| `id` | `string` |  |  | The scene's id, unique across the game, such as `'cafe.counter'`. |
+| `title` | `string` | yes |  | The scene's title, in `view.scene.title`. The room's title, else the game's, if left out. |
+| `speaker` | `string` | yes |  | The scene's speaker, by entity id or reference (`'ava'`, `'character:ava'`), in `view.scene.speaker` and `view.scene.image`. |
+| `tags` | `string[]` | yes |  | The tags a UI can style the scene by, such as `['letter']` or `['flashback']`. The engine gives them no meaning. |
+| `panel` | [`ScenePanel`](#scenepanel) | yes |  | The panel held open for as long as the scene is, such as `{ panel: 'counter', with: { vendor: 'cafe' } }`. It is `view.panel`, as one the `panel` effect opens is, with the scene's id in `scene`. See `ScenePanel`. |
+| `audio` | `Record<string, string \| null>` | yes |  | The tracks that play on background channels while the scene is open, by channel, such as `{ ambience: 'rain' }`. Null silences one. |
+| `picture` | [`PictureDef`](#picturedef) | yes |  | The scene's layered picture with hotspots, in `view.scene.picture`. See `PictureDef`. |
+| `ui` | [`Ui`](#ui)`<`[`SceneUi`](#sceneui)`>` | yes |  | The scene's ui hints, carried to `view.scene.ui`. See `SceneUi`. |
+| `body` | [`Block[]`](#block) |  |  | The scene's body, its blocks from top to bottom. See `Block`. |
+| `choices` | [`Choice[]`](#choice) |  |  | The scene's ending choices, offered under the body once the flow ends. A flowing scene's other choices are in its decisions. |
+
 ## SceneMedia
 
 Type. Explained in [Scenes](/docs/reference/scenes#scenemedia).
@@ -4621,10 +4666,10 @@ Returns the scene with this id from the game's content, or undefined when there 
 
 ```ts shape
 import { sceneOf, type Game } from '@ifloom/engine'
-function sceneOf(game: Game, id: string): DataScene | undefined
+function sceneOf(game: Game, id: string): SceneDef | undefined
 ```
 
-Uses: [`Game`](#game), [`DataScene`](#datascene).
+Uses: [`Game`](#game), [`SceneDef`](#scenedef).
 
 ## ScenePanel
 

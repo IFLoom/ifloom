@@ -11,9 +11,9 @@ Use this when your game has a screen the React UI can't know about, such as a ma
 A scene's [panel](/docs/reference/panels#scenepanel) renders in place of its choices, for a stall with prices, a card game or a map. Name the panel in the scene, with what to render it with in `with`:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const stall: DataScene = {
+export const stall: SceneDef = {
   id: 'market.stall',
   title: 'The bread stall',
   panel: { panel: 'prices', with: { loaf: 4 } },

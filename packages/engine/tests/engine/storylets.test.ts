@@ -5,18 +5,18 @@ import { apply } from '../../src/reduce.ts'
 import { holds } from '../../src/condition.ts'
 import { startingState } from '../../src/intake.ts'
 import { createRunner, replay } from '../../src/runner.ts'
-import type { DataScene } from '../../src/scene.ts'
+import type { SceneDef } from '../../src/scene.ts'
 import { problemsOf } from '../fixtures/checked.ts'
 import { unwrap } from '../fixtures/result.ts'
 
 const leave = [{ id: 'leave', label: 'Leave', effects: [{ scene: null }] }]
 
 /** A café with things that might happen while you sit there. */
-function scene(id: string, extra: Partial<DataScene> = {}): DataScene {
+function scene(id: string, extra: Partial<SceneDef> = {}): SceneDef {
   return { id, body: [{ prose: `${id}.text` }], choices: leave, ...extra }
 }
 
-function cafe(scenes: DataScene[], extra: Partial<Content> = {}) {
+function cafe(scenes: SceneDef[], extra: Partial<Content> = {}) {
   const pack: Content = {
     name: 'cafe',
     prose: Object.fromEntries(scenes.map((entry) => [`${entry.id}.text`, entry.id])),

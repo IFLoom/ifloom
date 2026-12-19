@@ -65,7 +65,7 @@ A state in a transition's `to`, by name or with a `weight`. Every form is in [`M
 
 ## MinigameSceneFields
 
-The `minigame` field of a [scene](/docs/reference/scenes#datascene), which starts that minigame when the scene opens. Every field is in [`MinigameSceneFields`](/docs/api/engine#minigamescenefields).
+The `minigame` field of a [scene](/docs/reference/scenes#scenedef), which starts that minigame when the scene opens. Every field is in [`MinigameSceneFields`](/docs/api/engine#minigamescenefields).
 
 The minigame starts in the same command, after the engine counts the scene as [seen](/docs/reference/state#seen). Rendering the scene that's already open doesn't start it again. A new game that opens on a scene with one has it running from the first screen. When the minigame ends, the scene shows again with its choices, unless a final effect opened another.
 

@@ -1421,7 +1421,7 @@ type Effect =
   | { kv: string; random: [Amount, Amount]; of?: string; }
   | { audio: string; to?: string | null; }
   | { turn: true | { by: number; }; }
-  | { stat: string; by: Amount; of?: string; }
+  | { stat: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string; }
   | { stat: string; to: Amount; of?: string; }
   | { scene: string | { from: string; otherwise?: string; } | null; }
   | { timer: string; to?: number | null; }

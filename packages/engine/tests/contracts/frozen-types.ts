@@ -88,7 +88,8 @@
  * The view words what it can: `View.changes` is a `ChangeView`, each change
  * with the `name` that says what moved. A `{ ui }` reference says what
  * it's written on (`on`) and that thing's `id`, for `uiInContent`.
- * New Game+ from content: the `newGame` command's `carry`.
+ * New Game+ from content: the `newGame` command's `carry`. Capped stat changes:
+ * the `stat` effect's `upTo` and `downTo`.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -334,7 +335,7 @@ export type FrozenCommand =
 
 export type FrozenEffect =
   /** Change a stat `by` an amount or put it `to` a value, held to its range: the player's, or with `of`, an entity's. */
-  | { stat: StatKey; by: Amount; of?: string }
+  | { stat: StatKey; by: Amount; upTo?: Amount; downTo?: Amount; of?: string }
   | { stat: StatKey; to: Amount; of?: string }
   /** Set a kv key `to` a value, change its number `by` an amount, or draw it at random: the player's, or with `of`, someone else's. */
   | { kv: string; to: KvValue; of?: string }

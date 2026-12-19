@@ -108,6 +108,9 @@ const DETAILS = [
   // a change
   'by',
   'to',
+  // where a change by `by` stops: a rise at `upTo`, a fall at `downTo`
+  'upTo',
+  'downTo',
   'random',
   'turns',
   // how long a transition takes

@@ -17,7 +17,7 @@ import {
 import { loadChecked, play } from '@ifloom/engine/testing'
 import { calendar } from '@ifloom/plugin-calendar'
 import { places } from '@ifloom/plugin-places'
-import { cast, peopleOf, personOf, type CastView } from '../src/index.ts'
+import { cast, HERE, peopleOf, personOf, type CastView } from '../src/index.ts'
 
 const ava = cast.person({
   id: 'ava',
@@ -177,6 +177,25 @@ describe('the cast', () => {
     const evening = clock.write(cafe, { day: 0, period: 'evening' })
     expect(holds(evening, g, cast.at('ava', 'park'))).toBe(true)
     expect(shown(evening, g).present).toEqual([])
+  })
+
+  it('go everywhere with the player with HERE, as a home or a schedule entry', () => {
+    const theo = cast.person({ id: 'theo', name: 'Theo', home: HERE, talk: 'sam.hi' })
+    const kit = cast.person({ id: 'kit', name: 'Kit', home: 'park', schedule: [{ location: HERE, when: { kv: 'along' } }], talk: 'sam.hi' })
+    const g = loadChecked([{ ...town, entities: [...town.entities!, theo, kit] }, map], {
+      id: 'town',
+      title: 'Town',
+      plugins: [calendar(), places({ start: 'street' }), cast()],
+    })
+    const street = startingState(g)
+    expect(shown(street, g).present.map((person) => person.id)).toEqual(['theo'])
+    const park = play(street, g, places.go('park'))
+    expect(shown(park, g).present.map((person) => person.id)).toEqual(['sam', 'theo', 'kit'])
+    expect(pluginQuery(g, 'cast/where')?.(park, { character: 'theo' })).toBe('park')
+    expect(whyNot(park, g, cast.talk('theo'))).toBeUndefined()
+    const cafe = play({ ...street, kv: { along: true } }, g, places.go('cafe'))
+    expect(holds(cafe, g, cast.here('kit'))).toBe(true)
+    expect(holds(cafe, g, cast.at('theo', 'cafe'))).toBe(true)
   })
 
   it('talk in the first scene whose condition holds, `$` being them', () => {

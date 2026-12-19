@@ -18,7 +18,7 @@ These pages list every export of every entry point, with its signature and, for 
 | [@ifloom/cli/vite](/docs/api/cli-vite) | `@ifloom/cli/vite` | 2 |
 | [@ifloom/plugin-achievements](/docs/api/plugin-achievements) | `@ifloom/plugin-achievements`, `@ifloom/plugin-achievements/react` | 14 |
 | [@ifloom/plugin-calendar](/docs/api/plugin-calendar) | `@ifloom/plugin-calendar`, `@ifloom/plugin-calendar/react` | 8 |
-| [@ifloom/plugin-cast](/docs/api/plugin-cast) | `@ifloom/plugin-cast`, `@ifloom/plugin-cast/react` | 18 |
+| [@ifloom/plugin-cast](/docs/api/plugin-cast) | `@ifloom/plugin-cast`, `@ifloom/plugin-cast/react` | 19 |
 | [@ifloom/plugin-debug](/docs/api/plugin-debug) | `@ifloom/plugin-debug`, `@ifloom/plugin-debug/react` | 7 |
 | [@ifloom/plugin-devices](/docs/api/plugin-devices) | `@ifloom/plugin-devices`, `@ifloom/plugin-devices/react` | 23 |
 | [@ifloom/plugin-feed](/docs/api/plugin-feed) | `@ifloom/plugin-feed`, `@ifloom/plugin-feed/react` | 16 |

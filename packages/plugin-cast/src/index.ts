@@ -75,9 +75,15 @@ export type Person = {
   fullName?: string
   /** The person's pronouns for prose, such as `{ they: 'she', them: 'her' }`. The engine gives them no meaning. */
   pronouns?: Record<string, string>
-  /** The id of the location the person is at when no schedule entry holds. `AWAY`, which is no location, if left out. */
+  /**
+   * The id of the location the person is at when no schedule entry holds. `AWAY`, which is no location, if left out,
+   * and `HERE` keeps them with the player wherever the player is.
+   */
   home?: string
-  /** The person's schedule, each entry a location and its condition. The first entry whose `when` holds places them, with `'$'` as the person. */
+  /**
+   * The person's schedule, each entry a location and its condition. The first entry whose `when` holds places them,
+   * with `'$'` as the person. An entry's `location` can be `HERE`, with the player.
+   */
   schedule?: { location: string; when?: Condition }[]
   /**
    * The scene that talking to the person opens, or several options of which the first whose `when` holds opens. The
@@ -259,6 +265,12 @@ const CALLS = defineCalls(ID, {
 export const AWAY = 'away'
 
 /**
+ * The location id that keeps a person with the player, `'here'`: a `home` or a schedule entry's `location` that puts
+ * them wherever the player is, such as a friend travelling along. Without the places plugin they're `AWAY`.
+ */
+export const HERE = 'here'
+
+/**
  * Returns the entity references of every person in the game now, the entities carrying the `cast/person` trait.
  * Content's people come first in declared order, then those made in play.
  */
@@ -301,14 +313,16 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
 
   const holdsFor = (state: GameState, game: Game, them: One, when: Condition | undefined) => holds(state, game, bindCurrent(when, them.ref))
 
-  function placeOf(state: GameState, game: Game, them: One): string {
-    for (const block of them.person.schedule ?? []) if (holdsFor(state, game, them, block.when)) return block.location
-    return them.person.home ?? AWAY
-  }
   const playerAt = (context: PluginContext<null>) => context.query<string | null>('places/here') ?? null
+  /** Where someone is: their schedule's first entry that holds, else their home; `HERE` is wherever the player is. */
+  function placeOf(state: GameState, context: PluginContext<null>, them: One): string {
+    const block = (them.person.schedule ?? []).find((entry) => holdsFor(state, context.game, them, entry.when))
+    const place = block ? block.location : (them.person.home ?? AWAY)
+    return place === HERE ? (playerAt(context) ?? AWAY) : place
+  }
   const isHere = (state: GameState, context: PluginContext<null>, them: One) => {
     const at = playerAt(context)
-    return at !== null && placeOf(state, context.game, them) === at
+    return at !== null && placeOf(state, context, them) === at
   }
   const talkOption = (state: GameState, game: Game, them: One) => talkOptions(them.person).find((option) => holdsFor(state, game, them, option.when))
   const closed = (state: GameState, them: One) => them.person.storyline !== undefined && !storylineOpen(state, them.person.storyline)
@@ -385,7 +399,7 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
       if (askPlaces) {
         const blank = startingState(game)
         for (const place of [data?.home, ...(data?.schedule ?? []).map((block) => block.location)]) {
-          if (place !== undefined && place !== AWAY && !askPlaces(blank, { location: place })) problems.push(`unknown location "${place}"`)
+          if (place !== undefined && place !== AWAY && place !== HERE && !askPlaces(blank, { location: place })) problems.push(`unknown location "${place}"`)
         }
       }
       return problems
@@ -434,10 +448,10 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
           return them ? isHere(state, context, them) : false
         }),
       /** `{ 'cast/at': { character: 'ava', at: ['park'] } }`: where someone is, whoever else is there. */
-      at: (state, { character, at }, { game }) => {
-        const them = one(state, game, refOf(character))
+      at: (state, { character, at }, context) => {
+        const them = one(state, context.game, refOf(character))
         // A place by its id, or by its reference (`location:park`), as a phrase's argument passes it.
-        return them ? at.some((place) => (parseRef(place)?.id ?? place) === placeOf(state, game, them)) : false
+        return them ? at.some((place) => (parseRef(place)?.id ?? place) === placeOf(state, context, them)) : false
       },
       /** `{ 'cast/met': { character: 'ava' } }`: the player has met them; with a list, any of them. */
       met: (state, { character }, { game }) =>
@@ -478,9 +492,9 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
           .filter((them) => isHere(state, context, them))
           .map((them) => short(them.ref)),
       /** Where someone is (`{ character }`). */
-      where: (state, args, { game }) => {
-        const them = one(state, game, refOf(String(args.character ?? '')))
-        return them ? placeOf(state, game, them) : undefined
+      where: (state, args, context) => {
+        const them = one(state, context.game, refOf(String(args.character ?? '')))
+        return them ? placeOf(state, context, them) : undefined
       },
       /** Someone's face for avatars (`{ character }`): the trait's `portrait`, else their picture, through `artSrc`; undefined for anyone not in the cast. */
       portrait: (state, args, { game }) => {

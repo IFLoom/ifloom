@@ -7,7 +7,7 @@ description: "The cast plugin gives a game characters with their own hours, whom
 In the showcase: `examples/showcase/src/world/cast.ts`, which declares Ava and Sam with schedules, talk options and, for Ava, a call.
 
 ```ts
-import { cast, peopleOf, personOf, AWAY, type CastOptions, type CastView, type Person, type PersonDef, type PersonView, type TalkOption } from '@ifloom/plugin-cast'
+import { cast, peopleOf, personOf, AWAY, HERE, type CastOptions, type CastView, type Person, type PersonDef, type PersonView, type TalkOption } from '@ifloom/plugin-cast'
 ```
 
 ## cast
@@ -84,7 +84,7 @@ Inside a character's own conditions, `'$'` stands for them. Every `when` in `sch
 
 | Field | Meaning |
 |---|---|
-| `home` | The location they are at when no `schedule` entry holds, and [`AWAY`](#away) if left out. |
+| `home` | The location they are at when no `schedule` entry holds, and [`AWAY`](#away) if left out. [`HERE`](#here) keeps them with the player. |
 | `schedule` | Entries of a `location` and a `when`. The character is at the location of the first entry whose `when` holds, and an entry with no `when` always holds, so exceptions go above the rule they break. |
 | `talk` | The scene that talking opens, or a list of [`TalkOption`](#talkoption)s. A character with no `talk` has no Talk button. |
 | `call` | A `scene`, a `when` and a `busy` line that make the character reachable from anywhere by [`cast/call`](#castcall). `call: {}` is a call at any time into their talk scene. |
@@ -125,6 +125,19 @@ import { calendar } from '@ifloom/plugin-calendar'
 import { AWAY, type Person } from '@ifloom/plugin-cast'
 
 export const schedule: Person['schedule'] = [{ location: AWAY, when: calendar.weekday(6) }]
+```
+
+### HERE
+
+The location that keeps a character with the player, `'here'`. Its value is in [`HERE`](/docs/api/plugin-cast#here).
+
+A `home` or a schedule entry's `location` of `HERE` puts the character wherever the player is, so they're among the people here, with their Talk button, in every location. `cast.at` and the `cast/where` query answer with the location the player is at. Without the [places](/docs/reference/plugins/places) plugin the player is at no location, and the character is `AWAY`. The checks accept it as a location.
+
+```ts
+import { cast, HERE } from '@ifloom/plugin-cast'
+
+// Sam comes along on a walk while the kv key `walkingWithSam` is set, and is in the park otherwise.
+export const sam = cast.person({ id: 'sam', name: 'Sam', home: 'park', schedule: [{ location: HERE, when: { kv: 'walkingWithSam' } }], talk: 'sam.hi' })
 ```
 
 ## Conditions
@@ -343,7 +356,7 @@ When the game loads, the cast checks every character its calls name, wherever co
 | `call: opens unknown scene "mole.call"` | `call.scene` names a scene the game doesn't have. |
 | `can be called, but a call opens no scene: give call a scene, or them a talk` | The character has a `call` with no `scene` and no `talk`. |
 | `unknown storyline "tunnels"` | `storyline` names a storyline the game doesn't have. |
-| `unknown location "burrow"` | With places, `home` or a schedule entry names a location places doesn't know, asked through `places/known`. `AWAY` is accepted. |
+| `unknown location "burrow"` | With places, `home` or a schedule entry names a location places doesn't know, asked through `places/known`. `AWAY` and `HERE` are accepted. |
 
 The checker also checks what a schedule's, talk option's or call's `when`, or `met`, names, with `'$'` read as any character of the kind. The locations in `cast/at` aren't checked. An `image` the game gives is listed in the checker's [`files`](/docs/reference/checks#fileref), and the default `art/character/<id>.jpg` isn't.
 

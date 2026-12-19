@@ -123,12 +123,18 @@ const CALLS = defineCalls(ID, {
     day: { ...arg.bounds },
     /** The curfew binds right now. */
     curfew: {},
+    /** Earlier than a moment: `{ day: 2, period: 'evening' }`, the day from 0 and its first period if left out. */
+    before: { day: arg.number(), period: arg.string().optional() },
+    /** At or after a moment: `{ day: 2, period: 'evening' }`, the day from 0 and its first period if left out. */
+    after: { day: arg.number(), period: arg.string().optional() },
   },
   effects: {
     /** Time goes by that many periods, or one with no `by`. */
     pass: { by: arg.number().optional(1) },
     /** Put the clock somewhere. Ends no turn. */
     set: { day: arg.number().optional(), period: arg.string().optional() },
+    /** Time goes by to the next day's waking period, as the sleep command passes it. */
+    wake: {},
   },
   commands: {
     /** Go to bed. */
@@ -138,12 +144,17 @@ const CALLS = defineCalls(ID, {
 const DEFAULT_PERIODS: PeriodDef[] = [{ id: 'morning' }, { id: 'afternoon' }, { id: 'evening' }, { id: 'night' }, { id: 'late' }]
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-/** How many periods of time the effects pass, in total. */
-function passed(effects: readonly Effect[]): number {
+/**
+ * How many periods of time the effects pass, in total, from a clock `at` that many periods into the day. A
+ * `calendar/wake` passes to the next waking period from wherever the effects before it left the clock, and counts only
+ * when `untilWake` is given.
+ */
+function passed(effects: readonly Effect[], at = 0, untilWake?: (at: number) => number): number {
   return effects.reduce((sum, effect) => {
     const call = callOf(effect)
-    if (call?.name !== CALLS.effects.pass.call) return sum
-    return sum + periodsIn(CALLS.effects.pass.read(call.with).by)
+    if (call?.name === CALLS.effects.pass.call) return sum + periodsIn(CALLS.effects.pass.read(call.with).by)
+    if (call?.name === CALLS.effects.wake.call && untilWake) return sum + untilWake(at + sum)
+    return sum
   }, 0)
 }
 
@@ -162,6 +173,8 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
   const turn = options.turn ?? 'day'
   const startDay = options.start?.day ?? 0
   const sleep = options.sleep === false ? null : { from: options.sleep?.from ?? ids.slice(-3), wake: options.sleep?.wake ?? ids[0] }
+  // The period the `calendar/wake` effect passes to, which a calendar with no sleep still has.
+  const wakePeriod = sleep?.wake ?? ids[0]
   const curfew = options.curfew
 
   const index = (period: string) => Math.max(0, ids.indexOf(period))
@@ -185,7 +198,11 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
   }
 
   /** Periods from now to the next day's waking period. */
-  const untilMorning = (clock: CalendarState) => (sleep ? P - index(clock.period) + index(sleep.wake) : 0)
+  const untilMorning = (clock: CalendarState) => (sleep ? untilWake(index(clock.period)) : 0)
+  /** Periods from a period of the day, by its place, to the next day's waking period. */
+  const untilWake = (at: number) => P - (((at % P) + P) % P) + index(wakePeriod)
+  /** A moment, `{ day, period }`, as one count of periods; a period the calendar lacks is the day's first. */
+  const moment = (day: number, period: string | undefined) => absolute({ day: Math.floor(day), period: period ?? ids[0] })
 
   const strings: Record<string, string> = {
     tooEarly: 'Too early.',
@@ -221,6 +238,10 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       day: (state, range, { slice, game }) => inRange(state, game, slice.day, range),
       /** `{ 'calendar/curfew': true }`: the curfew binds right now. */
       curfew: (state, _args, context) => curfewBinds(state, context),
+      /** `{ 'calendar/before': { day: 2, period: 'evening' } }`: the clock is earlier than that moment. */
+      before: (_state, { day, period }, { slice }) => absolute(slice) < moment(day, period),
+      /** `{ 'calendar/after': { day: 2, period: 'evening' } }`: the clock is at that moment or later. */
+      after: (_state, { day, period }, { slice }) => absolute(slice) >= moment(day, period),
     },
     effects: {
       /** `{ 'calendar/pass': { by: 2 } }`: time goes by that many periods, or one with no `by`. */
@@ -232,6 +253,8 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
           day: day === undefined ? slice.day : Math.max(0, Math.floor(day)),
           period: period !== undefined && ids.includes(period) ? period : slice.period,
         }),
+      /** `{ 'calendar/wake': {} }`: time goes by to the next day's waking period, as the sleep command passes it. */
+      wake: (state, _args, context) => pass(state, untilWake(index(context.slice.period)), context),
     },
     commands: {
       sleep: {
@@ -273,7 +296,7 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       return curfewBinds(state, context) ? { reason: stringOf(context.game, `${ID}/pastDawn`), soft: true } : undefined
     },
     price: (_state, effects, context) => {
-      const n = passed(effects)
+      const n = passed(effects, index(context.slice.period), untilWake)
       if (n <= 0) return undefined
       const after = fromAbsolute(absolute(context.slice) + n)
       const { weekday, period } = words(context, after)
@@ -296,8 +319,12 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
     },
     references: {
       // A calendar with `sleep: false` has no sleep command, so content that names one is wrong.
-      calls: (table, name) =>
-        !sleep && table === 'commands' && name === 'sleep' ? [{ problem: 'this calendar has no sleep (sleep: false), so no calendar/sleep' }] : [],
+      calls: (table, name, args) => {
+        if (!sleep && table === 'commands' && name === 'sleep') return [{ problem: 'this calendar has no sleep (sleep: false), so no calendar/sleep' }]
+        // A moment names a period of this calendar's.
+        const period = table === 'conditions' && (name === 'before' || name === 'after') ? args.period : undefined
+        return typeof period === 'string' && !ids.includes(period) ? [{ problem: `no period called "${period}"` }] : []
+      },
       content: () => (curfew ? [{ list: 'options', id: 'curfew', refs: [{ when: curfew }] }] : []),
     },
     check: () => {
@@ -331,6 +358,12 @@ const weekday = (...days: number[]): Condition => CALLS.conditions.weekday({ day
 const weekend = (): Condition => CALLS.conditions.weekend()
 /** The day, from 0, in a range: `calendar.day({ gte: 6 })`. */
 const day = (range: Range): Condition => CALLS.conditions.day(range)
+/** Earlier than a moment: `calendar.before(2, 'evening')`. */
+const before = (onDay: number, period?: string): Condition => CALLS.conditions.before(period === undefined ? { day: onDay } : { day: onDay, period })
+/** At or after a moment: `calendar.after(2, 'evening')`. */
+const after = (onDay: number, period?: string): Condition => CALLS.conditions.after(period === undefined ? { day: onDay } : { day: onDay, period })
+/** Time going by to the next day's waking period. */
+const wake = (): EffectRef => CALLS.effects.wake()
 
 /**
  * Returns the calendar plugin, for the game's `plugins`. List it before other plugins, so their hooks see the new day
@@ -351,4 +384,10 @@ export const calendar = Object.assign(calendarPlugin, {
   weekend,
   /** Returns the `calendar/day` condition, which holds while the day, counting from 0, is in the range. */
   day,
+  /** Returns the `calendar/before` condition, which holds while the clock is earlier than the day (from 0) and period, the day's first if left out. */
+  before,
+  /** Returns the `calendar/after` condition, which holds once the clock is at or past the day (from 0) and period, the day's first if left out. */
+  after,
+  /** Returns the `calendar/wake` effect, which passes time to the next day's waking period, as `calendar.sleep()` does, for a choice's effects. */
+  wake,
 })

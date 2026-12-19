@@ -107,6 +107,22 @@ Holds while the [curfew](#calendaroptions) binds. It has no helper.
 { 'calendar/curfew': true }
 ```
 
+### calendar/before
+
+Holds while the clock is earlier than a moment: a `day`, counting from 0, and a `period` of that day, the day's first if left out. It compares the day and the period together, so `calendar.before(1, 'evening')` holds through day 1's afternoon and fails from its evening on. A `period` the calendar doesn't have is reported by the content checker.
+
+```ts fragment
+{ 'calendar/before': { day: 1, period: 'evening' } } // calendar.before(1, 'evening')
+```
+
+### calendar/after
+
+Holds once the clock is at a moment or later, so it holds exactly when [`calendar/before`](#calendarbefore) on the same moment fails. `calendar.after(3)` holds from day 3's first period on.
+
+```ts fragment
+{ 'calendar/after': { day: 1, period: 'evening' } } // calendar.after(1, 'evening')
+```
+
 ## Effects
 
 ### calendar/pass
@@ -141,6 +157,17 @@ Puts the clock on a day, a period or both, and ends no turn. A field left out st
 
 ```ts fragment
 { 'calendar/set': { day: 3, period: 'evening' } }
+```
+
+### calendar/wake
+
+Passes time to the [`wake`](#calendaroptions) period of the next day, as [`calendar/sleep`](#calendarsleep) does, and ends turns as [`calendar/pass`](#calendarpass) does. It's the effect a choice runs to send the player to bed, such as a night scene's last choice. It has no bedtime check, the curfew's guard never warns against it, and a button that runs it carries the price `until tomorrow morning`. A calendar built with `sleep: false` wakes in its first period.
+
+```ts
+import type { Choice } from '@ifloom/engine'
+import { calendar } from '@ifloom/plugin-calendar'
+
+export const turnIn: Choice = { id: 'sleep', label: 'Turn in for the night', effects: [{ scene: null }, calendar.wake()] }
 ```
 
 ## Commands
@@ -255,7 +282,8 @@ The helpers are properties of `calendar` and write its calls, typed:
 
 - **`calendar.sleep()`** returns the [`calendar/sleep`](#calendarsleep) command as a [`CommandRef`](/docs/reference/custom#commandref).
 - **`calendar.pass(n)`** returns the [`calendar/pass`](#calendarpass) effect, one period if `n` is left out.
-- **`calendar.period(...ids)`**, **`calendar.weekday(...days)`**, **`calendar.weekend()`** and **`calendar.day(range)`** return the [conditions](#conditions).
+- **`calendar.wake()`** returns the [`calendar/wake`](#calendarwake) effect.
+- **`calendar.period(...ids)`**, **`calendar.weekday(...days)`**, **`calendar.weekend()`**, **`calendar.day(range)`**, **`calendar.before(day, period)`** and **`calendar.after(day, period)`** return the [conditions](#conditions).
 
 ```ts
 import type { ActionDef } from '@ifloom/engine'
@@ -276,6 +304,8 @@ When the game loads, the calendar reports problems with its options, each on `ba
 | `options sleep · no period called "pm"` | `sleep.wake` or an entry of `sleep.from` names a period the calendar doesn't have. |
 | `options weekend · no day 9 in a week of 7` | A weekend day is outside the week. |
 | `options curfew · unknown kind "pet"` | The `curfew` condition names something the game doesn't have. |
+
+A `calendar/before` or `calendar/after` condition whose `period` the calendar doesn't have gives `no period called "teatime"` where it's written.
 
 ## Strings
 

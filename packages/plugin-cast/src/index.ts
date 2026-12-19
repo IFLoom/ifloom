@@ -265,8 +265,8 @@ const CALLS = defineCalls(ID, {
 export const AWAY = 'away'
 
 /**
- * The location id that keeps a person with the player, `'here'`: a `home` or a schedule entry's `location` that puts
- * them wherever the player is, such as a friend travelling along. Without the places plugin they're `AWAY`.
+ * The location id that keeps a person with the player, `'here'`. A `home` or a schedule entry's `location` of `HERE`
+ * puts them wherever the player is, and without the places plugin they're `AWAY`.
  */
 export const HERE = 'here'
 

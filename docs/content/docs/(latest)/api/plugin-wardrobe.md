@@ -84,7 +84,7 @@ Uses: [`WardrobeOptions`](#wardrobeoptions), [`DefinedPlugin`](/docs/api/engine-
 
 | Helper | Signature | Description |
 |---|---|---|
-| `wardrobe.wearable` | `(slot: string, hooks?: { onWear?:` [`EffectRef[]`](/docs/api/engine#effectref)`; onTakeOff?:` [`EffectRef[]`](/docs/api/engine#effectref) `}): { 'wardrobe/wearable':` [`Wearable`](#wearable) `}` | Returns the `wardrobe/wearable` trait for a slot, with its `onWear` and `onTakeOff` effects, to spread into `traits`. |
+| `wardrobe.wearable` | `(slot: string, extra?: Omit<`[`Wearable`](#wearable)`, 'slot'>): { 'wardrobe/wearable':` [`Wearable`](#wearable) `}` | Returns the `wardrobe/wearable` trait for a slot, with its `onWear` and `onTakeOff` effects and its stat `modifiers`, to spread into `traits`. |
 | `wardrobe.owned` | `(owners:` [`Owners`](#owners)`): { 'wardrobe/owned':` [`Owners`](#owners) `}` | Returns the `wardrobe/owned` trait, to spread into an entity's `traits`, naming whose wardrobe it starts in. |
 | `wardrobe.closet` | `(options?:` [`Closet`](#closet)`): { 'wardrobe/closet':` [`Closet`](#closet) `}` | Returns the `wardrobe/closet` trait, to spread into a location's `traits`, which offers a button that opens the `wardrobe` panel. |
 | `wardrobe.wearing` | `(entity:` [`EntityRef`](/docs/api/engine#entityref)`, slot?: string):` [`Condition`](/docs/api/engine#condition) | Returns the `wardrobe/wearing` condition, which holds while whoever the player is playing wears the thing, in `slot` if given. |
@@ -186,6 +186,7 @@ type Wearable = {
   slot: string
   onWear?: EffectRef[]
   onTakeOff?: EffectRef[]
+  modifiers?: StatModifier[]
 }
 ```
 
@@ -194,6 +195,7 @@ type Wearable = {
 | `slot` | `string` |  |  | The id of the slot the thing goes in, such as `'coat'`. |
 | `onWear` | [`EffectRef[]`](/docs/api/engine#effectref) | yes |  | Effects that run when a body puts the thing on, such as `[{ kv: 'onDuty', to: true }]`, before the game-wide ones. |
 | `onTakeOff` | [`EffectRef[]`](/docs/api/engine#effectref) | yes |  | Effects that run when a body takes the thing off, or it comes off by itself, before the game-wide ones. |
+| `modifiers` | [`StatModifier[]`](/docs/api/engine-plugin#statmodifier) | yes |  | The changes the thing makes to the player's stats while the player wears it, such as `[{ stat: 'charm', add: 2 }]`. They're read through the engine's stat modifiers and never written, so taking the thing off undoes them. |
 
 ### wearableOf
 

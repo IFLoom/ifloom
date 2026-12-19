@@ -117,6 +117,45 @@ describe('the wardrobe, on its own', () => {
     expect(holds(out.state, g, wardrobe.wearing('clothing:boots'))).toBe(false)
   })
 
+  it('changes the player’s stats while a thing with modifiers is worn, and writes nothing', () => {
+    const dressy: Content = {
+      name: 'dressy',
+      stats: [
+        { id: 'charm', label: 'Charm', start: 3 },
+        { id: 'polish', label: 'Polish', start: 0, of: 'clothing' },
+      ],
+      entities: [
+        {
+          id: 'heels',
+          of: 'clothing',
+          name: 'heels',
+          traits: { ...wardrobe.wearable('feet', { modifiers: [{ stat: 'charm', add: 2 }] }), ...wardrobe.owned('player') },
+        },
+      ],
+    }
+    const g = game([dressy])
+    const charm = (state: GameState) => holds(state, g, { stat: 'charm', gte: 5 })
+    const on = apply(freshState(g), g, wardrobe.wear('clothing:heels')).state
+    expect(charm(on)).toBe(true)
+    expect(on.stats.charm).toBe(3)
+    const back = apply(on, g, wardrobe.wear('clothing:boots'))
+    expect(back.reason).toBeUndefined()
+    expect(charm(back.state)).toBe(false)
+    const wrong = loadGame(
+      [
+        { name: 'base', data: slots },
+        town,
+        { ...dressy, entities: [{ ...dressy.entities![0], traits: { ...wardrobe.wearable('feet', { modifiers: [{ stat: 'polish', add: 1 }] }) } }] },
+      ],
+      {
+        id: 'wet',
+        title: 'Wet',
+        plugins: [wardrobe()],
+      },
+    )
+    expect(wrong.problems.map((problem) => problem.what)).toContain('stat "polish" belongs to clothing, not the player')
+  })
+
   it('adds and removes by its own effects, and takes off what you no longer own', () => {
     const g = game([
       {

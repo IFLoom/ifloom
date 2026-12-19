@@ -56,5 +56,6 @@ Next.js app. This file is for coding agents working on the game.
 
 - `npm run check` lists anything the game names that doesn't exist. It should print "No problems."
 - `npm run playtest` plays the game with no one at the keyboard and writes what it saw.
+- `npm test` runs the game's tests in `tests/`, which play commands and check the state and the view.
 - `npm run dev` serves the app; `npm run build` builds it for a web host.
   It can't make the single offline `index.html` that `ifloom build` makes.

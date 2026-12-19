@@ -21,6 +21,7 @@ esbuild recipe in the docs.
 | `npm run check` | `pnpm check` | `yarn run check` | `bun run check` | Checks the game's content. Prints "No problems." |
 | `npm run playtest` | `pnpm playtest` | `yarn run playtest` | `bun run playtest` | Plays 5 turns with no one at the keyboard, into `playtest/run.txt`. |
 | `npm run typecheck` | `pnpm typecheck` | `yarn run typecheck` | `bun run typecheck` | Type-checks the app and the game. |
+| `npm test` | `pnpm test` | `yarn test` | `bun run test` | Runs the game's tests in `tests/` with Vitest. |
 
 `check` and `playtest` are the `ifloom` CLI. They load `src/game.ts`, the game
 module, on their own, through the CLI's own Vite, so they work beside Next.

@@ -58,4 +58,6 @@ for coding agents working on the game.
 
 - `npm run check` lists anything the game names that doesn't exist. It should print "No problems."
 - `npm run playtest` plays the game with no one at the keyboard and writes what it saw.
+- `npm test` runs the game's tests in `tests/`, which play commands and check the state and the view:
+  https://ifloom.dev/docs/how-to/test-a-route
 - `npm run dev` serves the game in a browser; `npm run build` makes one HTML file.

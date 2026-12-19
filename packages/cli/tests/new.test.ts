@@ -9,16 +9,20 @@ import { BASE_COMPILER_OPTIONS, pluginNames } from '../src/new.ts'
 /** The packages each template adds besides IFLoom's, in the order its package.json lists them. */
 // The react template's own layout.tsx is JSX, so it lists React and React's types. A copied example lists the same.
 const REACT_DEPS = ['react', 'react-dom', '@tailwindcss/vite', '@types/react', '@types/react-dom', '@vitejs/plugin-react', 'tailwindcss', 'typescript']
+// A template of our own adds Vitest for its test; a copied example comes without its tests.
 const FRAMEWORK_DEPS: Partial<Record<(typeof TEMPLATES)[number], string[]>> = {
-  react: REACT_DEPS,
+  react: [...REACT_DEPS, 'vitest'],
   novel: REACT_DEPS,
   cafe: REACT_DEPS,
   town: REACT_DEPS,
-  vanilla: ['typescript'],
-  vue: ['vue', '@vitejs/plugin-vue', 'typescript', 'vue-tsc'],
-  svelte: ['svelte', '@sveltejs/vite-plugin-svelte', 'svelte-check', 'typescript'],
-  next: ['next', 'react', 'react-dom', '@tailwindcss/postcss', '@types/node', '@types/react', '@types/react-dom', 'postcss', 'tailwindcss', 'typescript'],
+  vanilla: ['typescript', 'vitest'],
+  vue: ['vue', '@vitejs/plugin-vue', 'typescript', 'vitest', 'vue-tsc'],
+  svelte: ['svelte', '@sveltejs/vite-plugin-svelte', 'svelte-check', 'typescript', 'vitest'],
+  next: ['next', 'react', 'react-dom', '@tailwindcss/postcss', '@types/node', '@types/react', '@types/react-dom', 'postcss', 'tailwindcss', 'typescript', 'vitest'],
 }
+
+/** The templates of our own, which start with the door, its room and a test; the rest are copied examples. */
+const OWN = new Set(['react', 'vanilla', 'vue', 'svelte', 'next'])
 
 /** The files a template's game has besides src/game.ts, AGENTS.md, .gitignore and tsconfig.json: a page and a Vite config, or Next's own. */
 const PAGE_FILES = (template: (typeof TEMPLATES)[number]) =>
@@ -45,7 +49,10 @@ describe('ifloom new', () => {
     expect(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter((dep) => !dep.startsWith('@ifloom/'))).toEqual(own)
     expect(files).toEqual(expect.arrayContaining(['src/game.ts', 'AGENTS.md', '.gitignore', 'tsconfig.json', ...PAGE_FILES(template)]))
     expect(files).not.toContain('gitignore')
-    expect(files.some((file) => file.startsWith('tests/') || file.startsWith('dist/') || file.startsWith('node_modules/'))).toBe(false)
+    expect(files.some((file) => file.startsWith('dist/') || file.startsWith('node_modules/'))).toBe(false)
+    // Ours ship one test that plays a choice, and a script to run it; an example's tests stay in the checkout.
+    expect(files.filter((file) => file.startsWith('tests/'))).toEqual(OWN.has(template) ? ['tests/game.test.ts'] : [])
+    expect(pkg.scripts.test).toBe(OWN.has(template) ? 'vitest run' : undefined)
     expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toContain('# My Story')
   })
 

@@ -8,6 +8,7 @@
     "build": "ifloom build",
     "check": "ifloom check",
     "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
     "playtest": "ifloom playtest --turns 5 --out playtest/run.txt"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "@ifloom/cli": "^0.2.0",
     "@vitejs/plugin-vue": "6.0.10",
     "typescript": "6.0.3",
+    "vitest": "5.1.2",
     "vue-tsc": "3.3.13"
   }
 }

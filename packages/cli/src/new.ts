@@ -79,8 +79,8 @@ export const BASE_COMPILER_OPTIONS = {
 
 /** The files every template of our own takes from `templates/shared/`. */
 const BASE = ['AGENTS.md', 'gitignore', 'tsconfig.json', 'index.html']
-/** The game itself, the same in every template: `game.ts` assembles the content in `world/` and `story/`. */
-const GAME = ['src/game.ts', 'src/world/stats.ts', 'src/story/opening.ts']
+/** The game itself, the same in every template: `game.ts` assembles the content in `world/` and `story/`, and a test plays it. */
+const GAME = ['src/game.ts', 'src/world/stats.ts', 'src/story/opening.ts', 'tests/game.test.ts']
 /**
  * What the templates without React share: the game and the plain stylesheet. The clock for timers and minigames, and
  * the keys, come from `@ifloom/browser`.
@@ -158,6 +158,9 @@ type Manifest = { name?: string; description?: string; license?: string } & Part
   Record<'scripts' | 'dependencies' | 'devDependencies', Record<string, string>>
 >
 
+/** What only a template's own test needs: an example comes without its tests, so it doesn't take these. */
+const TEST_ONLY = new Set(['vitest'])
+
 /**
  * An example in the checkout leans on the workspace for React, its types and
  * TypeScript. As a game of its own it lists them as the `react` template does,
@@ -167,7 +170,7 @@ function withReactTemplate(pkg: Manifest): void {
   const react = JSON.parse(readFileSync(join(TEMPLATE_DIR, 'react/package.json'), 'utf8')) as Manifest
   const sorted = (deps: Record<string, string>) => Object.fromEntries(Object.entries(deps).sort(([a], [b]) => (a < b ? -1 : 1)))
   const missing = (field: 'dependencies' | 'devDependencies') =>
-    Object.fromEntries(Object.entries(react[field] ?? {}).filter(([dep]) => !dep.startsWith('@ifloom/') && !pkg[field]?.[dep]))
+    Object.fromEntries(Object.entries(react[field] ?? {}).filter(([dep]) => !dep.startsWith('@ifloom/') && !TEST_ONLY.has(dep) && !pkg[field]?.[dep]))
   pkg.scripts = { ...pkg.scripts, typecheck: pkg.scripts?.typecheck ?? react.scripts!.typecheck }
   pkg.dependencies = sorted({ ...pkg.dependencies, ...missing('dependencies') })
   pkg.devDependencies = sorted({ ...pkg.devDependencies, ...missing('devDependencies') })

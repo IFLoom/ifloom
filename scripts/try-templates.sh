@@ -3,7 +3,7 @@
 # checkout, as "Working from the repository" in the docs does, and install it
 # with a package manager the way a game installs the packages from npm: each
 # @ifloom package is packed (`npm pack`, so only its `files`, with the built
-# dist/) and the game depends on the tarball. Then it runs the game's check,
+# dist/) and the game depends on the tarball. Then it runs the game's check, test,
 # playtest, build and typecheck. The plugin template makes a plugin package,
 # not a game, so it gets install, build, test and typecheck.
 #
@@ -206,8 +206,8 @@ EOF
       steps="$install && $run build && $run test && $run typecheck"
       result='installs, builds, tests and typechecks'
     else
-      steps="$install && $run check && $run playtest && $run build && $run typecheck"
-      result='installs, checks, playtests, builds and typechecks'
+      steps="$install && $run check && $run test && $run playtest && $run build && $run typecheck"
+      result='installs, checks, tests, playtests, builds and typechecks'
     fi
     if (cd "$dir" && eval "$steps"); then
       echo "-- $label with $pm: $result"

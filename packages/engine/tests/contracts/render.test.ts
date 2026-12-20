@@ -2,7 +2,7 @@ import { callOf } from '../../src/custom.ts'
 import { describe, expect, it } from 'vitest'
 import type { Game } from '../../src/game.ts'
 import { definePlugin } from '../../src/plugin.ts'
-import type { DataScene } from '../../src/scene.ts'
+import type { SceneDef } from '../../src/scene.ts'
 import { apply } from '../../src/reduce.ts'
 import { createRunner } from '../../src/runner.ts'
 import { memoryDriver } from '../../src/drivers.ts'
@@ -37,7 +37,7 @@ function counted(): { game: Game; renders: Map<GameState, number> } {
   const count = (state: GameState) => renders.set(state, (renders.get(state) ?? 0) + 1)
   // Each scene's one block asks it, so it is asked once per render.
   const rendered = { 'game/rendered': true } as const
-  const porch: DataScene = {
+  const porch: SceneDef = {
     id: 'porch',
     body: [{ text: 'The porch.\n\n[[img:@door|red]]', when: rendered }],
     audio: { music: 'calm' },
@@ -47,7 +47,7 @@ function counted(): { game: Game; renders: Map<GameState, number> } {
       { id: 'in', label: 'Go in', effects: [{ scene: 'hall' }] },
     ],
   }
-  const hall: DataScene = {
+  const hall: SceneDef = {
     id: 'hall',
     body: [{ text: 'The hall.', when: rendered }],
     choices: [{ id: 'out', label: 'Go out', effects: [{ scene: 'porch' }] }],

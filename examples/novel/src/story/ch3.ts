@@ -24,18 +24,18 @@ export const ch3: Content = {
         { id: 'post', label: 'Say you’ll send it on', effects: [readIt, { scene: 'end.posted' }] },
       ],
     },
-    // Each ending offers the story again: `newGame` starts it over, keeping the reader's settings.
+    // Each ending offers the story again: `newGame` with `carry` starts a New Game+, keeping the reader's settings and `readBefore`.
     {
       id: 'end.kept',
       title: 'The end',
       body: [{ text: 'She reads it on your doorstep and laughs, then cries a bit, then asks if you want a biscuit. You do.' }],
-      choices: [{ id: 'again', label: 'Read it again', command: { type: 'newGame' }, effects: [] }],
+      choices: [{ id: 'again', label: 'Read it again', command: { type: 'newGame', carry: true }, effects: [] }],
     },
     {
       id: 'end.posted',
       title: 'The end',
       body: [{ text: 'You write the address she gives you on a fresh envelope. It goes in the postbox on the corner, and that is that.' }],
-      choices: [{ id: 'again', label: 'Read it again', command: { type: 'newGame' }, effects: [] }],
+      choices: [{ id: 'again', label: 'Read it again', command: { type: 'newGame', carry: true }, effects: [] }],
     },
   ],
 }

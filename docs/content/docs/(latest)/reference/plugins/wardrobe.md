@@ -105,7 +105,16 @@ export const uniform: EntityDef = {
 }
 ```
 
-`wardrobe.wearable(slot, { onWear, onTakeOff }?)` writes the trait, to spread into `traits` beside other plugins' traits, such as the [shop](/docs/reference/plugins/shop)'s `sellable`. The trait goes on a kind as a default, on an entity, or in content's [`traits`](/docs/reference/content#traits) table, where a mod can move a thing to another slot. A thing made in play `like` a wearable one is wearable too.
+`modifiers` change the player's stats while the player wears the thing, as a [status](/docs/reference/plugins/statuses)'s do: each [`StatModifier`](/docs/reference/plugin-api#statmodifier) adds to a stat or multiplies it. The wardrobe's [`statModifiers`](/docs/reference/plugin-api#statmodifiers) provider reads them, so every reading of the stat sees the change and the save keeps the stat as it was. Taking the thing off undoes it. A protagonist's clothes change no stat, since modifiers apply only to the player's stats.
+
+```ts
+import type { EntityDef } from '@ifloom/engine'
+import { wardrobe } from '@ifloom/plugin-wardrobe'
+
+export const suit: EntityDef = { id: 'suit', of: 'clothing', name: 'good suit', traits: { ...wardrobe.wearable('body', { modifiers: [{ stat: 'charm', add: 2 }] }) } }
+```
+
+`wardrobe.wearable(slot, { onWear, onTakeOff, modifiers }?)` writes the trait, to spread into `traits` beside other plugins' traits, such as the [shop](/docs/reference/plugins/shop)'s `sellable`. The trait goes on a kind as a default, on an entity, or in content's [`traits`](/docs/reference/content#traits) table, where a mod can move a thing to another slot. A thing made in play `like` a wearable one is wearable too.
 
 ### Owners
 
@@ -304,7 +313,7 @@ One slot as `useWardrobe` returns it: the view's slot with `wear`, the `wear` bu
 
 The helpers are properties of `wardrobe` and write its traits and calls, typed:
 
-- **`wardrobe.wearable(slot, { onWear, onTakeOff }?)`** returns the [`wardrobe/wearable`](#wearable) trait, **`wardrobe.owned(owners)`** the [`wardrobe/owned`](#owners) trait, and **`wardrobe.closet(options?)`** the [`wardrobe/closet`](#closet) trait, to spread into `traits`.
+- **`wardrobe.wearable(slot, { onWear, onTakeOff, modifiers }?)`** returns the [`wardrobe/wearable`](#wearable) trait, **`wardrobe.owned(owners)`** the [`wardrobe/owned`](#owners) trait, and **`wardrobe.closet(options?)`** the [`wardrobe/closet`](#closet) trait, to spread into `traits`.
 - **`wardrobe.wearing(entity, slot?)`** and **`wardrobe.slotFilled(slot)`** return the [`wardrobe/wearing`](#wardrobewearing) condition.
 - **`wardrobe.store(entity, { at, by, via }?)`** and **`wardrobe.takeOut(entity, { at, by, via }?)`** return the [effects](#effects).
 - **`wardrobe.wear(entity)`** and **`wardrobe.takeOff(slot)`** return the [commands](#commands) as a [`CommandRef`](/docs/reference/custom#commandref).
@@ -349,6 +358,8 @@ When the game loads, the plugin reports problems with each slot and each trait a
 |---|---|
 | `trait wardrobe/wearable on clothing:gloves · unknown slot "hands"` | A wearable thing names a slot the game doesn't have. |
 | `a wearable thing needs a slot: { slot: "coat" }` | A `wardrobe/wearable` trait has no slot. |
+| `a wearable thing's modifiers are a list, each naming its stat: …` | A `wardrobe/wearable` trait's `modifiers` isn't a list of modifiers. |
+| `stat "polish" belongs to clothing, not the player` | A modifier names a stat kept on a kind, which no modifier changes. |
 | `a closet’s label must be words: { label: "Wardrobe" }` | A `wardrobe/closet` trait isn't an object, or its `label` isn't a string. |
 | `slots coat · unknown entity "clothing:anorak"` | A slot's `start` names a thing the game doesn't have. |
 | `starts with "clothing:scarf", which is not worn in this slot` | A slot's `start` names a thing whose trait names another slot. |

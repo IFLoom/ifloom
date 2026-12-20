@@ -62,6 +62,13 @@ After a change to one of the player's stats, [`onStat`](/docs/reference/rules#on
 
 With `of`, the effect changes an [entity](/docs/reference/entities)'s stat. `of` is an [`EntityRef`](/docs/reference/common#entityref) such as `'staff:ana'`, or `'$'` inside an [`each`](#each). It does nothing when the entity isn't there. `onStat` isn't called for it, and a negative `by` on it is never part of a button's [price](/docs/reference/view#price).
 
+`upTo` stops a rise by `by` at that value, and `downTo` stops a fall. A stat already past the bound stays where it is, and each bound holds only a change in its own direction. Both are [amounts](/docs/reference/amounts#amount). They suit a gain that only counts up to a point, so each source of a stat has its own ceiling, and `onStat` sees the change the effect made. A button's price counts only what a spendable stat's fall to `downTo` takes:
+
+```ts fragment
+{ stat: 'nerve', by: 2, upTo: 8 } // a chat raises nerve, but never past 8
+{ stat: 'coins', by: -5, downTo: 10 } // a tip of up to 5 coins, keeping 10
+```
+
 ### kv
 
 Sets a key in the [kv store](/docs/reference/glossary#kv) `to` a value, or changes its number `by` an [`Amount`](/docs/reference/amounts#amount). A key that isn't a number yet (unset, text or `true`) counts as 0, so the first `by: 1` makes it 1. `to` is set as written, since text there is a value, not a stat's id. `by` has no bounds, so a negative `by` can take the number below 0.

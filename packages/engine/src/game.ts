@@ -6,7 +6,7 @@ import type { ActionCost } from './features/actions.ts'
 import type { ChoiceUi, Ui } from './features/ui.ts'
 import type { FeatureGame } from './features/registry.ts'
 import type { VideoFlags } from './sceneBody.ts'
-import type { DataScene } from './scene.ts'
+import type { SceneDef } from './scene.ts'
 import type { MigrationTools } from './intake.ts'
 import type { Effect, Flat, GameState } from './types.ts'
 
@@ -270,6 +270,6 @@ type CoreGame = {
 export type Game = Flat<CoreGame & FeatureGame>
 
 /** Returns the scene with this id from the game's content, or undefined when there is none. */
-export function sceneOf(game: Game, id: string): DataScene | undefined {
+export function sceneOf(game: Game, id: string): SceneDef | undefined {
   return game.scenes.find((scene) => scene.id === id)
 }

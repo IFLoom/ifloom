@@ -54,6 +54,7 @@ import {
   type EffectsOf,
   type PluginContext,
   type PluginProblem,
+  type StatModifier,
   type TraitDef,
 } from '@ifloom/engine/plugin'
 
@@ -65,6 +66,11 @@ export type Wearable = {
   onWear?: EffectRef[]
   /** Effects that run when a body takes the thing off, or it comes off by itself, before the game-wide ones. */
   onTakeOff?: EffectRef[]
+  /**
+   * The changes the thing makes to the player's stats while the player wears it, such as `[{ stat: 'charm', add: 2 }]`.
+   * They're read through the engine's stat modifiers and never written, so taking the thing off undoes them.
+   */
+  modifiers?: StatModifier[]
 }
 
 /**
@@ -215,9 +221,15 @@ function ownerCounts(owners: Owners | undefined): Record<string, number> {
 const wearableTrait: TraitDef<'wardrobe/wearable'> = {
   id: WEARABLE,
   words: { onWear: 'effects', onTakeOff: 'effects' },
-  check: (data) => (typeof data?.slot === 'string' && data.slot !== '' ? [] : ['a wearable thing needs a slot: { slot: "coat" }']),
+  check: (data) => [
+    ...(typeof data?.slot === 'string' && data.slot !== '' ? [] : ['a wearable thing needs a slot: { slot: "coat" }']),
+    ...(data?.modifiers === undefined || (Array.isArray(data.modifiers) && data.modifiers.every((modifier) => typeof modifier?.stat === 'string'))
+      ? []
+      : ['a wearable thing\'s modifiers are a list, each naming its stat: [{ stat: "charm", add: 2 }]']),
+  ],
   references: (data) => [
     ...(typeof data?.slot === 'string' ? [DATA.slots.ref(data.slot)] : []),
+    ...(Array.isArray(data?.modifiers) ? data.modifiers.map((modifier) => ({ stat: modifier.stat })) : []),
     ...(data?.onWear !== undefined ? [{ effects: data.onWear }] : []),
     ...(data?.onTakeOff !== undefined ? [{ effects: data.onTakeOff }] : []),
   ],
@@ -456,6 +468,12 @@ function wardrobePlugin(options: WardrobeOptions = {}): DefinedPlugin<WardrobeSt
       }
       return next
     },
+    // What the player wears changes what the player's stats read, never what they keep.
+    statModifiers: (state, { slice, game }) => {
+      const worn = Object.values(wornBy(slice, PLAYER)).filter((ref): ref is EntityRef => Boolean(ref))
+      const modifiers = worn.flatMap((ref) => wearableOf(state, game, ref)?.modifiers ?? [])
+      return modifiers.length ? modifiers : undefined
+    },
     view: (state, { slice, game }): WardrobeView => {
       const body = protagonist(state)
       const on = wornBy(slice, body)
@@ -494,6 +512,13 @@ function wardrobePlugin(options: WardrobeOptions = {}): DefinedPlugin<WardrobeSt
           what: `clothes are things with the ${WEARABLE} trait now: give the thing wearable("<slot>")`,
         })
       }
+      // A modifier changes what the player's stats read, so it names one of the player's.
+      for (const ref of declaredWithTrait(game, WEARABLE)) {
+        for (const modifier of declaredTrait(game, ref, WEARABLE)?.modifiers ?? []) {
+          const of = game.stats?.find((stat) => stat.id === modifier.stat)?.of
+          if (of !== undefined) problems.push({ list: 'entity', id: ref, what: `stat "${modifier.stat}" belongs to ${of}, not the player` })
+        }
+      }
       for (const ref of declaredWithTrait(game, OWNED)) {
         if (isUnique(game, ref)) {
           const counts = ownerCounts(declaredTrait(game, ref, OWNED) as Owners | undefined)
@@ -520,13 +545,18 @@ function wardrobePlugin(options: WardrobeOptions = {}): DefinedPlugin<WardrobeSt
 
 /**
  * Returns the `wardrobe/wearable` trait for a slot, to spread into an entity's or a kind's `traits`, with the effects
- * that run when a body puts it on or takes it off.
+ * that run when a body puts it on or takes it off and the player's stats it changes while worn.
  *
  * @example
  * traits: { ...wardrobe.wearable('body', { onWear: [{ kv: 'onDuty', to: true }], onTakeOff: [{ kv: 'onDuty', to: false }] }) }
  */
-const wearable = (slot: string, hooks: { onWear?: EffectRef[]; onTakeOff?: EffectRef[] } = {}): { 'wardrobe/wearable': Wearable } => ({
-  [WEARABLE]: { slot, ...(hooks.onWear ? { onWear: hooks.onWear } : {}), ...(hooks.onTakeOff ? { onTakeOff: hooks.onTakeOff } : {}) },
+const wearable = (slot: string, extra: Omit<Wearable, 'slot'> = {}): { 'wardrobe/wearable': Wearable } => ({
+  [WEARABLE]: {
+    slot,
+    ...(extra.onWear ? { onWear: extra.onWear } : {}),
+    ...(extra.onTakeOff ? { onTakeOff: extra.onTakeOff } : {}),
+    ...(extra.modifiers ? { modifiers: extra.modifiers } : {}),
+  },
 })
 
 /**
@@ -565,7 +595,7 @@ const takeOut = (entity: EntityRef, options: { at?: Someone; by?: number; via?: 
  * `plugins`, and content calls helpers such as `wardrobe.wearable('coat')` and `wardrobe.wear('clothing:scarf')`.
  */
 export const wardrobe = Object.assign(wardrobePlugin, {
-  /** Returns the `wardrobe/wearable` trait for a slot, with its `onWear` and `onTakeOff` effects, to spread into `traits`. */
+  /** Returns the `wardrobe/wearable` trait for a slot, with its `onWear` and `onTakeOff` effects and its stat `modifiers`, to spread into `traits`. */
   wearable,
   /** Returns the `wardrobe/owned` trait, to spread into an entity's `traits`, naming whose wardrobe it starts in. */
   owned,

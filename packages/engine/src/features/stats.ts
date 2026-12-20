@@ -179,9 +179,10 @@ export type StatsShape = {
      * stat, or with `of` an entity's (`'staff:ana'`, or `'$'` in an `each`).
      *
      * `by` and `to` are each an `Amount`, worked out as the effect applies, as in
-     * `{ stat: 'coins', by: { stat: 'wage', of: '$' } }`.
+     * `{ stat: 'coins', by: { stat: 'wage', of: '$' } }`. `upTo` stops a rise at that value and `downTo` a fall, as in
+     * `{ stat: 'nerve', by: 2, upTo: 8 }`, and neither moves a stat already past it back.
      */
-    stat: { stat: StatKey; by: Amount; of?: string } | { stat: StatKey; to: Amount; of?: string }
+    stat: { stat: StatKey; by: Amount; upTo?: Amount; downTo?: Amount; of?: string } | { stat: StatKey; to: Amount; of?: string }
   }
   game: {
     /** The game's stats. The engine has none of its own. */
@@ -500,6 +501,16 @@ function levelUps(before: GameState, after: GameState, game: Game, cx: FeatureCo
 }
 
 /** What a `stat` effect leaves: held to the stat's range, on the player or an entity. */
+/**
+ * Returns the change `by` makes to a stat at `was`, held so a rise stops at `upTo` and a fall at `downTo`. A stat
+ * already past the bound doesn't move, and a bound in the other direction is ignored. Internal.
+ */
+export function cappedBy(was: number, by: number, upTo?: number, downTo?: number): number {
+  if (by > 0 && upTo !== undefined) return Math.max(0, Math.min(by, upTo - was))
+  if (by < 0 && downTo !== undefined) return Math.min(0, Math.max(by, downTo - was))
+  return by
+}
+
 function writeStat(state: GameState, game: Game, key: StatKey, of: string | undefined, to: (was: number) => number, cx: FeatureContext): GameState {
   // Written with `of` already made real: `'you'` and `'player'` are read by `ownerOf` first.
   // A derived stat is worked out, never written: the loader reports the effect.
@@ -560,12 +571,20 @@ export const stats = defineFeature<StatsShape>({
         const set = 'to' in effect
         const of = ownerOf(state, effect.of)
         const amount = cx.amount(state, game, set ? effect.to : effect.by)
-        const after = writeStat(state, game, effect.stat, of, (was) => (set ? amount : was + amount), cx)
+        const upTo = !set && effect.upTo !== undefined ? cx.amount(state, game, effect.upTo) : undefined
+        const downTo = !set && effect.downTo !== undefined ? cx.amount(state, game, effect.downTo) : undefined
+        // The change `by` makes, held short of `upTo` or `downTo` when the effect has one.
+        let by = amount
+        const after = writeStat(state, game, effect.stat, of, (was) => (set ? amount : was + (by = cappedBy(was, amount, upTo, downTo))), cx)
         if (after === state || of !== undefined) return after
-        const delta = set ? after.stats[effect.stat] - (state.stats[effect.stat] ?? 0) : amount
+        const delta = set ? after.stats[effect.stat] - (state.stats[effect.stat] ?? 0) : by
         return cx.statHooks(state, after, effect.stat, delta, game)
       },
-      references: (effect) => [{ stat: effect.stat, of: effect.of, writes: true }, ...ofKind(effect.of), { amount: 'to' in effect ? effect.to : effect.by }],
+      references: (effect) => [
+        { stat: effect.stat, of: effect.of, writes: true },
+        ...ofKind(effect.of),
+        ...('to' in effect ? [{ amount: effect.to }] : [effect.by, effect.upTo, effect.downTo].flatMap((amount) => (amount === undefined ? [] : [{ amount }]))),
+      ],
     },
   },
   pack: {

@@ -19,9 +19,10 @@ export function clamp(n: number, min = 0, max = 100): number {
  * The answer `apply` gives for a command, a `Result` with the state on both sides. When `ok` is false, the command was
  * refused, `state` is unchanged and `reason` says why.
  *
- * `newGame` is true when the command was a `newGame` and `state` is the new game's first state.
+ * `newGame` is true when the command was a `newGame` and `state` is the new game's first state. `carry` is then the
+ * state the game ended on, when the command carried it into a New Game+.
  */
-export type Applied = { ok: true; state: GameState; reason?: never; newGame?: true } | { ok: false; state: GameState; reason: string }
+export type Applied = { ok: true; state: GameState; reason?: never; newGame?: true; carry?: GameState } | { ok: false; state: GameState; reason: string }
 
 class Refused extends Error {
   readonly detail: string
@@ -90,7 +91,10 @@ export function apply(state: GameState | null, game: Game, ref: CommandRef): App
     if (error instanceof Refused) {
       return { state: current, ok: false, reason: error.detail }
     }
-    if (error instanceof StartOver) return { state: startedOver(current, game), ok: true, newGame: true }
+    if (error instanceof StartOver) {
+      const started = startedOver(current, game, error.carry)
+      return error.carry ? { state: started, ok: true, newGame: true, carry: error.carry } : { state: started, ok: true, newGame: true }
+    }
     throw error
   }
 }
@@ -98,11 +102,13 @@ export function apply(state: GameState | null, game: Game, ref: CommandRef): App
 /**
  * The new game a `newGame` command starts when `apply` runs it on its own:
  * the play settings of the run that ended, and a seed drawn from its seed and
- * turn, so the same log always starts the same game. A runner starts its own
- * instead, with the player's settings and a fresh seed.
+ * turn, so the same log always starts the same game, carrying from `carry`
+ * for a New Game+. A runner starts its own instead, with the player's
+ * settings and a fresh seed.
  */
-function startedOver(current: GameState, game: Game): GameState {
-  return startingState(game, { seed: draw(2 ** 31, 'newGame', current.seed, current.turn), settings: current.settings })
+function startedOver(current: GameState, game: Game, carry: GameState | undefined): GameState {
+  const seed = draw(2 ** 31, 'newGame', current.seed, current.turn)
+  return startingState(game, carry ? { seed, settings: current.settings, carry } : { seed, settings: current.settings })
 }
 
 function run(current: GameState, game: Game, command: Command): GameState {

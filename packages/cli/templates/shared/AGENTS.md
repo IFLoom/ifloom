@@ -38,7 +38,10 @@ for coding agents working on the game.
   `schema`, such as a mod. Packs go in `loadGame`'s third argument and replace
   what the content declares.
 - Content is plain data: scenes, choices, conditions, effects, stats and words.
-  Prefer data over code.
+  Prefer data over code. Each piece has a type to write it with, named
+  `<thing>Def`: `SceneDef`, `StatDef` and `ActionDef` from `@ifloom/engine`,
+  and a plugin's own, such as `PlaceDef`, so a list kept in a variable is
+  `const scenes: SceneDef[] = [...]`.
 - How to organise a game: https://ifloom.dev/docs/how-to/organise-your-files
 
 ## How the game is put together
@@ -55,4 +58,6 @@ for coding agents working on the game.
 
 - `npm run check` lists anything the game names that doesn't exist. It should print "No problems."
 - `npm run playtest` plays the game with no one at the keyboard and writes what it saw.
+- `npm test` runs the game's tests in `tests/`, which play commands and check the state and the view:
+  https://ifloom.dev/docs/how-to/test-a-route
 - `npm run dev` serves the game in a browser; `npm run build` makes one HTML file.

@@ -189,6 +189,45 @@ describe('the calendar', () => {
     expect(holds(saturday, game, calendar.day({ lt: 5 }))).toBe(false)
   })
 
+  it('compares the clock with a moment, before or at and after it', () => {
+    const { game, clock } = house()
+    const at = (day: number, period: string) => clock.write(startingState(game), { day, period })
+    const evening = calendar.before(1, 'evening')
+    expect([at(0, 'late'), at(1, 'afternoon'), at(1, 'evening'), at(2, 'morning')].map((state) => holds(state, game, evening))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ])
+    expect([at(1, 'afternoon'), at(1, 'evening'), at(2, 'morning')].map((state) => holds(state, game, calendar.after(1, 'evening')))).toEqual([
+      false,
+      true,
+      true,
+    ])
+    // A day alone is its first period.
+    expect([at(2, 'late'), at(3, 'morning')].map((state) => holds(state, game, calendar.after(3)))).toEqual([false, true])
+    const named = { ...game, actions: [...(game.actions ?? []), { id: 'tea', label: 'Tea', when: calendar.before(1, 'teatime') }] }
+    expect(checkGame(named).problems.map((problem) => `${problem.where}: ${problem.what}`)).toContain('action tea: no period called "teatime"')
+  })
+
+  it('sends a choice to bed with the wake effect, priced as bed is', () => {
+    const { game, clock } = house()
+    const tucked = {
+      ...game,
+      scenes: [{ id: 'night', body: [{ text: 'It is late.' }], choices: [{ id: 'sleep', label: 'Sleep', effects: [{ scene: null }, calendar.wake()] }] }],
+    }
+    const evening = { ...clock.write(startingState(tucked), { day: 2, period: 'evening' }), sceneId: 'night' }
+    expect(view(evening, tucked).scene.choices[0].price?.text).toBe('until tomorrow morning')
+    // No bedtime check and no curfew warning: the choice is the way to bed.
+    expect(view(evening, tucked).scene.choices[0].warning).toBeUndefined()
+    const woke = play(evening, tucked, { type: 'choose', id: 'sleep' })
+    expect(clock.read(woke, tucked)).toEqual({ day: 3, period: 'morning' })
+    expect(woke.turn).toBe(1)
+    const late = house({ sleep: false })
+    const out = applyEffects(late.clock.write(startingState(late.game), { day: 0, period: 'afternoon' }), late.game, [calendar.wake()])
+    expect(late.clock.read(out, late.game)).toEqual({ day: 1, period: 'morning' })
+  })
+
   it('has no bed when it has no sleep, and sets only a period it has', () => {
     const { game, clock } = house({ sleep: false, curfew: false })
     expect(whyNot(startingState(game), game, calendar.sleep())).toBe('There is no such thing to do.')

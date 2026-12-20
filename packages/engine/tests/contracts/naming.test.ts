@@ -69,6 +69,8 @@ const TARGETS = [
   // the latest roll under a key, for the roll condition
   'roll',
   'timer',
+  // a set of scenes a draw picks from, for the drawable condition
+  'drawable',
   // a plugin's or the game's value by name, for the value condition only
   'value',
   // a thing someone has, across the plugins that keep things
@@ -108,6 +110,9 @@ const DETAILS = [
   // a change
   'by',
   'to',
+  // where a change by `by` stops: a rise at `upTo`, a fall at `downTo`
+  'upTo',
+  'downTo',
   'random',
   'turns',
   // how long a transition takes
@@ -138,7 +143,7 @@ const DETAILS = [
 ] as const
 
 /** A command's own fields: `id` for its one target, and what the command carries. */
-const COMMAND_FIELDS = ['type', 'id', 'to', 'kv', 'seed', 'ms', 'input', 'name', 'with'] as const
+const COMMAND_FIELDS = ['type', 'id', 'to', 'kv', 'seed', 'ms', 'input', 'name', 'with', 'carry'] as const
 
 type KeysOf<T> = T extends unknown ? keyof T : never
 type Exactly<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
@@ -165,12 +170,16 @@ type Call = { custom: string; with?: Record<string, unknown> } | { type: 'custom
 
 const SAMPLES: Record<string, Call> = {
   'conditions:achievements/earned': achievements.earned('regular'),
+  'conditions:achievements/carried': achievements.carried('regular'),
   'effects:achievements/grant': achievements.grant('regular'),
   'conditions:calendar/period': calendar.period('morning'),
   'conditions:calendar/weekday': calendar.weekday(0),
   'conditions:calendar/weekend': calendar.weekend(),
   'conditions:calendar/day': calendar.day({ gte: 3 }),
   'conditions:calendar/curfew': { 'calendar/curfew': true },
+  'conditions:calendar/before': calendar.before(2, 'evening'),
+  'conditions:calendar/after': calendar.after(2, 'evening'),
+  'effects:calendar/wake': calendar.wake(),
   'effects:calendar/pass': { 'calendar/pass': { by: 2 } },
   'effects:calendar/set': { 'calendar/set': { day: 3, period: 'morning' } },
   'commands:calendar/sleep': calendar.sleep(),

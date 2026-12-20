@@ -14,7 +14,7 @@ import { defaultRuntime, renderScene } from './scene.ts'
 import { blockBeats } from './beats.ts'
 import { lineSpeakers, speakerOf, type SpeakerView } from './speakers.ts'
 import { effectsIn, rendering, warningIn, whyNotIn, type Rendering } from './availability.ts'
-import { formatStat, statOf } from './features/stats.ts'
+import { cappedBy, formatStat, statOf } from './features/stats.ts'
 import { holds } from './condition.ts'
 import { lockIn, lockedOut } from './locks.ts'
 import { sceneOf, type ActionDef, type Blocked, type Game, type SceneMedia } from './game.ts'
@@ -461,7 +461,9 @@ function priceOfEffects(state: GameState, game: Game, effects: readonly Effect[]
   const spent: Record<string, number> = { ...spends }
   for (const effect of effects) {
     if (!('stat' in effect && 'by' in effect && effect.of === undefined && statOf(game, effect.stat)?.spendable)) continue
-    const by = amountOf(state, game, effect.by)
+    // A fall held at `downTo` spends only what it takes.
+    const downTo = effect.downTo === undefined ? undefined : amountOf(state, game, effect.downTo)
+    const by = cappedBy(state.stats[effect.stat] ?? 0, amountOf(state, game, effect.by), undefined, downTo)
     if (by < 0) spent[effect.stat] = (spent[effect.stat] ?? 0) - by
   }
   const stats: Record<string, number> = {}

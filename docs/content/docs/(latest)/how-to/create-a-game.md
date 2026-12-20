@@ -71,24 +71,28 @@ Stop the dev server, or open a second terminal, and run the game's checks:
 ```sh tab="npm" tab-group="package-manager"
 npm run check
 npm run typecheck
+npm run test
 ```
 
 ```sh tab="pnpm" tab-group="package-manager"
 pnpm check
 pnpm typecheck
+pnpm test
 ```
 
 ```sh tab="yarn" tab-group="package-manager"
 yarn run check
 yarn run typecheck
+yarn run test
 ```
 
 ```sh tab="bun" tab-group="package-manager"
 bun run check
 bun run typecheck
+bun run test
 ```
 
-`check` prints `No problems.` for a game that loads cleanly, and `typecheck` prints nothing. With yarn 2 or later, the command also writes a `.yarnrc.yml` with `nodeLinker: node-modules`, because Vite doesn't support Plug'n'Play installs.
+`check` prints `No problems.` for a game that loads cleanly, `typecheck` prints nothing, and `test` runs the game's one test in `tests/game.test.ts` with [Vitest](https://vitest.dev). [Test a route through your game](/docs/how-to/test-a-route) adds more. With yarn 2 or later, the command also writes a `.yarnrc.yml` with `nodeLinker: node-modules`, because Vite doesn't support Plug'n'Play installs.
 
 The new game's files follow [Organise your game's files](/docs/how-to/organise-your-files), and its `AGENTS.md` briefs a coding agent (see [Work with a coding agent](/docs/how-to/use-a-coding-agent)). For more, see:
 

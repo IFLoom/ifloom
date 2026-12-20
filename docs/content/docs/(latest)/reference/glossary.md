@@ -30,7 +30,7 @@ A reason something can be refused, `{ when, reason, hide? }`, refused while `whe
 
 ## body
 
-A scene's list of [blocks](#block), which the view renders as [beats](#beat). See [`DataScene`](/docs/reference/scenes#datascene).
+A scene's list of [blocks](#block), which the view renders as [beats](#beat). See [`SceneDef`](/docs/reference/scenes#scenedef).
 
 ## button
 
@@ -266,7 +266,7 @@ A stored [state](/docs/reference/state#gamestate) with its metadata, in a slot o
 
 ## scene
 
-A screen of the story with a title, a [body](#body) and [choices](#choice), declared in content's `scenes`. See [`DataScene`](/docs/reference/scenes#datascene) and [Turns, scenes and the room](/docs/explanation/turns-and-time).
+A screen of the story with a title, a [body](#body) and [choices](#choice), declared in content's `scenes`. See [`SceneDef`](/docs/reference/scenes#scenedef) and [Turns, scenes and the room](/docs/explanation/turns-and-time).
 
 ## screen
 

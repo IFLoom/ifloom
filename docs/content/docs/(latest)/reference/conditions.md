@@ -33,7 +33,7 @@ export const regularAtTheCafe: Condition = {
 
 These fields take a condition:
 
-- A scene's blocks (`when`), its choices (`when`, `blocked` and `labels`) and a `variants` block's `gate`. See [`DataScene`](/docs/reference/scenes#datascene).
+- A scene's blocks (`when`), its choices (`when`, `blocked` and `labels`) and a `variants` block's `gate`. See [`SceneDef`](/docs/reference/scenes#scenedef).
 - An [action](/docs/reference/actions#actiondef)'s `when` and `blocked`.
 - A [lock](/docs/reference/locks)'s, a [trigger](/docs/reference/triggers)'s and an [input](/docs/reference/inputs)'s `when`.
 - The game's `finished` and `saveable`. See [`Game`](/docs/reference/game#game).
@@ -245,6 +245,14 @@ Holds while the scene on screen is one of a list. It's false when no scene is op
 
 ```ts fragment
 { scene: ['ava.hi'] }
+```
+
+### drawable
+
+Holds while a [storylet](/docs/reference/storylets#drawable) draw from the set would find a scene: some scene whose `drawnFrom` names it has its `when` holding. It draws nothing.
+
+```ts fragment
+{ drawable: 'cafe' }
 ```
 
 ### turn

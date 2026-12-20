@@ -94,7 +94,7 @@ describe('The Letter', () => {
     expect(view(again, game).scene.body).toContain('stood here before')
   })
 
-  it('saves only once the reader has a name, and starts over from an ending', () => {
+  it('saves only once the reader has a name, and starts a New Game+ from an ending', () => {
     const fresh = startingState(game)
     expect(view(fresh, game).saving).toEqual({ allowed: false, reason: 'Type your name first.', visible: true })
     const named = read(fresh, { type: 'input', id: 'playerName', to: 'Robin' })
@@ -103,6 +103,7 @@ describe('The Letter', () => {
     const again = apply(ended, game, choose('again'))
     expect(again).toMatchObject({ ok: true, newGame: true, state: { sceneId: 'ch1.mat', turn: 0 } })
     expect(again.state.kv.playerName).toBeUndefined()
+    expect(again.state.kv.readBefore).toBe(true)
   })
 
   it('reads a save from version 1, when the count was called lies', () => {

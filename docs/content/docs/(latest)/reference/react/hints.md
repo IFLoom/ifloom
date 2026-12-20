@@ -28,7 +28,7 @@ Importing `@ifloom/react` anywhere in a game types these hints, so `ui: { displa
 
 `transition` sets how a screen comes on (`in`) and goes off (`out`), over `ms` milliseconds each. Its value is a [`Transition`](#transition-1) or a [`TransitionName`](#transitionname), and a name on its own means the same both ways.
 
-On a [scene](/docs/reference/scenes#datascene) it is that scene's. On a [location](/docs/reference/plugins/places#place) it is the room's while no scene is open. In the content's own `ui` it is the default for every screen that sets none, field by field, so a scene that sets only `in` takes `out` and `ms` from the game's. With no hint anywhere, a screen swaps at once with `'none'`, and `ms` is 300 when nothing sets it.
+On a [scene](/docs/reference/scenes#scenedef) it is that scene's. On a [location](/docs/reference/plugins/places#place) it is the room's while no scene is open. In the content's own `ui` it is the default for every screen that sets none, field by field, so a scene that sets only `in` takes `out` and `ms` from the game's. With no hint anywhere, a screen swaps at once with `'none'`, and `ms` is 300 when nothing sets it.
 
 On a choice or an [action](/docs/reference/actions), `transition` sets how the screen it leads to comes in, over whatever that screen says. A bare name there is only the `in`, and an `out` changes how the screen the choice leaves goes off. The runner records the choice that led to the screen in its snapshot's [`pressed`](/docs/reference/runner#runnersnapshot), so a click, a number key, an inline action and a hotspot all count.
 
@@ -139,7 +139,7 @@ export const body: Block[] = [{ prose: 'flat.photo', ui: { tilt: true } }]
 
 ## portraits
 
-`portraits` on a [scene](/docs/reference/scenes#datascene) or the game set to `false` leaves out the picture beside each spoken line. A line shows its speaker's picture whenever the beat has one: the speaker entity's `image`, or the player's from content's [`player`](/docs/reference/content#content). A scene's hint wins over the game's.
+`portraits` on a [scene](/docs/reference/scenes#scenedef) or the game set to `false` leaves out the picture beside each spoken line. A line shows its speaker's picture whenever the beat has one: the speaker entity's `image`, or the player's from content's [`player`](/docs/reference/content#content). A scene's hint wins over the game's.
 
 ```ts
 import type { Content } from '@ifloom/engine'

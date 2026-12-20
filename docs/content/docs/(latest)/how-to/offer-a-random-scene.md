@@ -9,9 +9,9 @@ Use this for the small things that happen while the player sits in a café or wa
 Give each scene a `drawnFrom` with the set's name. Add a `weight` to make one more likely, 1 if left out, and a `when` to say when it can come up:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const cafeScenes: DataScene[] = [
+export const cafeScenes: SceneDef[] = [
   {
     id: 'cafe.window',
     title: 'The window seat',
@@ -39,11 +39,11 @@ A weight of 3 comes up three times as often as a weight of 1, among the scenes w
 Add the [`scene` effect](/docs/reference/storylets#scene) with `from` in place of an id, on an action, a choice or a trigger. Name a scene in `otherwise` for when none can come up:
 
 ```ts
-import type { ActionDef, DataScene } from '@ifloom/engine'
+import type { ActionDef, SceneDef } from '@ifloom/engine'
 
 export const sit: ActionDef = { id: 'sit', label: 'Sit a while', effects: [{ scene: { from: 'cafe', otherwise: 'cafe.quiet' } }] }
 
-export const quiet: DataScene = {
+export const quiet: SceneDef = {
   id: 'cafe.quiet',
   title: 'A quiet table',
   body: [{ text: 'Nothing much happens. The coffee is good.' }],
@@ -52,6 +52,12 @@ export const quiet: DataScene = {
 ```
 
 In the showcase, `sit` is one of the café location's actions. The draw is seeded from the save, so reloading doesn't change what comes up.
+
+To offer the action only while there's something left to draw, and no `otherwise`, give it the [`drawable`](/docs/reference/storylets#drawable) condition:
+
+```ts fragment
+{ id: 'chat', label: 'Chat with Ava', when: { drawable: 'ava.chat' }, effects: [{ scene: { from: 'ava.chat' } }] }
+```
 
 ## Limit how often each comes up
 
@@ -71,7 +77,7 @@ For at most once a turn, set a kv key in the scene's choice, list the key in you
 Store the turn when the scene was last seen, and test how long ago that was with a condition of the game's own. These go in the game's [rules](/docs/reference/glossary#rules), and content calls them as `game/<name>`:
 
 ```ts
-import type { DataScene, GameRules } from '@ifloom/engine'
+import type { SceneDef, GameRules } from '@ifloom/engine'
 
 export const rules: GameRules = {
   conditions: {
@@ -83,7 +89,7 @@ export const rules: GameRules = {
   macros: { stamp: (state, args) => [{ kv: String(args.key), to: state.turn }] },
 }
 
-export const samAtTheCafe: DataScene = {
+export const samAtTheCafe: SceneDef = {
   id: 'cafe.sam',
   drawnFrom: ['cafe'],
   when: { 'game/cooledDown': { key: 'cafe.sam.last', turns: 3 } },

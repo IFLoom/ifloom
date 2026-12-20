@@ -6,7 +6,7 @@ Use this to check that a route through your game still plays as you meant, every
 
 ## Set up
 
-Add Vitest to the game:
+A game `npm create ifloom` makes from the `react`, `vanilla`, `vue`, `svelte` or `next` template is set up already: it lists Vitest, runs it with `npm test`, type-checks `tests/` with the rest, and has one test in `tests/game.test.ts`, the first test below. For a game made another way, add Vitest to the game:
 
 ```sh tab="npm" tab-group="package-manager"
 npm install --save-dev vitest
@@ -24,7 +24,7 @@ yarn add --dev vitest
 bun add --dev vitest
 ```
 
-Then add `"test": "vitest run"` to the scripts in `package.json`. The templates' `tsconfig.json` covers `src` only, so add the tests to its `include`, `"include": ["src", "tests"]`, and `npm run typecheck` checks them too. Any test runner works, since only `describe`, `it` and `expect` come from Vitest.
+Then add `"test": "vitest run"` to the scripts in `package.json`, and add the tests to the `include` of `tsconfig.json`, `"include": ["src", "tests"]`, so `npm run typecheck` checks them too. Any test runner works, since only `describe`, `it` and `expect` come from Vitest.
 
 ## Play a route and check the result
 

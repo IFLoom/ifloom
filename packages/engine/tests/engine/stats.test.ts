@@ -29,6 +29,23 @@ describe('stats', () => {
     expect(rich.stats.coins).toBe(999)
   })
 
+  it('stops a change at upTo or downTo, and moves no stat already past it back', () => {
+    const game: Game = {
+      ...fixture(),
+      actions: [
+        { id: 'chat', effects: [{ stat: 'intelligence', by: 3, upTo: 8 }] },
+        { id: 'doze', effects: [{ stat: 'intelligence', by: -3, downTo: { stat: 'luck' } }] },
+        { id: 'study', effects: [{ stat: 'intelligence', by: -1, upTo: 2 }] },
+      ],
+    }
+    const act = (intelligence: number, id: string) =>
+      apply(begin(game, { stats: { intelligence, coins: 3, luck: 4 } }), game, { type: 'action', id }).state.stats.intelligence
+    expect([act(4, 'chat'), act(6, 'chat'), act(8, 'chat'), act(10, 'chat')]).toEqual([7, 8, 8, 10])
+    expect([act(9, 'doze'), act(5, 'doze'), act(2, 'doze')]).toEqual([6, 4, 2])
+    // A bound only holds a change in its own direction.
+    expect(act(5, 'study')).toBe(4)
+  })
+
   it('answers level conditions from hidden levels, never showing them', () => {
     const game = fixture()
     const sharp = begin(game, { stats: { intelligence: 12, coins: 0, luck: 0 } })
@@ -88,6 +105,15 @@ describe('spending stats', () => {
     const withButton: Game = { ...game, actions: game.actions!.map((action) => (action.id === 'cake' ? { ...action, label: 'Cake' } : action)) }
     const cake = view(house, withButton).actions.find((action) => action.id === 'cake')
     expect(cake?.price?.stats?.map((spent) => spent.text)).toEqual(['4c', '2'])
+  })
+
+  it('prices a choice that spends down to a floor at what it takes', () => {
+    const shop: Game = {
+      ...game,
+      scenes: [{ id: 'till', body: [{ text: 'The till.' }], choices: [{ id: 'tip', label: 'Tip', effects: [{ stat: 'coins', by: -5, downTo: 7 }] }] }],
+    }
+    const tip = (coins: number) => view(begin(shop, { sceneId: 'till', stats: { coins, puff: 5, charm: 1 } }), shop).scene.choices[0].price?.text
+    expect([tip(20), tip(9), tip(7)]).toEqual(['5c', '2c', undefined])
   })
 
   it('spends the cost, and refuses in the stat’s own words when it cannot be covered', () => {

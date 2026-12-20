@@ -20,7 +20,7 @@ A `ui` field can go on any of these, and the view carries it to the place the ta
 
 | Field | Meaning |
 |---|---|
-| A [data scene](/docs/reference/scenes#datascene)'s `ui` | Shown in `view.scene.ui`, typed by `SceneUi`. A plugin's [room scene](/docs/reference/plugin-views), such as a location's, gives `view.scene.ui` while no scene is open. |
+| A [data scene](/docs/reference/scenes#scenedef)'s `ui` | Shown in `view.scene.ui`, typed by `SceneUi`. A plugin's [room scene](/docs/reference/plugin-views), such as a location's, gives `view.scene.ui` while no scene is open. |
 | A [choice](/docs/reference/scenes#choice)'s or an [action](/docs/reference/actions#actiondef)'s `ui` | Shown in its [`RenderedChoice`](/docs/reference/view#renderedchoice)'s `ui`, typed by `ChoiceUi`. |
 | A [block](/docs/reference/scenes#block)'s `ui` | Shown in the `ui` of the first [beat](/docs/reference/prose#scenebeat) the block makes, typed by `BlockUi`. |
 | A [kind](/docs/reference/entities#kinddef)'s or an [entity](/docs/reference/entities#entitydef)'s `ui` | Shown in each entity's `ui` in the view and in a [`SpeakerView`](/docs/reference/view#speakerview), typed by `EntityUi`. |
@@ -32,9 +32,9 @@ The view leaves `ui` out where content wrote none, so a UI checks for it before 
 This scene fades in, holds its second block back for a moment and slides up when the player chooses Stay, with the React UI's hints:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const river: DataScene = {
+export const river: SceneDef = {
   id: 'ava.river',
   title: 'By the river',
   ui: { transition: 'fade' },

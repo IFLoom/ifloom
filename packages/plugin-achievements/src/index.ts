@@ -8,6 +8,10 @@
  * save is also kept in the player's profile, which outlives saves, through
  * its `profile` provider, and the view, built by a runner with a profile, shows
  * both.
+ *
+ * A New Game+ carries the ids earned in the game before (and those it carried
+ * in turn) into `carried`, for the `achievements/carried` condition, so a
+ * second run can reward the first.
  */
 import { amountOf, artSrc, holds, notify, stringOf, type Amount, type Condition, type EffectRef, type Game, type GameState } from '@ifloom/engine'
 import {
@@ -61,6 +65,11 @@ export type AchievementDef = {
 export type AchievementsState = {
   /** The save's earned achievements, each id mapped to the turn it was earned. */
   earned: Record<string, number>
+  /**
+   * The ids of the achievements earned in the games before this one, carried into a New Game+, in the order they were
+   * earned. Empty in a game that didn't start as a New Game+.
+   */
+  carried?: string[]
 }
 
 /** The achievements the player's profile keeps under the plugin's id. The profile outlives saves, so it lists achievements earned in any save. */
@@ -116,6 +125,8 @@ const CALLS = defineCalls(ID, {
   conditions: {
     /** Earned in this save. */
     earned: { achievement: arg.entry(DATA.achievements) },
+    /** Earned in a game before this one, carried into a New Game+. */
+    carried: { achievement: arg.entry(DATA.achievements) },
   },
   effects: {
     /** Earn it now, if it isn't earned. */
@@ -168,7 +179,7 @@ function earn(
     const title = DATA.achievements.get(game, id)?.name ?? id
     next = notify(next, { id: `achievement.${id}`, title: stringOf(game, 'achievements/earned', { title }), tag: 'achievements' })
   }
-  return set({ earned }, next)
+  return set({ ...record, earned }, next)
 }
 
 function entry(def: AchievementDef, earnedOn: number | null, earned: boolean, state: GameState, game: Game): AchievementEntry {
@@ -204,6 +215,11 @@ function achievementsView(record: AchievementsState, state: GameState, game: Gam
   return { achievements, earned: achievements.filter((item) => item.earned).length, total: achievements.length }
 }
 
+/** The ids of a record of earned achievements, in the order they were earned. */
+function byTurn(earned: Record<string, number>): string[] {
+  return Object.keys(earned).sort((a, b) => earned[a] - earned[b])
+}
+
 function profileIds(stored: unknown): string[] {
   const earned = (stored as AchievementsProfile | undefined)?.earned
   return Array.isArray(earned) ? earned.filter((id): id is string => typeof id === 'string') : []
@@ -224,6 +240,8 @@ function achievementsPlugin(): DefinedPlugin<AchievementsState, AchievementsView
     conditions: {
       /** `{ 'achievements/earned': { achievement } }`: earned in this save. */
       earned: (_state, { achievement }, { slice }) => slice.earned[achievement] !== undefined,
+      /** `{ 'achievements/carried': { achievement } }`: earned in a game before this one and carried into a New Game+. */
+      carried: (_state, { achievement }, { slice }) => (slice.carried ?? []).includes(achievement),
     },
     effects: {
       /** `{ 'achievements/grant': { achievement } }`: earn it now, if it isn't earned. */
@@ -242,11 +260,15 @@ function achievementsPlugin(): DefinedPlugin<AchievementsState, AchievementsView
         .map((def) => def.id)
       return earn(after, ids, game, set, slice)
     },
+    // A New Game+ keeps every id the game before earned or carried, in the order earned, for `achievements/carried`.
+    carry: (fresh, from, { get, set }) => {
+      const before = get(from)
+      const ids = [...(before.carried ?? []), ...byTurn(before.earned)].filter((id, at, all) => all.indexOf(id) === at)
+      return ids.length ? set({ ...get(fresh), carried: ids }, fresh) : fresh
+    },
     profile: (_state, _previous, stored, { slice }) => {
       const known = profileIds(stored)
-      const added = Object.keys(slice.earned)
-        .sort((a, b) => slice.earned[a] - slice.earned[b])
-        .filter((id) => !known.includes(id))
+      const added = byTurn(slice.earned).filter((id) => !known.includes(id))
       return added.length ? ({ earned: [...known, ...added] } satisfies AchievementsProfile) : undefined
     },
     view: (state, { slice, game, profile }) => achievementsView(slice, state, game, profile),
@@ -270,6 +292,8 @@ function achievementsPlugin(): DefinedPlugin<AchievementsState, AchievementsView
 
 /** A condition: the achievement is earned in this save. */
 const achievementEarned = (id: string): Condition => CALLS.conditions.earned({ achievement: id })
+/** A condition: the achievement was earned in a game before this one, carried into a New Game+. */
+const achievementCarried = (id: string): Condition => CALLS.conditions.carried({ achievement: id })
 /** An effect: earn the achievement now. */
 const grantAchievement = (id: string): EffectRef => CALLS.effects.grant({ achievement: id })
 
@@ -282,6 +306,8 @@ const grantAchievement = (id: string): EffectRef => CALLS.effects.grant({ achiev
 export const achievements = Object.assign(achievementsPlugin, {
   /** Returns the `achievements/earned` condition, which holds when this save has earned the achievement. */
   earned: achievementEarned,
+  /** Returns the `achievements/carried` condition, which holds when a game before this one earned the achievement and a New Game+ carried it. */
+  carried: achievementCarried,
   /** Returns the `achievements/grant` effect, which earns the achievement now unless it's already earned. */
   grant: grantAchievement,
 })

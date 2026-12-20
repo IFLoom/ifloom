@@ -33,7 +33,7 @@ The engine works an amount out each time it reads it: as an effect applies, as a
 These fields take an amount:
 
 - The bounds of every [`Range`](/docs/reference/common#range), in every condition that takes one, a call's own bounds included.
-- The [`stat`](/docs/reference/effects#stat) effect's `by` and `to`.
+- The [`stat`](/docs/reference/effects#stat) effect's `by`, `to`, `upTo` and `downTo`.
 - The [`kv`](/docs/reference/effects#kv) effect's `by`, and each end of its `random`.
 - The [`receive`](/docs/reference/effects#receive) and [`release`](/docs/reference/effects#release) effects' `by`.
 - A [roll](/docs/reference/rolls)'s `plus` and `against`.

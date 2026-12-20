@@ -11,7 +11,7 @@
  * state each time, so replay, undo and a loaded save draw it the same.
  */
 import type { Game } from '../game.ts'
-import type { Block, DataScene, FlowChoice } from '../scene.ts'
+import type { Block, SceneDef, FlowChoice } from '../scene.ts'
 import type { Condition, GameState } from '../types.ts'
 import type { Reference } from '../references.ts'
 import type { PluginArgs } from '../plugin.ts'
@@ -119,7 +119,7 @@ const isPanel = (block: Block): block is Extract<Block, { panel: string }> => 'p
  * An ending choice followed by a jump carries on from the point too.
  */
 export function walkFlow(
-  scene: Pick<DataScene, 'body' | 'choices'>,
+  scene: Pick<SceneDef, 'body' | 'choices'>,
   path: readonly FlowStep[],
   holds: (condition: Condition | undefined) => boolean,
   visit: FlowVisitor = {},
@@ -263,7 +263,7 @@ export function everyBlock(body: readonly Block[], prefix = ''): { block: Block;
 }
 
 /** Returns every choice a scene has, each decision's in order, then its ending choices. */
-export function sceneChoices(scene: Pick<DataScene, 'body' | 'choices'>): FlowChoice[] {
+export function sceneChoices(scene: Pick<SceneDef, 'body' | 'choices'>): FlowChoice[] {
   return [...everyBlock(scene.body).flatMap(({ block }) => (isDecide(block) ? block.choices : [])), ...scene.choices]
 }
 
@@ -295,13 +295,13 @@ export function stepped(state: GameState, scene: string, ...steps: FlowStep[]): 
 }
 
 /** The open scene, if it has a flow that can wait: a minigame or a panel somewhere in it. */
-function waitingScene(state: GameState, game: Game): DataScene | undefined {
+function waitingScene(state: GameState, game: Game): SceneDef | undefined {
   const scene = state.sceneId ? game.scenes.find((entry) => entry.id === state.sceneId) : undefined
   return scene && canWait(scene) ? scene : undefined
 }
 
-const waits = new WeakMap<DataScene, boolean>()
-function canWait(scene: DataScene): boolean {
+const waits = new WeakMap<SceneDef, boolean>()
+function canWait(scene: SceneDef): boolean {
   let known = waits.get(scene)
   if (known === undefined) {
     known = everyBlock(scene.body).some(({ block }) => isMinigame(block) || isPanel(block))
@@ -378,7 +378,7 @@ function tailBlocks(body: readonly Block[], end: boolean, into = new Set<Block>(
 }
 
 /** Everything wrong with one data scene's flow. */
-function checkFlow(scene: DataScene, tools: FeatureCheckTools): void {
+function checkFlow(scene: SceneDef, tools: FeatureCheckTools): void {
   const source = { list: 'scene', id: scene.id }
   const where = `scene ${scene.id}`
   const blocks = everyBlock(scene.body)

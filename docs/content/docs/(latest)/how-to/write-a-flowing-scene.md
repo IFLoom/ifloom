@@ -9,10 +9,10 @@ Write a scene as a [flow](/docs/reference/glossary#flow) when it should carry on
 Build the scene's `body` with the builders `@ifloom/engine` exports. `text()` takes a page of words and removes the indentation its lines share, and a blank line starts a new paragraph:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 import { text } from '@ifloom/engine'
 
-export const river: DataScene = {
+export const river: SceneDef = {
   id: 'ava.river',
   title: 'By the river',
   speaker: 'ava',

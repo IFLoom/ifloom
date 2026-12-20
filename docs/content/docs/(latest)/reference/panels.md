@@ -33,14 +33,14 @@ The UI closes a panel with the [`closePanel`](/docs/reference/commands#closepane
 
 ## ScenePanel
 
-A panel a [data scene](/docs/reference/scenes#datascene) holds open for as long as the scene is on screen, in the scene's [`panel`](/docs/reference/scenes#panel). Every field is in [`ScenePanel`](/docs/api/engine#scenepanel).
+A panel a [data scene](/docs/reference/scenes#scenedef) holds open for as long as the scene is on screen, in the scene's [`panel`](/docs/reference/scenes#panel). Every field is in [`ScenePanel`](/docs/api/engine#scenepanel).
 
 While the scene is open, `view.panel` is the scene's panel with `scene` set, unless the `panel` effect has opened another one, which comes first. `closePanel` doesn't close a scene's panel. It goes when the scene does.
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const stall: DataScene = {
+export const stall: SceneDef = {
   id: 'market.stall',
   title: 'The bread stall',
   panel: { panel: 'prices', with: { stall: 'bread' } },

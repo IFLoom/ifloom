@@ -7,7 +7,7 @@ Generated from the source of `@ifloom/plugin-cast` and `@ifloom/plugin-cast/reac
 ## @ifloom/plugin-cast
 
 - Functions: [`cast`](#cast), [`peopleOf`](#peopleof), [`personOf`](#personof)
-- Constants: [`AWAY`](#away)
+- Constants: [`AWAY`](#away), [`HERE`](#here)
 - Types: [`CastContact`](#castcontact), [`CastOptions`](#castoptions), [`CastView`](#castview), [`Person`](#person), [`PersonDef`](#persondef), [`PersonView`](#personview), [`SenderView`](#senderview), [`TalkOption`](#talkoption)
 
 ### AWAY
@@ -112,6 +112,18 @@ type CastView = {
 | `present` | [`PersonView[]`](#personview) |  |  | The people at the location the player is at. Empty while a scene is open or a lock that denies everything is on. |
 | `people` | [`PersonView[]`](#personview) |  |  | The people the player has met, in the order of `peopleOf`. |
 
+### HERE
+
+Const. Explained in [Cast](/docs/reference/plugins/cast#here).
+
+The location id that keeps a person with the player, `'here'`. A `home` or a schedule entry's `location` of `HERE`
+puts them wherever the player is, and without the places plugin they're `AWAY`.
+
+```ts shape
+import { HERE } from '@ifloom/plugin-cast'
+const HERE: 'here'
+```
+
 ### peopleOf
 
 Function. Explained in [Cast](/docs/reference/plugins/cast#peopleof).
@@ -152,8 +164,8 @@ type Person = {
 |---|---|---|---|---|
 | `fullName` | `string` | yes |  | The person's full name, with prose tokens filled in. The entity's name if left out. |
 | `pronouns` | `Record<string, string>` | yes |  | The person's pronouns for prose, such as `{ they: 'she', them: 'her' }`. The engine gives them no meaning. |
-| `home` | `string` | yes |  | The id of the location the person is at when no schedule entry holds. `AWAY`, which is no location, if left out. |
-| `schedule` | `{ location: string; when?:` [`Condition`](/docs/api/engine#condition) `}[]` | yes |  | The person's schedule, each entry a location and its condition. The first entry whose `when` holds places them, with `'$'` as the person. |
+| `home` | `string` | yes |  | The id of the location the person is at when no schedule entry holds. `AWAY`, which is no location, if left out, and `HERE` keeps them with the player wherever the player is. |
+| `schedule` | `{ location: string; when?:` [`Condition`](/docs/api/engine#condition) `}[]` | yes |  | The person's schedule, each entry a location and its condition. The first entry whose `when` holds places them, with `'$'` as the person. An entry's `location` can be `HERE`, with the player. |
 | `talk` | `string \|` [`TalkOption[]`](#talkoption) | yes |  | The scene that talking to the person opens, or several options of which the first whose `when` holds opens. The person can't be talked to if left out. |
 | `call` | `{ scene?: string; when?:` [`Condition`](/docs/api/engine#condition)`; busy?: string }` | yes |  | The settings for calling the person from anywhere. The person can't be called if left out. `scene` is the scene a call opens, the talk scene if left out. `when` is the condition for picking up, and `busy` is the reason shown while it doesn't hold. |
 | `storyline` | `string` | yes |  | The person's storyline. While it is closed, the person won't talk or pick up. |
@@ -193,8 +205,8 @@ Plugins add fields of their own to it, which their pages list.
 |---|---|---|---|---|
 | `fullName` | `string` | yes |  | The person's full name, with prose tokens filled in. The entity's name if left out. |
 | `pronouns` | `Record<string, string>` | yes |  | The person's pronouns for prose, such as `{ they: 'she', them: 'her' }`. The engine gives them no meaning. |
-| `home` | `string` | yes |  | The id of the location the person is at when no schedule entry holds. `AWAY`, which is no location, if left out. |
-| `schedule` | `{ location: string; when?:` [`Condition`](/docs/api/engine#condition) `}[]` | yes |  | The person's schedule, each entry a location and its condition. The first entry whose `when` holds places them, with `'$'` as the person. |
+| `home` | `string` | yes |  | The id of the location the person is at when no schedule entry holds. `AWAY`, which is no location, if left out, and `HERE` keeps them with the player wherever the player is. |
+| `schedule` | `{ location: string; when?:` [`Condition`](/docs/api/engine#condition) `}[]` | yes |  | The person's schedule, each entry a location and its condition. The first entry whose `when` holds places them, with `'$'` as the person. An entry's `location` can be `HERE`, with the player. |
 | `talk` | `string \|` [`TalkOption[]`](#talkoption) | yes |  | The scene that talking to the person opens, or several options of which the first whose `when` holds opens. The person can't be talked to if left out. |
 | `call` | `{ scene?: string; when?:` [`Condition`](/docs/api/engine#condition)`; busy?: string }` | yes |  | The settings for calling the person from anywhere. The person can't be called if left out. `scene` is the scene a call opens, the talk scene if left out. `when` is the condition for picking up, and `busy` is the reason shown while it doesn't hold. |
 | `storyline` | `string` | yes |  | The person's storyline. While it is closed, the person won't talk or pick up. |

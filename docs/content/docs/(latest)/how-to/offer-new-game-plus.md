@@ -34,13 +34,13 @@ Things the player has belong to the plugin that keeps them, and each plugin carr
 plugins: [inventory({ carryOver: ['clothing:umbrella'] })]
 ```
 
-A game that keeps things in kv keys lists those keys in `carryOver.kv` instead.
+A game that keeps things in kv keys lists those keys in `carryOver.kv` instead. The [achievements](/docs/reference/plugins/achievements) plugin always carries the achievements earned before, which its [`achievements/carried`](/docs/reference/plugins/achievements#achievementscarried) condition reads, for a perk in the next run.
 
 A New Game+ starts like any new game, then copies these from the finished game's state:
 
 - **Each stat** in `stats`, held to its range.
 - **Each kv key** in `kv` that is set.
-- **What each plugin carries**, such as the things the inventory's `carryOver` lists. A thing made in play, such as a photo, comes with its record.
+- **What each plugin carries**, such as the things the inventory's `carryOver` lists and the achievements earned. A thing made in play, such as a photo, comes with its record.
 
 Nothing else comes across. The turn, the scenes seen, the storylines, the entities and the state of every plugin that carries nothing all start fresh.
 
@@ -60,6 +60,12 @@ body: [
 ## Offer it to the player
 
 The React UI's title screen shows a New Game+ button once `core:finished` is in the profile and the game has a `carryOver`. Turn the title screen on with `pages`, as [Add a title screen](/docs/how-to/add-a-title-screen) shows. The button carries over from the newest save, or from the game in play if there's no save.
+
+An ending can start one itself. Give its choice the [`newGame`](/docs/reference/commands#newgame) command with `carry: true`, and the new game carries from the state the player chose it in:
+
+```ts fragment
+{ id: 'again', label: 'Read it again', command: { type: 'newGame', carry: true }, effects: [] }
+```
 
 On a title screen of your own, offer it once the profile has `core:finished`, and start it with [`runner.newGame({ carry })`](/docs/reference/runner#newgame), where `carry` is the state to carry over from:
 

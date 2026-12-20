@@ -83,7 +83,7 @@ The Letter, in `examples/novel`, is a novel in three chapters about a letter on 
 | [Remembered choices](/docs/reference/conditions#chose) | `src/story/ch2.ts` reads chapter one's choice with `{ chose: 'ch1.mat#open' }`. |
 | [Kv counters](/docs/reference/effects#kv) | `src/story/ch2.ts` counts `fibs` with `{ kv: 'fibs', by: 1 }`, and `src/story/ch3.ts` reads the count back as a range. |
 | [Turns](/docs/reference/effects#turn) | `src/story/ch1.ts` ends a turn at the end of each chapter. |
-| [Endings and New Game+](/docs/how-to/offer-new-game-plus) | `src/story/ch3.ts` declares `finished`, carries `readBefore` over with `carryOver`, and offers Read it again with a `newGame` command. |
+| [Endings and New Game+](/docs/how-to/offer-new-game-plus) | `src/story/ch3.ts` declares `finished`, carries `readBefore` over with `carryOver`, and offers Read it again with a `newGame` command that carries it into a New Game+. |
 | [Save migrations](/docs/upgrading/migrate-your-saves) | `src/game.ts` is version 2, with a step that renames version 1's `lies` to `fibs`, and names each save after the reader with `saveName`. |
 | [The React UI](/docs/reference/react) | `src/layout.tsx` is one centred column with no sidebar, and `src/main.ts` opens on a title page. |
 

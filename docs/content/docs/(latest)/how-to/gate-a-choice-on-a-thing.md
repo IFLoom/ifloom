@@ -20,9 +20,9 @@ The examples on this page name it by its [entity reference](/docs/reference/glos
 Add a [`blocked`](/docs/reference/actions#blocked) entry written with `need` and an [`owned`](/docs/reference/conditions#owned) condition. The choice stays on screen, greyed out, with the reason as its disabled text:
 
 ```ts
-import { need, type DataScene } from '@ifloom/engine'
+import { need, type SceneDef } from '@ifloom/engine'
 
-export const samHi: DataScene = {
+export const samHi: SceneDef = {
   id: 'sam.hi',
   title: 'Sam',
   speaker: 'sam',

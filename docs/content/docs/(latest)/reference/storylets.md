@@ -25,10 +25,10 @@ A storylet is an ordinary scene in `game.scenes`. It renders, counts as [seen](/
 A set has no list of its members. Every scene that names the set in `drawnFrom` is one, so another content file or a [mod](/docs/reference/mods) adds to a set by declaring a scene.
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 import { cast } from '@ifloom/plugin-cast'
 
-export const avasBreak: DataScene = {
+export const avasBreak: SceneDef = {
   id: 'cafe.break',
   title: 'Ava’s break',
   speaker: 'ava',
@@ -39,6 +39,20 @@ export const avasBreak: DataScene = {
   choices: [{ id: 'leave', effects: [{ stat: 'friendship', by: 2, of: cast.character('ava') }, { scene: null }] }],
 }
 ```
+
+## Conditions
+
+### drawable
+
+Holds while a draw from the set would find a scene, that is while some scene whose `drawnFrom` names it has its `when` holding. It's a [condition](/docs/reference/conditions#condition), so it goes in an action's or a choice's `when` or `blocked`, and an action that draws from a set can go once the set is spent:
+
+```ts
+import type { ActionDef } from '@ifloom/engine'
+
+export const chat: ActionDef = { id: 'chat', label: 'Chat with Ava', when: { drawable: 'ava.chat' }, effects: [{ scene: { from: 'ava.chat' } }] }
+```
+
+It reads the same `when`s as a draw does, in the state it's asked in, and draws nothing, so asking it changes no draw.
 
 ## Effects
 

@@ -88,6 +88,8 @@
  * The view words what it can: `View.changes` is a `ChangeView`, each change
  * with the `name` that says what moved. A `{ ui }` reference says what
  * it's written on (`on`) and that thing's `id`, for `uiInContent`.
+ * New Game+ from content: the `newGame` command's `carry`. Capped stat changes:
+ * the `stat` effect's `upTo` and `downTo`. Draws: the `drawable` condition.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -101,7 +103,7 @@ import type {
   AudioState,
   AudioView,
   CarryOver,
-  DataScene,
+  SceneDef,
   EffectRef,
   EntitiesView,
   EntityDef,
@@ -231,6 +233,7 @@ export type FrozenCondition =
   | { storyline: string; open?: boolean }
   /** The scene on screen is one of these. */
   | { scene: string[] }
+  | { drawable: string }
   /** How many turns have passed. Turn 0 is the first, so `{ turn: { gte: 3 } }` is the fourth on. */
   | { turn: FrozenRange }
   /** A timer: bare, whether it is running; with a range, its milliseconds left. */
@@ -310,7 +313,7 @@ export type FrozenCommand =
    * scene: a name asked for on a title screen, a difficulty.
    */
   | { type: 'start'; seed?: number; kv?: Record<string, KvValue> }
-  | { type: 'newGame' }
+  | { type: 'newGame'; carry?: boolean }
   /** An action, by its id: the game's, or a plugin's as `'<plugin>/<id>'`. */
   | { type: 'action'; id: string }
   | { type: 'scene'; id: string }
@@ -333,7 +336,7 @@ export type FrozenCommand =
 
 export type FrozenEffect =
   /** Change a stat `by` an amount or put it `to` a value, held to its range: the player's, or with `of`, an entity's. */
-  | { stat: StatKey; by: Amount; of?: string }
+  | { stat: StatKey; by: Amount; upTo?: Amount; downTo?: Amount; of?: string }
   | { stat: StatKey; to: Amount; of?: string }
   /** Set a kv key `to` a value, change its number `by` an amount, or draw it at random: the player's, or with `of`, someone else's. */
   | { kv: string; to: KvValue; of?: string }
@@ -453,7 +456,7 @@ export type FrozenGame = {
   /** The scene on screen on the first frame. Left out, the game opens on its idle screen. */
   introScene?: string
   /** Hand-written scenes and data scenes, side by side. */
-  scenes: DataScene[]
+  scenes: SceneDef[]
   storylines?: StorylineDef[]
   prose?: ProseStore
   rules?: GameRules
@@ -502,7 +505,7 @@ export type FrozenPack = {
   schema: number
   /** The version of each plugin's content it was written for. */
   plugins?: Record<string, number>
-  scenes?: DataScene[]
+  scenes?: SceneDef[]
   storylines?: StorylineDef[]
   /** Stats the game keeps. A later pack can redeclare one by id. */
   stats?: StatDef[]

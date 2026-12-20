@@ -8,6 +8,7 @@
     "build": "ifloom build",
     "check": "ifloom check",
     "typecheck": "svelte-check",
+    "test": "vitest run",
     "playtest": "ifloom playtest --turns 5 --out playtest/run.txt"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "@ifloom/cli": "^0.2.0",
     "@sveltejs/vite-plugin-svelte": "7.3.1",
     "svelte-check": "4.7.7",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   }
 }

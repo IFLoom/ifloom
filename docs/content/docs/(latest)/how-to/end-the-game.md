@@ -9,9 +9,9 @@ Use this when the story should stop. An ending is a scene the story doesn't move
 Write the ending as a scene whose one choice sends the [`newGame`](/docs/reference/commands#newgame) command. Every UI renders it like any other choice, so it needs no code:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const posted: DataScene = {
+export const posted: SceneDef = {
   id: 'end.posted',
   title: 'The end',
   body: [{ text: 'You write the address she gives you on a fresh envelope. It goes in the postbox on the corner, and that is that.' }],
@@ -69,7 +69,7 @@ The `newGame` command is never refused, so a Start again choice still works unde
 
 ## Know what a new game keeps
 
-A `newGame` choice starts a new game in place, with the player's play settings and a random seed. The runner starts a fresh history, backlog and command log, so undo can't go back past it. The profile carries on, so the player's settings, `core:finished`, unlocks and achievements stay. Nothing from the run carries over into the new game, and the player's saves are left as they were.
+A `newGame` choice starts a new game in place, with the player's play settings and a random seed. The runner starts a fresh history, backlog and command log, so undo can't go back past it. The profile carries on, so the player's settings, `core:finished`, unlocks and achievements stay. Nothing from the run carries over into the new game unless the command has `carry: true` ([Offer New Game+](/docs/how-to/offer-new-game-plus)), and the player's saves are left as they were.
 
 ## Check it worked
 

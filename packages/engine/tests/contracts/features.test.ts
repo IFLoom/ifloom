@@ -137,7 +137,7 @@ describe('the registry', () => {
       storylines: { conditions: ['storyline'], effects: ['closeStoryline'], commands: [] },
       notices: { conditions: [], effects: ['notify'], commands: ['dismiss'] },
       triggers: { conditions: [], effects: [], commands: [] },
-      scenes: { conditions: ['chose', 'seen', 'since', 'scene'], effects: ['scene'], commands: ['scene', 'choose', 'leave'] },
+      scenes: { conditions: ['chose', 'seen', 'since', 'scene', 'drawable'], effects: ['scene'], commands: ['scene', 'choose', 'leave'] },
       minigames: { conditions: [], effects: ['minigame'], commands: ['minigame'] },
       timers: { conditions: ['timer'], effects: ['timer'], commands: ['tick'] },
       flows: { conditions: [], effects: ['point'], commands: [] },

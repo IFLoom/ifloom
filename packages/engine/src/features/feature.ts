@@ -18,7 +18,7 @@
  */
 import type { EffectRef } from '../custom.ts'
 import type { ActionDef, CarryOver, Game } from '../game.ts'
-import type { DataScene, RenderedScene } from '../scene.ts'
+import type { SceneDef, RenderedScene } from '../scene.ts'
 import type { StatModifier } from '../plugin.ts'
 import type { Profile } from '../profile.ts'
 import type { Reference } from '../references.ts'
@@ -59,9 +59,9 @@ export type FeatureContext = {
   /** Returns the action the `action` command names by this id in this state, the game's or a plugin's as `'<plugin>/<id>'`. */
   actionOf: (state: GameState, game: Game, id: string) => ActionDef | undefined
   /** Returns the scene the game declares with this id, as `sceneOf` does. */
-  sceneOf: (game: Game, id: string) => DataScene | undefined
+  sceneOf: (game: Game, id: string) => SceneDef | undefined
   /** Returns a scene rendered in this state, for a caller with no screen, such as a probe. */
-  renderScene: (state: GameState, game: Game, scene: DataScene) => RenderedScene
+  renderScene: (state: GameState, game: Game, scene: SceneDef) => RenderedScene
   /** Returns the ids of the game's plugins that keep things, in the order `receive` asks them. */
   receivers: (game: Game) => string[]
   /** Returns the state with `count` of a thing given to `to`, as `receiveThing` does. */

@@ -2,20 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { loadGame, type Content } from '../../src/loader.ts'
 import { describeProblem } from '../../src/check.ts'
 import { apply } from '../../src/reduce.ts'
+import { holds } from '../../src/condition.ts'
 import { startingState } from '../../src/intake.ts'
 import { createRunner, replay } from '../../src/runner.ts'
-import type { DataScene } from '../../src/scene.ts'
+import type { SceneDef } from '../../src/scene.ts'
 import { problemsOf } from '../fixtures/checked.ts'
 import { unwrap } from '../fixtures/result.ts'
 
 const leave = [{ id: 'leave', label: 'Leave', effects: [{ scene: null }] }]
 
 /** A café with things that might happen while you sit there. */
-function scene(id: string, extra: Partial<DataScene> = {}): DataScene {
+function scene(id: string, extra: Partial<SceneDef> = {}): SceneDef {
   return { id, body: [{ prose: `${id}.text` }], choices: leave, ...extra }
 }
 
-function cafe(scenes: DataScene[], extra: Partial<Content> = {}) {
+function cafe(scenes: SceneDef[], extra: Partial<Content> = {}) {
   const pack: Content = {
     name: 'cafe',
     prose: Object.fromEntries(scenes.map((entry) => [`${entry.id}.text`, entry.id])),
@@ -72,6 +73,21 @@ describe('storylets', () => {
     const nothing = apply({ ...first, sceneId: null }, game, { type: 'action', id: 'linger' })
     expect(nothing.ok).toBe(true)
     expect(nothing.state.sceneId).toBeNull()
+  })
+
+  it('ask whether a draw would find a scene, with the drawable condition', () => {
+    const talk = { id: 'talk', label: 'Talk', when: { drawable: 'cafe' }, effects: [{ scene: { from: 'cafe' } }] }
+    const { game, problems } = cafe([gossip, scene('cafe.late', { drawnFrom: ['cafe'], when: { kv: 'late' } }), quiet], { actions: [talk] })
+    expect(problems).toEqual([])
+    const fresh = startingState(game, { seed: 1 })
+    expect(holds(fresh, game, { drawable: 'cafe' })).toBe(true)
+    const heard = apply(fresh, game, { type: 'action', id: 'talk' }).state
+    expect(heard.sceneId).toBe('cafe.gossip')
+    // The gossip is seen and it isn't late, so nothing is left to draw and the action is gone.
+    const after = { ...heard, sceneId: null }
+    expect(holds(after, game, { drawable: 'cafe' })).toBe(false)
+    expect(apply(after, game, { type: 'action', id: 'talk' }).ok).toBe(false)
+    expect(problemsOf(cafe([quiet], { actions: [{ ...talk, effects: [] }] }).game)).toContain('action talk: draws from "cafe", but no scene is drawn from it')
   })
 
   it('draw something new each time in a turn, and replay the same draws', () => {

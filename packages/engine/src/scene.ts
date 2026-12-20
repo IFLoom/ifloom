@@ -106,8 +106,15 @@ export type FlowChoice = Choice & {
   then?: Block[]
 }
 
+/**
+ * The old name of {@link SceneDef}, a scene the game declares in `scenes`. It goes in the engine's next minor release.
+ *
+ * @deprecated Use `SceneDef`.
+ */
+export type DataScene = SceneDef
+
 /** A scene the game declares in `scenes`, with its body and its choices. Its id is unique across the game. */
-export type DataScene = StoryletFields &
+export type SceneDef = StoryletFields &
   MinigameSceneFields & {
     /** The scene's id, unique across the game, such as `'cafe.counter'`. */
     id: string
@@ -158,7 +165,7 @@ export type SceneRuntime = {
  *
  * So a narrator's aside the scene shows itself is never drawn as one of the list's lines.
  */
-export function variantMembers(scene: DataScene, variants: string, runtime: SceneRuntime): string[] {
+export function variantMembers(scene: SceneDef, variants: string, runtime: SceneRuntime): string[] {
   const declared = new Set(everyBlock(scene.body).flatMap(({ block }) => ('prose' in block ? [block.prose] : [])))
   return runtime.prose
     .variants(variants)
@@ -167,7 +174,7 @@ export function variantMembers(scene: DataScene, variants: string, runtime: Scen
 }
 
 function blockText(
-  scene: DataScene,
+  scene: SceneDef,
   block: Block,
   state: GameState,
   runtime: SceneRuntime,
@@ -240,7 +247,7 @@ export type RenderedScene = {
  * player hasn't chosen at yet. The choices are that decision's, or the ending choices once the flow ends. New pool
  * picks go in `picks` when it is given.
  */
-export function renderScene(scene: DataScene, state: GameState, runtime: SceneRuntime, picks?: Record<string, string>): RenderedScene {
+export function renderScene(scene: SceneDef, state: GameState, runtime: SceneRuntime, picks?: Record<string, string>): RenderedScene {
   const parts: BodyPart[] = []
   const media: SceneMedia[] = []
   const remember: Effect[] = []

@@ -9,7 +9,7 @@ import { artSrc, mediaType, parseBeats } from '../../src/sceneBody.ts'
 import { pickKey, poolCandidates } from '../../src/features/media.ts'
 import { type Command, type GameState } from '../../src/types.ts'
 import type { Game } from '../../src/game.ts'
-import type { DataScene } from '../../src/scene.ts'
+import type { SceneDef } from '../../src/scene.ts'
 import { unwrap } from '../fixtures/result.ts'
 
 const video = { autoplay: true, loop: true, muted: true, controls: false }
@@ -69,7 +69,7 @@ const pools = {
   window: [{ src: 'flat/window-rain.mp4', tags: ['rain'] }],
 }
 
-function town(scenes: DataScene[], extra: Partial<Content> = {}) {
+function town(scenes: SceneDef[], extra: Partial<Content> = {}) {
   const pack: Content = {
     name: 'town',
     media: { pools },
@@ -87,7 +87,7 @@ function town(scenes: DataScene[], extra: Partial<Content> = {}) {
   return loaded
 }
 
-function game(scenes: DataScene[], extra: Partial<Content> = {}): Game {
+function game(scenes: SceneDef[], extra: Partial<Content> = {}): Game {
   const loaded = town(scenes, extra)
   expect(loaded.problems).toEqual([])
   return loaded.game
@@ -96,7 +96,7 @@ function game(scenes: DataScene[], extra: Partial<Content> = {}): Game {
 const open = (g: Game, id: string, seed = 7): GameState => ({ ...startingState(g, { seed }), sceneId: id })
 
 describe('media in a data scene’s body', () => {
-  const flat: DataScene = {
+  const flat: SceneDef = {
     id: 'flat',
     body: [
       { media: { src: 'flat/morning', at: 'lead' } },
@@ -149,7 +149,7 @@ describe('media in a data scene’s body', () => {
 })
 
 describe('pools', () => {
-  const doorstep: DataScene = {
+  const doorstep: SceneDef = {
     id: 'doorstep',
     body: [{ prose: 'flat.door' }, { media: { pool: 'door', tags: ['blue', 'red'] } }, { media: { pool: 'window', at: 'lead' } }],
     choices: [{ id: 'leave', label: 'Leave', effects: [{ scene: null }] }],
@@ -223,7 +223,7 @@ describe('pools', () => {
 })
 
 describe('the picture', () => {
-  const flat: DataScene = {
+  const flat: SceneDef = {
     id: 'flat',
     picture: {
       aspect: '4/3',

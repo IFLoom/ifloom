@@ -9,9 +9,9 @@ Use this when the story only needs to know what the player has, such as a key fo
 Set a key in the effects of whatever gives it, such as a choice, an action or a trigger. Use `true` for a thing they either have or don't, and a number for a thing they can have several of:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const shed: DataScene = {
+export const shed: SceneDef = {
   id: 'shed',
   title: 'The shed',
   body: [{ text: 'A key hangs on a nail by the door.' }],
@@ -76,9 +76,9 @@ export const drink: Choice = {
 Give a block of text a `when`, so it shows only while the player has the thing, and print a count with a [token](/docs/reference/prose#tokens):
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const kitchen: DataScene = {
+export const kitchen: SceneDef = {
   id: 'kitchen',
   title: 'Your kitchen',
   body: [

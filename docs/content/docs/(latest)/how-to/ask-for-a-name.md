@@ -23,9 +23,9 @@ export const ch1: Content = {
 Give the scene's choices `when: { kv: 'playerName' }`, which holds once the key has a value. Until then the page shows the field and no choices:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const mat: DataScene = {
+export const mat: SceneDef = {
   id: 'ch1.mat',
   title: 'Chapter one: the mat',
   body: [

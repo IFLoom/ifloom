@@ -19,9 +19,9 @@ Put every picture and clip in your game's `public/art/` folder. Content names a 
 Put a `{ media }` block in the scene's body where the picture goes. `size: 'wide'` spans the column, and `at: 'lead'` puts it before the words as an establishing picture:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const market: DataScene = {
+export const market: SceneDef = {
   id: 'market.morning',
   title: 'The market',
   body: [{ media: { src: 'scene/market-morning', size: 'wide', at: 'lead', alt: 'Stalls going up in the square' } }, { text: 'The bread stall is already half sold.' }],
@@ -36,9 +36,9 @@ In words, write the [image markup](/docs/reference/prose#images) as a paragraph 
 Give the scene a [`picture`](/docs/reference/scenes#picture) with one layer. The engine lists it in `view.scene.picture`:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const knock: DataScene = {
+export const knock: SceneDef = {
   id: 'flat.knock',
   title: 'A knock at the door',
   picture: { aspect: '16/9', layers: [{ id: 'hall', src: 'flat/hall' }] },
@@ -85,9 +85,9 @@ Ask the pool for a file by tags, in a block as `{ media: { pool: 'door', tags: [
 Give a scene's `picture` several layers, bottom first, each shown while its `when` holds. A layer can ask a pool too. A hotspot is a part of the picture the player clicks, placed by its `rect` (left, top, width and height, in percent), and its `choice` chooses one of the scene's choices:
 
 ```ts
-import type { DataScene } from '@ifloom/engine'
+import type { SceneDef } from '@ifloom/engine'
 
-export const answer: DataScene = {
+export const answer: SceneDef = {
   id: 'flat.knock',
   picture: {
     aspect: '16/9',

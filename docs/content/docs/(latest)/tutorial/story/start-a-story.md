@@ -77,7 +77,7 @@ Each choice has an `id`, a `label` for its button, and a list of `effects` that 
 
 The third chapter has `choices: []`, so the story stops there with nothing to press. Step 3 gives it a way to an ending.
 
-An effect is plain data, which is why the engine can check a choice before anyone plays it. [State, commands and the view](/docs/explanation/state-and-commands#effects-and-conditions-are-data) says why, and [Scenes](/docs/reference/scenes#datascene) lists every field a scene has.
+An effect is plain data, which is why the engine can check a choice before anyone plays it. [State, commands and the view](/docs/explanation/state-and-commands#effects-and-conditions-are-data) says why, and [Scenes](/docs/reference/scenes#scenedef) lists every field a scene has.
 
 The template's stat, Courage, stays in the side column until step 2 replaces it.
 

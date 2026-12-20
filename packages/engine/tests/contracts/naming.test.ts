@@ -180,6 +180,7 @@ const SAMPLES: Record<string, Call> = {
   'conditions:calendar/before': calendar.before(2, 'evening'),
   'conditions:calendar/after': calendar.after(2, 'evening'),
   'effects:calendar/wake': calendar.wake(),
+  'effects:calendar/until': calendar.until('evening'),
   'effects:calendar/pass': { 'calendar/pass': { by: 2 } },
   'effects:calendar/set': { 'calendar/set': { day: 3, period: 'morning' } },
   'commands:calendar/sleep': calendar.sleep(),

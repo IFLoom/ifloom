@@ -300,6 +300,7 @@ type TalkOption = {
   scene: string
   when?: Condition
   label?: string
+  once?: boolean
 }
 ```
 
@@ -308,6 +309,7 @@ type TalkOption = {
 | `scene` | `string` |  |  | The id of the scene the conversation opens. |
 | `when` | [`Condition`](/docs/api/engine#condition) | yes |  | The option's condition, with `'$'` as the person. The option always holds if left out. |
 | `label` | `string` | yes |  | The talk button's label for this option. The `cast/talk` string ("Talk") if left out. |
+| `once` | `boolean` | yes |  | True for a conversation that happens once. The option is passed over once its scene has been seen, so the next option opens, or the person has nothing more to say. |
 
 ## @ifloom/plugin-cast/react
 

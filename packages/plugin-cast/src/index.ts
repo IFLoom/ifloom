@@ -64,6 +64,11 @@ export type TalkOption = {
   when?: Condition
   /** The talk button's label for this option. The `cast/talk` string ("Talk") if left out. */
   label?: string
+  /**
+   * True for a conversation that happens once. The option is passed over once its scene has been seen, so the next
+   * option opens, or the person has nothing more to say.
+   */
+  once?: boolean
 }
 
 /**
@@ -324,7 +329,8 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
     const at = playerAt(context)
     return at !== null && placeOf(state, context, them) === at
   }
-  const talkOption = (state: GameState, game: Game, them: One) => talkOptions(them.person).find((option) => holdsFor(state, game, them, option.when))
+  const talkOption = (state: GameState, game: Game, them: One) =>
+    talkOptions(them.person).find((option) => !(option.once && (state.seen?.[option.scene]?.n ?? 0) > 0) && holdsFor(state, game, them, option.when))
   const closed = (state: GameState, them: One) => them.person.storyline !== undefined && !storylineOpen(state, them.person.storyline)
   const met = (state: GameState, game: Game, them: One) =>
     them.person.met !== undefined

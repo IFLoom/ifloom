@@ -170,6 +170,17 @@ import { calendar } from '@ifloom/plugin-calendar'
 export const turnIn: Choice = { id: 'sleep', label: 'Turn in for the night', effects: [{ scene: null }, calendar.wake()] }
 ```
 
+### calendar/until
+
+Passes time until it's the named period, and none if it already is, ending turns as [`calendar/pass`](#calendarpass) does. From the night, the next evening is tomorrow's. It suits an action that fills the time until something opens, and a journey that arrives in the morning wherever it set off from. A button that runs it carries its price, such as `until evening`, and the [content checker](/docs/reference/checks) reports a period the calendar doesn't have.
+
+```ts
+import type { ActionDef } from '@ifloom/engine'
+import { calendar } from '@ifloom/plugin-calendar'
+
+export const loiter: ActionDef = { id: 'loiter', label: 'Wait for the market to open', effects: [calendar.until('afternoon')] }
+```
+
 ## Commands
 
 ### calendar/sleep
@@ -283,6 +294,7 @@ The helpers are properties of `calendar` and write its calls, typed:
 - **`calendar.sleep()`** returns the [`calendar/sleep`](#calendarsleep) command as a [`CommandRef`](/docs/reference/custom#commandref).
 - **`calendar.pass(n)`** returns the [`calendar/pass`](#calendarpass) effect, one period if `n` is left out.
 - **`calendar.wake()`** returns the [`calendar/wake`](#calendarwake) effect.
+- **`calendar.until(period)`** returns the [`calendar/until`](#calendaruntil) effect.
 - **`calendar.period(...ids)`**, **`calendar.weekday(...days)`**, **`calendar.weekend()`**, **`calendar.day(range)`**, **`calendar.before(day, period)`** and **`calendar.after(day, period)`** return the [conditions](#conditions).
 
 ```ts

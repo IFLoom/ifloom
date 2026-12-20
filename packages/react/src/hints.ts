@@ -142,8 +142,11 @@ declare module '@ifloom/engine' {
      * the page (`small`, `normal`, `large` or `larger`).
      *
      * `images` names a toggle setting that leaves the story's pictures and videos out while it's off.
+     *
+     * `pace` names a choice setting whose values are numbers written as text, how fast timers and minigames run against
+     * real time: `'1'` at real time, `'0.5'` at half speed, `'0'` stopped.
      */
-    settings?: { textSize?: string; images?: string }
+    settings?: { textSize?: string; images?: string; pace?: string }
   }
 }
 
@@ -213,10 +216,11 @@ function checkTransition(spec: unknown, { transitions }: HintCheckContext): stri
 
 /** The game's `ui.settings`: each names a ui setting of the right type, and a text size's options are sizes the styles draw. */
 function checkSettings(settings: unknown, { game }: HintCheckContext): string[] {
-  if (!isRecord(settings)) return ["ui.settings is { textSize?, images? }, each a setting's id"]
+  if (!isRecord(settings)) return ["ui.settings is { textSize?, images?, pace? }, each a setting's id"]
   const out: string[] = []
   for (const key of Object.keys(settings))
-    if (key !== 'textSize' && key !== 'images') out.push(`ui.settings.${key} is not a setting the React UI honours; it has textSize and images`)
+    if (key !== 'textSize' && key !== 'images' && key !== 'pace')
+      out.push(`ui.settings.${key} is not a setting the React UI honours; it has textSize, images and pace`)
   const declared = (key: string, type: 'choice' | 'toggle') => {
     const id = settings[key]
     if (id === undefined) return undefined
@@ -233,6 +237,10 @@ function checkSettings(settings: unknown, { game }: HintCheckContext): string[] 
       if (!(TEXT_SIZES as readonly unknown[]).includes(option.value))
         out.push(`ui.settings.textSize option "${String(option.value)}" is not a size the styles draw (${TEXT_SIZES.join(', ')}); size it with CSS of your own`)
   declared('images', 'toggle')
+  const pace = declared('pace', 'choice')
+  if (pace?.type === 'choice')
+    for (const option of pace.options)
+      if (!(Number(option.value) >= 0)) out.push(`ui.settings.pace option "${String(option.value)}" is not a pace, a number 0 or more such as "0.5"`)
   return out
 }
 

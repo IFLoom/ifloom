@@ -90,7 +90,11 @@ describe('a section with ui hints', () => {
 describe('Changes', () => {
   it('lists what the last command moved, in each stat’s words, and nothing before', () => {
     const runner = play()
-    expect(document.querySelector('[data-part="changes"]')).toBeNull()
+    // Empty and visually hidden, but there, so a screen reader hears the first change land.
+    const list = document.querySelector('[data-part="changes"]')!
+    expect(list.getAttribute('aria-live')).toBe('polite')
+    expect(list.hasAttribute('data-empty')).toBe(true)
+    expect(list.children).toHaveLength(0)
     act(() => void fireEvent.click(document.querySelector('[data-part="choice"]')!))
     const items = [...document.querySelectorAll('[data-part="change"]')]
     expect(items.map((item) => item.textContent)).toEqual(['+30 coins', '-1%Mood', '+2Ava'])

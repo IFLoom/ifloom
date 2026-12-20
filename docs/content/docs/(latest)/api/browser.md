@@ -35,12 +35,14 @@ Settings for `startClock`. Each is optional.
 import type { ClockOptions } from '@ifloom/browser'
 type ClockOptions = {
   every?: number
+  pace?: number | (() => number)
 }
 ```
 
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `every` | `number` | yes |  | The clock's interval between ticks while a timer or a minigame counts down, in milliseconds. 100 if left out. |
+| `pace` | `number \| (() => number)` | yes |  | The pace of the game's timers against real time, such as 0.5 for half speed. 1 if left out. 0 stops them, for a player who needs longer. A function is read at each tick, so a setting can change it while the game runs. |
 
 ## dialogOpen
 
@@ -198,7 +200,8 @@ While a timer in `view.timers` or the running minigame's timer counts down and t
 a `tick` command with the real time since the last one, every 100 ms by default. It drops the time the page spends
 hidden, so a timer waits for the player. It sends the time up to the moment the page hides, then starts afresh when
 the page shows again. A timer that the last command started, or a minigame state it entered, counts from that
-command rather than from the last tick.
+command rather than from the last tick. With a `pace`, each tick sends that share of the real time, so a pace of 0.5
+gives the player twice as long.
 
 ```ts shape
 import { startClock } from '@ifloom/browser'

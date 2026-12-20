@@ -97,7 +97,17 @@ Start one clock per runner, when the game starts. Two clocks would each send tic
 
 ### ClockOptions
 
-`ClockOptions` is the settings for `startClock`. Its one field, `every`, is the time between ticks in milliseconds, 100 if left out. Each tick carries the real time that passed, so a slower clock keeps time as well and only updates less smoothly. It's in [`ClockOptions`](/docs/api/browser#clockoptions).
+`ClockOptions` is the settings for `startClock`. It's in [`ClockOptions`](/docs/api/browser#clockoptions).
+
+- `every` is the time between ticks in milliseconds, 100 if left out. Each tick carries the real time that passed, so a slower clock keeps time as well and only updates less smoothly.
+- `pace` is how fast the game's time runs against real time, 1 if left out. Each tick carries that share of the real time, so `0.5` gives the player twice as long and `0` stops every timer. Give a function to read a setting at each tick, so the player can change it while the game runs.
+
+```ts given
+import { startClock } from '@ifloom/browser'
+
+// The player's own pace, from a ui setting the game declares.
+startClock(runner, { pace: () => Number(runner.snapshot().settings.pace ?? 1) })
+```
 
 ## Keyboard shortcuts
 

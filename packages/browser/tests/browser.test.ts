@@ -105,6 +105,23 @@ describe('startClock', () => {
     stop()
   })
 
+  it('runs the timers at a pace, read at each tick, so a player can have longer', () => {
+    const runner = runnerFor()
+    let pace = 0.25
+    const stop = startClock(runner, { pace: () => pace })
+    runner.apply({ type: 'choose', id: 'bell' })
+    vi.advanceTimersByTime(1000)
+    expect(runner.view().timers).toEqual([{ id: 'bell', label: null, left: 1750, total: 2000 }])
+    // Stopped: the timer waits.
+    pace = 0
+    vi.advanceTimersByTime(5000)
+    expect(runner.view().timers[0]?.left).toBe(1750)
+    pace = 1
+    vi.advanceTimersByTime(1800)
+    expect(runner.state.sceneId).toBe('missed')
+    stop()
+  })
+
   it('drops the time the page is hidden, and stops when told', () => {
     const runner = runnerFor()
     let hidden = false

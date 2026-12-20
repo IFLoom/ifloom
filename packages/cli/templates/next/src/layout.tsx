@@ -16,6 +16,7 @@
  * this is the game's page inside it, which `app/Game.tsx` passes to `GameShell`.
  */
 import {
+  Changes,
   Clock,
   Game,
   GameMenu,
@@ -53,6 +54,8 @@ export function Layout() {
       </Sidebar>
       <Story>
         <Scene />
+        {/* What the last command moved, for the stats the game's changes.stats names. */}
+        <Changes />
         <InputFields />
         {/* The bottom of the story: where you are and the way out, what to do, then who's here. */}
         <Plugins at="room" />

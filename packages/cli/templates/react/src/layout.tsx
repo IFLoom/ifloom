@@ -12,6 +12,7 @@
  * On a phone the side column becomes a drawer behind a menu button.
  */
 import {
+  Changes,
   Clock,
   Game,
   GameMenu,
@@ -49,6 +50,8 @@ export function Layout() {
       </Sidebar>
       <Story>
         <Scene />
+        {/* What the last command moved, for the stats the game's changes.stats names. */}
+        <Changes />
         <InputFields />
         {/* The bottom of the story: where you are and the way out, what to do, then who's here. */}
         <Plugins at="room" />

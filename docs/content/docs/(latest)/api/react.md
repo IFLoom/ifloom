@@ -118,8 +118,10 @@ Uses: [`ChangeView`](/docs/api/engine#changeview).
 
 Const. Explained in [Components](/docs/reference/react/components#changes).
 
-Renders the stats the last command changed, `view.changes`, as a `changes` list of `ChangeItem`s, and nothing when
-none changed. The default layout leaves it out, so place it in yours, such as after `<Scene />`.
+Renders the stats the last command changed, `view.changes`, as a `changes` list of `ChangeItem`s.
+
+A screen reader reads it out politely, and it's visually hidden while none changed. The default layout places it
+after `<Scene />`.
 
 ```ts shape
 import { Changes } from '@ifloom/react'

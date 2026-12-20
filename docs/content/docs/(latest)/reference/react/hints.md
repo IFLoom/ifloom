@@ -226,6 +226,7 @@ export const ava = cast.person({ id: 'ava', name: 'Ava', ui: { hue: 20 }, home: 
 
 - **`textSize`** names a ui `choice` setting. [`TextSize`](/docs/reference/react/components#textsize), which `GameShell` renders, copies its value to `data-text-size` on `<html>`. The styles size the page from its root for `small` (87.5%), `normal` (the browser's own), `large` (118.75%) and `larger` (137.5%), and the UI is sized in `rem`, so everything scales.
 - **`images`** names a ui `toggle` setting. While it's off, [`Picture`](/docs/reference/react/components#picture) and [`Video`](/docs/reference/react/components#video) render nothing. A [`LayeredPicture`](/docs/reference/react/components#layeredpicture) stays, since its hotspots are part of play.
+- **`pace`** names a ui `choice` setting whose values are numbers 0 or more, written as text. The game's clock, which `GameProvider` runs, sends that share of the real time with each tick, so `'0.5'` gives the player twice as long for every timer and minigame, and `'0'` stops them. It's an accessibility setting for a player who needs longer, and changing it applies at once.
 
 A sound switch is the engine's, since the audio player reads it too, and the game names it in [`audio.sound`](/docs/reference/audio#gameaudio) or `audio.mute`.
 
@@ -236,8 +237,9 @@ export const settings: Content = {
   settings: [
     { id: 'textSize', label: 'Text size', type: 'choice', affects: 'ui', options: [{ value: 'normal', label: 'Normal' }, { value: 'large', label: 'Large' }], default: 'normal' },
     { id: 'pictures', label: 'Show pictures', type: 'toggle', affects: 'ui', default: true },
+    { id: 'pace', label: 'Timer speed', type: 'choice', affects: 'ui', options: [{ value: '1', label: 'Normal' }, { value: '0.5', label: 'Half speed' }, { value: '0', label: 'No time limit' }], default: '1' },
   ],
-  ui: { settings: { textSize: 'textSize', images: 'pictures' } },
+  ui: { settings: { textSize: 'textSize', images: 'pictures', pace: 'pace' } },
 }
 ```
 

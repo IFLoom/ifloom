@@ -5,7 +5,8 @@
  *
  * The engine keeps the time left; this only draws it. `GameProvider` runs the
  * clock (`startClock` from `@ifloom/browser`), which sends a `tick` about
- * every 100 ms while any timer or a minigame's timer counts down, so a timer
+ * every 100 ms while any timer or a minigame's timer counts down (at the pace
+ * the game's `ui.settings.pace` setting gives), so a timer
  * runs out whether or not anything draws it. A block with a `ui.timer` hint
  * gets that timer's `Countdown` after it; a layout can place `Countdown` or
  * `Timers` anywhere else. A timer nothing draws runs unseen.
@@ -26,7 +27,10 @@ export function useTicking(runner: Runner): void {
   useEffect(() => {
     let clock = clocks.get(runner)
     if (!clock) {
-      clock = { users: 0, stop: startClock(runner) }
+      // The pace the player chose in the setting the game names, read at each tick, so a change applies at once.
+      const setting = runner.game.ui?.settings?.pace
+      const pace = setting ? () => Number(runner.snapshot().settings[setting] ?? 1) : undefined
+      clock = { users: 0, stop: startClock(runner, pace ? { pace } : {}) }
       clocks.set(runner, clock)
     }
     clock.users += 1

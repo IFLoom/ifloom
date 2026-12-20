@@ -66,7 +66,7 @@ describe('credits', () => {
               title: '',
               credits: [
                 { name: 'Ada', href: 'javascript:alert(1)' },
-                { name: 'Bo', href: 'mailto:bo@example.com' },
+                { name: 'Bo', href: 'mailto:bo' },
               ],
             },
             { id: 'thanks', title: 'Thanks', credits: 'everyone' as never },

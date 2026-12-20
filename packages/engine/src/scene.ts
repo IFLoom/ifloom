@@ -49,6 +49,12 @@ export type Block =
          * too and shown before it, so a rotating line keeps its paired picture.
          */
         image?: Record<string, string>
+        /**
+         * The order the block deals its members in, rather than from a rotation. `'sequence'` deals them in order and
+         * stays on the last, `'cycle'` deals them in order and starts again, and `'once'` deals each once and then
+         * nothing. The count of draws is the same `variants:<name>` kv key a rotation keeps.
+         */
+        order?: VariantOrder
       }
     /** A picture or a video. Without `at`, it sits here in the body, in order with the prose, as its markup would. */
     | { media: SceneMedia; when?: Condition }
@@ -194,7 +200,15 @@ function blockText(
   if (!('variants' in block)) return {}
   const members = variantMembers(scene, block.variants, runtime).filter((key) => holds(state, runtime.game, block.gate?.[key]))
   if (members.length === 0) return {}
-  const drawn = runtime.prose.draw(state, block.variants, members)
+  let drawn: { id: string; remember: Effect }
+  if (block.order) {
+    // In order: the count of draws says which member comes next.
+    const key = `variants:${block.variants}`
+    const used = Math.max(0, Math.floor(Number(state.kv[key] ?? 0)))
+    const id = dealt(members, block.order, used)
+    if (id === undefined) return {}
+    drawn = { id, remember: { kv: key, to: used + 1 } }
+  } else drawn = runtime.prose.draw(state, block.variants, members)
   const line = runtime.prose.line(drawn.id, state)
   const artVariants = block.image?.[drawn.id]
   if (!artVariants) return { text: line, remember: drawn.remember, drawn: drawn.id }
@@ -209,6 +223,16 @@ function blockText(
     also: still.remember,
     drawn: drawn.id,
   }
+}
+
+/** The order a variants block deals its members in. See the `variants` block's `order`. */
+export type VariantOrder = 'sequence' | 'cycle' | 'once'
+
+/** The member a variants block with an `order` deals after `used` draws, or undefined when a `'once'` block has dealt them all. */
+function dealt(members: readonly string[], order: VariantOrder, used: number): string | undefined {
+  if (order === 'once') return members[used]
+  if (order === 'cycle') return members[used % members.length]
+  return members[Math.min(used, members.length - 1)]
 }
 
 /** A scene after rendering, with its words, its body as parts, its choices and where its flow stands, for the screen. Internal. */
@@ -307,6 +331,7 @@ export function renderScene(scene: SceneDef, state: GameState, runtime: SceneRun
       ...(choice.cost ? { cost: choice.cost } : {}),
       ...(choice.command ? { command: commandOf(choice.command) } : {}),
       ...(choice.ui ? { ui: choice.ui } : {}),
+      ...(stop.at === 'decide' ? { decision: stop.id } : {}),
       // A spent line pays nothing the second time, but the prose and the
       // choice stay on screen: capping the payout stops a farm without taking
       // the line away, and a once-a-turn one pays again next turn.

@@ -37,6 +37,8 @@ function ChoiceButtonImpl({ choice, className }: { choice: RenderedChoice; class
       disabled={Boolean(choice.disabled)}
       onClick={() => send(choice.command)}
       data-choice={choice.id}
+      data-decision={choice.decision}
+      data-tone={choice.ui?.tone}
       data-choice-key={key ?? undefined}
       aria-keyshortcuts={key ? String(key) : undefined}
     >

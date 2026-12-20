@@ -1,7 +1,6 @@
 /**
  * What the last command changed, drawn from `view.changes`: `+£30`, `+1 Charm`,
- * `+4 Ava`. The default layout leaves it out; a layout places `<Changes />`
- * where it wants the feedback, after `<Scene />` say.
+ * `+4 Ava`. The default layout places `<Changes />` after `<Scene />`.
  */
 import type { ChangeView } from '@ifloom/engine'
 import { useGame } from './context.tsx'
@@ -33,10 +32,10 @@ export const ChangeItem = overridable('ChangeItem', ChangeImpl)
 function ChangesImpl({ className }: { className?: string }) {
   const { view } = useGame()
   const words = useWords()
-  const list = usePart('changes', cn(PROSE, 'flex flex-wrap gap-2'), className)
-  if (!view.changes.length) return null
+  const list = usePart('changes', cn(PROSE, 'flex flex-wrap gap-2', !view.changes.length && 'sr-only'), className)
+  // Always there, empty or not, so a screen reader hears each change as it lands.
   return (
-    <ul {...list} aria-label={words('changes')}>
+    <ul {...list} aria-label={words('changes')} aria-live="polite" data-empty={view.changes.length ? undefined : ''}>
       {view.changes.map((change) => (
         <ChangeItem key={`${change.stat}:${change.of ?? ''}`} change={change} />
       ))}
@@ -45,7 +44,9 @@ function ChangesImpl({ className }: { className?: string }) {
 }
 
 /**
- * Renders the stats the last command changed, `view.changes`, as a `changes` list of `ChangeItem`s, and nothing when
- * none changed. The default layout leaves it out, so place it in yours, such as after `<Scene />`.
+ * Renders the stats the last command changed, `view.changes`, as a `changes` list of `ChangeItem`s.
+ *
+ * A screen reader reads it out politely, and it's visually hidden while none changed. The default layout places it
+ * after `<Scene />`.
  */
 export const Changes = overridable('Changes', ChangesImpl)

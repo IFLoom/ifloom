@@ -3,7 +3,6 @@ import {
   callOf,
   apply,
   buildEffects,
-  entitiesOf,
   commandOf,
   inlineChoices,
   pluginQuery,
@@ -80,12 +79,20 @@ function beatsText(beats: View['scene']['beats']): string {
 }
 
 /**
- * Returns a view as plain text, as `ifloom playtest` writes it. The text has the turn, the time, the body, each choice
- * and action with its price or reason, and the inputs.
+ * Returns a view as plain text, as `ifloom playtest` writes it.
+ *
+ * The text has the turn, the time, the body, each choice and action with its price or reason, a running minigame and
+ * the inputs.
  */
 export function screenText(screen: View): string {
   const where = [`Turn ${screen.turn + 1}`, screen.when].filter(Boolean)
   const lines = [`== ${where.join(' · ')}`, `# ${screen.scene.title}`, beatsText(screen.scene.beats)]
+  // What the command before moved, as a UI shows it after the scene.
+  if (screen.changes.length) lines.push(`  ~ ${screen.changes.map((change) => (change.name ? `${change.text} ${change.name}` : change.text)).join(', ')}`)
+  const buttonLine = (button: RenderedChoice) => {
+    const price = [...(button.price?.stats ?? []).map((stat) => stat.text), ...(button.price?.notes ?? [])]
+    return `  [${button.disabled ? ' ' : '>'}] ${button.label}${price.length ? ` (${price.join(', ')})` : ''}${button.disabled ? ` — ${button.disabled}` : ''}`
+  }
   const buttons = [
     ...inlineChoices(screen.scene.beats),
     ...screen.scene.choices,
@@ -93,11 +100,20 @@ export function screenText(screen: View): string {
     // Say whose button it is: every person's reads "Talk".
     ...peopleOn(screen).flatMap((person) => person.actions.map((action) => ({ ...action, label: `${person.name}: ${action.label}` }))),
   ]
-  for (const button of buttons) {
-    const price = [...(button.price?.stats ?? []).map((stat) => stat.text), ...(button.price?.notes ?? [])]
+  for (const button of buttons) lines.push(buttonLine(button))
+  // An open panel, with the buttons the plugin that draws it offers there.
+  if (screen.panel) {
+    lines.push(`  [panel] ${screen.panel.panel}`)
+    for (const button of panelChoices(screen)) lines.push(`  ${buttonLine(button)}`)
+  }
+  // A running minigame: its state, its inputs and the time left, as a UI draws them over the scene.
+  if (screen.minigame) {
+    const { title, state, inputs, timeLeft, kv } = screen.minigame
+    const numbers = Object.entries(kv).map(([key, value]) => `${key} ${value}`)
     lines.push(
-      `  [${button.disabled ? ' ' : '>'}] ${button.label}${price.length ? ` (${price.join(', ')})` : ''}${button.disabled ? ` — ${button.disabled}` : ''}`,
+      `  [minigame] ${title ?? screen.minigame.id} · ${state}${timeLeft === null ? '' : ` · ${timeLeft} ms`}${numbers.length ? ` · ${numbers.join(', ')}` : ''}`,
     )
+    for (const input of inputs) lines.push(`  [>] ${input.label}`)
   }
   for (const exit of exitsOn(screen)) lines.push(`  -> ${exit.label}${exit.disabled ? ` — ${exit.disabled}` : ''}`)
   // Inputs are asked inside a scene, as the UIs draw them.
@@ -126,9 +142,37 @@ function peopleOn(screen: View): { name: string; actions: View['actions'] }[] {
   return (screen.plugins.cast as { present?: { name: string; actions: View['actions'] }[] } | undefined)?.present ?? []
 }
 
+/** Whether a value is shaped as a `RenderedChoice`: a label and a command to send. */
+function isChoice(value: unknown): value is RenderedChoice {
+  if (typeof value !== 'object' || value === null) return false
+  const entry = value as Partial<RenderedChoice>
+  return typeof entry.label === 'string' && typeof entry.command === 'object' && entry.command !== null && typeof entry.command.type === 'string'
+}
+
+/**
+ * The buttons of the open panel, found by shape in the `panel` field of each plugin's view, where a plugin puts what
+ * its panel shows (the open counter's vendor, the jobs on the board).
+ */
+function panelChoices(screen: View): RenderedChoice[] {
+  if (!screen.panel) return []
+  const found: RenderedChoice[] = []
+  const walk = (value: unknown): void => {
+    if (isChoice(value)) found.push(value)
+    else if (Array.isArray(value)) value.forEach(walk)
+    else if (typeof value === 'object' && value !== null) Object.values(value).forEach(walk)
+  }
+  for (const plugin of Object.values(screen.plugins)) walk((plugin as { panel?: unknown } | undefined)?.panel)
+  return found
+}
+
 /** The exits on screen, from the places plugin's view, each with the command that takes it. */
 function exitsOn(screen: View): RenderedChoice[] {
   return (screen.plugins.places as { exits?: RenderedChoice[] } | undefined)?.exits ?? []
+}
+
+/** A plugin's command that gives up what the player has, such as quitting a job or selling a thing: the explorer leaves those be. */
+function givesUp(command: Command): boolean {
+  return command.type === 'custom' && /\/(quit|sell|drop|give)$/.test(command.name)
 }
 
 /** A command that goes to bed: the calendar's, asked for by name so nothing needs importing. */
@@ -177,7 +221,9 @@ function waitFor(screen: View): Command | null {
  * Returns a policy that explores the game as a curious player would, rather than following a route through the story.
  * It never chooses a choice or action that carries a warning.
  *
- * In a scene it chooses a choice it hasn't chosen yet. Otherwise, at the calendar's bedtime it goes to bed, walking
+ * In a running minigame it presses the live inputs in turn, and waits out the state's timer when none is live. With a
+ * panel open, it presses each of the panel's buttons once a turn, never one that quits, sells, drops or gives away,
+ * and then closes it. In a scene it chooses a choice it hasn't chosen yet. Otherwise, at the calendar's bedtime it goes to bed, walking
  * home if it must. Failing that it talks to someone and does something, each once a turn, leaving an action that ends
  * the turn till last. Then it walks to the nearest location it hasn't visited this turn, waits for a running timer with
  * a `tick`, and at last ends the turn.
@@ -186,9 +232,29 @@ export function explorer(): Policy {
   const visited = new Map<number, Set<string>>()
   // Choices made in scenes, over the whole run: a scene met again takes a branch not yet taken.
   const chosen = new Set<string>()
+  // Inputs pressed in minigames, so each press takes the next live input round.
+  let presses = 0
   return (screen, state, game) => {
     const today = visited.get(state.turn) ?? new Set<string>()
     visited.set(state.turn, today)
+    // A minigame: the next live input round, else wait out its timer.
+    if (screen.minigame) {
+      const { inputs, timeLeft } = screen.minigame
+      if (inputs.length > 0) return inputs[presses++ % inputs.length]!.command
+      if (timeLeft !== null) return { type: 'tick', ms: Math.max(timeLeft, 1) }
+      return waitFor(screen)
+    }
+    // An open panel: each of its buttons once a turn, never one that gives something up, then close it if it can be.
+    if (screen.panel) {
+      const button = panelChoices(screen).find(
+        (entry) => !entry.disabled && !entry.warning && !entry.irreversible && !givesUp(entry.command) && !today.has(`panel:${entry.id}`),
+      )
+      if (button) {
+        today.add(`panel:${button.id}`)
+        return button.command
+      }
+      if (screen.panel.scene === undefined) return { type: 'closePanel' }
+    }
     // In a scene: a choice not yet made in this playtest, so a second visit takes another branch.
     if (screen.scene.id) {
       const open = [...inlineChoices(screen.scene.beats), ...screen.scene.choices].filter((choice) => !choice.disabled && !choice.warning)
@@ -267,11 +333,12 @@ export function playtest(game: Game, start: GameState, policy: Policy = explorer
   // Each screen, state and command this turn, and how often it has come round.
   const rounds = new Map<string, number>()
   const close = (turn: number) => {
-    // The player's stats, then how many there are of each kind of entity the game lists. A kind that's never
-    // listed, such as the places' `location` or the shop's `vendor`, is the plugin's bookkeeping, not a number to watch.
+    // The player's stats, then how many of each kind of entity the view lists now, as a player sees them. A kind that's
+    // never listed, such as the places' `location` or the shop's `vendor`, is the plugin's bookkeeping, not a number to
+    // watch, and a kind listed by a condition counts only the entities it lists.
     const stats = Object.fromEntries([
       ...(game.stats ?? []).filter((stat) => !stat.of).map((stat) => [stat.id, state.stats[stat.id] ?? statOf(game, stat.id)?.start ?? 0]),
-      ...(game.kinds ?? []).filter((kind) => kind.listed !== false).map((kind) => [kind.id, entitiesOf(state, game, kind.id).length]),
+      ...view(state, game).entities.map((kind) => [kind.id, kind.entries.length]),
     ])
     metrics.push({ turn: turn + 1, stats, scenes, refused })
     scenes = []
@@ -288,7 +355,7 @@ export function playtest(game: Game, start: GameState, policy: Policy = explorer
     const command = commandOf(picked)
     lines.push(`> ${JSON.stringify(command)}`)
     // The same screen, the same state and the same command, again and again in one turn: nothing is moving, so stop.
-    const key = JSON.stringify([state.turn, text, command, state.stats, state.kv, state.plugins])
+    const key = JSON.stringify([state.turn, text, command, state.stats, state.kv, state.plugins, state.minigame])
     const round = (rounds.get(key) ?? 0) + 1
     rounds.set(key, round)
     if (round >= ROUNDS) {

@@ -88,6 +88,8 @@ describe('flowing scenes', () => {
     const first = view(at, game).scene
     expect(read(first.beats)).toEqual(['Ava looks up from the till.', 'Morning! What can I get you?'])
     expect(first.choices.map((entry) => entry.label)).toEqual(['A pot of tea', 'A coffee'])
+    // Each choice names the decision it waits at, so a UI can style the moves apart from the ending choices.
+    expect(first.choices.map((entry) => entry.decision)).toEqual(['order', 'order'])
     expect(first.fresh).toBe(0)
 
     const tea = play(at, game, choose('tea'))
@@ -126,6 +128,7 @@ describe('flowing scenes', () => {
     expect(last.beats.at(-1)).not.toHaveProperty('section')
     // The flow is done: the ending choices.
     expect(last.choices.map((entry) => entry.id)).toEqual(['leave'])
+    expect(last.choices[0]).not.toHaveProperty('decision')
     expect(play(done, game, choose('leave')).flow).toBeNull()
   })
 

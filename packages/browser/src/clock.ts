@@ -4,6 +4,13 @@ import type { Runner } from '@ifloom/engine'
 export type ClockOptions = {
   /** The clock's interval between ticks while a timer or a minigame counts down, in milliseconds. 100 if left out. */
   every?: number
+  /**
+   * The pace of the game's timers against real time, such as 0.5 for half speed. 1 if left out.
+   *
+   * 0 stops them, for a player who needs longer. A function is read at each tick, so a setting can change it while the
+   * game runs.
+   */
+  pace?: number | (() => number)
 }
 
 /**
@@ -14,7 +21,8 @@ export type ClockOptions = {
  * a `tick` command with the real time since the last one, every 100 ms by default. It drops the time the page spends
  * hidden, so a timer waits for the player. It sends the time up to the moment the page hides, then starts afresh when
  * the page shows again. A timer that the last command started, or a minigame state it entered, counts from that
- * command rather than from the last tick.
+ * command rather than from the last tick. With a `pace`, each tick sends that share of the real time, so a pace of 0.5
+ * gives the player twice as long.
  */
 export function startClock(runner: Runner, options: ClockOptions = {}): () => void {
   const every = options.every ?? 100
@@ -23,10 +31,17 @@ export function startClock(runner: Runner, options: ClockOptions = {}): () => vo
   let last = 0
   // True while this clock's own tick runs, so `update` knows the change is the clock's.
   let sending = false
+  // The game's time not yet sent, below a whole millisecond, so a slow pace doesn't round time away.
+  let owed = 0
   const tick = () => {
-    const ms = Math.floor(performance.now() - last)
+    const real = Math.floor(performance.now() - last)
+    if (real < 1) return
+    last += real
+    const pace = typeof options.pace === 'function' ? options.pace() : (options.pace ?? 1)
+    owed += real * (Number.isFinite(pace) && pace > 0 ? pace : 0)
+    const ms = Math.floor(owed)
     if (ms < 1) return
-    last += ms
+    owed -= ms
     sending = true
     try {
       runner.apply({ type: 'tick', ms })

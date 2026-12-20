@@ -77,6 +77,35 @@ function game(withPlaces = true): { game: Game; clock: ReturnType<typeof calenda
 
 const shown = (state: GameState, g: Game) => view(state, g).plugins.cast as CastView
 
+describe('a conversation that happens once', () => {
+  it('is passed over once seen, so the next opens, then there is nothing more to say', () => {
+    // Sam has one thing to tell you, then a word about the dog, then nothing.
+    const chatty = cast.person({
+      id: 'sam',
+      name: 'Sam',
+      home: 'park',
+      talk: [
+        { scene: 'sam.news', once: true },
+        { scene: 'sam.hi', once: true },
+      ],
+    })
+    const g = loadChecked(
+      [{ ...town, entities: [ava, chatty], scenes: [...(town.scenes ?? []), scene('sam.news')], prose: { ...town.prose, 'sam.news': 'Guess what.' } }, map],
+      {
+        id: 'town',
+        title: 'Town',
+        plugins: [calendar(), places({ start: 'street' }), cast()],
+      },
+    )
+    let state = play(startingState(g), g, places.go('park'), cast.talk('sam'))
+    expect(state.sceneId).toBe('sam.news')
+    state = play(state, g, { type: 'choose', id: 'bye' }, cast.talk('sam'))
+    expect(state.sceneId).toBe('sam.hi')
+    state = play(state, g, { type: 'choose', id: 'bye' })
+    expect(whyNot(state, g, cast.talk('sam'))).toBe('Sam has nothing to say just now.')
+  })
+})
+
 describe('the cast', () => {
   it('are entities of the kind character, with the stats the game declares on it', () => {
     const { game: g } = game()

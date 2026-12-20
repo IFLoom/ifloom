@@ -97,9 +97,16 @@ The engine renders the blocks in order and leaves out a block whose `when` fails
 | `cases` | Only the first of its blocks whose own `when` holds, or that has none, written by [`cases()`](/docs/reference/flows#cases). It works in any scene. |
 | `say`, `blocks`, `decide`, `point`, `minigame`, `panel` | A spoken line, a section, a decision, a point, a minigame and a panel, which make the scene flow. [Flowing scenes](/docs/reference/flows) describes each. |
 
-A `variants` block takes two more fields. `gate` puts a condition on single members by prose key, and a member whose gate fails leaves the draw. `image` names, for a member, another set of variants to draw a picture from, which shows before the member. The members are the set's keys, less any key the same scene uses as a `{ prose }` block and any key with no line, so a scene's own fixed line is never dealt as a random one.
+A `variants` block takes three more fields. `gate` puts a condition on single members by prose key, and a member whose gate fails leaves the draw. `image` names, for a member, another set of variants to draw a picture from, which shows before the member. The members are the set's keys, less any key the same scene uses as a `{ prose }` block and any key with no line, so a scene's own fixed line is never dealt as a random one.
 
 The engine draws a `variants` block from a rotation. The turn and the save's seed pick where it starts, and a count of draws, kept in the kv key `variants:<name>`, walks one step on from there. A set with a member of another weight draws by [weight](/docs/reference/random#weighted) instead. The engine adds the effect that moves the count on to every choice of the scene, so choosing one moves the rotation. The count is per set, so two scenes that draw the same variants share one rotation.
+
+`order` deals the members in the order the set lists them, with the same count, rather than from a rotation. Its value is a [`VariantOrder`](/docs/api/engine#variantorder). `'sequence'` deals each in turn and then stays on the last, so a first meeting gives way to the line for every visit after. `'cycle'` deals them in turn and starts again, and `'once'` deals each once and then nothing.
+
+```ts fragment
+// Ava's greeting grows warmer each visit, then settles on the last line.
+{ variants: 'ava.greeting', order: 'sequence' }
+```
 
 ```ts fragment
 body: [

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyEffects, loadGame, say, startingState, view, type Game } from '@ifloom/engine'
+import { definePlugin, renderAction } from '@ifloom/engine/plugin'
 import { calendar } from '@ifloom/plugin-calendar'
 import { places } from '@ifloom/plugin-places'
 import { explorer, metricsText, playtest, snapshot, type Policy } from '../src/index.ts'
@@ -108,6 +109,80 @@ describe('playtest', () => {
     const result = playtest(g, { ...startingState(g), sceneId: null }, explorer(), { steps: 4 })
     expect(result.transcript).toContain('> {"type":"tick","ms":4000}')
     expect(result.state.kv.baked).toBe(true)
+  })
+
+  it('plays a running minigame, pressing its live inputs in turn and waiting out a timer with none', () => {
+    const g = loadGame(
+      [
+        {
+          name: 'coin',
+          minigames: [
+            {
+              id: 'flip',
+              start: 'ready',
+              kv: { flips: 0 },
+              states: {
+                ready: {
+                  on: [
+                    { input: 'heads', go: 'air' },
+                    { input: 'tails', go: 'air' },
+                  ],
+                },
+                air: {
+                  after: { ms: 500, go: 'landed' },
+                  always: [{ when: { kv: 'flips', of: 'minigame', gte: 2 }, go: 'done' }],
+                },
+                landed: { always: [{ go: 'ready', effects: [{ kv: 'flips', of: 'minigame', by: 1 }] }] },
+                done: { final: { effects: [{ kv: 'flipped', to: true }] } },
+              },
+            },
+          ],
+          actions: [{ id: 'play', label: 'Flip a coin', once: { per: 'game' }, effects: [{ minigame: 'flip' }] }],
+        },
+      ],
+      { id: 'coin', title: 'Coin' },
+    ).game
+    const result = playtest(g, { ...startingState(g), sceneId: null }, explorer(), { steps: 12 })
+    expect(result.transcript).toContain('> {"type":"minigame","input":"heads"}')
+    expect(result.transcript).toContain('> {"type":"minigame","input":"tails"}')
+    expect(result.transcript).toContain('> {"type":"tick","ms":500}')
+    expect(result.state.kv.flipped).toBe(true)
+  })
+
+  it("writes an open panel's buttons and what each command moved, and presses each button once before closing the panel", () => {
+    // A stall whose panel sells a bun, and would buy back a coat if it had the command.
+    const stall = definePlugin({
+      id: 'stall',
+      version: 1,
+      view: (state, { game }) => ({
+        panel:
+          state.panel?.panel === 'stall'
+            ? {
+                buy: renderAction(state, game, { id: 'buy', label: 'Buy a bun', command: { type: 'action', id: 'bun' } }),
+                sell: renderAction(state, game, { id: 'sell', label: 'Sell your coat', command: { type: 'custom', name: 'stall/sell' } }),
+              }
+            : null,
+      }),
+    })
+    const g = loadGame(
+      [
+        {
+          name: 'market',
+          stats: [{ id: 'coins', label: 'Coins', start: 5, format: '{n} coins', spendable: true }],
+          changes: { stats: ['coins'] },
+          actions: [
+            { id: 'browse', label: 'Browse the stall', once: { per: 'game' }, effects: [{ panel: 'stall' }] },
+            { id: 'bun', effects: [{ stat: 'coins', by: -2 }] },
+          ],
+        },
+      ],
+      { id: 'market', title: 'Market', plugins: [stall] },
+    ).game
+    const result = playtest(g, { ...startingState(g), sceneId: null }, explorer(), { steps: 5 })
+    expect(result.transcript).toContain('  [panel] stall\n    [>] Buy a bun\n    [ ] Sell your coat')
+    expect(result.transcript).toContain('> {"type":"action","id":"bun"}')
+    expect(result.transcript).toContain('  ~ -2 coins')
+    expect(result.transcript).toContain('> {"type":"closePanel"}')
   })
 
   it('writes each notice once, under the screen it first shows on, and a scene’s inputs with what they hold', () => {

@@ -14,7 +14,7 @@ import { defaultRuntime, renderScene } from './scene.ts'
 import { blockBeats } from './beats.ts'
 import { lineSpeakers, speakerOf, type SpeakerView } from './speakers.ts'
 import { effectsIn, rendering, warningIn, whyNotIn, type Rendering } from './availability.ts'
-import { cappedBy, formatStat, statOf } from './features/stats.ts'
+import { cappedBy, formatStat, namesItself, statOf } from './features/stats.ts'
 import { holds } from './condition.ts'
 import { lockIn, lockedOut } from './locks.ts'
 import { sceneOf, type ActionDef, type Blocked, type Game, type SceneMedia } from './game.ts'
@@ -72,6 +72,12 @@ export type RenderedChoice = {
   warning?: string
   /** The command a UI sends when the player presses the button, as `runner.apply(choice.command)`. */
   command: Command
+  /**
+   * The id of the decision a scene's choice is offered at, so a UI can style it apart from the choices that end a scene.
+   *
+   * It's left out for an ending choice and an action.
+   */
+  decision?: string
 }
 
 /** A choice or action on a {@link Screen}, with the effects pressing its button would apply. The view leaves the effects out. */
@@ -442,12 +448,17 @@ function priced(state: GameState, game: Game, cost: { stats?: Record<string, num
  * price of its own, such as a vendor's full price.
  *
  * It lists each stat spent above 0 in the order given, worded as the stat's value is, then the `notes`, and joins them
- * into one line in `text`.
+ * into one line in `text`. A stat whose `format` has no words, such as `{n}%`, is followed by its label: `15% Energy`.
  */
 export function priceView(game: Game, stats: Readonly<Record<string, number>>, notes: readonly string[] = []): Price | null {
   const spent = Object.entries(stats)
     .filter(([, amount]) => amount > 0)
-    .map(([id, amount]) => ({ id, amount, text: formatStat(statOf(game, id), amount) }))
+    .map(([id, amount]) => {
+      const def = statOf(game, id)
+      // A format that doesn't say what the number is, such as `{n}%`, is followed by the stat's label: `15% Energy`.
+      const text = formatStat(def, amount)
+      return { id, amount, text: def?.format && !namesItself(def) ? `${text} ${def.label}` : text }
+    })
   if (!spent.length && !notes.length) return null
   const text = [...spent.map((stat) => stat.text), ...notes].join(stringOf(game, 'priceSeparator'))
   return { ...(spent.length ? { stats: spent } : {}), ...(notes.length ? { notes: [...notes] } : {}), text }
@@ -528,6 +539,7 @@ function renderDialogue(state: GameState, game: Game, drawing: Drawing): Dialogu
         warning: warningIn(drawing.rendered, state, game, command, effects),
         command,
         ...withUi(choice.ui),
+        ...(choice.decision !== undefined ? { decision: choice.decision } : {}),
         effects,
       }
     })

@@ -36,6 +36,7 @@ Uses: [`CalendarOptions`](#calendaroptions), [`DefinedPlugin`](/docs/api/engine-
 | `calendar.before` | `(onDay: number, period?: string):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/before` condition, which holds while the clock is earlier than the day (from 0) and period, the day's first if left out. |
 | `calendar.after` | `(onDay: number, period?: string):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/after` condition, which holds once the clock is at or past the day (from 0) and period, the day's first if left out. |
 | `calendar.wake` | `():` [`EffectRef`](/docs/api/engine#effectref) | Returns the `calendar/wake` effect, which passes time to the next day's waking period, as `calendar.sleep()` does, for a choice's effects. |
+| `calendar.until` | `(period: string):` [`EffectRef`](/docs/api/engine#effectref) | Returns the `calendar/until` effect, which passes time until it's this period, none if it already is, such as `calendar.until('evening')`. |
 
 ### CalendarOptions
 

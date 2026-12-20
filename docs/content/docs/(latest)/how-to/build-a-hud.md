@@ -304,7 +304,7 @@ Play in `npm run dev` and work shifts at the café, which cost 25 energy each: t
 
 ## Variations
 
-**What just changed.** Feedback after a choice, such as `+30 coins`, is already worked out in [`view.changes`](/docs/reference/changes), for the stats your content names in `changes.stats`. The React UI's [`Changes`](/docs/reference/react/components#changes) renders it, and the default layout leaves it out, so place it after the scene. [Render what changed](/docs/how-to/render/stats-and-things#render-what-changed) has the same list in plain JS and Vue.
+**What just changed.** Feedback after a choice, such as `+30 coins`, is already worked out in [`view.changes`](/docs/reference/changes), for the stats your content names in `changes.stats`. The React UI's [`Changes`](/docs/reference/react/components#changes) renders it, and the default layout places it after the scene; a layout of your own places it where it wants the feedback. [Render what changed](/docs/how-to/render/stats-and-things#render-what-changed) has the same list in plain JS and Vue.
 
 For more, see:
 

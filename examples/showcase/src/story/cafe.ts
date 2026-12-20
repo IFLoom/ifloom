@@ -150,7 +150,15 @@ export const cafe: Content = {
     },
     statuses: {
       statuses: [
-        { id: 'caffeinated', name: 'Caffeinated', description: 'A coffee’s worth of get-up-and-go.', turns: 2, modifiers: [{ stat: 'energy', add: 10 }] },
+        {
+          id: 'caffeinated',
+          name: 'Caffeinated',
+          description: 'A coffee’s worth of get-up-and-go, until the evening.',
+          turns: 1,
+          // A turn is a day here, so the coffee wears off by the clock, not the turn.
+          until: calendar.period('evening', 'night', 'late'),
+          modifiers: [{ stat: 'energy', add: 10 }],
+        },
       ],
     },
   },

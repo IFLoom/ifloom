@@ -228,6 +228,20 @@ describe('the calendar', () => {
     expect(late.clock.read(out, late.game)).toEqual({ day: 1, period: 'morning' })
   })
 
+  it('passes time until a period, none when it is that period already, priced and checked', () => {
+    const { game, clock } = house()
+    const at = (day: number, period: string) => clock.write(startingState(game), { day, period })
+    const until = (state: ReturnType<typeof at>) => clock.read(applyEffects(state, game, [calendar.until('evening')]), game)
+    expect(until(at(1, 'morning'))).toEqual({ day: 1, period: 'evening' })
+    expect(until(at(1, 'evening'))).toEqual({ day: 1, period: 'evening' })
+    // From the night, the next evening is tomorrow's.
+    expect(until(at(1, 'night'))).toEqual({ day: 2, period: 'evening' })
+    const waiting = { ...game, actions: [...(game.actions ?? []), { id: 'loiter', label: 'Loiter', effects: [calendar.until('evening')] }] }
+    expect(view(at(1, 'morning'), waiting).actions.find((action) => action.id === 'loiter')?.price?.text).toBe('until evening')
+    const odd = { ...game, actions: [...(game.actions ?? []), { id: 'wait', label: 'Wait', effects: [calendar.until('teatime')] }] }
+    expect(checkGame(odd).problems.map((problem) => problem.what)).toContain('no period called "teatime"')
+  })
+
   it('has no bed when it has no sleep, and sets only a period it has', () => {
     const { game, clock } = house({ sleep: false, curfew: false })
     expect(whyNot(startingState(game), game, calendar.sleep())).toBe('There is no such thing to do.')

@@ -4,7 +4,7 @@ description: "The statuses plugin adds timed statuses that change the player's s
 ---
 `@ifloom/plugin-statuses` adds timed statuses: something that affects the player for a few [turns](/docs/reference/glossary#turn) and then wears off, such as a coffee that perks them up or a cold that saps their energy. While a status lasts, it changes the values the player's stats read through the engine's [stat modifiers](/docs/reference/plugin-api#statmodifiers), which write nothing into the stats. It can also run [effects](/docs/reference/effects) as it starts, at the end of each turn and as it ends. Statuses needs no other plugin and cooperates with none. [Add a plugin](/docs/how-to/add-a-plugin) installs it.
 
-In the showcase: `examples/showcase/src/story/cafe.ts`, whose `caffeinated` status adds 10 energy for two turns. The café's `coffee` action starts it, and the café's body reads it with `statuses.active`.
+In the showcase: `examples/showcase/src/story/cafe.ts`, whose `caffeinated` status adds 10 energy until the evening. The café's `coffee` action starts it, and the café's body reads it with `statuses.active`.
 
 ```ts
 import {
@@ -31,6 +31,8 @@ Nothing is active in a new game. The plugin counts statuses down in its [`onTurn
 2. It takes a turn off every stack of every status active now, including any the `turn` effects applied.
 3. It takes off each stack with no turns left, and applies its status's `end` effects once for each.
 
+After every command, in its [`onCommand`](/docs/reference/plugin-api#oncommand) hook, it also takes off every stack of a status whose `until` condition holds, and applies its `end` effects once for each.
+
 The effects it applies run while the turn is ending, so a [`turn`](/docs/reference/effects#turn) effect among them does nothing.
 
 ```ts
@@ -49,6 +51,21 @@ export const { game } = loadGame([town], { id: 'small-town', title: 'Small Town'
 A timed status the game declares in `data.statuses.statuses`. Every field is in [`StatusDef`](/docs/api/plugin-statuses#statusdef).
 
 The loader merges statuses by id, so a mod adds a status or replaces one whole. `turns` counts the turn the status is applied in, so `turns: 2` lasts the rest of this turn and all of the next. `modifiers` apply once per stack while the status lasts. `effects.start` runs as the status starts and as each new stack is added, `effects.turn` runs once per stack at the end of each turn before its turns go down, and `effects.end` runs once for each stack that runs out.
+
+`until` ends a status early, on a [condition](/docs/reference/conditions) rather than a count of turns. The plugin checks it after every command, so it suits a game whose turn is a day and a status that should wear off by the evening. A status applied while its `until` holds ends after the same command.
+
+```ts
+import type { StatusDef } from '@ifloom/plugin-statuses'
+import { calendar } from '@ifloom/plugin-calendar'
+
+export const coffee: StatusDef = {
+  id: 'caffeinated',
+  name: 'Caffeinated',
+  turns: 1,
+  until: calendar.period('evening', 'night', 'late'),
+  modifiers: [{ stat: 'energy', add: 10 }],
+}
+```
 
 ```ts
 import type { Content } from '@ifloom/engine'

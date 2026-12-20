@@ -213,7 +213,7 @@ Holds while the player is at none of the named locations, or nowhere. It differs
 
 ### places/go
 
-Walks through an exit to the named location, then applies its [`arrive`](#arrival). It lists no effects, so a lock with `effect` doesn't see it and no plugin prices it. A lock names it `places/go`, or `places/*`.
+Walks through an exit to the named location, closes an open [panel](/docs/reference/panels), such as a vendor's counter, and then applies its [`arrive`](#arrival). It lists no effects, so a lock with `effect` doesn't see it and no plugin prices it. A lock names it `places/go`, or `places/*`.
 
 ```ts fragment
 { 'places/go': { id: 'cafe' } } // places.go('cafe')

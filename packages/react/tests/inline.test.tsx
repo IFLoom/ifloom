@@ -235,3 +235,60 @@ describe('inline pieces', () => {
     expect(checkUiHints(game, { allow: ['mood'], inline: { stamp: () => null } })).toHaveLength(4)
   })
 })
+
+describe('data attributes a game styles by', () => {
+  /** A doorstep: a decision with a tender move, a remembered line, and the choice that ends the scene. */
+  function doorstep(): Game {
+    return loadGame(
+      [
+        { name: 'base', introScene: 'door' },
+        {
+          name: 'door',
+          scenes: [
+            {
+              id: 'door',
+              ui: { tone: 'night' },
+              body: [
+                { text: 'She waits on the step.', ui: { tone: 'memory' } },
+                {
+                  decide: 'goodbye',
+                  choices: [
+                    { id: 'hug', label: 'Hug her', ui: { tone: 'tender' } },
+                    { id: 'wave', label: 'Wave' },
+                  ],
+                },
+              ],
+              choices: [{ id: 'leave', label: 'Leave', effects: [{ scene: null }] }],
+            },
+          ],
+        },
+      ],
+      { id: 'door', title: 'The Door' },
+    ).game
+  }
+
+  it("mark a decision's choices with it, and a tone on the scene, a block and a choice", () => {
+    const game = doorstep()
+    expect(checkUiHints(game)).toEqual([])
+    const runner = createRunner(game, startingState(game))
+    render(<GameShell runner={runner} layout={Reading} motion={false} />)
+    expect(document.querySelector('[data-part="scene"]')!.getAttribute('data-tone')).toBe('night')
+    expect(document.querySelector('[data-beat="text"]')!.getAttribute('data-tone')).toBe('memory')
+    const hug = document.querySelector('[data-choice="hug"]')!
+    expect(hug.getAttribute('data-decision')).toBe('goodbye')
+    expect(hug.getAttribute('data-tone')).toBe('tender')
+    expect(document.querySelector('[data-choice="wave"]')!.hasAttribute('data-tone')).toBe(false)
+    act(() => {
+      fireEvent.click(hug)
+    })
+    // The flow is done, and the choice that ends the scene waits at no decision.
+    expect(document.querySelector('[data-choice="leave"]')!.hasAttribute('data-decision')).toBe(false)
+  })
+
+  it('report a tone that is not one word', () => {
+    const game = doorstep()
+    const scene = game.scenes[0]!
+    const loud = { ...game, scenes: [{ ...scene, ui: { tone: 'Very Loud' } }] } as Game
+    expect(checkUiHints(loud).join('\n')).toContain('ui.tone is a word of lower-case letters')
+  })
+})

@@ -15,6 +15,7 @@ A ui hint is a `ui` field content writes on a scene, a choice, a block, a stat, 
 | [`timer`](#timer) | On a block, the running timer that counts down under it. |
 | [`tilt`](#tilt) | On a block, its picture set at a slight angle. |
 | [`portraits`](#portraits) | On a scene or the game, `false` to leave out the picture beside each spoken line. |
+| [`tone`](#tone) | On a scene, a choice or a block, a word of the game's own that its CSS styles by. |
 | [`fold`](#fold) | On a section, the words the player opens and shuts its beats by. |
 | [`display`](#display) | On a stat, a number, a bar or pips. |
 | [`hue`](#hue) | On an entity or a kind, the colour of their spoken lines. |
@@ -151,6 +152,31 @@ export const look: Content = {
 }
 ```
 
+## tone
+
+`tone` on a [scene](/docs/reference/scenes#scenedef), a [choice](/docs/reference/scenes#choice) or a block is a word of the game's own, which the React UI gives no meaning. It renders the word as a `data-tone` attribute on the `scene` part, the choice's button, or the block's first beat (on a section, on its `group`), so the game's CSS styles its own kinds of thing without a component of its own. [`checkUiHints`](#checkuihints) reports a tone that isn't one word of lower-case letters, digits and `-`.
+
+A choice's button also carries `data-decision`, the id of the [decision](/docs/reference/flows#decide) it waits at, so the moves partway through a scene can look different from the choices that end it.
+
+```ts
+import { choice, decide, text, type SceneDef } from '@ifloom/engine'
+
+export const doorstep: SceneDef = {
+  id: 'ava.doorstep',
+  ui: { tone: 'night' },
+  body: [
+    text('She waits on the step, keys in hand.', { ui: { tone: 'memory' } }),
+    decide('goodbye', [choice('hug', 'Hug her', { ui: { tone: 'tender' } }), choice('wave', 'Wave')]),
+  ],
+  choices: [{ id: 'home', label: 'Walk home', effects: [{ scene: null }] }],
+}
+```
+
+```css
+[data-tone='night'] { background: oklch(0.2 0.03 260); }
+[data-part='choice'][data-decision] { border-style: dashed; }
+```
+
 ## fold
 
 `fold` on a section, `{ blocks }`, is the words the player opens its beats by. The engine's [`fold`](/docs/reference/flows#fold) builder writes it.
@@ -200,6 +226,7 @@ export const ava = cast.person({ id: 'ava', name: 'Ava', ui: { hue: 20 }, home: 
 
 - **`textSize`** names a ui `choice` setting. [`TextSize`](/docs/reference/react/components#textsize), which `GameShell` renders, copies its value to `data-text-size` on `<html>`. The styles size the page from its root for `small` (87.5%), `normal` (the browser's own), `large` (118.75%) and `larger` (137.5%), and the UI is sized in `rem`, so everything scales.
 - **`images`** names a ui `toggle` setting. While it's off, [`Picture`](/docs/reference/react/components#picture) and [`Video`](/docs/reference/react/components#video) render nothing. A [`LayeredPicture`](/docs/reference/react/components#layeredpicture) stays, since its hotspots are part of play.
+- **`pace`** names a ui `choice` setting whose values are numbers 0 or more, written as text. The game's clock, which `GameProvider` runs, sends that share of the real time with each tick, so `'0.5'` gives the player twice as long for every timer and minigame, and `'0'` stops them. It's an accessibility setting for a player who needs longer, and changing it applies at once.
 
 A sound switch is the engine's, since the audio player reads it too, and the game names it in [`audio.sound`](/docs/reference/audio#gameaudio) or `audio.mute`.
 
@@ -210,8 +237,9 @@ export const settings: Content = {
   settings: [
     { id: 'textSize', label: 'Text size', type: 'choice', affects: 'ui', options: [{ value: 'normal', label: 'Normal' }, { value: 'large', label: 'Large' }], default: 'normal' },
     { id: 'pictures', label: 'Show pictures', type: 'toggle', affects: 'ui', default: true },
+    { id: 'pace', label: 'Timer speed', type: 'choice', affects: 'ui', options: [{ value: '1', label: 'Normal' }, { value: '0.5', label: 'Half speed' }, { value: '0', label: 'No time limit' }], default: '1' },
   ],
-  ui: { settings: { textSize: 'textSize', images: 'pictures' } },
+  ui: { settings: { textSize: 'textSize', images: 'pictures', pace: 'pace' } },
 }
 ```
 

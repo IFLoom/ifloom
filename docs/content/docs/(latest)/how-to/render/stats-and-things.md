@@ -30,7 +30,7 @@ Each entity in `view.entities` carries the stats the player can see on it and it
 
 ## Render what changed
 
-`view.changes` lists the stats the last command moved, each a [`ChangeView`](/docs/api/engine#changeview) with its signed `text`, the `name` of what moved, and `by`, which is positive when it went up. The React UI's [`Changes`](/docs/api/react#changes) renders them as pills, and the default layout leaves it out, so the React tab places it after the scene.
+`view.changes` lists the stats the last command moved, each a [`ChangeView`](/docs/api/engine#changeview) with its signed `text`, the `name` of what moved, and `by`, which is positive when it went up. The React UI's [`Changes`](/docs/api/react#changes) renders them as pills, and the default layout places it after the scene, as the React tab does.
 
 ::include[../../../../../snippets/plain/changes.ts]{meta='tab="Plain JS" tab-group="framework"'}
 

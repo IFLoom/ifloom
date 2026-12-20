@@ -59,7 +59,7 @@ Small Town, in `examples/showcase`, is a first week in a new town. You move into
 | [Places](/docs/reference/plugins/places) | `src/story/flat.ts`, `high-street.ts`, `cafe.ts`, `park.ts` and `office.ts` each declare a location with `src/place.ts`'s helper, with exits, actions and opening hours. |
 | [Cast](/docs/reference/plugins/cast) | `src/world/cast.ts` declares Ava and Sam, with schedules, talk options and Ava's evening call. |
 | [Quests](/docs/reference/plugins/quests) | `src/story/moving-day.ts` and `src/story/ava.ts` declare `settle` and `friend`. |
-| [Statuses](/docs/reference/plugins/statuses) | `src/story/cafe.ts` makes a coffee give `caffeinated` for two turns. |
+| [Statuses](/docs/reference/plugins/statuses) | `src/story/cafe.ts` makes a coffee give `caffeinated` until the evening, with `until`. |
 | [Achievements](/docs/reference/plugins/achievements) | `src/world/achievements.ts` and `src/story/ava.ts` declare "Nest egg", with progress, and a secret one by the river. |
 | [Inventory](/docs/reference/plugins/inventory) | `src/world/things.ts` makes the sandwich usable and lists only clothing, items and keepsakes. |
 | [Shop](/docs/reference/plugins/shop) | `src/story/cafe.ts` declares the counter, with stock that restocks each day and a daily discount. |

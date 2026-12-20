@@ -52,7 +52,9 @@ Function. Explained in [The CLI](/docs/reference/cli#explorer).
 Returns a policy that explores the game as a curious player would, rather than following a route through the story.
 It never chooses a choice or action that carries a warning.
 
-In a scene it chooses a choice it hasn't chosen yet. Otherwise, at the calendar's bedtime it goes to bed, walking
+In a running minigame it presses the live inputs in turn, and waits out the state's timer when none is live. With a
+panel open, it presses each of the panel's buttons once a turn, never one that quits, sells, drops or gives away,
+and then closes it. In a scene it chooses a choice it hasn't chosen yet. Otherwise, at the calendar's bedtime it goes to bed, walking
 home if it must. Failing that it talks to someone and does something, each once a turn, leaving an action that ends
 the turn till last. Then it walks to the nearest location it hasn't visited this turn, waits for a running timer with
 a `tick`, and at last ends the turn.

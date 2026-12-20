@@ -64,6 +64,8 @@ One way a conversation can open, an entry of the trait's `talk`. Every field is 
 
 [`cast/talk`](#casttalk) opens the `scene` of the first option whose `when` holds, so the particular options go first and a plain one last. `label` goes on the Talk button, the `cast/talk` string if left out. `talk: 'ava.hi'` is short for `talk: [{ scene: 'ava.hi' }]`.
 
+An option with `once: true` is a conversation that happens once. Once its scene has been seen, the plugin passes it over, so the next option opens. When none is left, `cast/talk` is refused with the `cast/nothingToSay` string, so a conversation that rewards the player can't be had twice.
+
 ```ts
 import type { TalkOption } from '@ifloom/plugin-cast'
 import { places } from '@ifloom/plugin-places'

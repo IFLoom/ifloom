@@ -200,6 +200,8 @@ function InlineActionImpl({ text, choice, className }: { text: string; choice: E
         {...own}
         type="button"
         data-choice={choice.id}
+        data-decision={choice.decision}
+        data-tone={choice.ui?.tone}
         data-disabled={disabled ? '' : undefined}
         data-warning={choice.warning ? '' : undefined}
         data-irreversible={choice.irreversible ? '' : undefined}

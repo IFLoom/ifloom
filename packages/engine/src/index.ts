@@ -22,7 +22,7 @@ export type {
   StorylineDef,
   StoryletFields,
 } from './game.ts'
-export { sceneOf } from './game.ts'
+export { sceneOf, scenesOf } from './game.ts'
 export type { Formula, StatDef, StatLevels, StatRound, StatWords } from './stats.ts'
 export { clampStat, lackingLine, statOf, statLevel, statValue } from './stats.ts'
 export type { CommandRef, CustomContext, EffectRef, PluginCall, Query, ValueRef } from './custom.ts'
@@ -45,7 +45,7 @@ export { pluginQuery } from './plugin.ts'
 export type { SpeakerView } from './speakers.ts'
 
 // Scenes and prose
-export type { Block, Choice, SceneDef, FlowChoice } from './scene.ts'
+export type { Block, Choice, SceneDef, FlowChoice, VariantOrder } from './scene.ts'
 // The old name of `SceneDef`, exported until the engine's next minor release.
 // oxlint-disable-next-line typescript/no-deprecated -- the alias is exported on purpose, for games written before the rename
 export type { DataScene } from './scene.ts'

@@ -542,12 +542,15 @@ function placesPlugin(options: PlacesOptions = {}): DefinedPlugin<PlacesState, P
       },
     },
     commands: {
-      /** `{ 'places/go': { id } }`: walk through an exit to the place `id`, then its `arrive`. */
+      /**
+       * `{ 'places/go': { id } }`: walk through an exit to the place `id`, then its `arrive`. A panel left open, such as
+       * a vendor's counter, closes behind the player.
+       */
       go: {
         whyNot: (state, { id }, { slice, game }) => goBlocked(state, game, slice.at, placeId(id)),
         run: (state, { id }, { set, slice, apply, game }) => {
           const to = placeId(id)
-          const arrived = set({ ...slice, at: to })
+          const arrived = { ...set({ ...slice, at: to }), panel: null }
           const arrive = locationOf(state, game, to)?.arrive
           return arrive && holds(arrived, game, arrive.when) ? apply(arrive.effects, arrived) : arrived
         },

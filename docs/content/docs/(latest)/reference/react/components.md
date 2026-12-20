@@ -35,7 +35,7 @@ A layout is a component that renders the page from the regions and parts below. 
 `DefaultLayout` is the React UI's own layout, which a `GameShell` with no `layout` renders and the `react` and `next` templates copy into `src/layout.tsx`. Its signature is in [`DefaultLayout`](/docs/api/react#defaultlayout). It renders these regions:
 
 - **A [`Sidebar`](#sidebar)** with the [`Title`](#title), the [`Clock`](#clock), the [`GameMenu`](#gamemenu), and a folding `stats` [section](#section) with the [`StatList`](#statlist). The plugin UIs' parts for the `stats` and `sidebar` spots follow, such as the [inventory plugin](/docs/reference/plugins/inventory#react-ui)'s card. The engine keeps no inventory, so the React UI has none of its own.
-- **A [`Story`](#story)** with the [`Scene`](#scene) and the [`InputFields`](#inputfields), then the plugin UIs' `room` parts, the [`RoomActions`](#roomactions), and the plugin UIs' `story` parts.
+- **A [`Story`](#story)** with the [`Scene`](#scene), the [`Changes`](#changes) and the [`InputFields`](#inputfields), then the plugin UIs' `room` parts, the [`RoomActions`](#roomactions), and the plugin UIs' `story` parts.
 - **A [`PanelHost`](#panelhost)**, and **an [`Overlay`](#overlay)** with the [`Notices`](#notices).
 
 Each `<Plugins at="…" />` renders the parts the game's [plugin UIs](/docs/reference/react/kit#plugins) bring for that spot, in the order of its `plugins` list. A part with nothing to show renders nothing, and a section with nothing in it hides, so the layout suits any game.
@@ -436,7 +436,7 @@ Parts: `beat` (with `data-beat`, and `data-who` on a spoken line), `speaker-name
 
 A price follows the words in a [`PriceTag`](#pricetag). A greyed-out one isn't `disabled`: it has `aria-disabled` and `data-disabled`, so Tab reaches it and pressing it shows the reason. The reason, a `warning` or an `irreversible` note is in a `tip-content` bubble, opened on hover, focus or a tap, and is the button's description. Inline actions have no [number key](#keyoptions).
 
-Parts: `inline-action` (with `data-choice`, and `data-disabled`, `data-warning` and `data-irreversible` when they apply) and `tip-content`.
+Parts: `inline-action` (with `data-choice`, `data-decision` and `data-tone` as a choice's button has them, and `data-disabled`, `data-warning` and `data-irreversible` when they apply) and `tip-content`.
 
 ### Tip
 
@@ -567,7 +567,7 @@ function Postcard({ src }: { src: string }) {
 
 The button shows its label, a warning icon when the choice has a `warning`, its price as a [`PriceTag`](#pricetag), and its `irreversible` line in `--destructive`. A greyed-out choice is disabled and shows its reason. One with a warning that isn't greyed out shows the warning's words, so the player reads them first. With [`keys`](#keyoptions) on, its number shows first in a `<kbd>`. A choice's `tags` aren't rendered.
 
-Parts: `choice` (with `data-choice`, and `data-choice-key` when keys are on), `choice-key`, `choice-label`, `choice-price`, `choice-warning`, `choice-irreversible` and `choice-reason`.
+Parts: `choice` (with `data-choice`, `data-decision` at a decision, `data-tone` with a `tone` hint, and `data-choice-key` when keys are on), `choice-key`, `choice-label`, `choice-price`, `choice-warning`, `choice-irreversible` and `choice-reason`.
 
 ### ChoiceList
 
@@ -676,7 +676,7 @@ Parts: `inputs`.
 
 `Changes` renders the stats the last command moved, [`view.changes`](/docs/reference/changes#view), as [`ChangeItem`](#changeitem) pills such as `+30 coins`. Its props are in [`Changes`](/docs/api/react#changes).
 
-It lists only the stats named in content's [`changes.stats`](/docs/reference/changes#changesdef), and renders nothing when the last command moved none. A `tick` that moved nothing keeps the list. The default layout leaves it out, so a layout places it, here after the scene:
+It lists only the stats named in content's [`changes.stats`](/docs/reference/changes#changesdef), and renders nothing when the last command moved none. A `tick` that moved nothing keeps the list. The list is always on the page as a polite live region, so a screen reader reads each change out, and it is visually hidden (`data-empty`) while it's empty. The default layout places it after the scene, and so does a layout of your own:
 
 ::include[../../../../../snippets/react/changes.tsx]
 

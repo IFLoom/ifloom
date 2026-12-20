@@ -1,3 +1,4 @@
+import { Changes } from './changes.tsx'
 import { ChoiceList } from './choices.tsx'
 import { useGame } from './context.tsx'
 import { InputFields } from './inputs.tsx'
@@ -53,6 +54,7 @@ export function DefaultLayout() {
       </Sidebar>
       <Story>
         <Scene />
+        <Changes />
         <InputFields />
         <Plugins at="room" />
         <RoomActions />

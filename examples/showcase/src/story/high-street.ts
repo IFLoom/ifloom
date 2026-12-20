@@ -16,7 +16,7 @@ export const highStreet: Content = {
       body: [
         { text: 'A bakery, a launderette, a bus stop with a bench nobody sits on. The café on the corner has its door propped open.' },
         { variants: 'street.weather' },
-        { text: 'Hint: the café is open in the day, and whoever runs it likes a chat.', when: { setting: 'hints' } },
+        { text: 'Hint: the café is open in the day, and whoever runs it likes a chat.', when: { all: [{ setting: 'hints' }, { seen: 'ava.hi', lt: 1 }] } },
       ],
       actions: [
         {

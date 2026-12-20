@@ -23,7 +23,9 @@ import { atTheCounter, atTheDoor, inTheCafe, inThePark, phoneRinging, readingTex
 
 /** The Plain JS snippets, rendered into a box and pressed, as the vanilla template would. */
 function drawn(draw: (box: HTMLElement) => void): HTMLElement {
+  // In the page: a form outside it never submits.
   const box = document.createElement('div')
+  document.body.append(box)
   draw(box)
   return box
 }

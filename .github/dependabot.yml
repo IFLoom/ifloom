@@ -18,6 +18,10 @@ updates:
       - dependency-name: "@ifloom/*"
       - dependency-name: "create-ifloom"
       - dependency-name: "ifloom"
+      # TypeScript 7.0 has no stable compiler API, which the docs' tooling (api-docs, doc-blocks, the TSDoc style
+      # test) and the type-aware lint read. Proposed again from 7.1.
+      - dependency-name: "typescript"
+        versions: [">=7.0.0 <7.1.0"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]

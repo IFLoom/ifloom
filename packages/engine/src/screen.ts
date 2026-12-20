@@ -72,6 +72,12 @@ export type RenderedChoice = {
   warning?: string
   /** The command a UI sends when the player presses the button, as `runner.apply(choice.command)`. */
   command: Command
+  /**
+   * The id of the decision a scene's choice is offered at, so a UI can style it apart from the choices that end a scene.
+   *
+   * It's left out for an ending choice and an action.
+   */
+  decision?: string
 }
 
 /** A choice or action on a {@link Screen}, with the effects pressing its button would apply. The view leaves the effects out. */
@@ -528,6 +534,7 @@ function renderDialogue(state: GameState, game: Game, drawing: Drawing): Dialogu
         warning: warningIn(drawing.rendered, state, game, command, effects),
         command,
         ...withUi(choice.ui),
+        ...(choice.decision !== undefined ? { decision: choice.decision } : {}),
         effects,
       }
     })

@@ -127,6 +127,8 @@ export type SceneChoice = {
   command?: CommandRef
   /** The ui hints carried to the view's choice. See `ChoiceUi`. */
   ui?: Ui<ChoiceUi>
+  /** The id of the decision the choice is offered at, left out for a scene's ending choices. */
+  decision?: string
 }
 
 /**
@@ -272,4 +274,9 @@ export type Game = Flat<CoreGame & FeatureGame>
 /** Returns the scene with this id from the game's content, or undefined when there is none. */
 export function sceneOf(game: Game, id: string): SceneDef | undefined {
   return game.scenes.find((scene) => scene.id === id)
+}
+
+/** Returns every scene the game has, the content's with its packs' laid over them, as `sceneOf` finds each. */
+export function scenesOf(game: Game): readonly SceneDef[] {
+  return game.scenes
 }

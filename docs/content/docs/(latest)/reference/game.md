@@ -1,6 +1,6 @@
 ---
 title: "The game"
-description: "The loaded Game every engine function takes, with its fields, the room shown while no scene is open, and sceneOf."
+description: "The loaded Game every engine function takes, with its fields, the room shown while no scene is open, sceneOf and scenesOf."
 ---
 A `Game` is one loaded game: its scenes, stats, entities and the rest of its content, merged with the base that holds its id and code. [`loadGame`](/docs/reference/content#loadgame) makes it, and every engine function takes it as an argument, so nothing is registered globally. [Content, packs and the base](/docs/explanation/content-and-packs) explains where each part comes from.
 
@@ -85,6 +85,16 @@ Returns the scene with this id as the content declares it, or `undefined` when t
 import { sceneOf } from '@ifloom/engine'
 
 sceneOf(game, 'ava.hi')?.title // 'Ava'
+```
+
+### scenesOf
+
+Returns every scene in the game, as the content and packs declare them, so a test or a tool can walk each one. Its signature is in [`scenesOf`](/docs/api/engine#scenesof).
+
+```ts given
+import { scenesOf } from '@ifloom/engine'
+
+scenesOf(game).map((scene) => scene.id) // ['ava.hi', 'ava.river', …]
 ```
 
 Every lookup follows one naming rule. One definition by id is `xOf(game, id)`, as in `sceneOf`, [`statOf`](/docs/reference/stats#statof) and [`actionOf`](/docs/reference/actions#actionof). A list is `xsOf(game)`, as in the quests plugin's `questsOf`. What an entity is in play takes the state too, `xOf(state, game, ref)`, as in the cast's `personOf`. Every function that reads the game in play takes the state first and the game second.

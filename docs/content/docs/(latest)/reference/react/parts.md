@@ -16,7 +16,8 @@ Beside its `data-part`, an element that is one of several carries a `data-*` att
 | `data-has-sidebar` | The page carries it when the layout has a side column. |
 | `data-scene` | The scene ([`Scene`](/docs/reference/react/components#scene)) carries the scene's id. |
 | `data-beat`, `data-who` | Each beat carries its type, and a spoken line carries `character` or `player` in `data-who`. |
-| `data-choice` | Each choice or action button carries the choice's id. |
+| `data-choice`, `data-decision` | Each choice or action button carries the choice's id, and a choice offered at a [decision](/docs/reference/flows#decide) carries the decision's id. |
+| `data-tone` | A scene, a choice's button or a beat carries the word in its [`tone`](/docs/reference/react/hints#tone) hint. |
 | `data-exit`, `data-person` | Each exit carries its id, and each person here or met carries their id. |
 | `data-stat`, `data-kind`, `data-entity` | Each stat row, entity table and entity row carries its id. |
 | `data-thing`, `data-slot-id` | Each thing you hold carries its reference, and each wardrobe slot its id. |

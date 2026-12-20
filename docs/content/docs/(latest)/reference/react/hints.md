@@ -15,6 +15,7 @@ A ui hint is a `ui` field content writes on a scene, a choice, a block, a stat, 
 | [`timer`](#timer) | On a block, the running timer that counts down under it. |
 | [`tilt`](#tilt) | On a block, its picture set at a slight angle. |
 | [`portraits`](#portraits) | On a scene or the game, `false` to leave out the picture beside each spoken line. |
+| [`tone`](#tone) | On a scene, a choice or a block, a word of the game's own that its CSS styles by. |
 | [`fold`](#fold) | On a section, the words the player opens and shuts its beats by. |
 | [`display`](#display) | On a stat, a number, a bar or pips. |
 | [`hue`](#hue) | On an entity or a kind, the colour of their spoken lines. |
@@ -149,6 +150,31 @@ export const look: Content = {
   // The letter scene is read alone, so its lines show no pictures.
   scenes: [{ id: 'letter', body: [{ text: 'Dear Sam,' }], choices: [], ui: { portraits: false } }],
 }
+```
+
+## tone
+
+`tone` on a [scene](/docs/reference/scenes#scenedef), a [choice](/docs/reference/scenes#choice) or a block is a word of the game's own, which the React UI gives no meaning. It renders the word as a `data-tone` attribute on the `scene` part, the choice's button, or the block's first beat (on a section, on its `group`), so the game's CSS styles its own kinds of thing without a component of its own. [`checkUiHints`](#checkuihints) reports a tone that isn't one word of lower-case letters, digits and `-`.
+
+A choice's button also carries `data-decision`, the id of the [decision](/docs/reference/flows#decide) it waits at, so the moves partway through a scene can look different from the choices that end it.
+
+```ts
+import { choice, decide, text, type SceneDef } from '@ifloom/engine'
+
+export const doorstep: SceneDef = {
+  id: 'ava.doorstep',
+  ui: { tone: 'night' },
+  body: [
+    text('She waits on the step, keys in hand.', { ui: { tone: 'memory' } }),
+    decide('goodbye', [choice('hug', 'Hug her', { ui: { tone: 'tender' } }), choice('wave', 'Wave')]),
+  ],
+  choices: [{ id: 'home', label: 'Walk home', effects: [{ scene: null }] }],
+}
+```
+
+```css
+[data-tone='night'] { background: oklch(0.2 0.03 260); }
+[data-part='choice'][data-decision] { border-style: dashed; }
 ```
 
 ## fold

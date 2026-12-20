@@ -20,6 +20,8 @@
  *   shuts, under the words given. `fold()` from `@ifloom/engine` writes it.
  * - `ui.portraits` on a scene or the game: `false` leaves out the picture
  *   beside each spoken line, which shows whenever the speaker has one.
+ * - `ui.tone` on a scene, a choice or a block: a word of the game's own,
+ *   rendered as `data-tone` for the game's CSS to style by.
  *
  * It also declares the inline pieces it draws in prose by default, by
  * augmenting `InlineUi`: `[[ui:modal|words|key|title]]`,
@@ -67,10 +69,14 @@ declare module '@ifloom/engine' {
     transition?: Transition | TransitionName
     /** Whether a spoken line shows its speaker's picture beside it in this scene. The game's `ui.portraits` if left out. */
     portraits?: boolean
+    /** A word of the game's own, rendered as the scene's `data-tone` for its CSS, such as `ui: { tone: 'night' }`. */
+    tone?: string
   }
   interface ChoiceUi {
     /** The transition the screen this leads to comes in with, over that screen's own. With `out`, it also sets how this screen goes. */
     transition?: Transition | TransitionName
+    /** A word of the game's own, rendered as the button's `data-tone` for its CSS, such as `ui: { tone: 'tender' }`. */
+    tone?: string
   }
   interface BlockUi {
     /** The reveal that holds this block back until after the ones before it, such as `{ delay: 1200, as: 'slide-up' }`. */
@@ -86,6 +92,11 @@ declare module '@ifloom/engine' {
      * player opens and shuts.
      */
     fold?: string
+    /**
+     * A word of the game's own, rendered as `data-tone` on the block's beats (on a section, on its group) for the
+     * game's CSS, such as `ui: { tone: 'memory' }`.
+     */
+    tone?: string
   }
   interface StatUi {
     /** The way the sidebar renders the stat. `'number'` if left out, and pips need a range of 20 or less. */
@@ -265,6 +276,11 @@ export const UI_HINTS: readonly UiHint[] = [
   },
   { name: 'tilt', on: ['block'], check: (tilt) => (typeof tilt === 'boolean' ? undefined : 'ui.tilt is true or false') },
   { name: 'portraits', on: ['scene', 'game'], check: (portraits) => (typeof portraits === 'boolean' ? undefined : 'ui.portraits is true or false') },
+  {
+    name: 'tone',
+    on: ['scene', 'choice', 'block'],
+    check: (tone) => (typeof tone === 'string' && /^[a-z][a-z0-9-]*$/.test(tone) ? undefined : 'ui.tone is a word of lower-case letters, digits and "-"'),
+  },
   { name: 'fold', on: ['block'], check: (fold) => (typeof fold === 'string' && fold.trim() ? undefined : 'ui.fold is the words the fold is opened by') },
   {
     name: 'display',

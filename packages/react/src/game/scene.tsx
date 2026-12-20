@@ -107,13 +107,13 @@ function BeatImpl({ beat }: { beat: SceneBeat }) {
   switch (beat.type) {
     case 'text':
       return (
-        <p {...text} data-beat="text">
+        <p {...text} data-beat="text" data-tone={beat.ui?.tone}>
           {beat.spans ? <InlineSpans spans={beat.spans} /> : beat.text}
         </p>
       )
     case 'say': {
       const words = (
-        <p {...say} data-beat="say" data-who={beat.who}>
+        <p {...say} data-beat="say" data-who={beat.who} data-tone={beat.ui?.tone}>
           {/* Who says it, over the words. A quote that answers the line before names no one, and shows no name. */}
           {beat.name ? <span {...speaker}>{beat.name}</span> : null}
           {beat.spans ? <InlineSpans spans={beat.spans} /> : beat.text}
@@ -377,6 +377,7 @@ function SceneArticle({ className, timing }: { className?: string; timing: Scene
     <article
       {...article}
       data-scene={scene.id ?? 'room'}
+      data-tone={scene.ui?.tone}
       data-transition-in={entering}
       data-revealed={last > 0 && (revealed || !motion) ? '' : undefined}
       data-speaker-hue={hue ? '' : undefined}

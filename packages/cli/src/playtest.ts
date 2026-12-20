@@ -80,8 +80,10 @@ function beatsText(beats: View['scene']['beats']): string {
 }
 
 /**
- * Returns a view as plain text, as `ifloom playtest` writes it. The text has the turn, the time, the body, each choice
- * and action with its price or reason, and the inputs.
+ * Returns a view as plain text, as `ifloom playtest` writes it.
+ *
+ * The text has the turn, the time, the body, each choice and action with its price or reason, a running minigame and
+ * the inputs.
  */
 export function screenText(screen: View): string {
   const where = [`Turn ${screen.turn + 1}`, screen.when].filter(Boolean)
@@ -98,6 +100,15 @@ export function screenText(screen: View): string {
     lines.push(
       `  [${button.disabled ? ' ' : '>'}] ${button.label}${price.length ? ` (${price.join(', ')})` : ''}${button.disabled ? ` — ${button.disabled}` : ''}`,
     )
+  }
+  // A running minigame: its state, its inputs and the time left, as a UI draws them over the scene.
+  if (screen.minigame) {
+    const { title, state, inputs, timeLeft, kv } = screen.minigame
+    const numbers = Object.entries(kv).map(([key, value]) => `${key} ${value}`)
+    lines.push(
+      `  [minigame] ${title ?? screen.minigame.id} · ${state}${timeLeft === null ? '' : ` · ${timeLeft} ms`}${numbers.length ? ` · ${numbers.join(', ')}` : ''}`,
+    )
+    for (const input of inputs) lines.push(`  [>] ${input.label}`)
   }
   for (const exit of exitsOn(screen)) lines.push(`  -> ${exit.label}${exit.disabled ? ` — ${exit.disabled}` : ''}`)
   // Inputs are asked inside a scene, as the UIs draw them.
@@ -177,7 +188,8 @@ function waitFor(screen: View): Command | null {
  * Returns a policy that explores the game as a curious player would, rather than following a route through the story.
  * It never chooses a choice or action that carries a warning.
  *
- * In a scene it chooses a choice it hasn't chosen yet. Otherwise, at the calendar's bedtime it goes to bed, walking
+ * In a running minigame it presses the live inputs in turn, and waits out the state's timer when none is live. In a
+ * scene it chooses a choice it hasn't chosen yet. Otherwise, at the calendar's bedtime it goes to bed, walking
  * home if it must. Failing that it talks to someone and does something, each once a turn, leaving an action that ends
  * the turn till last. Then it walks to the nearest location it hasn't visited this turn, waits for a running timer with
  * a `tick`, and at last ends the turn.
@@ -186,9 +198,18 @@ export function explorer(): Policy {
   const visited = new Map<number, Set<string>>()
   // Choices made in scenes, over the whole run: a scene met again takes a branch not yet taken.
   const chosen = new Set<string>()
+  // Inputs pressed in minigames, so each press takes the next live input round.
+  let presses = 0
   return (screen, state, game) => {
     const today = visited.get(state.turn) ?? new Set<string>()
     visited.set(state.turn, today)
+    // A minigame: the next live input round, else wait out its timer.
+    if (screen.minigame) {
+      const { inputs, timeLeft } = screen.minigame
+      if (inputs.length > 0) return inputs[presses++ % inputs.length]!.command
+      if (timeLeft !== null) return { type: 'tick', ms: Math.max(timeLeft, 1) }
+      return waitFor(screen)
+    }
     // In a scene: a choice not yet made in this playtest, so a second visit takes another branch.
     if (screen.scene.id) {
       const open = [...inlineChoices(screen.scene.beats), ...screen.scene.choices].filter((choice) => !choice.disabled && !choice.warning)
@@ -288,7 +309,7 @@ export function playtest(game: Game, start: GameState, policy: Policy = explorer
     const command = commandOf(picked)
     lines.push(`> ${JSON.stringify(command)}`)
     // The same screen, the same state and the same command, again and again in one turn: nothing is moving, so stop.
-    const key = JSON.stringify([state.turn, text, command, state.stats, state.kv, state.plugins])
+    const key = JSON.stringify([state.turn, text, command, state.stats, state.kv, state.plugins, state.minigame])
     const round = (rounds.get(key) ?? 0) + 1
     rounds.set(key, round)
     if (round >= ROUNDS) {

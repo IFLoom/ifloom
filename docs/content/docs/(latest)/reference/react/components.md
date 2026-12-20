@@ -436,7 +436,7 @@ Parts: `beat` (with `data-beat`, and `data-who` on a spoken line), `speaker-name
 
 A price follows the words in a [`PriceTag`](#pricetag). A greyed-out one isn't `disabled`: it has `aria-disabled` and `data-disabled`, so Tab reaches it and pressing it shows the reason. The reason, a `warning` or an `irreversible` note is in a `tip-content` bubble, opened on hover, focus or a tap, and is the button's description. Inline actions have no [number key](#keyoptions).
 
-Parts: `inline-action` (with `data-choice`, and `data-disabled`, `data-warning` and `data-irreversible` when they apply) and `tip-content`.
+Parts: `inline-action` (with `data-choice`, `data-decision` and `data-tone` as a choice's button has them, and `data-disabled`, `data-warning` and `data-irreversible` when they apply) and `tip-content`.
 
 ### Tip
 
@@ -567,7 +567,7 @@ function Postcard({ src }: { src: string }) {
 
 The button shows its label, a warning icon when the choice has a `warning`, its price as a [`PriceTag`](#pricetag), and its `irreversible` line in `--destructive`. A greyed-out choice is disabled and shows its reason. One with a warning that isn't greyed out shows the warning's words, so the player reads them first. With [`keys`](#keyoptions) on, its number shows first in a `<kbd>`. A choice's `tags` aren't rendered.
 
-Parts: `choice` (with `data-choice`, and `data-choice-key` when keys are on), `choice-key`, `choice-label`, `choice-price`, `choice-warning`, `choice-irreversible` and `choice-reason`.
+Parts: `choice` (with `data-choice`, `data-decision` at a decision, `data-tone` with a `tone` hint, and `data-choice-key` when keys are on), `choice-key`, `choice-label`, `choice-price`, `choice-warning`, `choice-irreversible` and `choice-reason`.
 
 ### ChoiceList
 

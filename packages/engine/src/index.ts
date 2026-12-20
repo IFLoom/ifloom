@@ -22,7 +22,7 @@ export type {
   StorylineDef,
   StoryletFields,
 } from './game.ts'
-export { sceneOf } from './game.ts'
+export { sceneOf, scenesOf } from './game.ts'
 export type { Formula, StatDef, StatLevels, StatRound, StatWords } from './stats.ts'
 export { clampStat, lackingLine, statOf, statLevel, statValue } from './stats.ts'
 export type { CommandRef, CustomContext, EffectRef, PluginCall, Query, ValueRef } from './custom.ts'

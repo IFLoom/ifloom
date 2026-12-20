@@ -307,6 +307,7 @@ export function renderScene(scene: SceneDef, state: GameState, runtime: SceneRun
       ...(choice.cost ? { cost: choice.cost } : {}),
       ...(choice.command ? { command: commandOf(choice.command) } : {}),
       ...(choice.ui ? { ui: choice.ui } : {}),
+      ...(stop.at === 'decide' ? { decision: stop.id } : {}),
       // A spent line pays nothing the second time, but the prose and the
       // choice stay on screen: capping the payout stops a farm without taking
       // the line away, and a once-a-turn one pays again next turn.

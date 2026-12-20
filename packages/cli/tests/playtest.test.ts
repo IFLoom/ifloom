@@ -110,6 +110,44 @@ describe('playtest', () => {
     expect(result.state.kv.baked).toBe(true)
   })
 
+  it('plays a running minigame, pressing its live inputs in turn and waiting out a timer with none', () => {
+    const g = loadGame(
+      [
+        {
+          name: 'coin',
+          minigames: [
+            {
+              id: 'flip',
+              start: 'ready',
+              kv: { flips: 0 },
+              states: {
+                ready: {
+                  on: [
+                    { input: 'heads', go: 'air' },
+                    { input: 'tails', go: 'air' },
+                  ],
+                },
+                air: {
+                  after: { ms: 500, go: 'landed' },
+                  always: [{ when: { kv: 'flips', of: 'minigame', gte: 2 }, go: 'done' }],
+                },
+                landed: { always: [{ go: 'ready', effects: [{ kv: 'flips', of: 'minigame', by: 1 }] }] },
+                done: { final: { effects: [{ kv: 'flipped', to: true }] } },
+              },
+            },
+          ],
+          actions: [{ id: 'play', label: 'Flip a coin', once: { per: 'game' }, effects: [{ minigame: 'flip' }] }],
+        },
+      ],
+      { id: 'coin', title: 'Coin' },
+    ).game
+    const result = playtest(g, { ...startingState(g), sceneId: null }, explorer(), { steps: 12 })
+    expect(result.transcript).toContain('> {"type":"minigame","input":"heads"}')
+    expect(result.transcript).toContain('> {"type":"minigame","input":"tails"}')
+    expect(result.transcript).toContain('> {"type":"tick","ms":500}')
+    expect(result.state.kv.flipped).toBe(true)
+  })
+
   it('writes each notice once, under the screen it first shows on, and a scene’s inputs with what they hold', () => {
     const g = loadGame(
       [

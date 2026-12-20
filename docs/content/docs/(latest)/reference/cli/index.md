@@ -194,7 +194,7 @@ The play stops at the first of these:
 - The policy returns `null`.
 - The run has sent 2000 commands, refused ones included.
 - The same command is refused on two steps in a row.
-- The same screen and state come round with the same command three times in one turn, written as `going round in circles`.
+- The same screen and state, a running minigame's included, come round with the same command three times in one turn, written as `going round in circles`.
 - A [`newGame`](/docs/reference/commands#newgame) command starts the game over.
 
 A turn ends only when the game ends one, with a [`turn`](/docs/reference/effects#turn) effect such as the calendar's. In a game that never ends a turn, the run stops at the policy or a limit instead.
@@ -226,11 +226,12 @@ export function worker(): Policy {
 
 On each screen it takes the first of these that applies:
 
-1. **In a scene**, a choice it hasn't made in this playtest, then the first open choice once it has made them all, then `leave`. A greyed-out choice, or one with a `warning`, is never open.
-2. **At bedtime**, the action whose command is the [calendar](/docs/reference/plugins/calendar)'s `calendar/sleep`, or the first step toward a location that has one. The `calendar/bedtime` query decides when it's bedtime.
-3. **Someone to talk to**, from the [cast](/docs/reference/plugins/cast)'s `view.plugins.cast.present`, then **something to do**, each once a turn. Something to do never ends the turn.
-4. **The first step toward the nearest location** it hasn't been to this turn.
-5. **Ending the turn**, with an action that ends it, else an action not done this turn, else the first action there is.
+1. **In a minigame**, the next of its live inputs, taking each in turn, or a `tick` that runs out the state's timer when none is live. It presses buttons and never plays well, so a minigame that needs skill ends as a loss.
+2. **In a scene**, a choice it hasn't made in this playtest, then the first open choice once it has made them all, then `leave`. A greyed-out choice, or one with a `warning`, is never open.
+3. **At bedtime**, the action whose command is the [calendar](/docs/reference/plugins/calendar)'s `calendar/sleep`, or the first step toward a location that has one. The `calendar/bedtime` query decides when it's bedtime.
+4. **Someone to talk to**, from the [cast](/docs/reference/plugins/cast)'s `view.plugins.cast.present`, then **something to do**, each once a turn. Something to do never ends the turn.
+5. **The first step toward the nearest location** it hasn't been to this turn.
+6. **Ending the turn**, with an action that ends it, else an action not done this turn, else the first action there is.
 
 The explorer tells which actions end the turn by running each one's command with [`apply`](/docs/reference/commands#apply) and checking whether `turn` went up. So the game's own [functions](/docs/reference/custom) run for actions it never takes. It asks the calendar, places and cast plugins by name with [`pluginQuery`](/docs/reference/plugin-queries#pluginquery), so in a game without places it never walks, and without the cast it has nobody to talk to. It never presses a button with a [`warning`](/docs/reference/view#renderedchoice), and it never uses a thing, opens a device, answers a message or types into an [input](/docs/reference/inputs). An input with no fallback therefore stops the run.
 

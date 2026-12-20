@@ -67,7 +67,7 @@ export default defineGame({
 })
 ```
 
-The explorer won't find a route through a story, because it doesn't know your game. Write a [`Policy`](/docs/reference/cli#policy) of your own to reach a scene that needs good choices. A run stops early when the policy returns `null`, goes round in circles, or sends the same refused command twice in a row. It also stops at a running minigame, because neither the explorer nor a policy can play one, so a run through Small Town ends on day 2 at the park's quick feet.
+The explorer won't find a route through a story, because it doesn't know your game. Write a [`Policy`](/docs/reference/cli#policy) of your own to reach a scene that needs good choices. A run stops early when the policy returns `null`, goes round in circles, or sends the same refused command twice in a row. The explorer plays a minigame by pressing its inputs in turn, so it gets through one without playing it well; a policy of your own can play one properly by returning its inputs' commands from `view.minigame.inputs`.
 
 ## Snapshot every scene
 

@@ -100,6 +100,7 @@ A UI sends `command` when the player presses it. The fields a UI shows besides t
 | `irreversible` | A warning to show before sending, from a choice marked [`irreversible`](/docs/reference/scenes#choice). |
 | `price` | What pressing it costs, a [`Price`](#price). |
 | `tags`, `ui` | A choice's tags and its or an action's [presentation hints](/docs/reference/ui-hints), carried as written. The engine gives them no meaning. |
+| `decision` | The id of the [decision](/docs/reference/flows#decide) a scene's choice is offered at, so a UI can draw the moves partway through a scene apart from the choices that end it. An ending choice and an action have none. |
 
 ## Price
 

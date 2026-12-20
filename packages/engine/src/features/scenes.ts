@@ -582,6 +582,9 @@ export const scenes = defineFeature<ScenesShape>({
         if (choice.command && commandOf(choice.command).type === 'choose')
           tools.problem(source, where, `choice ${choice.id}: a choice's command can't be another choice; put the effects on this one`)
       }
+      for (const { block } of everyBlock(scene.body))
+        if ('variants' in block && block.order !== undefined && !['sequence', 'cycle', 'once'].includes(block.order))
+          tools.problem(source, where, `variants ${block.variants}: order "${String(block.order)}" is not sequence, cycle or once`)
     }
     // Every scene's storylet fields.
     for (const scene of game.scenes) {

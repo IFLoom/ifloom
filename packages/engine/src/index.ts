@@ -45,7 +45,7 @@ export { pluginQuery } from './plugin.ts'
 export type { SpeakerView } from './speakers.ts'
 
 // Scenes and prose
-export type { Block, Choice, SceneDef, FlowChoice } from './scene.ts'
+export type { Block, Choice, SceneDef, FlowChoice, VariantOrder } from './scene.ts'
 // The old name of `SceneDef`, exported until the engine's next minor release.
 // oxlint-disable-next-line typescript/no-deprecated -- the alias is exported on purpose, for games written before the rename
 export type { DataScene } from './scene.ts'

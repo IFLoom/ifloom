@@ -14,6 +14,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # A published package's range names the oldest version that works (AGENTS.md), so a new version within it changes
+    # only the lockfile; a range moves only when the new version leaves it.
+    versioning-strategy: increase-if-necessary
     ignore:
       - dependency-name: "@ifloom/*"
       - dependency-name: "create-ifloom"

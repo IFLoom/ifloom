@@ -8,8 +8,7 @@
  *   node scripts/release-publish.ts          publish
  *   node scripts/release-publish.ts --list   the packages it would publish, and their count in $GITHUB_OUTPUT
  *
- * It publishes with whatever npm is signed in as: in the workflow, the NPM_TOKEN secret if it's set, else trusted
- * publishing.
+ * In the workflow it publishes by trusted publishing (npm's OIDC exchange), with no token: release.yml says how.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { appendFileSync, readdirSync, readFileSync } from 'node:fs'

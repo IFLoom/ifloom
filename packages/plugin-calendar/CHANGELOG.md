@@ -1,5 +1,16 @@
 # @ifloom/plugin-calendar
 
+## 0.2.1
+
+### Patch Changes
+
+- [#45](https://github.com/IFLoom/ifloom/pull/45) [`9333045`](https://github.com/IFLoom/ifloom/commit/93330456d6b31b6ebb55eb72658de96e600ddf92) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: the `calendar/before` and `calendar/after` conditions compare the clock with a moment, a day and a period together: `calendar.before(1, 'evening')` holds until day 1's evening, and `calendar.after(1, 'evening')` from then on. And the `calendar/wake` effect, `calendar.wake()`, which a choice runs to send the player to bed: it passes time to the next day's waking period as the sleep command does, priced `until tomorrow morning`.
+
+- [#46](https://github.com/IFLoom/ifloom/pull/46) [`5717ef9`](https://github.com/IFLoom/ifloom/commit/5717ef9206a2a19a2dc736da3535300beacf589e) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: the `calendar/until` effect, `calendar.until('evening')`, passes time until it's that period, and none if it already is, priced `until evening` on a button. The content checker reports a period the calendar doesn't have.
+- Updated dependencies [[`116900d`](https://github.com/IFLoom/ifloom/commit/116900d98119ed3a70547a301432ac04f317159e), [`116900d`](https://github.com/IFLoom/ifloom/commit/116900d98119ed3a70547a301432ac04f317159e), [`e31c85d`](https://github.com/IFLoom/ifloom/commit/e31c85dc231e9aead29092e0c10f57f2fab6383c), [`1dda511`](https://github.com/IFLoom/ifloom/commit/1dda51199313d766ade9e33672bf3442f35783f2), [`3b7597b`](https://github.com/IFLoom/ifloom/commit/3b7597b339010e4b01d27c0ab5449936355b1233), [`4f0e168`](https://github.com/IFLoom/ifloom/commit/4f0e168c68a4e79f3928a999589e2fa575ef353f), [`3246d17`](https://github.com/IFLoom/ifloom/commit/3246d17a2846f0c16c93bdcddec297e702986ecb), [`688efe8`](https://github.com/IFLoom/ifloom/commit/688efe8a6769ab1e311415825bc188c38601369a), [`1dda511`](https://github.com/IFLoom/ifloom/commit/1dda51199313d766ade9e33672bf3442f35783f2), [`2a34094`](https://github.com/IFLoom/ifloom/commit/2a34094e8edb8216e908b7a92e74113b1b93f987), [`c7a7416`](https://github.com/IFLoom/ifloom/commit/c7a74168de0249d31cba30de0de6493af9323bfe)]:
+  - @ifloom/react@0.2.1
+  - @ifloom/engine@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

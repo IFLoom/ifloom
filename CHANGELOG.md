@@ -6,6 +6,42 @@ From 0.1.2, each package has its own version, and a release publishes only the p
 
 IFLoom is before 1.0, so nothing is a stable API yet: a new minor version of a package, such as 0.2.0, can change what the one before it offered.
 
+## 2026-12-20
+
+`@ifloom/browser` 0.2.1, `@ifloom/cli` 0.2.1, `@ifloom/engine` 0.2.1, `@ifloom/plugin-achievements` 0.2.1, `@ifloom/plugin-calendar` 0.2.1, `@ifloom/plugin-cast` 0.2.1, `@ifloom/plugin-places` 0.2.1, `@ifloom/plugin-statuses` 0.2.1, `@ifloom/plugin-wardrobe` 0.2.1, `@ifloom/react` 0.2.1, `create-ifloom` 0.2.1, `ifloom` 0.2.1.
+
+### Added
+
+- A New Game+ carries the achievements earned before, and the `achievements/carried` condition (`achievements.carried('regular')`) holds for each one, so a second run can give a perk for what the first earned. The save keeps them in `AchievementsState.carried`. (`@ifloom/plugin-achievements`)
+- The `calendar/before` and `calendar/after` conditions compare the clock with a moment, a day and a period together: `calendar.before(1, 'evening')` holds until day 1's evening, and `calendar.after(1, 'evening')` from then on. And the `calendar/wake` effect, `calendar.wake()`, which a choice runs to send the player to bed: it passes time to the next day's waking period as the sleep command does, priced `until tomorrow morning`. (`@ifloom/plugin-calendar`)
+- The `calendar/until` effect, `calendar.until('evening')`, passes time until it's that period, and none if it already is, priced `until evening` on a button. The content checker reports a period the calendar doesn't have. (`@ifloom/plugin-calendar`)
+- `HERE`, a location that keeps a character with the player. A `home: HERE`, or a schedule entry `{ location: HERE, when }`, puts them wherever the player is, among the people here with their Talk button, such as a friend travelling along. (`@ifloom/plugin-cast`)
+- `once: true` on a talk option, a conversation that happens once: once its scene has been seen the option is passed over, so the next one opens, and with none left Talk is refused as `{name} has nothing to say just now.` A conversation that raises a stat can no longer be had again and again. (`@ifloom/plugin-cast`)
+- `startClock(runner, { pace })` runs the game's timers and minigames at a share of real time, `0.5` for half speed and `0` to stop them, read at each tick when it's a function. The React UI's `ui.settings.pace` names a ui choice setting of numbers it reads it from, so a game can offer a timer-speed setting for players who need longer. The showcase has one. (`@ifloom/browser`, `@ifloom/react`)
+- A scene's choice in the view names the decision it's offered at, `choice.decision`, and the React UI's choice buttons carry it as `data-decision`, so the moves partway through a scene can look different from the choices that end it. The React UI also reads a `ui.tone` hint on a scene, a choice or a block, a word of the game's own rendered as `data-tone` for its CSS. (`@ifloom/engine`, `@ifloom/react`)
+- The `drawable` condition, `{ drawable: 'cafe' }`, holds while a `{ scene: { from: 'cafe' } }` draw would find a scene, so an action that draws from a set can be offered, or refused with `blocked`, only while something is left to draw. (`@ifloom/engine`)
+- The `newGame` command takes `carry: true`, so an ending's choice can start a New Game+ itself: `{ type: 'newGame', carry: true }` carries what `carryOver` lists from the state the choice was chosen in, as `runner.newGame({ carry })` does. `apply` reports the state it carried from as `carry`. (`@ifloom/engine`)
+- `scenesOf(game)` returns every scene the game has, so a test or a tool can walk each one, as `sceneOf(game, id)` finds one. (`@ifloom/engine`)
+- `upTo` and `downTo` on the `stat` effect, which stop a change by `by` at a value: `{ stat: 'nerve', by: 2, upTo: 8 }` raises nerve by 2 but never past 8, and leaves a stat already past it alone. A choice's price counts only what a fall to `downTo` spends. (`@ifloom/engine`)
+- `until` on a status, a condition that ends it early, every stack at once, checked after each command, such as `until: calendar.period('evening')` for a coffee that wears off by the evening in a game whose turn is a day. Its `end` effects run once per stack. (`@ifloom/plugin-statuses`)
+- A new game from the `react`, `vanilla`, `vue`, `svelte` or `next` template ships with Vitest, an `npm test` script and one test, `tests/game.test.ts`, that plays a choice and checks the state and the view. `tsconfig.json` type-checks `tests/` too. (`@ifloom/cli`)
+- `order` on a `variants` block deals its members in the order the set lists them, rather than from a rotation: `'sequence'` stays on the last, so a first-meeting line gives way to the usual one, `'cycle'` starts again, and `'once'` deals each once and then nothing. The content checker reports any other order. (`@ifloom/engine`)
+- `modifiers` on the `wardrobe/wearable` trait change the player's stats while the player wears the thing, as a status's do, read and never written: `wardrobe.wearable('body', { modifiers: [{ stat: 'charm', add: 2 }] })`. (`@ifloom/plugin-wardrobe`)
+
+### Changed
+
+- The React UI's default layout, and the `react` and `next` templates' `src/layout.tsx`, place `<Changes />` after the scene, so a game that names stats in `changes.stats` shows what each choice moved without a layout of its own. `Changes` is now a polite live region that a screen reader reads out, visually hidden while it's empty. (`@ifloom/react`, `@ifloom/cli`)
+- Newer dependencies. `@ifloom/react` needs the current Radix UI primitives, lucide-react 1.88 and tailwind-merge 3.7.3, and `@ifloom/cli` needs Vite 8.4.1 and vite-plugin-singlefile 2.3.4; a game that installs them gets these with no change to its code. (`@ifloom/react`, `@ifloom/cli`)
+- `ifloom playtest`'s transcript writes what each command moved (`~ +30 coins`) and an open panel with its buttons, and the explorer presses each of a panel's buttons once a turn (never one that quits, sells, drops or gives away) and then closes it, so a run applies for jobs and buys from vendors. The metrics count only the entities the view lists, so a kind listed by a condition no longer counts the ones it hides. (`@ifloom/cli`)
+- A price names a stat whose `format` is only a number, so a button that spends Energy formatted `{n}%` reads `15% Energy · until afternoon`, not `15% · until afternoon`. A format with words in it, such as `{n} coins`, reads as before. (`@ifloom/engine`)
+- A scene's type is `SceneDef`, matching `PlaceDef`, `PersonDef` and the other `*Def` types, so `const scenes: SceneDef[]` types a list of scenes. `DataScene` is still exported as a deprecated alias and goes in the next minor release. (`@ifloom/engine`)
+- A new game's `AGENTS.md` names the types content is written with, such as `SceneDef`. (`@ifloom/cli`)
+
+### Fixed
+
+- Walking to another location with `places/go` closes a panel left open, such as a vendor's counter or the wardrobe, so a UI that draws panels beside the story no longer shows one from the location the player left. A location's `arrive` can still open one. (`@ifloom/plugin-places`)
+- `ifloom playtest`'s explorer plays a running minigame, pressing its live inputs in turn and waiting out its timer, where it used to stop the run; the transcript writes the minigame's state, inputs and numbers; and a minigame's own state counts in the check for going round in circles, so twelve hands of the same game are no longer taken for a loop. (`@ifloom/cli`)
+
 ## 2026-11-28
 
 `@ifloom/audio` 0.2.0, `@ifloom/browser` 0.2.0, `@ifloom/cli` 0.2.0, `@ifloom/engine` 0.2.0, `@ifloom/plugin-achievements` 0.2.0, `@ifloom/plugin-calendar` 0.2.0, `@ifloom/plugin-cast` 0.2.0, `@ifloom/plugin-debug` 0.2.0, `@ifloom/plugin-devices` 0.2.0, `@ifloom/plugin-feed` 0.2.0, `@ifloom/plugin-generators` 0.2.0, `@ifloom/plugin-inventory` 0.2.0, `@ifloom/plugin-jobs` 0.2.0, `@ifloom/plugin-messages` 0.2.0, `@ifloom/plugin-places` 0.2.0, `@ifloom/plugin-quests` 0.2.0, `@ifloom/plugin-shop` 0.2.0, `@ifloom/plugin-statuses` 0.2.0, `@ifloom/plugin-unlocks` 0.2.0, `@ifloom/plugin-wardrobe` 0.2.0, `@ifloom/react` 0.2.0, `create-ifloom` 0.2.0, `ifloom` 0.2.0.

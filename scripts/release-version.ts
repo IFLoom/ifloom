@@ -123,7 +123,9 @@ for (const entry of release.changesets.filter((each) => each.id.startsWith('need
   if (!match) continue
   needed.set(match[2], [...(needed.get(match[2]) ?? []), `\`${match[1]}\``])
 }
-for (const entry of release.changesets.filter((each) => !each.id.startsWith('needs-'))) {
+// An empty changeset (`changeset add --empty`, for a change to a package's tests alone) releases nothing and says nothing.
+const said = release.changesets.filter((each) => !each.id.startsWith('needs-') && each.releases.length > 0 && each.summary.trim())
+for (const entry of said) {
   const match = entry.summary.trim().match(/^(Added|Changed|Removed|Fixed):\s*([\s\S]*)$/)
   const heading = match?.[1] ?? 'Changed'
   const words = (match?.[2] ?? entry.summary.trim()).replace(/\n+/g, ' ')

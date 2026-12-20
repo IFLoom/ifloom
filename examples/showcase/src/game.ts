@@ -79,7 +79,10 @@ export const clock = calendar({ start: { day: 0, period: 'night' } })
  * (from `unlockedPacks`), and `mods` the packs of the player's mods, loaded
  * over the town's content in that order.
  */
-export function smallTown({ withDebug = false, unlocked = [] as Pack[], mods = [] as Pack[] } = {}): { game: Game; problems: Problem[] } {
+export function smallTown({ withDebug = false, unlocked = [], mods = [] }: { withDebug?: boolean; unlocked?: Pack[]; mods?: Pack[] } = {}): {
+  game: Game
+  problems: Problem[]
+} {
   const { game, problems } = loadGame(
     content,
     {

@@ -13,7 +13,7 @@ const town: Content = {
   },
 }
 
-export function build({ unlocked = [] as Pack[] } = {}) {
+export function build({ unlocked = [] }: { unlocked?: Pack[] } = {}) {
   return loadGame([{ name: 'base', introScene: 'intro' }, town], { id: 'locked-fixture', title: 'Locked', plugins: [unlocks()] }, { packs: unlocked })
 }
 

@@ -1,10 +1,9 @@
 name: CI
 
-# On every push to main and every pull request, and by hand. Vercel builds and
-# deploys the site itself, from IFLoom/ifloom-site. The docs' check needs that
-# repo too: SITE_TOKEN is a secret that can read it while it's private. GitHub
-# gives no secrets to a pull request from a fork (or from Dependabot), so there
-# CI runs everything but the website's check.
+# On every push to main and every pull request, and by hand. Two jobs side by side: `verify` checks the code, and `docs`
+# runs the website's check against the docs. Vercel builds and deploys the site itself, from IFLoom/ifloom-site. The
+# docs' check needs that repo too: SITE_TOKEN is a secret that can read it while it's private. GitHub gives no secrets
+# to a pull request from a fork (or from Dependabot), so there `docs` checks out nothing and passes.
 on:
   push:
     branches: [main]
@@ -23,25 +22,13 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      HAS_SITE: ${{ secrets.SITE_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # The whole history, so the site can tell when each page last changed.
+          # The whole history, for the changeset check against the base branch.
           fetch-depth: 0
           # Nothing here pushes, so no token stays on disk while third-party code runs.
           persist-credentials: false
-      - if: env.HAS_SITE == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: IFLoom/ifloom-site
-          token: ${{ secrets.SITE_TOKEN }}
-          path: ifloom-site
-          persist-credentials: false
-      # Beside this checkout, as it sits locally, so neither repo's format and lint settings reach into the other.
-      - if: env.HAS_SITE == 'true'
-        run: mv ifloom-site ../ifloom-site
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
@@ -58,11 +45,43 @@ jobs:
         run: npx changeset status --since="origin/$BASE"
       # Every package's dist/, as a game installed from npm gets it.
       - run: npm run build
-      # Tests, the format, lint and typecheck (vp check, tsc), the docs' links and build, and the examples, all from src/.
-      # Without the site (a fork's pull request), --no-docs leaves out the website's check.
-      - run: bash scripts/verify.sh --full ${{ env.HAS_SITE != 'true' && '--no-docs' || '' }}
+      # Tests, the format, lint and typecheck (vp check, tsc) and the examples, all from src/. The website's check is the
+      # `docs` job's.
+      - run: bash scripts/verify.sh --full --no-docs
       # The built packages, used as their users will: plain Node, and a type-check against the .d.ts files.
       - run: bash scripts/try-dist.sh --no-build
       # A game from each template, installed from the packed tarballs as a game maker's would be, then checked, played,
       # built and type-checked, so a change that breaks a template fails here and not first at release.
       - run: bash scripts/try-templates.sh --pm npm
+
+  # The website's check against the docs as they are here: its lint, typecheck, the docs' links and includes, and its
+  # next build (scripts/site.ts check, which installs the site). It reads only docs/ and CHANGELOG.md from this
+  # checkout, so it installs nothing here.
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_SITE: ${{ secrets.SITE_TOKEN != '' }}
+    steps:
+      - if: env.HAS_SITE == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The whole history, so the site can tell when each page last changed.
+          fetch-depth: 0
+          persist-credentials: false
+      - if: env.HAS_SITE == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: IFLoom/ifloom-site
+          token: ${{ secrets.SITE_TOKEN }}
+          path: ifloom-site
+          persist-credentials: false
+      # Beside this checkout, as it sits locally, so neither repo's format and lint settings reach into the other.
+      - if: env.HAS_SITE == 'true'
+        run: mv ifloom-site ../ifloom-site
+      - if: env.HAS_SITE == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+      - if: env.HAS_SITE == 'true'
+        run: npm run docs:build

@@ -42,11 +42,9 @@ export const ava: Content = {
       body: [
         // A paragraph in quotes is a spoken line, so narration goes in a paragraph of its own.
         // `[[ui:image|…]]` is the React UI's: her name opens her photo in the viewer.
-        text(`
-          [[ui:image|Ava|photo/ava.svg|Ava at the café counter]] looks up from the till and grins.
-
-          "You’re the one above the launderette. Welcome to the worst-kept secret in town: me."
-        `),
+        text(`[[ui:image|Ava|photo/ava.svg|Ava at the café counter]] looks up from the till and grins.`),
+        // The scene's seen count includes this visit, so 1 is the first time you meet her.
+        text(`"You’re the one above the launderette. Welcome to the worst-kept secret in town: me."`, { when: { seen: 'ava.hi', lte: 1 } }),
         // Drawn from the variants by key, a different line each visit.
         { variants: 'ava.smalltalk' },
         { text: 'She has your cup out before you ask.', when: { seen: 'ava.hi', gte: 3 } },
@@ -71,6 +69,7 @@ export const ava: Content = {
           id: 'compliment',
           label: 'Tell her the café is the best thing in town',
           when: { stat: 'charm', gte: 3 },
+          once: { per: 'game', reason: 'She heard you the first time.' },
           effects: [{ stat: 'friendship', by: 10, of: cast.character('ava') }, { scene: null }],
         },
         // She points you at the job board by the till: the scene closes and the board opens over the room.

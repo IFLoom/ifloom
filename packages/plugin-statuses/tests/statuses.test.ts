@@ -65,6 +65,28 @@ const run = (state: GameState, g: Game, ...ids: string[]): GameState => play(sta
 const shown = (state: GameState, g: Game) => view(state, g).plugins.statuses as StatusesView
 
 describe('timed statuses', () => {
+  it('end early, every stack at once, once their until holds after a command', () => {
+    const jitters: StatusDef = {
+      id: 'jitters',
+      name: 'The jitters',
+      turns: 5,
+      reapply: 'stack',
+      until: { kv: 'calm' },
+      effects: { end: [{ stat: 'recovered', by: 1 }] },
+    }
+    const g = game([jitters])
+    const calm = {
+      ...g,
+      actions: [...(g.actions ?? []), { id: 'jitter', effects: [statuses.apply('jitters')] }, { id: 'breathe', effects: [{ kv: 'calm', to: true }] }],
+    }
+    const jittery = run(freshState(calm), calm, 'jitter', 'jitter')
+    expect(holds(jittery, calm, statuses.active('jitters', { gte: 2 }))).toBe(true)
+    const after = run(jittery, calm, 'breathe')
+    expect(holds(after, calm, statuses.active('jitters'))).toBe(false)
+    // Its end effects ran once for each stack.
+    expect(after.stats.recovered).toBe(2)
+  })
+
   it('change what a stat reads while they last, and never write it', () => {
     const g = game()
     const state = run(freshState(g), g, 'coffee')

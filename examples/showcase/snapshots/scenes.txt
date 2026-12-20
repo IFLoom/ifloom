@@ -33,8 +33,6 @@
 === ava.hi @ a-week-in
 [[ui:image|Ava|photo/ava.svg|Ava at the café counter]] looks up from the till and grins.
 
-"You’re the one above the launderette. Welcome to the worst-kept secret in town: me."
-
 @ava: "Rain later. The ducks know before the forecast does."
 
 She has your cup out before you ask.
@@ -192,15 +190,18 @@ The kids count it up on their fingers and agree, grudgingly, that you win. Five 
 
 === sam.hi @ moving-day
 Sam is walking a dog that is clearly not theirs. "Dog-sitting," they say. "He’s in charge."
-  [>] Pat the dog and go
+  [>] Pat the dog
+  [>] Wave and walk on
 
 === sam.hi @ first-morning
 Sam is walking a dog that is clearly not theirs. "Dog-sitting," they say. "He’s in charge."
-  [>] Pat the dog and go
+  [>] Pat the dog
+  [>] Wave and walk on
 
 === sam.hi @ a-week-in
 Sam is walking a dog that is clearly not theirs. "Dog-sitting," they say. "He’s in charge."
-  [>] Pat the dog and go
+  [>] Pat the dog
+  [>] Wave and walk on
 
 === place:cafe @ moving-day
 Six tables, one of them wobbly. The coffee machine sighs like it has been working since dawn, which it has.
@@ -250,8 +251,6 @@ Hint: the café is open in the day, and whoever runs it likes a chat.
 A bakery, a launderette, a bus stop with a bench nobody sits on. The café on the corner has its door propped open.
 
 Wind down the street, rattling the bakery sign.
-
-Hint: the café is open in the day, and whoever runs it likes a chat.
 
 === place:office @ moving-day
 Strip lights, a kettle, a stack of forms that never gets shorter.

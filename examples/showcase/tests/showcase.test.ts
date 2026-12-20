@@ -423,26 +423,18 @@ describe('Small Town', () => {
     expect(state.kv['minigame:arrows']).toBe(2)
   })
 
-  it('leaves you caffeinated after a coffee, for the rest of the day and the next', () => {
+  it('leaves you caffeinated after a coffee, until the evening', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(
-      on(state, 1, 'morning'),
-      places.go('high-street'),
-      places.go('cafe'),
-      act('places/coffee'),
-      places.go('high-street'),
-      places.go('office'),
-      act('places/work'),
-    )
-    // 80 kept, plus 15 for the coffee, less 30 for the shift: 65, and 10 more on top while it lasts.
-    expect(state.stats.energy).toBe(65)
-    expect(statValue(state, game, 'energy')).toBe(75)
+    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'), act('places/coffee'))
     const effects = () => (view(state, game).plugins.statuses as StatusesView).active
-    expect(effects()).toEqual([expect.objectContaining({ id: 'caffeinated', name: 'Caffeinated', turnsLeft: 2 })])
-    state = run(on(state, 1, 'night'), calendar.sleep())
-    expect(effects()).toEqual([expect.objectContaining({ turnsLeft: 1 })])
-    state = run(on(state, 2, 'night'), calendar.sleep())
+    // 80 kept, plus 15 for the coffee: 95, and 10 more on top while it lasts.
+    expect(state.stats.energy).toBe(95)
+    expect(statValue(state, game, 'energy')).toBe(100)
+    expect(effects()).toEqual([expect.objectContaining({ id: 'caffeinated', name: 'Caffeinated', turnsLeft: 1 })])
+    // A shift runs until night, and the coffee has worn off by then.
+    state = run(state, places.go('high-street'), places.go('office'), act('places/work'))
     expect(effects()).toEqual([])
+    expect(statValue(state, game, 'energy')).toBe(65)
   })
 
   it('sells a sandwich at the café as a plain action too, beside the counter', () => {

@@ -453,6 +453,16 @@ export function formatStat(def: StatDef | undefined, value: number): string {
   return def?.format ? counted(def.format, value) : String(value)
 }
 
+/**
+ * Returns whether a stat's `format` has words besides the number, so a value written with it says what it is: `{n}
+ * coins` does, `{n}%` and `£{n}` don't.
+ */
+export function namesItself(def: StatDef | undefined): boolean {
+  const format = def?.format
+  const words = typeof format === 'string' ? format : format ? format.other : ''
+  return /\p{L}/u.test(words.replaceAll('{n}', ''))
+}
+
 /** A stat's words for a number, with `{n}` for it. It's one line for every number, or `one` for exactly 1 and `other` for the rest. */
 export type StatWords = string | { one: string; other: string }
 

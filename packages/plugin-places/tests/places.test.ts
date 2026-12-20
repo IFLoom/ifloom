@@ -85,6 +85,12 @@ function walk(g: Game, state: GameState, ...to: string[]): GameState {
 const shown = (state: GameState, g: Game) => view(state, g).plugins.places as PlacesView
 
 describe('places', () => {
+  it('close a panel left open behind the player as they walk on', () => {
+    const { game: g } = game()
+    const open = { ...startingState(g), panel: { panel: 'menu', with: {} } }
+    expect(walk(g, open, 'street').panel).toBeNull()
+  })
+
   it('start where the game says, and fill the screen with the room', () => {
     const { game: g } = game()
     const state = startingState(g)

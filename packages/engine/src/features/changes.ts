@@ -15,7 +15,7 @@ import type { EntityRef } from '../entities.ts'
 import { entityText, hasEntity, parseRef } from '../entities.ts'
 import type { Command, GameState } from '../types.ts'
 import { defineFeature, type FeatureContext, type PackMerge } from './feature.ts'
-import { formatStat, statOf, statValue, type StatDef } from './stats.ts'
+import { formatStat, namesItself, statOf, statValue } from './stats.ts'
 
 /** A stat the last command moved, with its old and new values and the change in the stat's own format. `state.changes` keeps these. */
 export type Change = {
@@ -119,17 +119,11 @@ export function statChanges(before: GameState, after: GameState, game: Game, cx:
   return out
 }
 
-/** Whether a stat's format has words in it besides the number, so a change written with it says what it is: `{n} coins` does, `{n}%` and `£{n}` don't. */
-function wordy(format: StatDef['format']): boolean {
-  const words = typeof format === 'string' ? format : format ? format.other : ''
-  return /\p{L}/u.test(words.replaceAll('{n}', ''))
-}
-
 /** A change as the view shows it, with the words that say what moved. */
 function changeView(state: GameState, game: Game, change: Change, cx: FeatureContext): ChangeView {
   const name = change.of
     ? cx.fillTokens(state, game, entityText(state, game, change.of, 'name') ?? parseRef(change.of)?.id ?? change.of)
-    : wordy(statOf(game, change.stat)?.format)
+    : namesItself(statOf(game, change.stat))
       ? undefined
       : change.label
   return name === undefined ? change : { ...change, name }

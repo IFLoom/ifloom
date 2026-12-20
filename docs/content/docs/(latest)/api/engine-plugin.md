@@ -1348,7 +1348,7 @@ Returns the `Price` of some stats and notes, or null when it costs nothing. A pl
 price of its own, such as a vendor's full price.
 
 It lists each stat spent above 0 in the order given, worded as the stat's value is, then the `notes`, and joins them
-into one line in `text`.
+into one line in `text`. A stat whose `format` has no words, such as `{n}%`, is followed by its label: `15% Energy`.
 
 ```ts shape
 import { priceView } from '@ifloom/engine/plugin'

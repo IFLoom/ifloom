@@ -5,7 +5,7 @@
  * engine's stat modifiers, which write nothing. It can run effects as it starts, at the end of each turn and as it
  * ends, and applying an active status again refreshes it or adds a stack, as its `reapply` says.
  */
-import { inRange, stringOf, type Condition, type EffectRef, type Game, type GameState, type Range } from '@ifloom/engine'
+import { holds, inRange, stringOf, type Condition, type EffectRef, type Game, type GameState, type Range } from '@ifloom/engine'
 import {
   arg,
   defineCalls,
@@ -37,6 +37,11 @@ export type StatusDef = {
   description?: string
   /** The number of turns the status lasts, counting the end of the turn it was applied in. */
   turns: number
+  /**
+   * A condition that ends the status early, every stack at once, checked after each command, such as
+   * `calendar.period('evening')` for a coffee that wears off by the evening. Its `end` effects run once per stack.
+   */
+  until?: Condition
   /** The status's changes to the player's stats while it lasts, per stack. The plugin never writes them to the stats. */
   modifiers?: StatusModifier[]
   /**
@@ -241,6 +246,16 @@ function endTurn(state: GameState, context: PluginContext<StatusesState>): GameS
   return next
 }
 
+/** The state with every status whose `until` holds taken off, running each one's `end` effects once per stack. */
+function endWhenDone(state: GameState, context: PluginContext<StatusesState>): GameState {
+  let next = state
+  for (const record of context.get(state).active) {
+    const until = statusOf(context.game, record.id)?.until
+    if (until !== undefined && holds(next, context.game, until)) next = removeFrom(next, record.id, true, context)
+  }
+  return next
+}
+
 /** Returns the statuses plugin for the game's `plugins`. The game declares its statuses in `data.statuses.statuses`. */
 function statusesPlugin(): DefinedPlugin<StatusesState, StatusesView> {
   return definePlugin<StatusesState, StatusesView, typeof CALLS>({
@@ -280,11 +295,13 @@ function statusesPlugin(): DefinedPlugin<StatusesState, StatusesView> {
     },
     statModifiers: (_state, { slice, game }) => (slice.active.length ? combined(game, slice.active) : undefined),
     onTurn: (state, context) => (context.slice.active.length ? endTurn(state, context) : state),
+    onCommand: (_before, after, context) => (context.get(after).active.length ? endWhenDone(after, context) : after),
     view: (_state, { slice, game }) => statusesView(slice, game),
     references: {
       content: (game) =>
         DATA.statuses.content(game, (def) => [
           ...(def.modifiers ?? []).map((modifier) => ({ stat: modifier.stat })),
+          ...(def.until !== undefined ? [{ within: 'until', refs: [{ when: def.until }] }] : []),
           { within: 'effects.start', refs: [{ effects: def.effects?.start }] },
           { within: 'effects.turn', refs: [{ effects: def.effects?.turn }] },
           { within: 'effects.end', refs: [{ effects: def.effects?.end }] },

@@ -79,6 +79,7 @@ type StatusDef = {
   name: string
   description?: string
   turns: number
+  until?: Condition
   modifiers?: StatusModifier[]
   effects?: { start?: EffectRef[]; turn?: EffectRef[]; end?: EffectRef[] }
   reapply?: Reapply
@@ -92,6 +93,7 @@ type StatusDef = {
 | `name` | `string` |  |  | The status's name, such as "Caffeinated". |
 | `description` | `string` | yes |  | The status's description, a line for the UI to show. |
 | `turns` | `number` |  |  | The number of turns the status lasts, counting the end of the turn it was applied in. |
+| `until` | [`Condition`](/docs/api/engine#condition) | yes |  | A condition that ends the status early, every stack at once, checked after each command, such as `calendar.period('evening')` for a coffee that wears off by the evening. Its `end` effects run once per stack. |
 | `modifiers` | [`StatusModifier[]`](#statusmodifier) | yes |  | The status's changes to the player's stats while it lasts, per stack. The plugin never writes them to the stats. |
 | `effects` | `{ start?:` [`EffectRef[]`](/docs/api/engine#effectref)`; turn?:` [`EffectRef[]`](/docs/api/engine#effectref)`; end?:` [`EffectRef[]`](/docs/api/engine#effectref) `}` | yes |  | The status's effects as it runs. `start` runs as the status starts, `turn` once per stack at the end of each turn, and `end` once per stack that runs out. `start` also runs for each stack added, but not for a refresh or a stack that replaces the oldest at `max`. The `turn` effects run before the status's turns go down. |
 | `reapply` | [`Reapply`](#reapply) | yes |  | The rule for applying the status again while it is active. `'refresh'` if left out. |

@@ -107,6 +107,17 @@ describe('spending stats', () => {
     expect(cake?.price?.stats?.map((spent) => spent.text)).toEqual(['4c', '2'])
   })
 
+  it("names the stat in a price when its format is only a number, so 2% says what it's of", () => {
+    const house = begin(game, { stats: { coins: 10, puff: 5, charm: 1 } })
+    const percent: Game = {
+      ...game,
+      stats: game.stats!.map((stat) => (stat.id === 'puff' ? { ...stat, format: '{n}%' } : stat)),
+      actions: game.actions!.map((action) => (action.id === 'cake' ? { ...action, label: 'Cake' } : action)),
+    }
+    const cake = view(house, percent).actions.find((action) => action.id === 'cake')
+    expect(cake?.price?.text).toBe('4c · 2% Puff')
+  })
+
   it('prices a choice that spends down to a floor at what it takes', () => {
     const shop: Game = {
       ...game,

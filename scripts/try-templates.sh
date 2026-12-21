@@ -205,6 +205,10 @@ EOF
     if [[ $template == plugin ]]; then
       steps="$install && $run build && $run test && $run typecheck"
       result='installs, builds, tests and typechecks'
+    elif [[ $template == novel || $template == cafe || $template == town ]]; then
+      # A game copied from an example comes without its tests (LEFT_OUT in packages/cli/src/new.ts), so it has no test script.
+      steps="$install && $run check && $run playtest && $run build && $run typecheck"
+      result='installs, checks, playtests, builds and typechecks'
     else
       steps="$install && $run check && $run test && $run playtest && $run build && $run typecheck"
       result='installs, checks, tests, playtests, builds and typechecks'

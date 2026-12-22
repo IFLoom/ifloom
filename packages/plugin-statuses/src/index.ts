@@ -19,6 +19,7 @@ import {
   type PluginContext,
   type PluginProblem,
   type StatModifier,
+  type TurnContext,
 } from '@ifloom/engine/plugin'
 
 /** The rule for applying a status that is already active. `'refresh'` starts its turns again, and `'stack'` adds another stack. */
@@ -35,7 +36,12 @@ export type StatusDef = {
   name: string
   /** The status's description, a line for the UI to show. */
   description?: string
-  /** The number of turns the status lasts, counting the end of the turn it was applied in. */
+  /**
+   * The number of turns the status lasts, counting the turn it is applied in.
+   *
+   * A status applied as a turn ends, from an `onTurn` hook or another status's `turn` or `end` effects, counts from
+   * the turn that is starting.
+   */
   turns: number
   /**
    * A condition that ends the status early, every stack at once, checked after each command, such as
@@ -62,8 +68,8 @@ export type StatusDef = {
 export type ActiveRecord = {
   /** The status's id. */
   id: string
-  /** The turns left on each stack, oldest stack first. */
-  left: number[]
+  /** The turn each stack is gone by, oldest stack first. A stack that ends at turn 5 lasts through turn 4. */
+  ends: number[]
 }
 
 /** The active statuses a save keeps for the player. The plugin reads each status's definition from content. */
@@ -152,7 +158,7 @@ function combined(game: Game, active: readonly ActiveRecord[]): StatModifier[] {
   const byStat = new Map<string, { add: number; multiply: number }>()
   for (const record of active) {
     const def = statusOf(game, record.id)
-    for (let n = 0; n < record.left.length; n += 1) {
+    for (let n = 0; n < record.ends.length; n += 1) {
       for (const modifier of def?.modifiers ?? []) {
         const sum = byStat.get(modifier.stat) ?? { add: 0, multiply: 1 }
         sum.add += modifier.add ?? 0
@@ -169,17 +175,17 @@ function combined(game: Game, active: readonly ActiveRecord[]): StatModifier[] {
 }
 
 /** Everything the UI needs to show what's active. */
-function statusesView(record: StatusesState, game: Game): StatusesView {
+function statusesView(state: GameState, record: StatusesState, game: Game): StatusesView {
   const active: ActiveStatus[] = []
   for (const entry of record.active) {
     const def = statusOf(game, entry.id)
-    if (!def || !entry.left.length) continue
+    if (!def || !entry.ends.length) continue
     active.push({
       id: def.id,
       name: def.name,
       description: def.description ?? '',
-      turnsLeft: Math.max(...entry.left),
-      stacks: entry.left.length,
+      turnsLeft: Math.max(...entry.ends) - state.turn,
+      stacks: entry.ends.length,
       modifiers: combined(game, [entry]),
     })
   }
@@ -191,21 +197,22 @@ function applyTo(state: GameState, id: string, context: PluginContext<StatusesSt
   const def = statusOf(context.game, id)
   if (!def) return state
   const slice = context.get(state)
-  const turns = Math.max(1, Math.floor(def.turns))
+  // While a turn ends, `state.turn` is already the turn that is starting, so that is the first one counted.
+  const end = state.turn + Math.max(1, Math.floor(def.turns))
   const at = slice.active.findIndex((entry) => entry.id === id)
   const current = at >= 0 ? slice.active[at] : undefined
-  let left: number[]
+  let ends: number[]
   let started = true
-  if (!current) left = [turns]
+  if (!current) ends = [end]
   else if ((def.reapply ?? 'refresh') === 'refresh') {
-    left = current.left.map(() => turns)
+    ends = current.ends.map(() => end)
     started = false
-  } else if (def.max !== undefined && current.left.length >= def.max) {
+  } else if (def.max !== undefined && current.ends.length >= def.max) {
     // At its most stacks: the oldest is taken off and a fresh one put on.
-    left = [...current.left.slice(1), turns]
+    ends = [...current.ends.slice(1), end]
     started = false
-  } else left = [...current.left, turns]
-  const active = current ? slice.active.map((entry, n) => (n === at ? { id, left } : entry)) : [...slice.active, { id, left }]
+  } else ends = [...current.ends, end]
+  const active = current ? slice.active.map((entry, n) => (n === at ? { id, ends } : entry)) : [...slice.active, { id, ends }]
   const next = context.set({ active }, state)
   return started && def.effects?.start?.length ? context.apply(def.effects.start, next) : next
 }
@@ -217,26 +224,30 @@ function removeFrom(state: GameState, id: string, runEnd: boolean, context: Plug
   if (!current) return state
   let next = context.set({ active: slice.active.filter((entry) => entry !== current) }, state)
   const end = runEnd ? statusOf(context.game, id)?.effects?.end : undefined
-  if (end?.length) for (let n = 0; n < current.left.length; n += 1) next = context.apply(end, next)
+  if (end?.length) for (let n = 0; n < current.ends.length; n += 1) next = context.apply(end, next)
   return next
 }
 
-/** The end of a turn: each stack's `turn` effects, a turn off every stack, then `end` for each stack that ran out. */
-function endTurn(state: GameState, context: PluginContext<StatusesState>): GameState {
+/**
+ * The end of a turn: the `turn` effects of each stack that was on as the turn ended, then `end` for each stack that
+ * has run out. A stack put on since, by a hook that ran before this one, belongs to the turn that is starting.
+ */
+function endTurn(state: GameState, context: TurnContext<StatusesState>): GameState {
   const { game } = context
+  const before = new Map(context.get(context.before).active.map((record) => [record.id, record.ends.length]))
   let next = state
   for (const record of context.get(state).active) {
     const turn = statusOf(game, record.id)?.effects?.turn
-    if (turn?.length) for (let n = 0; n < record.left.length; n += 1) next = context.apply(turn, next)
+    const stacks = Math.min(record.ends.length, before.get(record.id) ?? 0)
+    if (turn?.length) for (let n = 0; n < stacks; n += 1) next = context.apply(turn, next)
   }
-  // The `turn` effects may have applied or removed statuses: count down what is active now.
+  // The `turn` effects may have applied or removed statuses: go through what is active now.
   const ended: string[] = []
   const active: ActiveRecord[] = []
   for (const record of context.get(next).active) {
-    const left = record.left.map((turns) => turns - 1)
-    const kept = left.filter((turns) => turns > 0)
-    for (let n = kept.length; n < left.length; n += 1) ended.push(record.id)
-    if (kept.length) active.push({ id: record.id, left: kept })
+    const kept = record.ends.filter((end) => end > next.turn)
+    for (let n = kept.length; n < record.ends.length; n += 1) ended.push(record.id)
+    if (kept.length) active.push({ id: record.id, ends: kept })
   }
   next = context.set({ active }, next)
   for (const id of ended) {
@@ -260,7 +271,15 @@ function endWhenDone(state: GameState, context: PluginContext<StatusesState>): G
 function statusesPlugin(): DefinedPlugin<StatusesState, StatusesView> {
   return definePlugin<StatusesState, StatusesView, typeof CALLS>({
     id: ID,
-    version: 1,
+    version: 2,
+    migrations: {
+      // Version 1 kept the turns left on each stack, counted down as each turn ended.
+      1: (old, { fill }) => {
+        const { turn } = fill([])
+        const { active } = old as { active: { id: string; left: number[] }[] }
+        return { active: active.map(({ id, left }) => ({ id, ends: left.map((turns) => turn + turns) })) }
+      },
+    },
     calls: CALLS,
     data: DATA,
     start: emptyState,
@@ -270,7 +289,7 @@ function statusesPlugin(): DefinedPlugin<StatusesState, StatusesView> {
       active: (state, { status, stacks }, { slice, game }) => {
         const record = slice.active.find((entry) => entry.id === status)
         if (!record) return false
-        return stacks ? inRange(state, game, record.left.length, stacks) : true
+        return stacks ? inRange(state, game, record.ends.length, stacks) : true
       },
     },
     effects: {
@@ -296,7 +315,7 @@ function statusesPlugin(): DefinedPlugin<StatusesState, StatusesView> {
     statModifiers: (_state, { slice, game }) => (slice.active.length ? combined(game, slice.active) : undefined),
     onTurn: (state, context) => (context.slice.active.length ? endTurn(state, context) : state),
     onCommand: (_before, after, context) => (context.get(after).active.length ? endWhenDone(after, context) : after),
-    view: (_state, { slice, game }) => statusesView(slice, game),
+    view: (state, { slice, game }) => statusesView(state, slice, game),
     references: {
       content: (game) =>
         DATA.statuses.content(game, (def) => [

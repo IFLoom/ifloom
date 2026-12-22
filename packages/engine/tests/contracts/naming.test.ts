@@ -248,6 +248,8 @@ const SAMPLES: Record<string, Call> = {
   'effects:inventory/set': inventory.set('food:apple', 2),
   'effects:wardrobe/add': { 'wardrobe/add': { entity: 'clothing:scarf' } },
   'effects:wardrobe/remove': { 'wardrobe/remove': { entity: 'clothing:scarf' } },
+  'effects:wardrobe/wear': { 'wardrobe/wear': { entity: 'clothing:scarf' } },
+  'effects:wardrobe/takeOff': { 'wardrobe/takeOff': { slot: 'neck' } },
   'effects:wardrobe/store': wardrobe.store('clothing:scarf'),
   'effects:wardrobe/takeOut': wardrobe.takeOut('clothing:scarf'),
   'commands:places/go': places.go('park'),

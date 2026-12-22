@@ -189,6 +189,10 @@ const CALLS = defineCalls(ID, {
     store: { entity: arg.entity(), at: arg.someone().optional(), by: arg.number().optional(), via: arg.string().optional() },
     /** Take `by` of the thing (1 if left out) out of the wardrobe of `at`, into the first other receiver, or the one `via` names. */
     takeOut: { entity: arg.entity(), at: arg.someone().optional(), by: arg.number().optional(), via: arg.string().optional() },
+    /** Put on the thing `entity` `at` owns, whoever is played if left out, in place of what was in its slot. */
+    wear: { entity: arg.entity(), at: arg.someone().optional() },
+    /** Take off what is in the slot `slot` of `at`, whoever is played if left out. */
+    takeOff: { slot: arg.entry(DATA.slots), at: arg.someone().optional() },
   },
   commands: {
     /** Put on the thing `id`, which you own. */
@@ -426,6 +430,16 @@ function wardrobePlugin(options: WardrobeOptions = {}): DefinedPlugin<WardrobeSt
         if (to === undefined || !(moving > 0)) return state
         return receiveThing(setOwned(state, game, entity, body, ownedHere(state, game, entity, body) - moving), game, entity, moving, body, to)
       },
+      wear: (state, { entity, at }, context) => {
+        const body = resolveYou(state, at ?? YOU)
+        const slot = wearableOf(state, context.game, entity)?.slot
+        if (slot === undefined || wornBy(sliceOf(state), body)[slot] === entity || ownedAnywhere(state, context.game, entity, body) <= 0) return state
+        return putOn(state, entity, body, context)
+      },
+      takeOff: (state, { slot, at }, context) => {
+        const body = resolveYou(state, at ?? YOU)
+        return wornBy(sliceOf(state), body)[slot] ? takeOffSlots(state, body, [slot], context) : state
+      },
     },
     values: {
       /** `{{wardrobe/owns entity=clothing:shirt}}`: how many of a thing the wardrobe of `at` (whoever is played if left out) has. */
@@ -443,11 +457,13 @@ function wardrobePlugin(options: WardrobeOptions = {}): DefinedPlugin<WardrobeSt
           return undefined
         },
         run: (state, { id: ref }, context) => putOn(state, ref, protagonist(state), context),
+        effectsOf: (_state, { id }) => [CALLS.effects.wear({ entity: id })],
       },
       /** `{ 'wardrobe/takeOff': { id } }`: take off what is in the slot `id`. */
       takeOff: {
         whyNot: (state, { id }, { slice, game }) => (wornBy(slice, protagonist(state))[id] ? undefined : stringOf(game, 'wardrobe/nothingToTakeOff')),
         run: (state, { id }, context) => takeOffSlots(state, protagonist(state), [id], context),
+        effectsOf: (_state, { id }) => [CALLS.effects.takeOff({ slot: id })],
       },
     },
     // A place with the closet trait offers a button that opens the wardrobe panel.

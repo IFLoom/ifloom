@@ -33,8 +33,8 @@ Uses: [`CalendarOptions`](#calendaroptions), [`DefinedPlugin`](/docs/api/engine-
 | `calendar.weekday` | `(...days: number[]):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/weekday` condition, which holds on any of the days of the week named, counting from 0. |
 | `calendar.weekend` | `():` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/weekend` condition, which holds on a day in `CalendarOptions.weekend`. |
 | `calendar.day` | `(range:` [`Range`](/docs/api/engine#range)`):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/day` condition, which holds while the day, counting from 1, is in the range. |
-| `calendar.before` | `(onDay: number, period?: string):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/before` condition, which holds while the clock is earlier than the day (from 1) and period, the day's first if left out. |
-| `calendar.after` | `(onDay: number, period?: string):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/after` condition, which holds once the clock is at or past the day (from 1) and period, the day's first if left out. |
+| `calendar.before` | `(onDay:` [`Amount`](/docs/api/engine#amount)`, period?: string):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/before` condition, which holds while the clock is earlier than the day (from 1) and period, the day's first if left out. |
+| `calendar.after` | `(onDay:` [`Amount`](/docs/api/engine#amount)`, period?: string):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/after` condition, which holds once the clock is at or past the day (from 1) and period, the day's first if left out. |
 | `calendar.wake` | `():` [`EffectRef`](/docs/api/engine#effectref) | Returns the `calendar/wake` effect, which passes time to the next day's waking period, as `calendar.sleep()` does, for a choice's effects. |
 | `calendar.until` | `(period: string):` [`EffectRef`](/docs/api/engine#effectref) | Returns the `calendar/until` effect, which passes time until it's this period, none if it already is, such as `calendar.until('evening')`. |
 

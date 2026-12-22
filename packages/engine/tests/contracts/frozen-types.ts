@@ -92,7 +92,8 @@
  * the `stat` effect's `upTo` and `downTo`. Draws: the `drawable` condition.
  * Minigame states' `ui` (`on: 'minigame'` in a `{ ui }` reference). The `kv` effect's `upTo` and
  * `downTo`, and a `to` that is an amount written as an object. The `idle` condition, a storylet
- * draw's `order` with `GameState.dealt`, and the `cases` effect.
+ * draw's `order` with `GameState.dealt`, and the `cases` effect. `checkpoints`, and the `load`
+ * command that goes back to one.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -106,6 +107,7 @@ import type {
   AudioState,
   AudioView,
   CarryOver,
+  CheckpointDef,
   SceneDef,
   EffectRef,
   EntitiesView,
@@ -321,6 +323,8 @@ export type FrozenCommand =
    */
   | { type: 'start'; seed?: number; kv?: Record<string, KvValue> }
   | { type: 'newGame'; carry?: boolean }
+  /** Back to a checkpoint's save. */
+  | { type: 'load'; id: string }
   /** An action, by its id: the game's, or a plugin's as `'<plugin>/<id>'`. */
   | { type: 'action'; id: string }
   | { type: 'scene'; id: string }
@@ -448,6 +452,8 @@ export type FrozenGame = {
   kv?: Record<string, KvValue>
   /** When saving is refused, and why. Always allowed if left out. */
   saveable?: Blocked[]
+  /** The moments the runner saves at by itself. */
+  checkpoints?: CheckpointDef[]
   /** Every stat the game keeps. The engine has none of its own. */
   stats?: StatDef[]
   /** The kinds of thing the game keeps several of, each with its own stats. */
@@ -573,6 +579,8 @@ export type FrozenPack = {
   resets?: Record<string, KvValue>
   /** When saving is refused, after the entries before. */
   saveable?: Blocked[]
+  /** The moments the runner saves at by itself. */
+  checkpoints?: CheckpointDef[]
   /** When the game counts as finished. A later pack's replaces an earlier one's. */
   finished?: FrozenCondition
   /** What a New Game+ carries over. A later pack's replaces an earlier one's. */
@@ -647,6 +655,8 @@ export type FrozenReference =
   | { scene: string; as?: 'gate' | 'go' | 'open' }
   /** A choice, by `scene#choice`. */
   | { choice: string }
+  /** A checkpoint the game declares, by id. */
+  | { checkpoint: string }
   /** A draw some scene's `drawnFrom` has to name. */
   | { drawnFrom: string }
   /**

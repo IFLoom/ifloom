@@ -26,6 +26,14 @@ import {
 export const DEBUG_WORDS = {
   /** The label of the button that closes the open scene. */
   closeScene: 'Close the scene',
+  /** The label of the button that copies the play, its state and command log, to the clipboard. */
+  copyPlay: 'Copy play',
+  /** The line shown once the play is copied. */
+  copiedPlay: 'Copied.',
+  /** The line shown when the browser doesn't let the page use the clipboard. */
+  copyFailed: 'The browser would not copy it. Save it as a file instead.',
+  /** The label of the button that saves the play, its state and command log, as a file. */
+  savePlay: 'Save play',
   /** The title of the debug card. */
   debug: 'Debug',
   /** The label of the form that moves the player to a location, shown only with the places plugin. */
@@ -76,6 +84,7 @@ declare module '@ifloom/react' {
   interface PartNames {
     'debug': true
     'debug-error': true
+    'debug-export': true
     'debug-field': true
     'debug-form': true
     'debug-header': true
@@ -109,6 +118,8 @@ export type DebugControls = DebugView & {
   undo: () => void
   /** Goes forward a state, as `runner.redo()` does. */
   redo: () => void
+  /** Returns the play as the text of a save file with its command log, as `runner.exportPlay()` does. `ifloom replay` plays it back. */
+  exportPlay: () => string
 }
 
 /**
@@ -134,6 +145,7 @@ export function useDebug(): DebugControls | null {
     canRedo: snapshot.canRedo,
     undo: () => runner.undo(),
     redo: () => runner.redo(),
+    exportPlay: () => runner.exportPlay(),
   }
 }
 
@@ -173,6 +185,41 @@ function CommandForm({ label, fields, build }: { label: string; fields: string[]
   )
 }
 
+/** Copy or save the play, for a bug report `ifloom replay` can play back. */
+function ExportPlay({ text, name }: { text: () => string; name: string }) {
+  const { words } = usePlugin(DEBUG)
+  const row = usePart('debug-export', 'flex flex-wrap items-center gap-2')
+  const button = usePart('button', buttonVariants({ size: 'sm', variant: 'outline' }))
+  const [said, setSaid] = useState<string | null>(null)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text())
+      setSaid(words('copiedPlay'))
+    } catch {
+      setSaid(words('copyFailed'))
+    }
+  }
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([text()], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${name}.json`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+  return (
+    <div {...row}>
+      <button type="button" {...button} onClick={() => void copy()}>
+        {words('copyPlay')}
+      </button>
+      <button type="button" {...button} onClick={save}>
+        {words('savePlay')}
+      </button>
+      <span role="status">{said}</span>
+    </div>
+  )
+}
+
 /** A number box's value: empty is no number at all, so the command is refused rather than set to 0. */
 function num(value: string): number {
   return value.trim() === '' ? Number.NaN : Number(value)
@@ -185,7 +232,7 @@ function parse(value: string): string | number | boolean {
 }
 
 function DebugCardImpl({ className }: { className?: string }) {
-  const { view } = useGame()
+  const { view, runner } = useGame()
   const { words, send } = usePlugin(DEBUG)
   const panel = usePart('debug', 'flex flex-col gap-2 rounded-lg border bg-card p-3 text-sm', className)
   const header = usePart('debug-header', 'flex items-center gap-2')
@@ -278,7 +325,8 @@ function DebugCardImpl({ className }: { className?: string }) {
             <pre {...state}>{JSON.stringify(data.state, null, 2)}</pre>
           </ScrollArea>
         </TabsContent>
-        <TabsContent value="log" {...section}>
+        <TabsContent value="log" {...setSection}>
+          <ExportPlay text={data.exportPlay} name={`${runner.game.id}-play`} />
           <ScrollArea className="h-96">
             <ol {...log}>
               {data.log.map((command, index) => (

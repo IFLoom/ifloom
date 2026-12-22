@@ -110,9 +110,9 @@ export type Macro<S = any, A = PluginArgs> = (state: GameState, args: A, context
  */
 export type Refusal = string | { reason: string; soft: true }
 
-/** The question a plugin's `guard` gets, a command with the effects it would apply. */
+/** The question a plugin's `guard` and `price` get, a command with the effects it would apply. */
 export type Asked = {
-  /** The command the guard is asked about. */
+  /** The command the plugin is asked about. */
   command: Command
   /** The effects the command would apply. */
   effects: readonly Effect[]
@@ -274,9 +274,9 @@ export type Plugin<S = any, V = unknown> = {
   guard?: (state: GameState, asked: Asked, context: PluginContext<S>) => Refusal | undefined
   /**
    * Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The
-   * engine asks it with the effects the button would apply.
+   * engine asks it with the button's command and the effects it would apply, as it asks `guard`.
    */
-  price?: (state: GameState, effects: readonly Effect[], context: PluginContext<S>) => string[] | undefined
+  price?: (state: GameState, asked: Asked, context: PluginContext<S>) => string[] | undefined
   /** Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". */
   label?: (state: GameState, context: PluginContext<S>) => string | undefined
   /**
@@ -861,9 +861,9 @@ export function pluginStatModifiers(game: Game, state: GameState): StatModifier[
   return out
 }
 
-/** Every plugin's notes on what these effects cost, in plugin order. */
-export function pluginPrices(game: Game, state: GameState, effects: readonly Effect[]): string[] {
-  return pluginsOf(game).flatMap((plugin) => plugin.price?.(state, effects, pluginContext(plugin, state, game)) ?? [])
+/** Every plugin's notes on what this command costs, in plugin order. */
+export function pluginPrices(game: Game, state: GameState, asked: Asked): string[] {
+  return pluginsOf(game).flatMap((plugin) => plugin.price?.(state, asked, pluginContext(plugin, state, game)) ?? [])
 }
 
 /** Every plugin's label, joined: where the game is, or null if no plugin says. */

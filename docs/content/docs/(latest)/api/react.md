@@ -462,6 +462,7 @@ type Classes = {
   'relationship-stats'?: string | ((defaults: string) => string)
   relationships?: string | ((defaults: string) => string)
   'debug-error'?: string | ((defaults: string) => string)
+  'debug-export'?: string | ((defaults: string) => string)
   'debug-field'?: string | ((defaults: string) => string)
   'debug-form'?: string | ((defaults: string) => string)
   'debug-header'?: string | ((defaults: string) => string)
@@ -2969,6 +2970,7 @@ type UiStringKey =
   | 'close'
   | 'remove'
   | 'newGame'
+  | 'load'
   | 'dismiss'
   | 'noSaves'
   | 'credits'
@@ -2978,7 +2980,6 @@ type UiStringKey =
   | 'saves'
   | 'backlog'
   | 'zoom'
-  | 'load'
   | 'statLevel'
   | 'statProgress'
   | 'allSeen'

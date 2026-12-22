@@ -204,6 +204,14 @@ export type CoreCommands = {
    * state the choice was chosen in, and the choice's effects never run.
    */
   newGame: { type: 'newGame'; carry?: boolean }
+  /**
+   * The command that goes back to one of the game's `checkpoints`, by id, as a "Try again" choice sends it. A runner
+   * loads the checkpoint's save as `runner.load` does, and refuses the command when there is none.
+   *
+   * Without a runner, `apply` leaves the state as it is and reports the id as `load`. A choice sends its command before
+   * its effects, so the choice's effects never run.
+   */
+  load: { type: 'load'; id: string }
   /** The command that runs a plugin's or the game's command by full name, as in `{ type: 'custom', name: 'quests/track', with: { id: 'bakery' } }`. */
   custom: { type: 'custom'; name: string; with?: Record<string, unknown> }
 }

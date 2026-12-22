@@ -195,6 +195,21 @@ export class StartOver extends Error {
   }
 }
 
+/**
+ * The error the `load` command throws from wherever it runs, on its own or sent by a choice. `apply` catches it and
+ * reports the checkpoint for the runner to load. Internal.
+ */
+export class LoadCheckpoint extends Error {
+  /** The id of the checkpoint to go back to. */
+  readonly id: string
+
+  constructor(id: string) {
+    super('load')
+    this.id = id
+    this.name = 'LoadCheckpoint'
+  }
+}
+
 /** The core's commands. `start` is handled by `apply` before any of these are asked. */
 const commands: { [K in keyof CoreCommands]: CommandEntry<CoreCommands[K]> } = {
   start: {
@@ -213,6 +228,16 @@ const commands: { [K in keyof CoreCommands]: CommandEntry<CoreCommands[K]> } = {
     // No lock keeps a player in a run that's over.
     ignoresLocks: () => true,
     references: none,
+  },
+  load: {
+    // The state doesn't know which saves there are: the runner refuses one that isn't there.
+    whyNot: () => undefined,
+    run: (_state, command) => {
+      throw new LoadCheckpoint(command.id)
+    },
+    // Loading a save is never locked, from content or from a menu.
+    ignoresLocks: () => true,
+    references: (command) => [{ checkpoint: command.id }],
   },
   custom: {
     whyNot: (state, command, game) => {

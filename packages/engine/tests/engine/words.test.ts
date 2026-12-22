@@ -174,6 +174,7 @@ describe('the words table', () => {
       settings: [{ id: 'pace', label: 'Pace', type: 'choice', options: [{ value: 'slow', label: 'Slow' }], default: 'slow' }],
       locks: [{ when: { kv: 'closed' }, deny: ['action'], reason: 'The café is shut.' }],
       saveable: [{ when: { kv: 'busy' }, reason: 'Not while serving.' }],
+      checkpoints: [{ id: 'opening', name: 'Opening time', when: { kv: 'open' } }],
       triggers: [{ id: 'bell', when: { kv: 'bell' }, effects: [{ notify: 'The bell rings' }] }],
       timers: [{ id: 'kettle', label: 'The kettle', ms: 1000, effects: [{ notify: 'The kettle boils' }] }],
       minigames: [{ id: 'darts', title: 'Darts', start: 'throw', states: { throw: { label: 'Throw', final: {} } } }],

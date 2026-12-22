@@ -164,7 +164,7 @@ describe('the registry', () => {
     const owned = new Set(Object.values(featureKinds).flatMap((kinds) => [...kinds.conditions, ...kinds.effects, ...kinds.commands]))
     expect(Object.keys(TABLES.conditions).filter((kind) => !owned.has(kind))).toEqual(['all', 'any', 'not'])
     expect(Object.keys(TABLES.effects).filter((kind) => !owned.has(kind))).toEqual(['cases'])
-    expect(Object.keys(TABLES.commands).filter((kind) => !owned.has(kind))).toEqual(['start', 'newGame', 'custom'])
+    expect(Object.keys(TABLES.commands).filter((kind) => !owned.has(kind))).toEqual(['start', 'newGame', 'load', 'custom'])
     // And the compiler holds the tables to the features' kinds: each is a key of the table the core reads.
     expectTypeOf<keyof FeatureConditions>().toExtend<keyof typeof TABLES.conditions>()
     expectTypeOf<keyof FeatureEffects>().toExtend<keyof typeof TABLES.effects>()

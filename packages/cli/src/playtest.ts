@@ -380,6 +380,11 @@ export function playtest(game: Game, start: GameState, policy: Policy = explorer
       lines.push('  a new game: the playtest stops here')
       break
     }
+    // Back to a checkpoint: a playtest keeps no saves, so the run played is done here too.
+    if (out.load !== undefined) {
+      lines.push(`  back to the checkpoint ${out.load}: the playtest stops here`)
+      break
+    }
     if (out.state.sceneId && out.state.sceneId !== state.sceneId) scenes.push(out.state.sceneId)
     if (out.state.turn !== state.turn) {
       close(state.turn)

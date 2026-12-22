@@ -214,7 +214,7 @@ type ArgsOut<S extends ArgShape> = {
 
 Type. Explained in [Plugin API](/docs/reference/plugin-api#asked-and-refusal).
 
-The question a plugin's `guard` gets, a command with the effects it would apply.
+The question a plugin's `guard` and `price` get, a command with the effects it would apply.
 
 ```ts shape
 import type { Asked } from '@ifloom/engine/plugin'
@@ -226,7 +226,7 @@ type Asked = {
 
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
-| `command` | [`Command`](/docs/api/engine#command) |  |  | The command the guard is asked about. |
+| `command` | [`Command`](/docs/api/engine#command) |  |  | The command the plugin is asked about. |
 | `effects` | `readonly` [`Effect[]`](/docs/api/engine#effect) |  |  | The effects the command would apply. |
 
 ## bindCurrent
@@ -580,7 +580,7 @@ type DefinedPlugin<S, V = unknown> = {
   onStat?: ((before: GameState, after: GameState, stat: string, by: number, context: PluginContext<S>) => GameState)
   onCommand?: ((before: GameState, after: GameState, context: PluginContext<S>) => GameState)
   guard?: ((state: GameState, asked: Asked, context: PluginContext<S>) => Refusal | undefined)
-  price?: ((state: GameState, effects: readonly Effect[], context: PluginContext<S>) => string[] | undefined)
+  price?: ((state: GameState, asked: Asked, context: PluginContext<S>) => string[] | undefined)
   label?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   saveName?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   scene?: ((state: GameState, context: PluginContext<S>) => RoomScene | undefined)
@@ -626,7 +626,7 @@ type DefinedPlugin<S, V = unknown> = {
 | `onStat` | `((before:` [`GameState`](/docs/api/engine#gamestate)`, after:` [`GameState`](/docs/api/engine#gamestate)`, stat: string, by: number, context:` [`PluginContext`](#plugincontext)`<…` | yes |  | The hook run when a `stat` effect changes one of the player's stats. `before` is the state before it, `after` the state with it, and `by` how far it moved. Return `before` to undo the change, `after` to keep it, or `after` with more changes. The hooks run in order, the game's first, each seeing what the one before returned. |
 | `onCommand` | `((before:` [`GameState`](/docs/api/engine#gamestate)`, after:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`GameState`](/docs/api/engine#gamestate)`)` | yes |  | The hook run after every command that took, with the state before and the state after. It returns the next state, and its context is the state after. |
 | `guard` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, asked:` [`Asked`](#asked)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`Refusal`](#refusal) `\| undefined)` | yes |  | Returns a `Refusal` for a command, given the effects it would apply, or undefined to let it through. The engine asks it after the locks, of every command but the ones that ignore locks. |
-| `price` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, effects: readonly` [`Effect[]`](/docs/api/engine#effect)`, context:` [`PluginContext`](#plugincontext)`<S>) => string[] \|…` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the effects the button would apply. |
+| `price` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, asked:` [`Asked`](#asked)`, context:` [`PluginContext`](#plugincontext)`<S>) => string[] \| undefined)` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the button's command and the effects it would apply, as it asks `guard`. |
 | `label` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `saveName` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns the name a save is listed under, such as the name the player typed. It is kept as `SaveMeta.playerName` and shown for `@you`'s lines. The first that answers names it, the game's first. With none, saves have no player name. |
 | `scene` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`RoomScene`](#roomscene) `\| undefined)` | yes |  | Returns the `RoomScene` the screen shows while no scene is open, such as a location's description or a dashboard's heading. The first plugin that answers fills it. With none, the room shows the game's title and its actions. |
@@ -993,7 +993,7 @@ type Plugin<S = any, V = unknown> = {
   onStat?: (before: GameState, after: GameState, stat: string, by: number, context: PluginContext<S>) => GameState
   onCommand?: (before: GameState, after: GameState, context: PluginContext<S>) => GameState
   guard?: ((state: GameState, asked: Asked, context: PluginContext<S>) => Refusal | undefined)
-  price?: ((state: GameState, effects: readonly Effect[], context: PluginContext<S>) => string[] | undefined)
+  price?: ((state: GameState, asked: Asked, context: PluginContext<S>) => string[] | undefined)
   label?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   saveName?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   scene?: ((state: GameState, context: PluginContext<S>) => RoomScene | undefined)
@@ -1037,7 +1037,7 @@ type Plugin<S = any, V = unknown> = {
 | `onStat` | `(before:` [`GameState`](/docs/api/engine#gamestate)`, after:` [`GameState`](/docs/api/engine#gamestate)`, stat: string, by: number, context:` [`PluginContext`](#plugincontext)`<S>…` | yes |  | The hook run when a `stat` effect changes one of the player's stats. `before` is the state before it, `after` the state with it, and `by` how far it moved. Return `before` to undo the change, `after` to keep it, or `after` with more changes. The hooks run in order, the game's first, each seeing what the one before returned. |
 | `onCommand` | `(before:` [`GameState`](/docs/api/engine#gamestate)`, after:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`GameState`](/docs/api/engine#gamestate) | yes |  | The hook run after every command that took, with the state before and the state after. It returns the next state, and its context is the state after. |
 | `guard` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, asked:` [`Asked`](#asked)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`Refusal`](#refusal) `\| undefined)` | yes |  | Returns a `Refusal` for a command, given the effects it would apply, or undefined to let it through. The engine asks it after the locks, of every command but the ones that ignore locks. |
-| `price` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, effects: readonly` [`Effect[]`](/docs/api/engine#effect)`, context:` [`PluginContext`](#plugincontext)`<S>) => string[] \|…` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the effects the button would apply. |
+| `price` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, asked:` [`Asked`](#asked)`, context:` [`PluginContext`](#plugincontext)`<S>) => string[] \| undefined)` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the button's command and the effects it would apply, as it asks `guard`. |
 | `label` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `saveName` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns the name a save is listed under, such as the name the player typed. It is kept as `SaveMeta.playerName` and shown for `@you`'s lines. The first that answers names it, the game's first. With none, saves have no player name. |
 | `scene` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`RoomScene`](#roomscene) `\| undefined)` | yes |  | Returns the `RoomScene` the screen shows while no scene is open, such as a location's description or a dashboard's heading. The first plugin that answers fills it. With none, the room shows the game's title and its actions. |
@@ -1207,7 +1207,7 @@ type PluginDef<S, V, C extends AnyCalls> = {
   onStat?: ((before: GameState, after: GameState, stat: string, by: number, context: PluginContext<S>) => GameState)
   onCommand?: ((before: GameState, after: GameState, context: PluginContext<S>) => GameState)
   guard?: ((state: GameState, asked: Asked, context: PluginContext<S>) => Refusal | undefined)
-  price?: ((state: GameState, effects: readonly Effect[], context: PluginContext<S>) => string[] | undefined)
+  price?: ((state: GameState, asked: Asked, context: PluginContext<S>) => string[] | undefined)
   saveName?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   profile?: ((state: GameState, previous: GameState, stored: unknown, context: PluginContext<S>) => unknown)
   check?: (game: Game, tools: CheckTools) => PluginProblem[]
@@ -1250,7 +1250,7 @@ type PluginDef<S, V, C extends AnyCalls> = {
 | `onStat` | `((before:` [`GameState`](/docs/api/engine#gamestate)`, after:` [`GameState`](/docs/api/engine#gamestate)`, stat: string, by: number, context:` [`PluginContext`](#plugincontext)`<…` | yes |  | The hook run when a `stat` effect changes one of the player's stats. `before` is the state before it, `after` the state with it, and `by` how far it moved. Return `before` to undo the change, `after` to keep it, or `after` with more changes. The hooks run in order, the game's first, each seeing what the one before returned. |
 | `onCommand` | `((before:` [`GameState`](/docs/api/engine#gamestate)`, after:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`GameState`](/docs/api/engine#gamestate)`)` | yes |  | The hook run after every command that took, with the state before and the state after. It returns the next state, and its context is the state after. |
 | `guard` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, asked:` [`Asked`](#asked)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`Refusal`](#refusal) `\| undefined)` | yes |  | Returns a `Refusal` for a command, given the effects it would apply, or undefined to let it through. The engine asks it after the locks, of every command but the ones that ignore locks. |
-| `price` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, effects: readonly` [`Effect[]`](/docs/api/engine#effect)`, context:` [`PluginContext`](#plugincontext)`<S>) => string[] \|…` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the effects the button would apply. |
+| `price` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, asked:` [`Asked`](#asked)`, context:` [`PluginContext`](#plugincontext)`<S>) => string[] \| undefined)` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the button's command and the effects it would apply, as it asks `guard`. |
 | `saveName` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns the name a save is listed under, such as the name the player typed. It is kept as `SaveMeta.playerName` and shown for `@you`'s lines. The first that answers names it, the game's first. With none, saves have no player name. |
 | `profile` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, previous:` [`GameState`](/docs/api/engine#gamestate)`, stored: unknown, context:` [`PluginContext`](#plugincontext)`<S>) =>…` | yes |  | Returns the value the plugin keeps in the player's profile, which outlives saves and new games, such as earned achievements. Return undefined to leave the stored value. The runner asks it after every command that took, with the state after, the state before and the value the plugin's profile namespace (its id) holds now. Only a runner with a `profile` asks, and `apply` never does. |
 | `check` | `(game:` [`Game`](/docs/api/engine#game)`, tools:` [`CheckTools`](#checktools)`) =>` [`PluginProblem[]`](#pluginproblem) | yes |  | Returns the problems the plugin's own rules find that a reference can't express, such as two entries with one id or an exit to nowhere. The content checker runs it after the references. `tools` words problems with anything else the plugin names as the checker does. |
@@ -1513,6 +1513,7 @@ type Reference =
   | { pool: string; tags?: readonly string[]; }
   | { layered: PictureDef | undefined; choices: readonly string[] | null; }
   | { openPanel: string; with?: PluginArgs; }
+  | { checkpoint: string; }
   | { dice: unknown; key?: unknown; }
 ```
 
@@ -1603,7 +1604,7 @@ type RulesDef<S, C extends AnyCalls> = {
   onStat?: ((before: GameState, after: GameState, stat: string, by: number, context: PluginContext<S>) => GameState)
   onCommand?: ((before: GameState, after: GameState, context: PluginContext<S>) => GameState)
   guard?: ((state: GameState, asked: Asked, context: PluginContext<S>) => Refusal | undefined)
-  price?: ((state: GameState, effects: readonly Effect[], context: PluginContext<S>) => string[] | undefined)
+  price?: ((state: GameState, asked: Asked, context: PluginContext<S>) => string[] | undefined)
   saveName?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   profile?: ((state: GameState, previous: GameState, stored: unknown, context: PluginContext<S>) => unknown)
   check?: (game: Game, tools: CheckTools) => PluginProblem[]
@@ -1634,7 +1635,7 @@ type RulesDef<S, C extends AnyCalls> = {
 | `onStat` | `((before:` [`GameState`](/docs/api/engine#gamestate)`, after:` [`GameState`](/docs/api/engine#gamestate)`, stat: string, by: number, context:` [`PluginContext`](#plugincontext)`<…` | yes |  | The hook run when a `stat` effect changes one of the player's stats. `before` is the state before it, `after` the state with it, and `by` how far it moved. Return `before` to undo the change, `after` to keep it, or `after` with more changes. The hooks run in order, the game's first, each seeing what the one before returned. |
 | `onCommand` | `((before:` [`GameState`](/docs/api/engine#gamestate)`, after:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`GameState`](/docs/api/engine#gamestate)`)` | yes |  | The hook run after every command that took, with the state before and the state after. It returns the next state, and its context is the state after. |
 | `guard` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, asked:` [`Asked`](#asked)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`Refusal`](#refusal) `\| undefined)` | yes |  | Returns a `Refusal` for a command, given the effects it would apply, or undefined to let it through. The engine asks it after the locks, of every command but the ones that ignore locks. |
-| `price` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, effects: readonly` [`Effect[]`](/docs/api/engine#effect)`, context:` [`PluginContext`](#plugincontext)`<S>) => string[] \|…` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the effects the button would apply. |
+| `price` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, asked:` [`Asked`](#asked)`, context:` [`PluginContext`](#plugincontext)`<S>) => string[] \| undefined)` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the button's command and the effects it would apply, as it asks `guard`. |
 | `saveName` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns the name a save is listed under, such as the name the player typed. It is kept as `SaveMeta.playerName` and shown for `@you`'s lines. The first that answers names it, the game's first. With none, saves have no player name. |
 | `profile` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, previous:` [`GameState`](/docs/api/engine#gamestate)`, stored: unknown, context:` [`PluginContext`](#plugincontext)`<S>) =>…` | yes |  | Returns the value the plugin keeps in the player's profile, which outlives saves and new games, such as earned achievements. Return undefined to leave the stored value. The runner asks it after every command that took, with the state after, the state before and the value the plugin's profile namespace (its id) holds now. Only a runner with a `profile` asks, and `apply` never does. |
 | `check` | `(game:` [`Game`](/docs/api/engine#game)`, tools:` [`CheckTools`](#checktools)`) =>` [`PluginProblem[]`](#pluginproblem) | yes |  | Returns the problems the plugin's own rules find that a reference can't express, such as two entries with one id or an exit to nowhere. The content checker runs it after the references. `tools` words problems with anything else the plugin names as the checker does. |

@@ -22,6 +22,7 @@ export type {
   StorylineDef,
   StoryletFields,
   StoryletOrder,
+  CheckpointDef,
 } from './game.ts'
 export { sceneOf, scenesOf } from './game.ts'
 export type { Formula, StatDef, StatLevels, StatRound, StatWords } from './stats.ts'
@@ -180,6 +181,7 @@ export type {
   BacklogEntry,
   BacklogOptions,
   CommandLog,
+  ReplayStep,
   HelperRegistry,
   HelpersIn,
   HistoryOptions,

@@ -63,7 +63,7 @@ A plugin builds these in its `references`, a trait's `references`, an argument's
 | `{ choice }` | A `scene#choice` key, checked as `chose` and `since` check it. |
 | `{ stat, of, writes }` | A stat read, or written with `writes`, on the player or on `of`. |
 | `{ stat, starts }` | A stat an entity of the kind `starts` is given a value for. |
-| `{ storyline }`, `{ kind }`, `{ trait }`, `{ action }`, `{ input }`, `{ minigame }`, `{ timer }` | An id the game has to declare. A plugin's action, with a `/`, isn't checked. A timer's `to` and `by` have to be milliseconds. |
+| `{ storyline }`, `{ kind }`, `{ trait }`, `{ action }`, `{ input }`, `{ minigame }`, `{ timer }`, `{ checkpoint }` | An id the game has to declare. A plugin's action, with a `/`, isn't checked. A timer's `to` and `by` have to be milliseconds. |
 | `{ someone }` | Someone: `'player'`, `'you'` or a unique entity, checked as [someone](#someone) is. |
 | `{ protagonist }` | Whom a `you` effect makes the player play, checked as [protagonists](#someone) are. |
 | `{ receiver }` | A call that needs a plugin that keeps things, or with an id, that plugin, checked as [receivers](#receivers) are. |
@@ -115,7 +115,7 @@ The checker reports a problem in an entry as `<list> <id>`, against the content 
 
 Returns the problems, warnings and files of a game's content, as a [`Checked`](#checked). Every parameter is in [`checkGame`](/docs/api/engine#checkgame).
 
-It walks every part of the game that is data: scenes, actions, triggers, inputs, settings, stats, entities, `finished`, `carryOver`, the locks, `saveable`, `introScene`, audio, media pools, all the prose, and every plugin's content. It looks each condition, effect and command up in one table that says what it names, so a condition is checked the same wherever it sits, and then resolves each name against the game. It never throws on bad content. A game built by hand calls it in a test:
+It walks every part of the game that is data: scenes, actions, triggers, inputs, settings, stats, entities, `finished`, `carryOver`, the locks, `saveable`, `checkpoints`, `introScene`, audio, media pools, all the prose, and every plugin's content. It looks each condition, effect and command up in one table that says what it names, so a condition is checked the same wherever it sits, and then resolves each name against the game. It never throws on bad content. A game built by hand calls it in a test:
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -243,6 +243,9 @@ A call to a plugin's condition is also checked for what the plugin's [references
 | `roll key "…" must be letters, digits and _, not starting with a digit, so {{key}} can show it` | The kv key a `roll` effect names isn't a plain name. |
 | `roll plus: …`, `roll against: …` | A `roll` effect's `plus` or `against` isn't an amount the engine can read. |
 | `an amount is a number, a stat id, a formula, { stat }, { kv }, { value } or { count }; …` | An [`Amount`](/docs/reference/amounts) has a shape the engine can't read. |
+| `unknown checkpoint "…"` | A [`load`](/docs/reference/commands#load) command names a checkpoint the game doesn't declare. |
+| `'auto' is the autosave's slot, which would write over this one; give the checkpoint another id` | A [checkpoint](/docs/reference/game#checkpoints) has the id `auto`. |
+| `a checkpoint needs a when, the moment to save at` | A checkpoint has no `when`. |
 | `unknown timer "…"` | A `timer` effect names a timer the game doesn't declare. It does nothing. |
 | `a timer’s to must be a number of milliseconds above 0, or null to stop it`, `a timer’s by must be a number of milliseconds` | A `timer` effect's `to` or `by` is out of range. |
 | `jumps to point "…", but a jump only works as a choice's effect in the scene that has that point` | A [`point`](/docs/reference/effects#point) effect sits anywhere but a data scene's choice. In a choice, the scene's [flow checks](/docs/reference/flows#checks) read it. |

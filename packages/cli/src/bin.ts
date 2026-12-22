@@ -15,6 +15,8 @@
  *   ifloom check [module]    every problem the content checker finds, and files missing from public/
  *   ifloom playtest [module] [--turns 7] [--out playtest.txt]
  *                            play it day by day; every screen to a transcript, the numbers to .metrics
+ *   ifloom replay <file> [module] [--screens 3]
+ *                            play a file's command log back against the game: the last screens, and where it stops
  *   ifloom snapshot [module] [--out snapshots/scenes.txt] [--update]
  *                            every scene in every probe state, compared with the last run
  *   ifloom words [module] [--out words.en.json]
@@ -43,6 +45,7 @@ import { buildFiles, checkBuild, inlineAssets } from './build.ts'
 import { GameModuleError, checkFiles, gameFrom, gameModule } from './check.ts'
 import { checkUnlocks, codesFrom, leaks, linesOf, lockedFiles, packsOf, unlocksModule } from './unlocks.ts'
 import { explorer, metricsText, playtest } from './playtest.ts'
+import { replayFile } from './replay.ts'
 import { snapshot } from './snapshot.ts'
 import { wordsJson, wordsText } from './words.ts'
 import { configLoader, sourcePlugin } from './source.ts'
@@ -199,6 +202,24 @@ async function play(entry?: string): Promise<number> {
   })
 }
 
+/** A tester's file, played back: the last screens, and whether it came out as it did for them. */
+async function playBack(file: string | undefined, entry?: string): Promise<number> {
+  if (!file || !existsSync(file)) {
+    console.error(file ? `There is no file ${file}.` : 'Name the file to play back: ifloom replay <file> [module] [--screens 3]')
+    return 1
+  }
+  const screens = Number(flag('screens') ?? 3)
+  if (!Number.isInteger(screens) || screens < 1) {
+    console.error('--screens takes a whole number of screens, 1 or more.')
+    return 1
+  }
+  return withModule(entry, (module) => {
+    const out = replayFile(gameFrom(module).game, readFileSync(file, 'utf8'), { screens })
+    console.log(out.text)
+    return out.ok ? 0 : 1
+  })
+}
+
 /** Every field a player reads: listed, or written as a words table to translate from. */
 async function words(entry?: string): Promise<number> {
   return withModule(entry, (module) => {
@@ -321,6 +342,10 @@ async function main(): Promise<number> {
       return check(positional())
     case 'playtest':
       return play(positional())
+    case 'replay': {
+      const [file, entry] = rest.filter((arg, at) => !arg.startsWith('--') && rest[at - 1] !== '--screens')
+      return playBack(file, entry)
+    }
     case 'snapshot':
       return snap(positional())
     case 'words':
@@ -333,7 +358,7 @@ async function main(): Promise<number> {
     }
     default:
       console.log(
-        `ifloom new <name> [--template ${TEMPLATES.join('|')}] [--theme ${THEMES.join('|')}|none] | dev [--port n] [--host [address]] [--open] | build [--out dir] [--inline-assets] | check [module] | playtest [module] [--turns n] [--out file] | snapshot [module] [--out file] [--update] | words [module] [--out file] | unlock-hash <unlock> [module]`,
+        `ifloom new <name> [--template ${TEMPLATES.join('|')}] [--theme ${THEMES.join('|')}|none] | dev [--port n] [--host [address]] [--open] | build [--out dir] [--inline-assets] | check [module] | playtest [module] [--turns n] [--out file] | replay <file> [module] [--screens n] | snapshot [module] [--out file] [--update] | words [module] [--out file] | unlock-hash <unlock> [module]`,
       )
       return command === 'help' ? 0 : 1
   }

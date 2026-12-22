@@ -330,7 +330,7 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       if (n <= 0 || index(context.slice.period) + n < P) return undefined
       return curfewBinds(state, context) ? { reason: stringOf(context.game, `${ID}/pastDawn`), soft: true } : undefined
     },
-    price: (_state, effects, context) => {
+    price: (_state, { effects }, context) => {
       const n = passed(effects, index(context.slice.period), toward)
       if (n <= 0) return undefined
       const after = fromAbsolute(absolute(context.slice) + n)

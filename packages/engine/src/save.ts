@@ -5,6 +5,7 @@ import { pluginOf, pluginLabel, pluginSaveName } from './plugin.ts'
 import type { GameState } from './types.ts'
 import { loadState } from './intake.ts'
 import { fail, ok, type Result } from './result.ts'
+import type { CommandLog } from './runner.ts'
 
 /** The facts a save records about itself, for a load page. `list()` and `write` return it. */
 export type SaveMeta = {
@@ -59,6 +60,8 @@ export type SaveFile = {
   meta: SaveMeta
   /** The saved state, in the shape of the version that wrote it. */
   state: GameState
+  /** The commands that led to the state, when the runner that wrote the save keeps its log. */
+  log?: CommandLog
 }
 
 /** A save read back, with its state carried forward to this game through `loadState`. */
@@ -71,6 +74,8 @@ export type LoadedSave = {
   missingPacks: string[]
   /** The ids of the plugins the save was made with that this game does not have. The save keeps their state, unused. */
   missingPlugins: string[]
+  /** The save's command log as it was written, when it has one. A runner with `keepLog` goes on from it. */
+  log?: CommandLog
 }
 
 /** Settings for `Saves.write` besides the state. */
@@ -81,6 +86,8 @@ export type SaveExtra = {
   played?: number
   /** The time the save was written, in epoch milliseconds. Now if left out. */
   savedAt?: number
+  /** The command log to keep in the save. None if left out. */
+  log?: CommandLog
 }
 
 /**
@@ -113,9 +120,35 @@ export interface Saves {
   importText(text: string): Result<LoadedSave>
 }
 
-function isSaveFile(data: unknown): data is { ifloom: 1; meta: SaveMeta; state: unknown } {
+function isSaveFile(data: unknown): data is { ifloom: 1; meta: SaveMeta; state: unknown; log?: unknown } {
   const file = data as { ifloom?: unknown; meta?: { game?: unknown } } | null
   return Boolean(file?.ifloom === 1 && typeof file.meta?.game === 'string')
+}
+
+/** Whether a save file's `log` can be played: a start state and a list of commands. */
+function isLog(data: unknown): data is CommandLog {
+  const log = data as Partial<CommandLog> | null | undefined
+  return Boolean(log && typeof log === 'object' && log.start && Array.isArray(log.commands))
+}
+
+/** Returns a state as the save file a store writes, with what the save records about itself. Internal. */
+export function saveFile(game: Game, slot: string, state: GameState, extra: SaveExtra): SaveFile {
+  const when = pluginLabel(game, state)
+  const meta: SaveMeta = {
+    game: game.id,
+    slot,
+    // When and where, in the plugins' words; the turn if none says.
+    name: extra.name ?? when ?? stringOf(game, 'turnLabel', { turn: state.turn + 1 }),
+    savedAt: extra.savedAt ?? Date.now(),
+    played: extra.played ?? 0,
+    turn: state.turn,
+    when,
+    playerName: pluginSaveName(game, state),
+    packs: game.packs ?? [],
+    plugins: Object.fromEntries((game.plugins ?? []).map((plugin) => [plugin.id, plugin.version])),
+    gameVersion: state.gameVersion ?? game.version ?? 1,
+  }
+  return { ifloom: 1, meta, state, ...(extra.log ? { log: extra.log } : {}) }
 }
 
 /**
@@ -129,24 +162,6 @@ function isSaveFile(data: unknown): data is { ifloom: 1; meta: SaveMeta; state: 
 export function saves(game: Game, driver: SaveDriver): Saves {
   const prefix = `${game.id}.save.`
   const key = (slot: string) => `${prefix}${slot}`
-
-  function meta(slot: string, state: GameState, extra: SaveExtra): SaveMeta {
-    const when = pluginLabel(game, state)
-    return {
-      game: game.id,
-      slot,
-      // When and where, in the plugins' words; the turn if none says.
-      name: extra.name ?? when ?? stringOf(game, 'turnLabel', { turn: state.turn + 1 }),
-      savedAt: extra.savedAt ?? Date.now(),
-      played: extra.played ?? 0,
-      turn: state.turn,
-      when,
-      playerName: pluginSaveName(game, state),
-      packs: game.packs ?? [],
-      plugins: Object.fromEntries((game.plugins ?? []).map((plugin) => [plugin.id, plugin.version])),
-      gameVersion: state.gameVersion ?? game.version ?? 1,
-    }
-  }
 
   /** Read a save file's text: carried forward, checked against this game. */
   function read(text: string): Result<LoadedSave> {
@@ -168,7 +183,7 @@ export function saves(game: Game, driver: SaveDriver): Saves {
     // A save from before game versions says nothing of one: it was version 1.
     const recorded = (data.state as { gameVersion?: number }).gameVersion
     const meta: SaveMeta = { ...data.meta, gameVersion: data.meta.gameVersion ?? recorded ?? 1 }
-    return ok({ meta, state, missingPacks, missingPlugins })
+    return ok({ meta, state, missingPacks, missingPlugins, ...(isLog(data.log) ? { log: data.log } : {}) })
   }
 
   /** Run a step on the driver: its answer, or a failure in the game's words with the driver's error as its cause. */
@@ -184,7 +199,7 @@ export function saves(game: Game, driver: SaveDriver): Saves {
     driver,
     write: (slot, state, extra = {}) =>
       attempt('notSaved', async () => {
-        const file: SaveFile = { ifloom: 1, meta: meta(slot, state, extra), state }
+        const file = saveFile(game, slot, state, extra)
         await driver.set(key(slot), JSON.stringify(file))
         return ok(file.meta)
       }),

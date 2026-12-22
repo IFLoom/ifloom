@@ -6,7 +6,7 @@ import type { Profile } from './profile.ts'
 import { featureContext } from './core.ts'
 import { runnerHooks } from './features/registry.ts'
 import { fail, ok, type Result } from './result.ts'
-import type { LoadedSave, SaveListing, SaveMeta, Saves } from './save.ts'
+import { saveFile, type LoadedSave, type SaveExtra, type SaveListing, type SaveMeta, type Saves } from './save.ts'
 import { stringOf } from './strings.ts'
 import type { Command, KvValue, GameState } from './types.ts'
 import { view, type View } from './view.ts'
@@ -35,6 +35,13 @@ export type RunnerOptions = {
   backlog?: BacklogOptions | boolean
   /** The autosave policy, which writes a slot of its own (`'auto'`) as the game goes on. It needs `saves`, and autosave is off if left out. */
   autosave?: AutosaveOptions
+  /**
+   * The setting that keeps the command log in each save, so a loaded game goes on with the log it was saved with. Off if
+   * left out, and each load starts a new log.
+   *
+   * It makes a save bigger, by its first state and every command since, so it suits a test build.
+   */
+  keepLog?: boolean
   /** The clock that times play, in milliseconds. `Date.now` if left out, and tests pass their own. */
   now?: () => number
   /**
@@ -62,7 +69,7 @@ export type CommandLog = {
   game: string
   /** The state the log's first command was applied to. */
   start: GameState
-  /** The log's commands, oldest first, refused ones included. */
+  /** The log's commands, oldest first. The runner leaves out a command that was refused. */
   commands: Command[]
   /**
    * The engine's `SCHEMA` the log's commands were written in. A log without one is read as the oldest schema.
@@ -78,16 +85,42 @@ export type CommandLog = {
  *
  * The log's start comes in through `loadState`. The engine's command steps and each plugin's `commandMigrations` carry
  * its commands forward from the versions the log records, so a log from an older engine, plugin or game still plays.
- * A command that is refused is skipped, as it was when it was played.
+ * A command the game refuses is skipped. Pass `each` to hear about every command as it's played, refused or not.
  */
-export function replay(game: Game, log: CommandLog): Result<GameState> {
+export function replay(game: Game, log: CommandLog, each?: (step: ReplayStep) => void): Result<GameState> {
   const upgrade = commandUpgrade(game.plugins ?? [], { schema: log.schema, plugins: log.plugins })
   if (!upgrade.ok) return upgrade
   const start = loadState(log.start, game)
   if (!start.ok) return start
   let state = start.value
-  for (const command of log.commands) state = apply(state, game, upgrade.value(command)).state
+  for (const written of log.commands) {
+    const command = upgrade.value(written)
+    const before = state
+    const applied = apply(before, game, command)
+    state = applied.state
+    each?.({ command, before, state, ...(applied.ok ? {} : { refused: applied.reason }) })
+  }
   return ok(state)
+}
+
+/** One command of a log as `replay` plays it, passed to its `each`. */
+export type ReplayStep = {
+  /** The command, carried forward to this game's versions. */
+  command: Command
+  /** The state the command was applied to. */
+  before: GameState
+  /** The state after the command, the same as `before` when it was refused. */
+  state: GameState
+  /** The reason the game refused the command. Left out when it took. */
+  refused?: string
+}
+
+/** A save's log to go on from, its commands carried forward to this game's versions, or undefined when they can't be. */
+function continued(game: Game, log: CommandLog | undefined): CommandLog | undefined {
+  if (!log) return undefined
+  const plugins = game.plugins ?? []
+  const upgrade = commandUpgrade(plugins, { schema: log.schema, plugins: log.plugins })
+  return upgrade.ok ? { game: game.id, start: log.start, commands: log.commands.map(upgrade.value), ...commandVersions(plugins) } : undefined
 }
 
 /**
@@ -176,17 +209,18 @@ export interface Runner {
   /**
    * Runs a command and returns the next state. A refused command leaves the state as it was and returns the reason.
    *
-   * The runner logs a `tick` like any command, but undo steps over it, it adds nothing to the backlog, and it autosaves
+   * The runner logs a `tick` like any command, but undo steps over it, as it does over `dismiss`, it adds nothing to the backlog, and it autosaves
    * only when it changes the scene or the turn. A `newGame`, sent on its own or by a choice, starts a new game as
    * `newGame()` does, with the profile's play settings as last read, and one with `carry: true` as
-   * `newGame({ carry })` does from the state it ended on.
+   * `newGame({ carry })` does from the state it ended on. A `load` loads a checkpoint as `load` does, a moment after
+   * `apply` returns, and is refused when the checkpoint has no save.
    */
   apply(ref: CommandRef): Result<GameState>
   /** Steps back one command. Returns false when there is nothing to undo. */
   undo(): boolean
   /** Steps forward one command after an undo. Returns false when there is nothing to redo. */
   redo(): boolean
-  /** Returns the {@link CommandLog} of this game, its start state and every command since, for `replay`. */
+  /** Returns the {@link CommandLog} of this game, its start state and every command since, for `replay`. A load starts a new one without `keepLog`. */
   log(): CommandLog
   /** Returns the time played, in milliseconds. It counts on from the time a loaded save recorded. */
   played(): number
@@ -213,16 +247,24 @@ export interface Runner {
    */
   restore(loaded: LoadedSave): void
   /**
+   * Returns the game in play as the text of a save file, with its command log, for a bug report. `ifloom replay` plays
+   * the file back, and `saves.importText` reads it as a save.
+   *
+   * It needs no `saves`, and the game's `saveable` doesn't refuse it.
+   */
+  exportPlay(): string
+  /**
    * Loads a slot into play and returns the save. The runner starts a fresh history, backlog and log from it, and the
-   * time played it recorded.
+   * time played it recorded. With `keepLog`, the log goes on from the save's.
    *
    * It fails with the reason when there are no `saves`, the slot is empty, this game can't read the save, or the driver
    * fails. A driver's failure is told to `onSaveError` too.
    */
   load(slot: string): Promise<Result<LoadedSave>>
   /**
-   * Returns a promise that settles once every autosave and profile write so far is written. It also waits for the first
-   * listing of the saves and the first read of the profile.
+   * Returns a promise that settles once every autosave, checkpoint and profile write so far is written.
+   *
+   * It also waits for a checkpoint being loaded, the first listing of the saves and the first read of the profile.
    */
   settled(): Promise<void>
   /**
@@ -291,6 +333,8 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
   // The choice or button that led to the screen on show, and whether the state came from a command just run.
   let pressed: RenderedChoice | null = null
   let fresh = false
+  // The checkpoint being read back for a `load`, which `settled` waits for.
+  let loading: Promise<unknown> = Promise.resolve()
   // What the helpers report, by id.
   let helpers: HelpersIn = {}
   const listeners = new Set<(snapshot: RunnerSnapshot) => void>()
@@ -356,11 +400,23 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
   }
 
   const played = () => playedBefore + (now() - since)
+  /** What a save records besides the state: the time played, and the log when the runner keeps it. */
+  const extra = (): SaveExtra => ({ played: played(), ...(options.keepLog ? { log } : {}) })
+
+  /** Write each checkpoint reached between two states, `before` undefined for a new game's first. */
+  function reached(before: GameState | undefined): void {
+    if (!saving.store) return
+    saving.reached(
+      runnerHooks.flatMap((hooks) => hooks.reached?.(before, state, game, cx) ?? []),
+      state,
+      extra,
+    )
+  }
   const here = (): Step => ({ state, backlog, commands: log.commands })
 
   /** After any change of state (a command, an undo, a load): autosave if the policy says so, and tell listeners. `ticking` for a `tick`. */
   function changed(before: GameState, ticking = false): void {
-    saving.changed(before, state, ticking, played)
+    saving.changed(before, state, ticking, extra)
     notify()
   }
 
@@ -374,11 +430,11 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     changed(before)
   }
 
-  /** Put a state in play from scratch: fresh history, backlog and log, and this much time already played. */
-  function begin(next: GameState, playedAlready: number): void {
+  /** Put a state in play from scratch: fresh history and backlog, a fresh log unless one is kept, and this much time already played. */
+  function begin(next: GameState, playedAlready: number, kept?: CommandLog): void {
     const before = state
     state = next
-    log = { game: game.id, start: state, commands: [], ...versions }
+    log = kept ?? { game: game.id, start: state, commands: [], ...versions }
     backlog = []
     steps.clear()
     playedBefore = playedAlready
@@ -397,12 +453,22 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     const playSettings = given.settings ?? (kept.profile ? settings.stored() : state.settings)
     const started = startingState(game, { seed: randomSeed(), ...given, settings: playSettings })
     begin(started, 0)
+    reached(undefined)
     return started
   }
 
-  /** Put a loaded save in play: fresh history, backlog and log, and its time played. */
+  /** Put a loaded save in play: fresh history and backlog, its time played, and its log when the runner keeps them. */
   function restore(loaded: LoadedSave): void {
-    begin(loaded.state, loaded.meta.played)
+    begin(loaded.state, loaded.meta.played, options.keepLog ? continued(game, loaded.log) : undefined)
+  }
+
+  /** Load a slot into play: the runner's `load`. */
+  async function loadSlot(slot: string): Promise<Result<LoadedSave>> {
+    const read = await saving.load(slot)
+    if (!read.ok) return read
+    if (!read.value) return fail(stringOf(game, 'emptySlot'))
+    restore(read.value)
+    return ok(read.value)
   }
 
   /** Run a command: the runner's `apply`. */
@@ -418,6 +484,12 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     if (!result.ok) return fail(result.reason)
     // A `newGame`, sent or chosen: this runner starts it as `newGame()` does, with a fresh log, a New Game+ when it carries.
     if (result.newGame) return ok(startOver(result.carry ? { carry: result.carry } : {}))
+    // A `load`, sent or chosen: refused at once with no save to go back to, else loaded once it's read.
+    if (result.load !== undefined) {
+      if (!saving.has(result.load)) return fail(stringOf(game, saving.store ? 'emptySlot' : 'noSaves'))
+      loading = loadSlot(result.load)
+      return ok(state)
+    }
     const prior = here()
     state = result.state
     log = { ...log, commands: [...log.commands, command] }
@@ -429,6 +501,7 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     steps.ran(prior, before, state, command, fromView)
     // A tick is written to the profile only when it ends the minigame or runs a timer out, not ten times a second.
     if (!ticking || (before.minigame && !state.minigame) || ranOut(before, state)) kept.record(before, state, command)
+    reached(before)
     changed(before, ticking)
     return ok(state)
   }
@@ -458,17 +531,13 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     played,
     saves: saving.store,
     offers: { undo: steps.on, backlog: limit > 0 },
-    save: (slot: string, name?: string) => saving.save(slot, state, name, played()),
+    save: (slot: string, name?: string) => saving.save(slot, state, { name, ...extra() }),
     restore,
-    async load(slot: string): Promise<Result<LoadedSave>> {
-      const read = await saving.load(slot)
-      if (!read.ok) return read
-      if (!read.value) return fail(stringOf(game, 'emptySlot'))
-      restore(read.value)
-      return ok(read.value)
-    },
+    exportPlay: () => JSON.stringify(saveFile(game, 'play', state, { played: played(), savedAt: now(), log })),
+    load: loadSlot,
     async settled(): Promise<void> {
       await kept.settled()
+      await loading
       await saving.settled()
     },
     profile: options.profile && reportingProfile(options.profile, options.onSaveError),

@@ -122,7 +122,7 @@ describe('the game’s own code, as a plugin’s', () => {
           order.push('game')
           return asked.command.type === 'action' && asked.command.id === 'read' ? 'Not now.' : undefined
         },
-        price: (_state, effects) => (effects.some((effect) => 'turn' in effect) ? ['the night'] : undefined),
+        price: (_state, { effects }) => (effects.some((effect) => 'turn' in effect) ? ['the night'] : undefined),
         view: (state) => ({ coins: state.stats.coins }),
       }),
       plugins: [watch],
@@ -270,7 +270,7 @@ describe('one pipeline: the game, then each plugin, in order', () => {
       onStat: (_before: GameState, after: GameState, _stat: string, _by: number, context: PluginContext<{ id: string }>) => (seen('onStat', context), after),
       onCommand: (_before: GameState, after: GameState, context: PluginContext<{ id: string }>) => (seen('onCommand', context), after),
       guard: (_state: GameState, _asked: unknown, context: PluginContext<{ id: string }>) => (seen('guard', context), undefined),
-      price: (_state: GameState, _effects: unknown, context: PluginContext<{ id: string }>) => (seen('price', context), undefined),
+      price: (_state: GameState, _asked: unknown, context: PluginContext<{ id: string }>) => (seen('price', context), undefined),
       label: (_state: GameState, context: PluginContext<{ id: string }>) => (seen('label', context), undefined),
       saveName: (_state: GameState, context: PluginContext<{ id: string }>) => (seen('saveName', context), undefined),
       statModifiers: (_state: GameState, context: PluginContext<{ id: string }>) => (seen('statModifiers', context), undefined),

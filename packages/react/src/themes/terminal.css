@@ -97,6 +97,15 @@ body {
   gap: 0.25rem;
 }
 
+/* The numbers carry on from one group to the next. */
+[data-part="action-groups"] {
+  counter-reset: choice;
+}
+
+[data-part="action-groups"] [data-part="actions"] {
+  counter-reset: none;
+}
+
 [data-part="choice"] {
   all: unset;
   counter-increment: choice;

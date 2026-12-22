@@ -602,7 +602,9 @@ Parts: `title`.
 
 `RoomActions` renders the buttons offered while no scene is open, `view.actions`, as a [`ChoiceList`](#choicelist): the room's, the game's and the plugins' actions. Its props are in [`RoomActions`](/docs/api/react#roomactions). The default layout puts it at the bottom of the story.
 
-Parts: `actions`.
+Actions with a [`group`](/docs/reference/react/hints#group) hint are listed under a heading for each group, after the actions with none. The number keys follow the order on the page.
+
+Parts: `actions`, and with groups `action-groups`, `action-group` (with `data-group`) and `action-group-title`.
 
 ### Clock
 
@@ -934,12 +936,24 @@ const settings = useProfile<Record<string, unknown>>('core:settings')
 
 ### Notices
 
-`Notices` renders the first `limit` (3 if left out) of the view's unseen [notices](/docs/reference/notices), each a [`Notice`](#notice), in a list with `role="status"`. Its props are in [`Notices`](/docs/api/react#notices). Under 48rem it shows the newest only, with a `notices-more` button (`ui.noticesMore`) for the rest. The default layout puts it in the [`Overlay`](#overlay).
+`Notices` renders the first `limit` (3 if left out) of the view's unseen [notices](/docs/reference/notices), each a [`Notice`](#notice), in a list with `role="status"`. Its props are in [`NoticesProps`](/docs/api/react#noticesprops). Under 48rem it shows the newest only, with a `notices-more` button (`ui.noticesMore`) for the rest. The default layout puts it in the [`Overlay`](#overlay).
 
 ```tsx
 import { Notices } from '@ifloom/react'
 
 <Notices limit={1} className="fixed top-4 left-1/2 w-96 -translate-x-1/2" />
+```
+
+A notice stays until the player closes it, unless you give a `timeout` in milliseconds. The notices then leave the page one at a time, the newest first, each `timeout` after it came to the top. None leaves while the player points at the list or has the keyboard's focus in it, and the notice then gets its whole time again.
+
+A notice that has left the page is still unseen, since time passing runs no command. [`NoticeStrip`](#noticestrip) still counts it, and it shows again when the page is reloaded. This replacement gives the default layout's notices eight seconds each. Some players need longer to read, so a game with a `timeout` should offer a setting that turns it off:
+
+```tsx
+import type { Components } from '@ifloom/react'
+
+const components: Components = {
+  Notices: ({ Default }) => <Default timeout={8000} />,
+}
 ```
 
 Parts: `notices` and `notices-more`.

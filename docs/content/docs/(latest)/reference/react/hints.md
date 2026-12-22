@@ -197,6 +197,8 @@ export const market: Content = {
 }
 ```
 
+The café does the same with its staff and its kitchen, in `examples/cafe/src/world/actions.ts`.
+
 Only `RoomActions` reads it, so a `group` on a scene's choice changes nothing. [`checkUiHints`](#checkuihints) reports a group that isn't an id of letters, digits, `-`, `_` and `.`.
 
 ## fold

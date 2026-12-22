@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { apply } from '../../src/reduce.ts'
+import { checkGame } from '../../src/check.ts'
+import { explain, explainText } from '../../src/explain.ts'
+import { holds } from '../../src/condition.ts'
 import type { Game } from '../../src/game.ts'
 import { begin, fixture } from '../fixtures/town.ts'
 
@@ -52,5 +55,23 @@ describe('triggers', () => {
     const state = apply(begin(game), game, { type: 'action', id: 'ring' }).state
     expect(state.sceneId).toBe('rosa.hello')
     expect(state.seen['rosa.hello']?.n).toBe(1)
+  })
+})
+
+describe('the idle condition', () => {
+  it('holds a trigger back until no scene is open and no minigame runs', () => {
+    const game: Game = {
+      ...fixture(),
+      minigames: [{ id: 'coin', start: 'air', states: { air: { on: [{ input: 'catch', go: 'done' }] }, done: { final: {} } } }],
+      actions: [{ id: 'flip', effects: [{ kv: 'called', to: true }, { minigame: 'coin' }] }],
+      triggers: [{ id: 'visit', when: { all: [{ kv: 'called' }, { idle: true }] }, effects: [{ scene: 'rosa.hello' }] }],
+    }
+    const playing = apply(begin(game), game, { type: 'action', id: 'flip' }).state
+    expect(playing.minigame?.id).toBe('coin')
+    expect(playing.sceneId).toBeNull()
+    expect(explainText(explain(playing, game, { idle: true }))).toContain('minigame coin is running; wants nothing open')
+    expect(apply(playing, game, { type: 'minigame', input: 'catch' }).state.sceneId).toBe('rosa.hello')
+    expect(holds({ ...playing, minigame: null, sceneId: 'rosa.hello' }, game, { idle: true })).toBe(false)
+    expect(checkGame(game).problems).toEqual([])
   })
 })

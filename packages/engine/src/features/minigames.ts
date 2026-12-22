@@ -12,7 +12,7 @@
 import { reasonOf, stringOf } from '../strings.ts'
 import type { EffectRef } from '../custom.ts'
 import type { Blocked, Game } from '../game.ts'
-import type { Condition, GameState } from '../types.ts'
+import type { Condition, EffectCase, GameState } from '../types.ts'
 import { byId, defineFeature, listWords, mergedById, type FeatureCheckTools, type FeatureContext } from './feature.ts'
 import { withUi, type MinigameUi, type Ui } from './ui.ts'
 
@@ -339,9 +339,11 @@ function conditionVars(condition: Condition | undefined): string[] {
   return []
 }
 
-/** The minigame's keys effects write (`{ kv, of: 'minigame' }`). */
+/** The minigame's keys effects write (`{ kv, of: 'minigame' }`), and those a `cases` asks about. */
 function effectVars(effects: readonly EffectRef[] | undefined): string[] {
   return (effects ?? []).flatMap((effect) => {
+    if ('cases' in effect && Array.isArray(effect.cases))
+      return (effect.cases as EffectCase[]).flatMap((entry) => [...conditionVars(entry.when), ...effectVars(entry.effects)])
     if (!('kv' in effect) || typeof effect.kv !== 'string') return []
     return effect.of === 'minigame' ? [effect.kv] : []
   })

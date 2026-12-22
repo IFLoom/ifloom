@@ -91,7 +91,8 @@
  * New Game+ from content: the `newGame` command's `carry`. Capped stat changes:
  * the `stat` effect's `upTo` and `downTo`. Draws: the `drawable` condition.
  * Minigame states' `ui` (`on: 'minigame'` in a `{ ui }` reference). The `kv` effect's `upTo` and
- * `downTo`, and a `to` that is an amount written as an object.
+ * `downTo`, and a `to` that is an amount written as an object. The `idle` condition, a storylet
+ * draw's `order` with `GameState.dealt`, and the `cases` effect.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -235,7 +236,9 @@ export type FrozenCondition =
   | { storyline: string; open?: boolean }
   /** The scene on screen is one of these. */
   | { scene: string[] }
-  | { drawable: string }
+  | { drawable: string; order?: 'once' | 'shuffle' }
+  /** Nothing is open: no scene and no minigame. */
+  | { idle: true }
   /** How many turns have passed. Turn 0 is the first, so `{ turn: { gte: 3 } }` is the fourth on. */
   | { turn: FrozenRange }
   /** A timer: bare, whether it is running; with a range, its milliseconds left. */
@@ -261,6 +264,8 @@ export type FrozenGameState = {
   seen: Record<string, { n: number; first: number; last: number }>
   /** Each choice picked, by `scene#choice`: how many times, and the turn of the first and the last. */
   chosen: Record<string, { n: number; first: number; last: number }>
+  /** The scenes each shuffled storylet set has drawn since it last came round. */
+  dealt: Record<string, string[]>
   /** The player's stats. An entity's are on the entity. */
   stats: Stats
   /** What play changed about the game's entities, by kind and id: `entities.staff.ana`. */
@@ -357,7 +362,7 @@ export type FrozenEffect =
   /** Play as a protagonist, or `null` for the player. */
   | { you: string | null }
   /** Open a scene, close the one on screen with null, or draw one from a set. */
-  | { scene: string | null | { from: string; otherwise?: string } }
+  | { scene: string | null | { from: string; order?: 'once' | 'shuffle'; otherwise?: string } }
   | { closeStoryline: string; turns: number }
   /** End the turn, once or `by` times. */
   | { turn: true | { by: number } }
@@ -378,6 +383,8 @@ export type FrozenEffect =
   | { panel: string | null; with?: Record<string, unknown> }
   /** In a choice of a flowing scene: carry the flow on from this point. */
   | { point: string }
+  /** The first case that holds. */
+  | { cases: readonly { when?: FrozenCondition; effects: readonly EffectRef[] }[] }
   /** A plugin's effect or the game's own, in short. */
   | EffectCall
 
@@ -402,6 +409,7 @@ export type FrozenEffectKey =
   | 'roll'
   | 'panel'
   | 'point'
+  | 'cases'
 
 /** The screen this command leaves on comes in with `to`. */
 

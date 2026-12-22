@@ -21,6 +21,7 @@ export type {
   SettingDef,
   StorylineDef,
   StoryletFields,
+  StoryletOrder,
 } from './game.ts'
 export { sceneOf, scenesOf } from './game.ts'
 export type { Formula, StatDef, StatLevels, StatRound, StatWords } from './stats.ts'
@@ -68,7 +69,7 @@ export type { AudioChannelView, AudioCue, AudioState, AudioView, ChannelDef, Gam
 export { audioSrc } from './features/audio.ts'
 
 // The state
-export type { Command, Effect, KvValue, GameState, StatKey, Stats, StorylineState } from './types.ts'
+export type { Command, Effect, EffectCase, KvValue, GameState, StatKey, Stats, StorylineState } from './types.ts'
 export type { Times } from './features/scenes.ts'
 export type { FlowState, FlowStep } from './features/flows.ts'
 export { SAVE_VERSION } from './types.ts'

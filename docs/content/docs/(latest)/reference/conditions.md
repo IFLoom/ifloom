@@ -253,7 +253,20 @@ Holds while a [storylet](/docs/reference/storylets#drawable) draw from the set w
 
 ```ts fragment
 { drawable: 'cafe' }
+{ drawable: 'ava.chat', order: 'once' }
 ```
+
+With the `order` of the draw it goes with, it holds only while that draw would find a scene.
+
+### idle
+
+Holds while no scene is open and no minigame is running. It takes only `true`, so ask for the opposite with `not`.
+
+```ts fragment
+{ idle: true }
+```
+
+A [trigger](/docs/reference/triggers#wait-for-a-quiet-moment) that opens a scene asks it, so the scene waits until the player has finished what they're doing. An open panel doesn't stop it from holding.
 
 ### turn
 

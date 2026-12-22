@@ -137,7 +137,7 @@ describe('the registry', () => {
       storylines: { conditions: ['storyline'], effects: ['closeStoryline'], commands: [] },
       notices: { conditions: [], effects: ['notify'], commands: ['dismiss'] },
       triggers: { conditions: [], effects: [], commands: [] },
-      scenes: { conditions: ['chose', 'seen', 'since', 'scene', 'drawable'], effects: ['scene'], commands: ['scene', 'choose', 'leave'] },
+      scenes: { conditions: ['chose', 'seen', 'since', 'scene', 'drawable', 'idle'], effects: ['scene'], commands: ['scene', 'choose', 'leave'] },
       minigames: { conditions: [], effects: ['minigame'], commands: ['minigame'] },
       timers: { conditions: ['timer'], effects: ['timer'], commands: ['tick'] },
       flows: { conditions: [], effects: ['point'], commands: [] },
@@ -160,10 +160,10 @@ describe('the registry', () => {
       changes: { conditions: [], effects: [], commands: [] },
       ending: { conditions: [], effects: [], commands: [] },
     })
-    // The core keeps only what is no feature's: the conditions that hold by their parts, and the plugins' seam.
+    // The core keeps only what is no feature's: the conditions that hold by their parts, the effect that picks among others, and the plugins' seam.
     const owned = new Set(Object.values(featureKinds).flatMap((kinds) => [...kinds.conditions, ...kinds.effects, ...kinds.commands]))
     expect(Object.keys(TABLES.conditions).filter((kind) => !owned.has(kind))).toEqual(['all', 'any', 'not'])
-    expect(Object.keys(TABLES.effects).filter((kind) => !owned.has(kind))).toEqual([])
+    expect(Object.keys(TABLES.effects).filter((kind) => !owned.has(kind))).toEqual(['cases'])
     expect(Object.keys(TABLES.commands).filter((kind) => !owned.has(kind))).toEqual(['start', 'newGame', 'custom'])
     // And the compiler holds the tables to the features' kinds: each is a key of the table the core reads.
     expectTypeOf<keyof FeatureConditions>().toExtend<keyof typeof TABLES.conditions>()

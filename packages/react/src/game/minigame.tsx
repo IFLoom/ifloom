@@ -91,7 +91,9 @@ function MinigameCardImpl({ className }: { className?: string }) {
 
 /**
  * Renders the running minigame from `view.minigame` as the `minigame` part, with its title, its words, its timer's
- * bar and a button for each live input. A refused input is greyed out with its reason. `Scene` renders it in place of the scene.
+ * bar and a button for each live input. `Scene` renders it in place of the scene.
+ *
+ * An input its `blocked` refuses is greyed out with its reason.
  *
  * The keyboard presses inputs too, by the minigame's `keys`, else the arrow keys and space.
  */

@@ -49,6 +49,14 @@ export type StoryletFields = {
   when?: Condition
 }
 
+/**
+ * The order a storylet draw takes a set's scenes in. `'once'` draws each scene until the player has seen it, and
+ * `'shuffle'` draws every scene before any comes round again.
+ */
+export type StoryletOrder = 'once' | 'shuffle'
+
+const ORDERS: readonly unknown[] = ['once', 'shuffle'] satisfies StoryletOrder[]
+
 /** A count of times something happened, with the turns of the first and the last. `GameState.seen` keeps one per scene and `GameState.chosen` one per choice. */
 export type Times = {
   /** The number of times it happened. */
@@ -76,6 +84,11 @@ export type ScenesShape = {
      * can gate on an earlier decision with it, and a choice's `once` reads it.
      */
     chosen: Record<string, Times>
+    /**
+     * The scenes each storylet set has drawn since it last came round, by set name, the latest last. Only a draw with
+     * `order: 'shuffle'` keeps one.
+     */
+    dealt: Record<string, string[]>
   }
   conditions: {
     /**
@@ -104,8 +117,15 @@ export type ScenesShape = {
     /**
      * A condition that holds while a `{ scene: { from } }` effect on the set would draw a scene: some scene whose
      * `drawnFrom` names it has its `when` holding and a weight above 0, as in `{ drawable: 'cafe' }`.
+     *
+     * Give it the draw's `order` when it has one, so with `order: 'once'` it holds while some such scene is unseen.
      */
-    drawable: { drawable: string }
+    drawable: { drawable: string; order?: StoryletOrder }
+    /**
+     * A condition that holds while nothing is asking for the player, with no scene open and no minigame running. Use it
+     * in a trigger that opens a scene, so it waits for a quiet moment.
+     */
+    idle: { idle: true }
   }
   effects: {
     /**
@@ -115,8 +135,11 @@ export type ScenesShape = {
      * `{ scene: { from: 'cafe', otherwise: 'cafe.quiet' } }` draws a storylet. It opens one scene drawn at random, by
      * `weight`, from those whose `drawnFrom` names `from` and whose `when` holds. With none to draw it opens
      * `otherwise`, or nothing when that's left out.
+     *
+     * With no `order`, a scene can be drawn again and again. `order: 'once'` leaves out each scene the player has seen,
+     * and `order: 'shuffle'` draws every scene before any repeats, never the same one twice running.
      */
-    scene: { scene: string | null | { from: string; otherwise?: string } }
+    scene: { scene: string | null | { from: string; order?: StoryletOrder; otherwise?: string } }
   }
   commands: {
     /** A command that opens a scene by id. The engine refuses it while another scene is open. */
@@ -370,9 +393,13 @@ function oneMore(times: Times | undefined, turn: number): Times {
   return times ? { n: times.n + 1, first: times.first, last: turn } : { n: 1, first: turn, last: turn }
 }
 
-/** The scenes a draw from the set could open now: each whose `drawnFrom` names it, whose `when` holds and whose weight is above 0. */
-function drawableIn(state: GameState, game: Game, from: string, cx: FeatureContext): SceneDef[] {
+/**
+ * The scenes a draw from the set could open now: each whose `drawnFrom` names it, whose `when` holds and whose weight
+ * is above 0. With the order `'once'`, only those the player hasn't seen.
+ */
+function drawableIn(state: GameState, game: Game, from: string, cx: FeatureContext, order?: StoryletOrder): SceneDef[] {
   return game.scenes.filter((scene) => {
+    if (order === 'once' && state.seen?.[scene.id]) return false
     const weight = scene.weight ?? 1
     return scene.drawnFrom?.includes(from) && Number.isFinite(weight) && weight > 0 && cx.holds(state, game, scene.when)
   })
@@ -380,17 +407,24 @@ function drawableIn(state: GameState, game: Game, from: string, cx: FeatureConte
 
 /**
  * Open a scene drawn from a named set: one whose `drawnFrom` names it and
- * whose `when` holds, by weight. The draw is seeded by the save, the turn and
- * how many draws the set has had, which the kv key `storylet:<name>` counts.
+ * whose `when` holds, by weight, among those its `order` leaves. The draw is
+ * seeded by the save, the turn and how many draws the set has had, which the
+ * kv key `storylet:<name>` counts.
  */
-function drawStorylet(state: GameState, game: Game, from: string, otherwise: string | undefined, cx: FeatureContext): GameState {
+function drawStorylet(state: GameState, game: Game, draw: { from: string; order?: StoryletOrder; otherwise?: string }, cx: FeatureContext): GameState {
+  const { from, order, otherwise } = draw
   const key = `storylet:${from}`
   const used = typeof state.kv[key] === 'number' ? (state.kv[key] as number) : 0
-  const eligible = drawableIn(state, game, from, cx)
-  const drawn = cx.weighted(eligible, (scene) => scene.weight, 'storylet', from, state.seed, state.turn, used)
+  const eligible = drawableIn(state, game, from, cx, order)
+  const dealt = state.dealt?.[from] ?? []
+  // A shuffled set draws what it hasn't yet. With none of that left it comes round again, but for the last one drawn.
+  const left = order === 'shuffle' ? eligible.filter((scene) => !dealt.includes(scene.id)) : eligible
+  const again = eligible.length > 1 ? eligible.filter((scene) => scene.id !== dealt.at(-1)) : eligible
+  const drawn = cx.weighted(left.length ? left : again, (scene) => scene.weight, 'storylet', from, state.seed, state.turn, used)
   const counted = { ...state, kv: { ...state.kv, [key]: used + 1 } }
-  if (drawn) return { ...counted, sceneId: drawn.id }
-  return otherwise ? { ...counted, sceneId: otherwise } : counted
+  if (!drawn) return otherwise ? { ...counted, sceneId: otherwise } : counted
+  const opened = { ...counted, sceneId: drawn.id }
+  return order === 'shuffle' ? { ...opened, dealt: { ...state.dealt, [from]: [...(left.length ? dealt : []), drawn.id] } } : opened
 }
 
 /**
@@ -423,6 +457,12 @@ function sceneWords(game: Game, walk: WordWalk) {
   })
 }
 
+/** What is wrong with a draw's `order`: a word that isn't one. */
+function orderProblems(order: unknown): Reference[] {
+  if (order === undefined || ORDERS.includes(order)) return []
+  return [{ problem: `order is 'once' or 'shuffle', not ${JSON.stringify(order)}` }]
+}
+
 /** The scenes feature, which opens, chooses in and closes scenes and records what the player has seen and chosen. */
 export const scenes = defineFeature<ScenesShape>({
   name: 'scenes',
@@ -432,6 +472,7 @@ export const scenes = defineFeature<ScenesShape>({
     // without a command ever having been run.
     seen: { start: (game) => (game.introScene ? { [game.introScene]: { n: 1, first: 0, last: 0 } } : {}), load: () => ({}) },
     chosen: { start: () => ({}), load: () => ({}) },
+    dealt: { start: () => ({}), load: () => ({}) },
   },
   conditions: {
     chose: {
@@ -465,10 +506,16 @@ export const scenes = defineFeature<ScenesShape>({
       references: (condition) => condition.scene.map((scene) => ({ scene, as: 'gate' as const })),
     },
     drawable: {
-      holds: (state, condition, game, cx) => drawableIn(state, game, condition.drawable, cx).length > 0,
+      holds: (state, condition, game, cx) => drawableIn(state, game, condition.drawable, cx, condition.order).length > 0,
       explain: (state, condition, game, cx) =>
-        `set ${condition.drawable} has ${drawableIn(state, game, condition.drawable, cx).length} scenes to draw; wants one or more`,
-      references: (condition) => [{ drawnFrom: condition.drawable }],
+        `set ${condition.drawable} has ${drawableIn(state, game, condition.drawable, cx, condition.order).length} scenes to draw; wants one or more`,
+      references: (condition) => [{ drawnFrom: condition.drawable }, ...orderProblems(condition.order)],
+    },
+    idle: {
+      holds: (state) => state.sceneId === null && !state.minigame,
+      explain: (state) =>
+        `${state.minigame ? `minigame ${state.minigame.id} is running` : state.sceneId ? `scene ${state.sceneId} is open` : 'nothing is open'}; wants nothing open`,
+      references: () => [],
     },
   },
   effects: {
@@ -476,13 +523,13 @@ export const scenes = defineFeature<ScenesShape>({
       // Entering a scene starts its visit afresh, the one on screen included.
       apply: (state, effect, game, cx) => {
         const to = effect.scene
-        if (to !== null && typeof to === 'object') return drawStorylet({ ...state, flow: null }, game, to.from, to.otherwise, cx)
+        if (to !== null && typeof to === 'object') return drawStorylet({ ...state, flow: null }, game, to, cx)
         return { ...state, sceneId: to, flow: null }
       },
       references: (effect) => {
         const to = effect.scene
         if (to !== null && typeof to === 'object')
-          return [{ drawnFrom: to.from }, ...(to.otherwise !== undefined ? [{ scene: to.otherwise, as: 'go' as const }] : [])]
+          return [{ drawnFrom: to.from }, ...orderProblems(to.order), ...(to.otherwise !== undefined ? [{ scene: to.otherwise, as: 'go' as const }] : [])]
         return to === null ? [] : [{ scene: to, as: 'go' }]
       },
     },

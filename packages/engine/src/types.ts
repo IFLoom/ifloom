@@ -1,4 +1,4 @@
-import type { ConditionCall, EffectCall, ValueRef } from './calls.ts'
+import type { ConditionCall, EffectCall, EffectRef, ValueRef } from './calls.ts'
 import type { Select } from './features/entities.ts'
 import type { PluginSlice } from './plugin.ts'
 import type { FeatureCommands, FeatureConditions, FeatureEffects, FeatureState } from './features/registry.ts'
@@ -146,10 +146,27 @@ export type ConditionOf<K extends ConditionKey> = ConditionMap[K]
 export type Condition = ConditionMap[ConditionKey] | ConditionCall
 
 /**
- * The effects the core keeps itself, by the key that tells each apart. It is empty, since the features declare every
- * effect and a plugin's or the game's effect is a `PluginCall`.
+ * The effects the core keeps itself, by the key that tells each apart. The features declare every other effect, and a
+ * plugin's or the game's effect is a `PluginCall`.
  */
-export type CoreEffects = Record<never, never>
+export type CoreEffects = {
+  /**
+   * An effect that runs the effects of the first case whose `when` holds, such as
+   * `{ cases: [{ when: { stat: 'coins', gte: 30 }, effects: [{ stat: 'coins', by: -30 }] }, { effects: [{ scene: 'late' }] }] }`.
+   *
+   * A case with no `when` always holds, so it goes last. With no case that holds, nothing runs. A price, a guard and a
+   * lock see the effects of the case that holds as the button is shown.
+   */
+  cases: { cases: readonly EffectCase[] }
+}
+
+/** One case of a `cases` effect, the effects to run and the condition they run under. A case with no `when` always holds. */
+export type EffectCase = {
+  /** The case's condition. The case always holds if left out. */
+  when?: Condition
+  /** The case's effects, which run when it's the first that holds. */
+  effects: readonly EffectRef[]
+}
 
 /** The table of every effect, the core's and the features', by the key that tells it apart. Internal. */
 export type EffectMap = CoreEffects & FeatureEffects

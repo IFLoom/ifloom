@@ -232,6 +232,9 @@ A call to a plugin's condition is also checked for what the plugin's [references
 | `plugin "…" has no trait "…"` | An `each`'s `trait`, or a trait in a `create`'s `with.traits`, isn't declared by its plugin. |
 | `unknown storyline "…"` | A `kv` effect's `of: 'storyline:…'` or a `closeStoryline` effect names a storyline nobody declares. |
 | `goes to unknown scene "…"` | A `scene` effect, or a [storylet](/docs/reference/storylets) draw's `otherwise`, names a scene that doesn't exist. |
+| `cases lists no effects, so it does nothing` | A [`cases`](/docs/reference/effects#cases) effect has an empty list. |
+| `case 1 has no when, so the cases after it never run` | A case with no `when` isn't the last of its `cases`. |
+| `order is 'once' or 'shuffle', not "…"` | A storylet draw or a `drawable` condition has an `order` the engine doesn't know. |
 | `draws from "…", but no scene is drawn from it` | A storylet draw, `{ scene: { from } }`, or a `drawable` condition names a set no scene's `drawnFrom` includes. |
 | `unknown minigame "…"` | A `minigame` effect names a minigame the game doesn't declare. |
 | `minigame key "…" is not in any minigame's kv` | A `kv` effect with `of: 'minigame'` names a key no minigame declares. |

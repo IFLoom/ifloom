@@ -6,7 +6,7 @@ These pages list every export of every entry point, with its signature and, for 
 
 | Page | Entries | Exports |
 |---|---|---|
-| [@ifloom/engine](/docs/api/engine) | `@ifloom/engine` | 285 |
+| [@ifloom/engine](/docs/api/engine) | `@ifloom/engine` | 286 |
 | [@ifloom/engine/plugin](/docs/api/engine-plugin) | `@ifloom/engine/plugin` | 82 |
 | [@ifloom/engine/testing](/docs/api/engine-testing) | `@ifloom/engine/testing` | 8 |
 | [@ifloom/react](/docs/api/react) | `@ifloom/react` | 144 |

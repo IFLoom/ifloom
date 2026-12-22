@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { apply } from '../../src/reduce.ts'
 import { whyNot } from '../../src/availability.ts'
 import { view } from '../../src/view.ts'
-import { checkGame } from '../../src/check.ts'
+import { checkGame, uiInContent } from '../../src/check.ts'
 import { loadState, startingState } from '../../src/intake.ts'
 import { proseStore } from '../../src/prose.ts'
 import { createRunner, replay } from '../../src/runner.ts'
@@ -406,5 +406,133 @@ describe('the minigame checks', () => {
       'scene board · unknown minigame "draughts"',
       'action chess · unknown minigame "chess"',
     ])
+  })
+})
+
+describe('a draw of states with a `when`', () => {
+  /** A bag of tiles: red until it's drawn, blue until it's drawn, then nothing left. */
+  const bag: MinigameDef = {
+    id: 'bag',
+    start: 'hold',
+    kv: { red: 0, blue: 0 },
+    states: {
+      hold: {
+        on: [
+          {
+            input: 'draw',
+            to: [
+              { state: 'red', when: { kv: 'red', of: 'minigame', is: 0 } },
+              { state: 'blue', when: { kv: 'blue', of: 'minigame', is: 0 } },
+            ],
+            otherwise: 'empty',
+          },
+        ],
+      },
+      red: { always: [{ go: 'hold', effects: [{ kv: 'red', of: 'minigame', by: 1 }] }] },
+      blue: { always: [{ go: 'hold', effects: [{ kv: 'blue', of: 'minigame', by: 1 }] }] },
+      empty: { final: { effects: [{ kv: 'emptied', to: true }] } },
+    },
+  }
+  const draw: Command = { type: 'minigame', input: 'draw' }
+
+  it('draws only from those that hold, and goes to `otherwise` when none does', () => {
+    const game = withMinigames({ minigames: [bag], actions: [{ id: 'play', effects: [{ minigame: 'bag' }] }], scenes: fixture().scenes })
+    for (const seed of [1, 2, 3, 4]) {
+      const twice = run({ ...begin(game), seed }, game, { type: 'action', id: 'play' }, draw, draw)
+      expect(twice.minigame).toMatchObject({ state: 'hold', kv: { red: 1, blue: 1 } })
+      const done = run(twice, game, draw)
+      expect(done.minigame).toBeNull()
+      expect(done.kv.emptied).toBe(true)
+    }
+    expect(checkGame(game).problems).toEqual([])
+  })
+
+  it('stays put with no `otherwise`, which the checker reports when every state has a `when`', () => {
+    const hold = bag.states.hold.on![0]
+    const stuck: MinigameDef = { ...bag, states: { ...bag.states, hold: { on: [{ ...hold, otherwise: undefined }] } } }
+    const game = withMinigames({ minigames: [stuck], actions: [{ id: 'play', effects: [{ minigame: 'bag' }] }], scenes: fixture().scenes })
+    expect(run(begin(game), game, { type: 'action', id: 'play' }, draw, draw, draw).minigame?.state).toBe('hold')
+    expect(checkGame(game).problems.map((problem) => problem.what)).toContain(
+      'on draw: every state in to has a when, so give it an otherwise for when none holds',
+    )
+  })
+
+  it('reports an `otherwise` that is no state, or has no draw, and what a `when` names', () => {
+    const bad: MinigameDef = {
+      id: 'bad',
+      start: 'a',
+      states: {
+        a: {
+          on: [
+            { input: 'x', to: ['b', { state: 'b', when: { stat: 'fame' } }], otherwise: 'nowhere' },
+            { input: 'y', go: 'b', otherwise: 'b' },
+          ],
+        },
+        b: { final: {} },
+      },
+    }
+    const game = withMinigames({ minigames: [bad, ...withMinigames().minigames!] })
+    expect(checkGame(game).problems.map((problem) => problem.what)).toEqual([
+      'on x: goes to unknown state "nowhere"',
+      'unknown stat "fame"',
+      'on y: otherwise is only for a draw, and there is no to',
+    ])
+  })
+})
+
+describe('an input that is `blocked`', () => {
+  const lock: MinigameDef = {
+    id: 'lock',
+    start: 'try',
+    kv: { picks: 0 },
+    states: {
+      try: {
+        ui: { tone: 'tense' },
+        on: [
+          { input: 'pick', label: 'Use a pick', blocked: [{ when: { kv: 'picks', of: 'minigame', lte: 0 }, reason: 'You have no picks left.' }], go: 'open' },
+          { input: 'kick', blocked: [{ when: { not: { kv: 'boots' } }, reason: 'Not in these shoes.', hide: true }], go: 'open' },
+          { input: 'find', effects: [{ kv: 'picks', of: 'minigame', by: 1 }] },
+          { input: 'leave', go: 'open' },
+        ],
+      },
+      open: { final: {} },
+    },
+  }
+  const locked = () => withMinigames({ minigames: [lock], actions: [{ id: 'play', effects: [{ minigame: 'lock' }] }], scenes: fixture().scenes })
+
+  it('shows with its reason and is refused with it, and `hide` leaves it off', () => {
+    const game = locked()
+    const state = run(begin(game), game, { type: 'action', id: 'play' })
+    expect(view(state, game).minigame?.inputs).toEqual([
+      { id: 'pick', label: 'Use a pick', disabled: 'You have no picks left.', command: { type: 'minigame', input: 'pick' } },
+      { id: 'find', label: 'Find', command: { type: 'minigame', input: 'find' } },
+      { id: 'leave', label: 'Leave', command: { type: 'minigame', input: 'leave' } },
+    ])
+    expect(apply(state, game, { type: 'minigame', input: 'pick' }).reason).toBe('You have no picks left.')
+    expect(apply(state, game, { type: 'minigame', input: 'kick' }).reason).toBe('Not in these shoes.')
+    const found = run(state, game, { type: 'minigame', input: 'find' })
+    expect(view(found, game).minigame?.inputs[0].disabled).toBeUndefined()
+    expect(run(found, game, { type: 'minigame', input: 'pick' }).minigame).toBeNull()
+  })
+
+  it('has its reason checked and in the words table', () => {
+    const game = locked()
+    expect(checkGame(game).problems).toEqual([])
+    expect(translatableFields(game).map((field) => field.text)).toContain('You have no picks left.')
+    const bad = withMinigames({
+      minigames: [
+        { ...lock, states: { ...lock.states, try: { on: [{ input: 'x', go: 'open', blocked: [{ when: { stat: 'fame' }, reason: { string: 'nope' } }] }] } } },
+      ],
+      actions: [],
+      scenes: fixture().scenes,
+    })
+    expect(checkGame(bad).problems.map((problem) => problem.what)).toEqual(expect.arrayContaining(['unknown stat "fame"', 'no string named "nope"']))
+  })
+
+  it('carries the state’s ui hints to the view, and finds them for a UI to check', () => {
+    const game = locked()
+    const state = run(begin(game), game, { type: 'action', id: 'play' })
+    expect(view(state, game).minigame?.ui).toEqual({ tone: 'tense' })
+    expect(uiInContent(game).fields).toContainEqual({ on: 'minigame', id: 'lock', where: 'minigame lock state try', ui: { tone: 'tense' } })
   })
 })

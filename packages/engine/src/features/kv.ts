@@ -13,7 +13,7 @@ import type { Game } from '../game.ts'
 import type { Reference } from '../references.ts'
 import type { Amount, GameState, KvValue, Range } from '../types.ts'
 import { byKey, defineFeature, mergedByKey, type FeatureContext } from './feature.ts'
-import { asCount, bounded, inRange, wanted } from '../range.ts'
+import { asCount, bounded, cappedBy, inRange, wanted } from '../range.ts'
 import type { PluginArgs } from '../plugin.ts'
 
 /** The prefix of an `of` that names a storyline's kv store, as in `'storyline:baker'`. */
@@ -54,10 +54,17 @@ export type KvShape = {
      * An effect that sets a key `to` a value, changes its number `by` an amount, or sets it to a whole number drawn
      * from `random: [min, max]`. With `of`, the key is an entity's, a storyline's or the running minigame's.
      *
-     * A value that is not a number counts as 0 for `by`. `random` includes both ends and is seeded by the save. `by`
-     * and the ends of `random` are each an `Amount`.
+     * A value that is not a number counts as 0 for `by`. `upTo` stops a rise at that value and `downTo` a fall, as in
+     * `{ kv: 'heat', by: -1, downTo: 0 }`, and neither moves a number already past it back. `random` includes both ends
+     * and is seeded by the save.
+     *
+     * `by`, `upTo`, `downTo` and the ends of `random` are each an `Amount`. `to` takes one too when it's an object, such
+     * as `{ kv: 'best', to: { kv: 'score' } }`. Text in `to` is the text, never a stat's id.
      */
-    kv: { kv: string; to: KvValue; of?: string } | { kv: string; by: Amount; of?: string } | { kv: string; random: [Amount, Amount]; of?: string }
+    kv:
+      | { kv: string; to: KvValue | AmountObject; of?: string }
+      | { kv: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string }
+      | { kv: string; random: [Amount, Amount]; of?: string }
   }
   game: {
     /** The kv store a new game starts with, such as the stretch it opens in, `{ phase: 'arrival' }`. */
@@ -74,6 +81,12 @@ export type KvShape = {
   lists: 'reset' | 'kv'
   fill: 'kv'
 }
+
+/** An amount written as an object, which can't be read as a kv value. */
+type AmountObject = Exclude<Amount, string | number>
+
+/** Is this `to` an amount to work out, and not a value to write as it is? */
+const isAmount = (to: KvValue | AmountObject): to is AmountObject => typeof to === 'object' && to !== null
 
 /** One kv store: what it holds, and the state with a key of it set. Undefined for an owner that isn't there. */
 type Store = { read: Readonly<Record<string, KvValue>>; write: (state: GameState, key: string, value: KvValue) => GameState }
@@ -200,16 +213,26 @@ export const kv = defineFeature<KvShape>({
         let value: KvValue
         if ('by' in effect) {
           const was = store.read[effect.kv]
-          value = (typeof was === 'number' ? was : 0) + cx.amount(state, game, effect.by)
+          const from = typeof was === 'number' ? was : 0
+          const [by, upTo, downTo] = [effect.by, effect.upTo, effect.downTo].map((amount) =>
+            amount === undefined ? undefined : cx.amount(state, game, amount),
+          )
+          value = from + cappedBy(from, by!, upTo, downTo)
         } else if ('random' in effect) {
           const [low, high] = effect.random.map((end) => cx.amount(state, game, end))
           value = drawn(state, effect.of, effect.kv, [low, high], cx)
-        } else value = effect.to
+        } else value = isAmount(effect.to) ? cx.amount(state, game, effect.to) : effect.to
         return store.write(state, effect.kv, value)
       },
       references: (effect) => [
         ...ownerReferences(effect.of, effect.kv),
-        ...('by' in effect ? [{ amount: effect.by }] : 'random' in effect ? effect.random.map((amount) => ({ amount })) : []),
+        ...('by' in effect
+          ? [effect.by, effect.upTo, effect.downTo].flatMap((amount) => (amount === undefined ? [] : [{ amount }]))
+          : 'random' in effect
+            ? effect.random.map((amount) => ({ amount }))
+            : isAmount(effect.to)
+              ? [{ amount: effect.to }]
+              : []),
       ],
     },
   },

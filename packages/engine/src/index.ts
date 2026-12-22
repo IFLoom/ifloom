@@ -61,7 +61,7 @@ export { artSrc, inlineMarkup, mediaType } from './sceneBody.ts'
 export type { GameMedia, HotspotDef, HotspotView, PictureDef, MediaState, PoolFile, PictureLayer, PictureLayerView, PictureView } from './features/media.ts'
 
 // Presentation hints: carried to the view as written, given meaning by a UI package
-export type { BlockUi, ChoiceUi, EntityUi, GameUi, InlineUi, InlineUiArgs, SceneUi, StatUi, Ui, UiTarget } from './features/ui.ts'
+export type { BlockUi, ChoiceUi, EntityUi, GameUi, InlineUi, InlineUiArgs, MinigameUi, SceneUi, StatUi, Ui, UiTarget } from './features/ui.ts'
 
 // Audio
 export type { AudioChannelView, AudioCue, AudioState, AudioView, ChannelDef, GameAudio, PlaylistDef, TrackDef } from './features/audio.ts'

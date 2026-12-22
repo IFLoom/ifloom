@@ -6,7 +6,7 @@ Generated from the source of `@ifloom/engine` and its TSDoc by `npm run api-docs
 
 - Functions: [`actionOf`](#actionof), [`amountOf`](#amountof), [`apply`](#apply), [`applyEffects`](#applyeffects), [`artSrc`](#artsrc), [`audioSrc`](#audiosrc), [`buildEffects`](#buildeffects), [`callOf`](#callof), [`cases`](#cases), [`chance`](#chance), [`checkGame`](#checkgame), [`choice`](#choice-1), [`clampStat`](#clampstat), [`commandOf`](#commandof), [`createRunner`](#createrunner), [`creditsOf`](#creditsof), [`decide`](#decide), [`declaredTrait`](#declaredtrait), [`declaredWithTrait`](#declaredwithtrait), [`describeProblem`](#describeproblem), [`dismiss`](#dismiss), [`draw`](#draw), [`drawOne`](#drawone), [`effectsOf`](#effectsof), [`entitiesOf`](#entitiesof), [`entityDescription`](#entitydescription), [`entityImage`](#entityimage), [`entityKv`](#entitykv), [`entityName`](#entityname), [`entityOf`](#entityof), [`entityTags`](#entitytags), [`explain`](#explain), [`explainText`](#explaintext), [`fillTokens`](#filltokens), [`fold`](#fold), [`hash`](#hash), [`holds`](#holds), [`image`](#image), [`inlineChoices`](#inlinechoices), [`inlineMarkup`](#inlinemarkup), [`inRange`](#inrange), [`isUnique`](#isunique), [`jump`](#jump), [`lackingLine`](#lackingline), [`loadGame`](#loadgame), [`loadState`](#loadstate), [`mediaType`](#mediatype), [`memoryDriver`](#memorydriver), [`minigame`](#minigame), [`mods`](#mods-1), [`need`](#need), [`notify`](#notify), [`ownedCount`](#ownedcount), [`panel`](#panel), [`parseRef`](#parseref), [`pluginQuery`](#pluginquery), [`point`](#point), [`profile`](#profile-1), [`proseBeats`](#prosebeats), [`protagonist`](#protagonist), [`reasonOf`](#reasonof), [`receiversOf`](#receiversof), [`receiveThing`](#receivething), [`releaseThing`](#releasething), [`replay`](#replay), [`resolveYou`](#resolveyou), [`saves`](#saves-1), [`say`](#say), [`sceneOf`](#sceneof), [`scenesOf`](#scenesof), [`screen`](#screen-1), [`startingState`](#startingstate), [`statLevel`](#statlevel), [`statOf`](#statof), [`statValue`](#statvalue), [`storylineOpen`](#storylineopen), [`stringOf`](#stringof), [`text`](#text), [`traitOf`](#traitof), [`translatableFields`](#translatablefields), [`uiInContent`](#uiincontent-1), [`upgradePack`](#upgradepack), [`view`](#view-1), [`weighted`](#weighted), [`when`](#when), [`whyNot`](#whynot), [`withTrait`](#withtrait), [`writeEntity`](#writeentity)
 - Constants: [`PLAYER`](#player), [`SAVE_VERSION`](#save_version), [`SCHEMA`](#schema), [`STRINGS`](#strings), [`YOU`](#you)
-- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
+- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameUi`](#minigameui), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
 
 ## ActionCost
 
@@ -444,7 +444,7 @@ type BlockExtras = {
 
 ## BlockUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints a block of a scene's body takes in its `ui`, carried on the first beat the block makes. The engine
 declares none, and a UI package augments this interface with its own.
@@ -802,7 +802,7 @@ Uses: [`FlowChoice`](#flowchoice).
 
 ## ChoiceUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints a choice or an action takes in its `ui`. The engine declares none, and a UI package augments this interface with its own.
 
@@ -1416,11 +1416,10 @@ It runs in its turn, on the state the effects before it left.
 A plugin's effect, or the game's own, is a `PluginCall` in the short form, such as
 `{ 'quests/start': { quest: 'bakery' } }` or `{ 'game/payRent': {} }`.
 
-```ts shape
-import type { Effect } from '@ifloom/engine'
+```ts fragment
 type Effect =
-  | { kv: string; to: KvValue; of?: string; }
-  | { kv: string; by: Amount; of?: string; }
+  | { kv: string; to: KvValue | AmountObject; of?: string; }
+  | { kv: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string; }
   | { kv: string; random: [Amount, Amount]; of?: string; }
   | { audio: string; to?: string | null; }
   | { turn: true | { by: number; }; }
@@ -1714,7 +1713,7 @@ Uses: [`GameState`](#gamestate), [`Game`](#game).
 
 ## EntityUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints a kind takes for each of its entities, and an entity takes over its kind's. The engine declares none,
 and a UI package augments this interface with its own.
@@ -2299,7 +2298,7 @@ type GameState = {
 
 ## GameUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints the whole game takes in its `ui`. The engine declares none, and a UI package augments this interface with its own.
 
@@ -2975,6 +2974,7 @@ import type { MinigameInput } from '@ifloom/engine'
 type MinigameInput = {
   id: string
   label: string
+  disabled?: string
   command: { type: 'minigame'; input: string }
 }
 ```
@@ -2983,6 +2983,7 @@ type MinigameInput = {
 |---|---|---|---|---|
 | `id` | `string` |  |  | The input's name, as the minigame's `on` names it, such as `'up'`. |
 | `label` | `string` |  |  | The input's label, from its `on` entry, else the `minigame.<input>` string (`Up`, `Space`), else its name with a capital. |
+| `disabled` | `string` | yes |  | The reason the input is refused now, from its `blocked`, for a greyed-out button. Left out when pressing it does something. |
 | `command` | `{ type: 'minigame'; input: string }` |  |  | The command pressing the input sends. |
 
 ## MinigameSceneFields
@@ -3038,9 +3039,10 @@ import type { MinigameStateDef } from '@ifloom/engine'
 type MinigameStateDef = {
   label?: string
   after?: { ms: number } & MinigameTransition
-  on?: ({ input: string; when?: Condition; label?: string } & MinigameTransition)[]
+  on?: ({ input: string; when?: Condition; label?: string; blocked?: Blocked[] } & MinigameTransition)[]
   always?: ({ when?: Condition } & MinigameTransition)[]
   final?: { effects?: EffectRef[]; copy?: Record<string, string> }
+  ui?: Ui<MinigameUi>
 }
 ```
 
@@ -3048,20 +3050,24 @@ type MinigameStateDef = {
 |---|---|---|---|---|
 | `label` | `string` | yes |  | The words the player reads while the minigame is in this state, with tokens filled. |
 | `after` | `{ ms: number } &` [`MinigameTransition`](#minigametransition) | yes |  | The state's timer. Once `ms` milliseconds of ticks have passed in the state, the engine takes the transition, and one that stays put starts the timer again. The `tick` that runs down the game's named timers runs it down too, in the order they run out. |
-| `on` | `({ input: string; when?:` [`Condition`](#condition)`; label?: string } &` [`MinigameTransition`](#minigametransition)`)[]` | yes |  | The state's inputs. For each input, the first entry whose `when` holds is taken, and an input with no such entry isn't live. `label` is the input's words for its button in this state, with tokens filled, such as a quiz's answer. The first live entry with one gives it. Without one the button reads the `minigame.<input>` string, else the input's name. |
+| `on` | `({ input: string; when?:` [`Condition`](#condition)`; label?: string; blocked?:` [`Blocked[]`](#blocked) `} &…` | yes |  | The state's inputs. For each input, the first entry whose `when` holds is taken, and an input with no such entry isn't live. `label` is the input's words for its button in this state, with tokens filled, such as a quiz's answer. The first live entry with one gives it. Without one the button reads the `minigame.<input>` string, else the input's name. `blocked` refuses a live input with a reason while its `when` holds, as a choice's does. The input stays on screen greyed out, or off it with `hide`. |
 | `always` | `({ when?:` [`Condition`](#condition) `} &` [`MinigameTransition`](#minigametransition)`)[]` | yes |  | The state's automatic transitions, the first whose `when` holds taken on entering the state. Use them for a state that only decides where to go next, such as a win. |
 | `final` | `{ effects?:` [`EffectRef[]`](#effectref)`; copy?: Record<string, string> }` | yes |  | The state's ending. Entering the state ends the minigame. `copy` writes keys of the minigame's kv store to the player's (`{ score: 'arrows.best' }`). Then the minigame closes and `effects` run. |
+| `ui` | [`Ui`](#ui)`<`[`MinigameUi`](#minigameui)`>` | yes |  | The state's ui hints, such as how its timer looks. `view.minigame.ui` carries them as written while the minigame is in the state. |
 
 ## MinigameTarget
 
 Type. Explained in [Minigames](/docs/reference/minigames#minigametarget).
 
-A state a transition can go to at random, as its id or as its id with a weight. The weight is 1 if left out.
+A state a transition can go to at random, as its id or with a `weight` (1 if left out) and a `when`. A state whose `when`
+doesn't hold isn't drawn.
 
 ```ts shape
 import type { MinigameTarget } from '@ifloom/engine'
-type MinigameTarget = string | { state: string; weight?: number }
+type MinigameTarget = string | { state: string; weight?: number; when?: Condition }
 ```
+
+Uses: [`Condition`](#condition).
 
 ## MinigameTransition
 
@@ -3074,6 +3080,7 @@ import type { MinigameTransition } from '@ifloom/engine'
 type MinigameTransition = {
   go?: string
   to?: MinigameTarget[]
+  otherwise?: string
   effects?: EffectRef[]
 }
 ```
@@ -3081,8 +3088,26 @@ type MinigameTransition = {
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `go` | `string` | yes |  | The id of the state the transition goes to. |
-| `to` | [`MinigameTarget[]`](#minigametarget) | yes |  | The states the transition draws one from at random, by weight, when there's no `go`. The draw is seeded by the save. |
+| `to` | [`MinigameTarget[]`](#minigametarget) | yes |  | The states the transition draws one from at random, by weight, when there's no `go`. The draw is seeded by the save, and leaves out each state whose `when` doesn't hold. |
+| `otherwise` | `string` | yes |  | The id of the state the transition goes to when no state in `to` can be drawn. It stays in its state if left out. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects the transition runs before it moves. Any effect works, such as a `kv` effect with `of: 'minigame'` or a `turn`. |
+
+## MinigameUi
+
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
+
+The ui hints a minigame's state takes in its `ui`, in `view.minigame.ui` while the minigame is in it. The engine
+declares none, and a UI package augments this interface with its own.
+
+```ts shape
+import type { MinigameUi } from '@ifloom/engine'
+type MinigameUi = {
+
+  // …
+}
+```
+
+Plugins add fields of their own to it, which their pages list.
 
 ## MinigameView
 
@@ -3102,6 +3127,7 @@ type MinigameView = {
   inputs: MinigameInput[]
   kv: Record<string, number>
   keys: Record<string, string[]>
+  ui?: Ui<MinigameUi>
 }
 ```
 
@@ -3113,9 +3139,10 @@ type MinigameView = {
 | `label` | `string \| null` |  |  | The state's `label`, with tokens filled, or null. `view.scene.body` has it rendered. |
 | `timeLeft` | `number \| null` |  |  | The milliseconds left on the state's timer. Null when the state has no timer. |
 | `timeTotal` | `number \| null` |  |  | The whole length of the state's timer in milliseconds. Null when the state has no timer. |
-| `inputs` | [`MinigameInput[]`](#minigameinput) |  |  | The inputs that are live now, in the order the state lists them. |
+| `inputs` | [`MinigameInput[]`](#minigameinput) |  |  | The inputs that are live now, in the order the state lists them. One its `blocked` refuses has the reason in `disabled`. |
 | `kv` | `Record<string, number>` |  |  | The minigame's kv store now. |
 | `keys` | `Record<string, string[]>` |  |  | The keys the game maps to each input, by input name. Empty when it maps none. |
+| `ui` | [`Ui`](#ui)`<`[`MinigameUi`](#minigameui)`>` | yes |  | The state's ui hints, as content wrote them. Left out when it has none. |
 
 ## ModFile
 
@@ -4707,7 +4734,7 @@ Uses: [`Game`](#game), [`SceneDef`](#scenedef).
 
 ## SceneUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints a scene or a room scene takes in its `ui`, for the UI that renders it. The engine declares none, and
 a UI package augments this interface with its own.
@@ -5145,7 +5172,7 @@ type Stats = {
 
 ## StatUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints a stat takes in its `ui`. The engine declares none, and a UI package augments this interface with its own.
 
@@ -5860,11 +5887,11 @@ Type. Explained in [Presentation hints](/docs/reference/ui-hints#uitarget).
 The target a `ui` field is written on, which a UI package's checker reads.
 
 It's a scene or room scene (`scene`), a choice or action (`choice`), a block or section (`block`), a stat, a kind or
-entity (`entity`), or the game.
+entity (`entity`), a minigame's state (`minigame`), or the game.
 
 ```ts shape
 import type { UiTarget } from '@ifloom/engine'
-type UiTarget = 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'game'
+type UiTarget = 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'minigame' | 'game'
 ```
 
 ## upgradePack

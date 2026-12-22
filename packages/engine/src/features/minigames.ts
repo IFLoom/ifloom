@@ -9,21 +9,30 @@
  * `of: 'minigame'`, gone when it ends unless `final.copy` writes them out. Every random pick
  * is drawn from the save's seed, so a command log plays back exactly.
  */
-import { stringOf } from '../strings.ts'
+import { reasonOf, stringOf } from '../strings.ts'
 import type { EffectRef } from '../custom.ts'
-import type { Game } from '../game.ts'
+import type { Blocked, Game } from '../game.ts'
 import type { Condition, GameState } from '../types.ts'
 import { byId, defineFeature, listWords, mergedById, type FeatureCheckTools, type FeatureContext } from './feature.ts'
+import { withUi, type MinigameUi, type Ui } from './ui.ts'
 
-/** A state a transition can go to at random, as its id or as its id with a weight. The weight is 1 if left out. */
-export type MinigameTarget = string | { state: string; weight?: number }
+/**
+ * A state a transition can go to at random, as its id or with a `weight` (1 if left out) and a `when`. A state whose `when`
+ * doesn't hold isn't drawn.
+ */
+export type MinigameTarget = string | { state: string; weight?: number; when?: Condition }
 
 /** A minigame transition, the state it goes to and the effects it runs on the way. With no `go` or `to` it stays in its state. */
 export type MinigameTransition = {
   /** The id of the state the transition goes to. */
   go?: string
-  /** The states the transition draws one from at random, by weight, when there's no `go`. The draw is seeded by the save. */
+  /**
+   * The states the transition draws one from at random, by weight, when there's no `go`. The draw is seeded by the save,
+   * and leaves out each state whose `when` doesn't hold.
+   */
   to?: MinigameTarget[]
+  /** The id of the state the transition goes to when no state in `to` can be drawn. It stays in its state if left out. */
+  otherwise?: string
   /**
    * The effects the transition runs before it moves. Any effect works, such as a `kv` effect with `of: 'minigame'` or
    * a `turn`.
@@ -48,8 +57,11 @@ export type MinigameStateDef = {
    *
    * `label` is the input's words for its button in this state, with tokens filled, such as a quiz's answer. The first
    * live entry with one gives it. Without one the button reads the `minigame.<input>` string, else the input's name.
+   *
+   * `blocked` refuses a live input with a reason while its `when` holds, as a choice's does. The input stays on screen
+   * greyed out, or off it with `hide`.
    */
-  on?: ({ input: string; when?: Condition; label?: string } & MinigameTransition)[]
+  on?: ({ input: string; when?: Condition; label?: string; blocked?: Blocked[] } & MinigameTransition)[]
   /**
    * The state's automatic transitions, the first whose `when` holds taken on entering the state. Use them for a state
    * that only decides where to go next, such as a win.
@@ -62,6 +74,8 @@ export type MinigameStateDef = {
    * closes and `effects` run.
    */
   final?: { effects?: EffectRef[]; copy?: Record<string, string> }
+  /** The state's ui hints, such as how its timer looks. `view.minigame.ui` carries them as written while the minigame is in the state. */
+  ui?: Ui<MinigameUi>
 }
 
 /** A minigame the game declares in `minigames`, a small state machine played with named inputs and timed by ticks. Every key it uses must be in its `kv`. */
@@ -106,6 +120,8 @@ export type MinigameInput = {
   id: string
   /** The input's label, from its `on` entry, else the `minigame.<input>` string (`Up`, `Space`), else its name with a capital. */
   label: string
+  /** The reason the input is refused now, from its `blocked`, for a greyed-out button. Left out when pressing it does something. */
+  disabled?: string
   /** The command pressing the input sends. */
   command: { type: 'minigame'; input: string }
 }
@@ -124,12 +140,14 @@ export type MinigameView = {
   timeLeft: number | null
   /** The whole length of the state's timer in milliseconds. Null when the state has no timer. */
   timeTotal: number | null
-  /** The inputs that are live now, in the order the state lists them. */
+  /** The inputs that are live now, in the order the state lists them. One its `blocked` refuses has the reason in `disabled`. */
   inputs: MinigameInput[]
   /** The minigame's kv store now. */
   kv: Record<string, number>
   /** The keys the game maps to each input, by input name. Empty when it maps none. */
   keys: Record<string, string[]>
+  /** The state's ui hints, as content wrote them. Left out when it has none. */
+  ui?: Ui<MinigameUi>
 }
 
 /** The minigames feature's state, calls, content key, view and references, as types. */
@@ -145,7 +163,7 @@ export type MinigamesShape = {
   commands: {
     /**
      * A command that sends an input to the running minigame by name, such as `{ type: 'minigame', input: 'up' }`. The
-     * engine refuses it when the input isn't live.
+     * engine refuses it when the input isn't live, or while its `blocked` holds.
      */
     minigame: { type: 'minigame'; input: string }
   }
@@ -199,11 +217,11 @@ function samePlay(state: GameState, id: string, play: number): boolean {
   return state.minigame?.id === id && plays(state, id) === play
 }
 
-/** A state of the running minigame drawn from `to`, by weight. */
-function drawTarget(state: GameState, to: readonly MinigameTarget[], cx: FeatureContext): string | undefined {
+/** A state of the running minigame drawn from the targets in `to` that hold now, by weight. Undefined when none does. */
+function drawTarget(state: GameState, game: Game, to: readonly MinigameTarget[], cx: FeatureContext): string | undefined {
   const running = state.minigame!
   const picked = cx.weighted(
-    to,
+    to.filter((target) => typeof target === 'string' || cx.holds(state, game, target.when)),
     (target) => (typeof target === 'string' ? 1 : target.weight),
     'minigame',
     running.id,
@@ -250,7 +268,7 @@ function take(state: GameState, game: Game, transition: MinigameTransition, from
   const running = state.minigame!
   const play = plays(state, running.id)
   // Drawn before the effects, so they can't change the draw.
-  const drawn = transition.go ?? (transition.to?.length ? drawTarget(state, transition.to, cx) : undefined)
+  const drawn = transition.go ?? (transition.to?.length ? (drawTarget(state, game, transition.to, cx) ?? transition.otherwise) : undefined)
   const done = cx.runEffects(state, game, cx.buildEffects(game, transition.effects ?? []), false)
   // The effects ended the minigame, or started one again: nothing more to do here.
   if (!samePlay(done, running.id, play)) return done
@@ -264,6 +282,11 @@ function liveOn(state: GameState, game: Game, input: string, cx: FeatureContext)
   const running = state.minigame
   if (!running) return undefined
   return minigameOf(game, running.id)?.states[running.state]?.on?.find((entry) => entry.input === input && cx.holds(state, game, entry.when))
+}
+
+/** The `blocked` entry that refuses an input now, if one does. */
+function refusing(state: GameState, game: Game, entry: { blocked?: Blocked[] } | undefined, cx: FeatureContext): Blocked | undefined {
+  return entry?.blocked?.find((blocked) => cx.holds(state, game, blocked.when))
 }
 
 /** The running state's timer, if it has one. */
@@ -324,14 +347,32 @@ function effectVars(effects: readonly EffectRef[] | undefined): string[] {
   })
 }
 
-/** The live inputs of a state, each once, in order, with the words the first live entry with a `label` gives it. */
+/** The live inputs of a state, each once, in order: the entry a press takes, and the words the first live entry with a `label` gives it. */
 function inputsOf(on: NonNullable<MinigameStateDef['on']>, live: (entry: NonNullable<MinigameStateDef['on']>[number]) => boolean) {
-  const out = new Map<string, string | undefined>()
+  const out = new Map<string, { entry: NonNullable<MinigameStateDef['on']>[number]; label: string | undefined }>()
   for (const entry of on) {
     if (!live(entry)) continue
-    if (!out.has(entry.input) || (out.get(entry.input) === undefined && entry.label !== undefined)) out.set(entry.input, entry.label)
+    const known = out.get(entry.input)
+    if (!known) out.set(entry.input, { entry, label: entry.label })
+    else known.label ??= entry.label
   }
-  return [...out].map(([input, label]) => ({ input, label }))
+  return [...out.values()]
+}
+
+/** The inputs a UI offers now: the live ones, but for any a `blocked` entry with `hide` leaves off. */
+function offered(state: GameState, game: Game, current: MinigameStateDef | undefined, cx: FeatureContext): MinigameInput[] {
+  return inputsOf(current?.on ?? [], (entry) => cx.holds(state, game, entry.when)).flatMap(({ entry, label }) => {
+    if (entry.blocked?.some((blocked) => blocked.hide && cx.holds(state, game, blocked.when))) return []
+    const refused = refusing(state, game, entry, cx)
+    return [
+      {
+        id: entry.input,
+        label: label !== undefined ? cx.fillTokens(state, game, label) : inputLabel(game, entry.input),
+        ...(refused ? { disabled: reasonOf(game, refused.reason) } : {}),
+        command: { type: 'minigame' as const, input: entry.input },
+      },
+    ]
+  })
 }
 
 /** An input's words for its button: the `minigame.<input>` string, else its name with a capital. */
@@ -366,9 +407,14 @@ function checkMinigame(minigame: MinigameDef, declaredAnywhere: ReadonlySet<stri
     for (const entry of state.on ?? []) {
       inputs.add(entry.input)
       if (entry.label !== undefined) tools.check(source, `${at} on ${entry.input}`, [{ words: entry.label, field: 'label' }])
+      for (const blocked of entry.blocked ?? []) {
+        tools.check(source, `${at} on ${entry.input}`, [{ when: blocked.when }, { reason: blocked.reason }])
+        for (const key of conditionVars(blocked.when)) used.add(key)
+      }
     }
+    if (state.ui !== undefined) tools.check(source, at, [{ ui: state.ui, on: 'minigame', id: minigame.id }])
     for (const [label, transition] of transitions) {
-      const go = [transition.go, ...(transition.to ?? []).map((target) => (typeof target === 'string' ? target : target.state))].filter(
+      const go = [transition.go, ...(transition.to ?? []).map((target) => (typeof target === 'string' ? target : target.state)), transition.otherwise].filter(
         (target): target is string => target !== undefined,
       )
       for (const target of go) {
@@ -379,7 +425,18 @@ function checkMinigame(minigame: MinigameDef, declaredAnywhere: ReadonlySet<stri
       for (const target of transition.to ?? []) {
         if (typeof target !== 'string' && target.weight !== undefined && !(target.weight > 0))
           tools.problem(source, at, `${label}: the weight of "${target.state}" must be above 0`)
+        if (typeof target !== 'string' && target.when !== undefined) {
+          tools.check(source, `${at} ${label}`, [{ when: target.when }])
+          for (const key of conditionVars(target.when)) used.add(key)
+        }
       }
+      if (transition.otherwise !== undefined && !transition.to) tools.problem(source, at, `${label}: otherwise is only for a draw, and there is no to`)
+      if (
+        transition.to?.length &&
+        transition.otherwise === undefined &&
+        transition.to.every((target) => typeof target !== 'string' && target.when !== undefined)
+      )
+        tools.problem(source, at, `${label}: every state in to has a when, so give it an otherwise for when none holds`)
       // A transition that stays where it is goes back to its own state, for reachability.
       if (!go.length) targets.push(id)
       tools.check(source, `${at} ${label}`, [{ when: transition.when }, { effects: transition.effects }])
@@ -434,7 +491,10 @@ export const minigames = defineFeature<MinigamesShape>({
     minigame: {
       whyNot: (state, command, game, cx) => {
         if (!state.minigame) return stringOf(game, 'noMinigame')
-        return liveOn(state, game, command.input, cx) ? undefined : stringOf(game, 'notLive')
+        const live = liveOn(state, game, command.input, cx)
+        if (!live) return stringOf(game, 'notLive')
+        const refused = refusing(state, game, live, cx)
+        return refused && reasonOf(game, refused.reason)
       },
       run: (state, command, game, cx) => take(state, game, liveOn(state, game, command.input, cx)!, 'on', cx, 0),
       ignoresLocks: () => true,
@@ -462,7 +522,7 @@ export const minigames = defineFeature<MinigamesShape>({
           '*': {
             label: true,
             after: { effects: 'effects' },
-            on: [{ label: true, effects: 'effects' }],
+            on: [{ label: true, blocked: [{ reason: true }], effects: 'effects' }],
             always: [{ effects: 'effects' }],
             final: { effects: 'effects' },
           },
@@ -506,13 +566,10 @@ export const minigames = defineFeature<MinigamesShape>({
         label: current?.label !== undefined ? cx.fillTokens(state, game, current.label) : null,
         timeLeft: timer ? Math.max(0, timer.ms - running.elapsed) : null,
         timeTotal: timer ? timer.ms : null,
-        inputs: inputsOf(current?.on ?? [], (entry) => cx.holds(state, game, entry.when)).map(({ input, label }) => ({
-          id: input,
-          label: label !== undefined ? cx.fillTokens(state, game, label) : inputLabel(game, input),
-          command: { type: 'minigame', input },
-        })),
+        inputs: offered(state, game, current, cx),
         kv: { ...running.kv },
         keys: def.keys ?? {},
+        ...withUi(current?.ui),
       },
     }
   },

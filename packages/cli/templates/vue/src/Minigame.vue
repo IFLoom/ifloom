@@ -13,7 +13,9 @@ defineProps<{ minigame: MinigameView }>()
       <span :style="{ transform: `scaleX(${minigame.timeLeft / minigame.timeTotal})` }" />
     </div>
     <div class="choices">
-      <button v-for="input in minigame.inputs" :key="input.id" @click="runner.apply(input.command)">{{ input.label }}</button>
+      <button v-for="input in minigame.inputs" :key="input.id" :disabled="Boolean(input.disabled)" :title="input.disabled" @click="runner.apply(input.command)">
+        {{ input.label }}
+      </button>
     </div>
   </section>
 </template>

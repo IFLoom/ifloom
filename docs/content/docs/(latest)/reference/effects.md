@@ -71,12 +71,14 @@ With `of`, the effect changes an [entity](/docs/reference/entities)'s stat. `of`
 
 ### kv
 
-Sets a key in the [kv store](/docs/reference/glossary#kv) `to` a value, or changes its number `by` an [`Amount`](/docs/reference/amounts#amount). A key that isn't a number yet (unset, text or `true`) counts as 0, so the first `by: 1` makes it 1. `to` is set as written, since text there is a value, not a stat's id. `by` has no bounds, so a negative `by` can take the number below 0.
+Sets a key in the [kv store](/docs/reference/glossary#kv) `to` a value, or changes its number `by` an [`Amount`](/docs/reference/amounts#amount). A key that isn't a number yet (unset, text or `true`) counts as 0, so the first `by: 1` makes it 1. `to` is set as written, since text there is a value, not a stat's id. An amount written as an object, such as `{ kv: 'score' }`, is worked out first. `by` has no bounds of its own, so a negative `by` can take the number below 0. `upTo` stops a rise at that amount and `downTo` a fall, and neither moves a number already past it back.
 
 ```ts fragment
 { kv: 'hadCoffee', to: true }
 { kv: 'coffeesBought', by: 1 }
 { kv: 'savings', by: { stat: 'wage' } }
+{ kv: 'heat', by: -1, downTo: 0 }
+{ kv: 'bestScore', to: { kv: 'score' } }
 { kv: 'arrow', random: [1, 4] }
 ```
 

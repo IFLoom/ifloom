@@ -1,6 +1,6 @@
 /**
  * Presentation hints: a `ui` field on scenes, choices, blocks, kinds,
- * entities, stats, actions and the game, carried to the view as written and
+ * entities, stats, actions, minigames' states and the game, carried to the view as written and
  * given no meaning here. How a scene comes on screen, how a paragraph is
  * revealed, whether a stat is a bar, what colour someone's lines are: a UI
  * package decides those and names its own hints. The engine owns what changes
@@ -40,6 +40,11 @@ export interface BlockUi {}
 export interface EntityUi {}
 /** The ui hints a stat takes in its `ui`. The engine declares none, and a UI package augments this interface with its own. */
 export interface StatUi {}
+/**
+ * The ui hints a minigame's state takes in its `ui`, in `view.minigame.ui` while the minigame is in it. The engine
+ * declares none, and a UI package augments this interface with its own.
+ */
+export interface MinigameUi {}
 /** The ui hints the whole game takes in its `ui`. The engine declares none, and a UI package augments this interface with its own. */
 export interface GameUi {}
 
@@ -64,9 +69,9 @@ export interface InlineUi {}
  * The target a `ui` field is written on, which a UI package's checker reads.
  *
  * It's a scene or room scene (`scene`), a choice or action (`choice`), a block or section (`block`), a stat, a kind or
- * entity (`entity`), or the game.
+ * entity (`entity`), a minigame's state (`minigame`), or the game.
  */
-export type UiTarget = 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'game'
+export type UiTarget = 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'minigame' | 'game'
 
 /** The arguments of the UI piece named `N`, as a UI package declared them in {@link InlineUi}. Any text when no package declared `N`. */
 export type InlineUiArgs<N extends string> = N extends keyof InlineUi ? InlineUi[N] : readonly string[]

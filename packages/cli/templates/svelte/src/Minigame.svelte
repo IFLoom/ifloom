@@ -15,7 +15,7 @@
   {/if}
   <div class="choices">
     {#each minigame.inputs as input (input.id)}
-      <button onclick={() => runner.apply(input.command)}>{input.label}</button>
+      <button disabled={Boolean(input.disabled)} title={input.disabled} onclick={() => runner.apply(input.command)}>{input.label}</button>
     {/each}
   </div>
 </section>

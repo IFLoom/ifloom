@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createRunner, loadGame, startingState, type Command, type Game, type MinigameDef, type Runner } from '@ifloom/engine'
-import { Game as Page, GameShell, NoticeStrip, RoomActions, Scene, Sidebar, Story, useGame, useMinigame } from '../src/index.ts'
+import { checkUiHints, Game as Page, GameShell, NoticeStrip, RoomActions, Scene, Sidebar, Story, useGame, useMinigame } from '../src/index.ts'
 import { storyOf } from './layouts.tsx'
 
 /** Catch: wait for the throw, then press space within a second. Left drops it. */
@@ -179,6 +179,23 @@ describe('the minigame panel', () => {
     expect(bar.style.transform).toBe('scaleX(1)')
     click('Left')
     expect(screen.getByRole('heading', { name: 'Missed' })).toBeTruthy()
+  })
+
+  it('greys out an input its `blocked` refuses, with the reason on it, and takes the state’s tone', () => {
+    const g = game()
+    const [ball] = g.minigames!
+    const ready = {
+      ...ball.states.ready,
+      ui: { tone: 'calm' },
+      on: [{ input: 'space', go: 'throw', blocked: [{ when: { kv: 'cold' }, reason: 'Your hands are too cold.' }] }],
+    }
+    const runner = runnerFor({ ...g, kv: { cold: true }, minigames: [{ ...ball, states: { ...ball.states, ready } }] })
+    const { container } = render(<GameShell runner={runner} />)
+    click(/Join in/)
+    expect(button(/Space/).hasAttribute('disabled')).toBe(true)
+    expect(button(/Space/).textContent).toContain('Your hands are too cold.')
+    expect(container.querySelector('[data-state]')?.getAttribute('data-tone')).toBe('calm')
+    expect(checkUiHints(runner.game)).toEqual([])
   })
 
   it('takes the arrows and space from the keyboard, but not while typing or with a modifier', () => {

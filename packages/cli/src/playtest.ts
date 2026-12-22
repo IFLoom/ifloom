@@ -113,7 +113,7 @@ export function screenText(screen: View): string {
     lines.push(
       `  [minigame] ${title ?? screen.minigame.id} · ${state}${timeLeft === null ? '' : ` · ${timeLeft} ms`}${numbers.length ? ` · ${numbers.join(', ')}` : ''}`,
     )
-    for (const input of inputs) lines.push(`  [>] ${input.label}`)
+    for (const input of inputs) lines.push(`  [${input.disabled ? ' ' : '>'}] ${input.label}${input.disabled ? ` — ${input.disabled}` : ''}`)
   }
   for (const exit of exitsOn(screen)) lines.push(`  -> ${exit.label}${exit.disabled ? ` — ${exit.disabled}` : ''}`)
   // Inputs are asked inside a scene, as the UIs draw them.
@@ -221,7 +221,8 @@ function waitFor(screen: View): Command | null {
  * Returns a policy that explores the game as a curious player would, rather than following a route through the story.
  * It never chooses a choice or action that carries a warning.
  *
- * In a running minigame it presses the live inputs in turn, and waits out the state's timer when none is live. With a
+ * In a running minigame it presses the live inputs in turn, but for any that is refused, and waits out the state's
+ * timer when there is none. With a
  * panel open, it presses each of the panel's buttons once a turn, never one that quits, sells, drops or gives away,
  * and then closes it. In a scene it chooses a choice it hasn't chosen yet. Otherwise, at the calendar's bedtime it goes to bed, walking
  * home if it must. Failing that it talks to someone and does something, each once a turn, leaving an action that ends
@@ -239,7 +240,8 @@ export function explorer(): Policy {
     visited.set(state.turn, today)
     // A minigame: the next live input round, else wait out its timer.
     if (screen.minigame) {
-      const { inputs, timeLeft } = screen.minigame
+      const { timeLeft } = screen.minigame
+      const inputs = screen.minigame.inputs.filter((input) => !input.disabled)
       if (inputs.length > 0) return inputs[presses++ % inputs.length]!.command
       if (timeLeft !== null) return { type: 'tick', ms: Math.max(timeLeft, 1) }
       return waitFor(screen)

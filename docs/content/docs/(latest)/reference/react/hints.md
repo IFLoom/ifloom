@@ -15,7 +15,7 @@ A ui hint is a `ui` field content writes on a scene, a choice, a block, a stat, 
 | [`timer`](#timer) | On a block, the running timer that counts down under it. |
 | [`tilt`](#tilt) | On a block, its picture set at a slight angle. |
 | [`portraits`](#portraits) | On a scene or the game, `false` to leave out the picture beside each spoken line. |
-| [`tone`](#tone) | On a scene, a choice or a block, a word of the game's own that its CSS styles by. |
+| [`tone`](#tone) | On a scene, a choice, a block or a minigame's state, a word of the game's own that its CSS styles by. |
 | [`fold`](#fold) | On a section, the words the player opens and shuts its beats by. |
 | [`display`](#display) | On a stat, a number, a bar or pips. |
 | [`hue`](#hue) | On an entity or a kind, the colour of their spoken lines. |
@@ -154,7 +154,7 @@ export const look: Content = {
 
 ## tone
 
-`tone` on a [scene](/docs/reference/scenes#scenedef), a [choice](/docs/reference/scenes#choice) or a block is a word of the game's own, which the React UI gives no meaning. It renders the word as a `data-tone` attribute on the `scene` part, the choice's button, or the block's first beat (on a section, on its `group`), so the game's CSS styles its own kinds of thing without a component of its own. [`checkUiHints`](#checkuihints) reports a tone that isn't one word of lower-case letters, digits and `-`.
+`tone` on a [scene](/docs/reference/scenes#scenedef), a [choice](/docs/reference/scenes#choice), a block or a [minigame's state](/docs/reference/minigames#minigamestatedef) is a word of the game's own, which the React UI gives no meaning. It renders the word as a `data-tone` attribute on the `scene` part, the choice's button, the `minigame` part, or the block's first beat (on a section, on its `group`), so the game's CSS styles its own kinds of thing without a component of its own. [`checkUiHints`](#checkuihints) reports a tone that isn't one word of lower-case letters, digits and `-`.
 
 A choice's button also carries `data-decision`, the id of the [decision](/docs/reference/flows#decide) it waits at, so the moves partway through a scene can look different from the choices that end it.
 

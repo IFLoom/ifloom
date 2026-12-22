@@ -61,3 +61,13 @@ export function wanted(range: Range): string {
 export function asCount(value: unknown): number {
   return typeof value === 'number' ? value : 0
 }
+
+/**
+ * Returns the change `by` makes to a number at `was`, held so a rise stops at `upTo` and a fall at `downTo`. A number
+ * already past the bound doesn't move, and a bound in the other direction is ignored.
+ */
+export function cappedBy(was: number, by: number, upTo?: number, downTo?: number): number {
+  if (by > 0 && upTo !== undefined) return Math.max(0, Math.min(by, upTo - was))
+  if (by < 0 && downTo !== undefined) return Math.min(0, Math.max(by, downTo - was))
+  return by
+}

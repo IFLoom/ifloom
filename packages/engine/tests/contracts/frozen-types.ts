@@ -90,6 +90,8 @@
  * it's written on (`on`) and that thing's `id`, for `uiInContent`.
  * New Game+ from content: the `newGame` command's `carry`. Capped stat changes:
  * the `stat` effect's `upTo` and `downTo`. Draws: the `drawable` condition.
+ * Minigame states' `ui` (`on: 'minigame'` in a `{ ui }` reference). The `kv` effect's `upTo` and
+ * `downTo`, and a `to` that is an amount written as an object.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -339,8 +341,8 @@ export type FrozenEffect =
   | { stat: StatKey; by: Amount; upTo?: Amount; downTo?: Amount; of?: string }
   | { stat: StatKey; to: Amount; of?: string }
   /** Set a kv key `to` a value, change its number `by` an amount, or draw it at random: the player's, or with `of`, someone else's. */
-  | { kv: string; to: KvValue; of?: string }
-  | { kv: string; by: Amount; of?: string }
+  | { kv: string; to: KvValue | Exclude<Amount, string | number>; of?: string }
+  | { kv: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string }
   | { kv: string; random: [Amount, Amount]; of?: string }
   /** A new entity of a kind, made `with` what it is given, `like` another, then its `effects` with `'$'` as it. */
   | { create: string; like?: string; with?: CreatedEntity; effects?: EffectRef[] }
@@ -709,7 +711,7 @@ export type FrozenReference =
   /** A roll effect's dice and key, which must be well formed. */
   | { dice: unknown; key?: unknown }
   /** A `ui` field of presentation hints, which must be data. */
-  | { ui: unknown; on: 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'game'; id?: string }
+  | { ui: unknown; on: 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'minigame' | 'game'; id?: string }
   /** A pool, with the tags asked of it. */
   | { pool: string; tags?: readonly string[] }
   /** A call to a plugin's condition, effect or command by name, or the game's own (`game/…`). */

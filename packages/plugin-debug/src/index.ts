@@ -87,6 +87,15 @@ function debugPlugin(): DefinedPlugin<null, DebugView> {
   return definePlugin<null, DebugView, typeof CALLS>({
     id: 'debug',
     version: 1,
+    commandVersion: 2,
+    commandMigrations: {
+      // Version 1 counted `debug/time`'s day from 0, as the calendar then did.
+      1: (command) => {
+        const args = command.with
+        if (command.type !== 'custom' || command.name !== CALLS.commands.time.call || typeof args !== 'object' || args === null) return command
+        return 'day' in args && typeof args.day === 'number' ? { ...command, with: { ...args, day: args.day + 1 } } : command
+      },
+    },
     calls: CALLS,
     // The clock is the calendar's and the map is the places plugin's: debug/time and debug/go set them when the game has them.
     cooperates: ['calendar', 'places'],
@@ -99,7 +108,7 @@ function debugPlugin(): DefinedPlugin<null, DebugView> {
       noPlaces: 'This game has no places.',
       noSuchScene: 'There is no scene called {id}.',
       notANumber: 'That needs a number.',
-      badTime: 'A day is a whole number from 0, and a period one of {periods}.',
+      badTime: 'A day is a whole number from 1, and a period one of {periods}.',
       noCalendar: 'This game has no calendar.',
       notATurn: 'A turn is a whole number from 0.',
     },
@@ -158,7 +167,7 @@ function debugPlugin(): DefinedPlugin<null, DebugView> {
         whyNot: (_state, { day, period }, { game, query }) => {
           const periods = query<string[]>('calendar/periods')
           if (!periods) return sayDebug(game, 'noCalendar')
-          const ok = (day === undefined || (isNumber(day) && Number.isInteger(day) && day >= 0)) && (period === undefined || periods.includes(period))
+          const ok = (day === undefined || (isNumber(day) && Number.isInteger(day) && day >= 1)) && (period === undefined || periods.includes(period))
           return ok ? undefined : sayDebug(game, 'badTime', undefined, periods.join(', '))
         },
         run: (_state, { day, period }, { apply }) =>

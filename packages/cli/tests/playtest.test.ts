@@ -53,7 +53,7 @@ function game(): Game {
 describe('playtest', () => {
   it('plays turn by turn with the explorer: digging every day, walking home to bed', () => {
     const g = game()
-    const result = playtest(g, clock.write(startingState(g), { day: 0, period: 'morning' }), explorer(), { turns: 3 })
+    const result = playtest(g, clock.write(startingState(g), { day: 1, period: 'morning' }), explorer(), { turns: 3 })
     expect(result.refusals).toEqual([])
     const carrots = result.turns.map((turn) => turn.stats.carrots)
     // A carrot or more every turn (a day, here) it played, and never fewer than the one before.
@@ -233,7 +233,7 @@ describe('playtest', () => {
 
   it('stops going round in circles, rather than walking between two rooms until the step limit', () => {
     const g = game()
-    const start = { ...clock.write(startingState(g), { day: 0, period: 'morning' }), sceneId: null }
+    const start = { ...clock.write(startingState(g), { day: 1, period: 'morning' }), sceneId: null }
     const bounce: Policy = (_screen, state) => ((state.plugins.places.state as { at: string }).at === 'bedroom' ? places.go('hall') : places.go('bedroom'))
     const result = playtest(g, start, bounce, { turns: 3 })
     expect(result.transcript).toContain('going round in circles')

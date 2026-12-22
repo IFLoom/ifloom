@@ -29,7 +29,7 @@ export function steppedOut(runner: Runner): void {
 /** A Tuesday morning in the café, with 20 coins. */
 export function inTheCafe(runner: Runner): void {
   unpacked(runner)
-  send(runner, { 'debug/time': { day: 1, period: 'morning' } }, { 'debug/go': { id: 'cafe' } }, { 'debug/stat': { stat: 'coins', to: 20 } })
+  send(runner, { 'debug/time': { day: 2, period: 'morning' } }, { 'debug/go': { id: 'cafe' } }, { 'debug/stat': { stat: 'coins', to: 20 } })
 }
 
 /** In the café with the counter open, as its Go to the counter button does. */
@@ -46,7 +46,7 @@ export function withEffects(runner: Runner, effects: EffectRef[]): void {
 /** At the park: the ducks' roll is in, and the stones line has its inline action. */
 export function inThePark(runner: Runner): void {
   unpacked(runner)
-  send(runner, { 'debug/time': { day: 1, period: 'afternoon' } }, { 'debug/go': { id: 'park' } })
+  send(runner, { 'debug/time': { day: 2, period: 'afternoon' } }, { 'debug/go': { id: 'park' } })
 }
 
 /** At home with the phone ringing: its timer running and the scene that answers it open. */

@@ -71,7 +71,7 @@ export const content: Content[] = [
 ]
 
 /** The town's calendar: a turn is a day, and a new game starts on the night you move in. */
-export const clock = calendar({ start: { day: 0, period: 'night' } })
+export const clock = calendar({ start: { day: 1, period: 'night' } })
 
 /**
  * Build the game. `withDebug` adds the debugger; leave it off in a release

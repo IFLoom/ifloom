@@ -564,7 +564,7 @@ describe('the shop with the calendar', () => {
     expect(whyNot(state, g, shop.buy('counter', 'food:coffee'))).toBe('The shutter is down.')
     expect(shown(state, g).vendors[0]).toMatchObject({ closed: 'The shutter is down.' })
     // The next morning: open, and stocked again.
-    state = clock.write(state, { day: 1, period: 'morning' })
+    state = clock.write(state, { day: 2, period: 'morning' })
     expect(goods(state, g).find((good) => good.entity === 'food:biscuit')).toMatchObject({ stock: 3, buy: { disabled: undefined } })
   })
 })
@@ -590,7 +590,7 @@ describe('the shop’s opening hours', () => {
       },
     )
     expect(problems).toEqual([])
-    const evening = clock.write(fresh(g), { day: 0, period: 'evening' })
+    const evening = clock.write(fresh(g), { day: 1, period: 'evening' })
     expect(whyNot(evening, g, shop.buy('kiosk', 'food:coffee'))).toBe('Shut.')
     expect(holds(evening, g, shop.vendorOpen('kiosk'))).toBe(false)
   })
@@ -613,7 +613,7 @@ describe('the shop with places', () => {
     const clock = calendar()
     const g = game(clock, places({ start: 'cafe' }))
     expect(whyNot(fresh(g), g, shop.buy('counter', 'food:coffee'))).toBeUndefined()
-    expect(whyNot(clock.write(fresh(g), { day: 0, period: 'night' }), g, shop.buy('counter', 'food:coffee'))).toBe('The shutter is down.')
+    expect(whyNot(clock.write(fresh(g), { day: 1, period: 'night' }), g, shop.buy('counter', 'food:coffee'))).toBe('The shutter is down.')
   })
 })
 

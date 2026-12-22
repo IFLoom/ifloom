@@ -6,9 +6,12 @@ import {
   buildEffects,
   holds,
   loadGame,
+  loadState,
   startingState,
+  upgradePack,
   view,
   whyNot,
+  SCHEMA,
   type Game,
   type Content,
   type GameRules,
@@ -60,10 +63,10 @@ const act = (id: string) => ({ type: 'action' as const, id })
 const button = (game: Game, state: GameState, id: string) => view(state, game).actions.find((entry) => entry.id === id)!
 
 describe('the calendar', () => {
-  it('starts on day 0 in the first period, and says so in the view and the header', () => {
+  it('starts on day 1 in the first period, and says so in the view and the header', () => {
     const { game, clock } = house()
     const state = startingState(game)
-    expect(clock.read(state, game)).toEqual({ day: 0, period: 'morning' })
+    expect(clock.read(state, game)).toEqual({ day: 1, period: 'morning' })
     const shown = view(state, game)
     expect(shown.when).toBe('Day 1 · Monday morning')
     expect(shown.plugins.calendar).toEqual({
@@ -81,14 +84,14 @@ describe('the calendar', () => {
   it('passes time, ending a turn at each new day when a turn is a day', () => {
     const { game, clock } = house()
     let state = play(startingState(game), game, act('outing'))
-    expect(clock.read(state, game)).toEqual({ day: 0, period: 'evening' })
-    expect(state.turn).toBe(0)
-    state = clock.write(state, { day: 0, period: 'night' })
-    state = applyEffects(state, game, [calendar.pass(4)])
     expect(clock.read(state, game)).toEqual({ day: 1, period: 'evening' })
+    expect(state.turn).toBe(0)
+    state = clock.write(state, { day: 1, period: 'night' })
+    state = applyEffects(state, game, [calendar.pass(4)])
+    expect(clock.read(state, game)).toEqual({ day: 2, period: 'evening' })
     expect(state.turn).toBe(1)
     state = applyEffects(state, game, [calendar.pass(11)])
-    expect(clock.read(state, game)).toEqual({ day: 3, period: 'night' })
+    expect(clock.read(state, game)).toEqual({ day: 4, period: 'night' })
     expect(state.turn).toBe(3)
   })
 
@@ -98,7 +101,7 @@ describe('the calendar', () => {
     expect(one.turn).toBe(3)
     const weekly = house({ turn: 'week' })
     let state = applyEffects(startingState(weekly.game), weekly.game, [calendar.pass(5 * 6)])
-    expect(weekly.clock.read(state, weekly.game)).toEqual({ day: 6, period: 'morning' })
+    expect(weekly.clock.read(state, weekly.game)).toEqual({ day: 7, period: 'morning' })
     expect(state.turn).toBe(0)
     state = applyEffects(state, weekly.game, [calendar.pass(5)])
     expect(state.turn).toBe(1)
@@ -110,11 +113,11 @@ describe('the calendar', () => {
     const { game, clock } = house({ turn: 'week' })
     let state = play(startingState(game), game, act('nap'), act('rest'))
     expect(state.turn).toBe(1)
-    expect(clock.read(state, game)).toEqual({ day: 7, period: 'morning' })
+    expect(clock.read(state, game)).toEqual({ day: 8, period: 'morning' })
     state = play(state, game, act('rest'))
-    expect(clock.read(state, game)).toEqual({ day: 14, period: 'morning' })
+    expect(clock.read(state, game)).toEqual({ day: 15, period: 'morning' })
     const daily = house()
-    expect(daily.clock.read(play(startingState(daily.game), daily.game, act('nap'), act('rest')), daily.game)).toEqual({ day: 1, period: 'morning' })
+    expect(daily.clock.read(play(startingState(daily.game), daily.game, act('nap'), act('rest')), daily.game)).toEqual({ day: 2, period: 'morning' })
   })
 
   it('shows the game’s onTurn the clock as the turn ended, as `before`', () => {
@@ -128,41 +131,41 @@ describe('the calendar', () => {
         },
       },
     )
-    play(clock.write(startingState(game), { day: 0, period: 'night' }), game, calendar.sleep())
-    expect(seen).toEqual(['1: {"day":0,"period":"night"}'])
+    play(clock.write(startingState(game), { day: 1, period: 'night' }), game, calendar.sleep())
+    expect(seen).toEqual(['1: {"day":1,"period":"night"}'])
   })
 
   it('goes to bed only late enough, and wakes the next morning a turn on', () => {
     const { game, clock } = house()
     expect(whyNot(startingState(game), game, calendar.sleep())).toBe('Too early.')
-    const state = play(clock.write(startingState(game), { day: 2, period: 'evening' }), game, calendar.sleep())
-    expect(clock.read(state, game)).toEqual({ day: 3, period: 'morning' })
+    const state = play(clock.write(startingState(game), { day: 3, period: 'evening' }), game, calendar.sleep())
+    expect(clock.read(state, game)).toEqual({ day: 4, period: 'morning' })
     expect(state.turn).toBe(1)
     const late = house({ sleep: { from: ['late'], wake: 'afternoon' } })
-    expect(whyNot(late.clock.write(startingState(late.game), { day: 0, period: 'night' }), late.game, calendar.sleep())).toBe('Too early.')
-    const woke = play(late.clock.write(startingState(late.game), { day: 0, period: 'late' }), late.game, calendar.sleep())
-    expect(late.clock.read(woke, late.game)).toEqual({ day: 1, period: 'afternoon' })
+    expect(whyNot(late.clock.write(startingState(late.game), { day: 1, period: 'night' }), late.game, calendar.sleep())).toBe('Too early.')
+    const woke = play(late.clock.write(startingState(late.game), { day: 1, period: 'late' }), late.game, calendar.sleep())
+    expect(late.clock.read(woke, late.game)).toEqual({ day: 2, period: 'afternoon' })
   })
 
   it('warns against running past dawn, refuses it, and never warns against bed', () => {
     const { game, clock } = house()
-    const night = clock.write(startingState(game), { day: 0, period: 'night' })
+    const night = clock.write(startingState(game), { day: 1, period: 'night' })
     expect(button(game, night, 'nap').warning).toBeUndefined()
     expect(button(game, night, 'walk').warning).toBe('That would run past dawn.')
     expect(apply(night, game, act('walk')).reason).toBe('That would run past dawn.')
     expect(button(game, night, 'bed').warning).toBeUndefined()
-    const late = clock.write(startingState(game), { day: 0, period: 'late' })
+    const late = clock.write(startingState(game), { day: 1, period: 'late' })
     expect((view(late, game).plugins.calendar as CalendarView).curfew).toBe(true)
     const free = house({ curfew: { kv: 'nightOwl', is: false } })
-    const owl = { ...free.clock.write(startingState(free.game), { day: 0, period: 'night' }), kv: { nightOwl: true } }
+    const owl = { ...free.clock.write(startingState(free.game), { day: 1, period: 'night' }), kv: { nightOwl: true } }
     expect(apply(owl, free.game, act('walk')).ok).toBe(true)
   })
 
   it('prices a button by where the clock will be', () => {
     const { game, clock } = house()
     expect(button(game, startingState(game), 'outing').price).toEqual({ notes: ['until evening'], text: 'until evening' })
-    expect(button(game, clock.write(startingState(game), { day: 0, period: 'night' }), 'nap').price).toEqual({ notes: ['until late'], text: 'until late' })
-    expect(button(game, clock.write(startingState(game), { day: 0, period: 'evening' }), 'bed').price).toEqual({
+    expect(button(game, clock.write(startingState(game), { day: 1, period: 'night' }), 'nap').price).toEqual({ notes: ['until late'], text: 'until late' })
+    expect(button(game, clock.write(startingState(game), { day: 1, period: 'evening' }), 'bed').price).toEqual({
       notes: ['until tomorrow morning'],
       text: 'until tomorrow morning',
     })
@@ -171,7 +174,7 @@ describe('the calendar', () => {
       ...game,
       actions: [...(game.actions ?? []).map(({ label: _label, ...action }) => action), { id: 'trek', label: 'Trek', effects: [calendar.pass(11)] }],
     }
-    expect(button(far, clock.write(startingState(far), { day: 0, period: 'morning' }), 'trek').price).toEqual({
+    expect(button(far, clock.write(startingState(far), { day: 1, period: 'morning' }), 'trek').price).toEqual({
       notes: ['until Wednesday afternoon'],
       text: 'until Wednesday afternoon',
     })
@@ -179,34 +182,34 @@ describe('the calendar', () => {
 
   it('answers conditions on the period, the weekday, the weekend and the day', () => {
     const { game, clock } = house()
-    const saturday = clock.write(startingState(game), { day: 5, period: 'evening' })
+    const saturday = clock.write(startingState(game), { day: 6, period: 'evening' })
     expect(holds(saturday, game, calendar.period('evening', 'night'))).toBe(true)
     expect(holds(saturday, game, calendar.period('morning'))).toBe(false)
     expect(holds(saturday, game, calendar.weekday(5))).toBe(true)
     expect(holds(saturday, game, calendar.weekend())).toBe(true)
-    expect(holds(clock.write(saturday, { day: 2, period: 'evening' }), game, calendar.weekend())).toBe(false)
-    expect(holds(saturday, game, calendar.day({ gte: 5 }))).toBe(true)
-    expect(holds(saturday, game, calendar.day({ lt: 5 }))).toBe(false)
+    expect(holds(clock.write(saturday, { day: 3, period: 'evening' }), game, calendar.weekend())).toBe(false)
+    expect(holds(saturday, game, calendar.day({ gte: 6 }))).toBe(true)
+    expect(holds(saturday, game, calendar.day({ lt: 6 }))).toBe(false)
   })
 
   it('compares the clock with a moment, before or at and after it', () => {
     const { game, clock } = house()
     const at = (day: number, period: string) => clock.write(startingState(game), { day, period })
-    const evening = calendar.before(1, 'evening')
-    expect([at(0, 'late'), at(1, 'afternoon'), at(1, 'evening'), at(2, 'morning')].map((state) => holds(state, game, evening))).toEqual([
+    const evening = calendar.before(2, 'evening')
+    expect([at(1, 'late'), at(2, 'afternoon'), at(2, 'evening'), at(3, 'morning')].map((state) => holds(state, game, evening))).toEqual([
       true,
       true,
       false,
       false,
     ])
-    expect([at(1, 'afternoon'), at(1, 'evening'), at(2, 'morning')].map((state) => holds(state, game, calendar.after(1, 'evening')))).toEqual([
+    expect([at(2, 'afternoon'), at(2, 'evening'), at(3, 'morning')].map((state) => holds(state, game, calendar.after(2, 'evening')))).toEqual([
       false,
       true,
       true,
     ])
     // A day alone is its first period.
-    expect([at(2, 'late'), at(3, 'morning')].map((state) => holds(state, game, calendar.after(3)))).toEqual([false, true])
-    const named = { ...game, actions: [...(game.actions ?? []), { id: 'tea', label: 'Tea', when: calendar.before(1, 'teatime') }] }
+    expect([at(3, 'late'), at(4, 'morning')].map((state) => holds(state, game, calendar.after(4)))).toEqual([false, true])
+    const named = { ...game, actions: [...(game.actions ?? []), { id: 'tea', label: 'Tea', when: calendar.before(2, 'teatime') }] }
     expect(checkGame(named).problems.map((problem) => `${problem.where}: ${problem.what}`)).toContain('action tea: no period called "teatime"')
   })
 
@@ -216,28 +219,28 @@ describe('the calendar', () => {
       ...game,
       scenes: [{ id: 'night', body: [{ text: 'It is late.' }], choices: [{ id: 'sleep', label: 'Sleep', effects: [{ scene: null }, calendar.wake()] }] }],
     }
-    const evening = { ...clock.write(startingState(tucked), { day: 2, period: 'evening' }), sceneId: 'night' }
+    const evening = { ...clock.write(startingState(tucked), { day: 3, period: 'evening' }), sceneId: 'night' }
     expect(view(evening, tucked).scene.choices[0].price?.text).toBe('until tomorrow morning')
     // No bedtime check and no curfew warning: the choice is the way to bed.
     expect(view(evening, tucked).scene.choices[0].warning).toBeUndefined()
     const woke = play(evening, tucked, { type: 'choose', id: 'sleep' })
-    expect(clock.read(woke, tucked)).toEqual({ day: 3, period: 'morning' })
+    expect(clock.read(woke, tucked)).toEqual({ day: 4, period: 'morning' })
     expect(woke.turn).toBe(1)
     const late = house({ sleep: false })
-    const out = applyEffects(late.clock.write(startingState(late.game), { day: 0, period: 'afternoon' }), late.game, [calendar.wake()])
-    expect(late.clock.read(out, late.game)).toEqual({ day: 1, period: 'morning' })
+    const out = applyEffects(late.clock.write(startingState(late.game), { day: 1, period: 'afternoon' }), late.game, [calendar.wake()])
+    expect(late.clock.read(out, late.game)).toEqual({ day: 2, period: 'morning' })
   })
 
   it('passes time until a period, none when it is that period already, priced and checked', () => {
     const { game, clock } = house()
     const at = (day: number, period: string) => clock.write(startingState(game), { day, period })
     const until = (state: ReturnType<typeof at>) => clock.read(applyEffects(state, game, [calendar.until('evening')]), game)
-    expect(until(at(1, 'morning'))).toEqual({ day: 1, period: 'evening' })
-    expect(until(at(1, 'evening'))).toEqual({ day: 1, period: 'evening' })
+    expect(until(at(2, 'morning'))).toEqual({ day: 2, period: 'evening' })
+    expect(until(at(2, 'evening'))).toEqual({ day: 2, period: 'evening' })
     // From the night, the next evening is tomorrow's.
-    expect(until(at(1, 'night'))).toEqual({ day: 2, period: 'evening' })
+    expect(until(at(2, 'night'))).toEqual({ day: 3, period: 'evening' })
     const waiting = { ...game, actions: [...(game.actions ?? []), { id: 'loiter', label: 'Loiter', effects: [calendar.until('evening')] }] }
-    expect(view(at(1, 'morning'), waiting).actions.find((action) => action.id === 'loiter')?.price?.text).toBe('until evening')
+    expect(view(at(2, 'morning'), waiting).actions.find((action) => action.id === 'loiter')?.price?.text).toBe('until evening')
     const odd = { ...game, actions: [...(game.actions ?? []), { id: 'wait', label: 'Wait', effects: [calendar.until('teatime')] }] }
     expect(checkGame(odd).problems.map((problem) => problem.what)).toContain('no period called "teatime"')
   })
@@ -250,16 +253,59 @@ describe('the calendar', () => {
     expect(checkGame(named).problems.map((problem) => `${problem.where}: ${problem.what}`)).toContain(
       'action nap: this calendar has no sleep (sleep: false), so no calendar/sleep',
     )
-    const set = applyEffects(startingState(game), game, [{ 'calendar/set': { day: 3, period: 'teatime' } }])
-    expect(clock.read(set, game)).toEqual({ day: 3, period: 'morning' })
+    const set = applyEffects(startingState(game), game, [{ 'calendar/set': { day: 4, period: 'teatime' } }])
+    expect(clock.read(set, game)).toEqual({ day: 4, period: 'morning' })
     const short = house({ week: 1 })
     expect(view(startingState(short.game), short.game).when).toBe('Day 1 · Day 1 of the week morning')
   })
 
+  it('counts days from 1 in every call, and the same in the value', () => {
+    const { game } = house()
+    const first = startingState(game)
+    expect(holds(first, game, calendar.day({ lte: 1 }))).toBe(true)
+    expect(holds(first, game, { value: 'calendar/day', lte: 1 })).toBe(true)
+    expect(holds(first, game, calendar.after(1))).toBe(true)
+    expect(holds(first, game, calendar.after(2))).toBe(false)
+    const early = { ...game, actions: [{ id: 'tea', label: 'Tea', when: calendar.before(0) }] }
+    expect(checkGame(early).problems.map((problem) => `${problem.where}: ${problem.what}`)).toContain('action tea: no day 0: days count from 1')
+  })
+
+  it('carries saves and packs from when days were counted from 0', () => {
+    const { game, clock } = house()
+    const now = clock.write(startingState(game), { day: 4, period: 'night' })
+    const old = { ...now, plugins: { ...now.plugins, calendar: { version: 1, state: { day: 3, period: 'night' } } } }
+    expect(loadState(old, game)).toEqual({ ok: true, value: now })
+    const written = {
+      id: 'mod:tea',
+      schema: SCHEMA,
+      plugins: { calendar: 1 },
+      actions: [
+        {
+          id: 'tea',
+          label: 'Tea',
+          when: { all: [{ 'calendar/day': { gte: 2, lt: 9 } }, { 'calendar/after': { day: 1, period: 'evening' } }, { 'calendar/weekday': { day: [0] } }] },
+          effects: [{ 'calendar/set': { day: 5 } }],
+        },
+      ],
+    }
+    expect(upgradePack(written, game.plugins!)).toMatchObject({
+      ok: true,
+      value: {
+        plugins: { calendar: 2 },
+        actions: [
+          {
+            when: { all: [{ 'calendar/day': { gte: 3, lt: 10 } }, { 'calendar/after': { day: 2, period: 'evening' } }, { 'calendar/weekday': { day: [0] } }] },
+            effects: [{ 'calendar/set': { day: 6 } }],
+          },
+        ],
+      },
+    })
+  })
+
   it('takes its own periods, week and words', () => {
-    const { game, clock } = house({ periods: ['dawn', { id: 'dusk', label: 'after dark' }], week: 3, weekend: [2], start: { day: 1, period: 'dusk' } })
+    const { game, clock } = house({ periods: ['dawn', { id: 'dusk', label: 'after dark' }], week: 3, weekend: [2], start: { day: 2, period: 'dusk' } })
     const state = startingState(game)
-    expect(clock.read(state, game)).toEqual({ day: 1, period: 'dusk' })
+    expect(clock.read(state, game)).toEqual({ day: 2, period: 'dusk' })
     expect(view(state, game).when).toBe('Day 2 · Day 2 of the week after dark')
     const renamed = { ...game, strings: { ...game.strings, 'calendar/weekday.1': 'Moonday', 'calendar/label': '{weekday}, {period}' } }
     expect(view(state, renamed).when).toBe('Moonday, after dark')

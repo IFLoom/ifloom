@@ -48,14 +48,14 @@ export const flat: Content = {
     // The phone rings at home, an evening from the day after you answered Ava's text: the scene opens with its timer running.
     {
       id: 'flat.ring',
-      when: { all: [messages.replied('ava.text'), places.at('flat'), calendar.day({ gte: 2 }), calendar.period('evening')] },
+      when: { all: [messages.replied('ava.text'), places.at('flat'), calendar.day({ gte: 3 }), calendar.period('evening')] },
       effects: [{ scene: 'flat.ring' }, { timer: 'flat.ring' }],
     },
     // Rent, every Sunday from the first week on: the town's one bill, so money has somewhere to go.
     {
       id: 'rent',
       once: { per: 'turn' },
-      when: { all: [calendar.weekday(6), calendar.day({ gte: 6 })] },
+      when: { all: [calendar.weekday(6), calendar.day({ gte: 7 })] },
       effects: [
         { stat: 'coins', by: -30 },
         { notify: 'Rent paid: 30 coins', id: 'rent', tag: 'money' },

@@ -54,7 +54,7 @@ function packsOf(result: Result<Pack[]>): Pack[] {
 }
 
 /** The town on a given day at a given time; a day is a turn here. */
-const on = (state: GameState, day: number, period: string): GameState => clock.write({ ...state, turn: day }, { day, period })
+const on = (state: GameState, day: number, period: string): GameState => clock.write({ ...state, turn: day - 1 }, { day, period })
 
 const { game, problems } = smallTown()
 
@@ -91,7 +91,7 @@ describe('Small Town', () => {
     let state = run(startingState(game), { type: 'input', id: 'catName', to: ' Biscuit ' }, { type: 'choose', id: 'unpack' })
     expect(view(state, game).scene.body).toContain('Biscuit has claimed the warm spot')
     expect(apply(state, game, { type: 'input', id: 'catName', to: 'Rex' }).reason).toBe('Not now.')
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'), shop.buy('counter', 'item:sandwich'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'), shop.buy('counter', 'item:sandwich'))
     const carried = (view(state, game).plugins.inventory as InventoryView).things
     expect(carried.find((thing) => thing.ref === 'item:sandwich')?.use?.label).toBe('Eat the sandwich')
     state = run({ ...state, stats: { ...state.stats, energy: 50 } }, inventory.use('item:sandwich'))
@@ -101,7 +101,7 @@ describe('Small Town', () => {
 
   it('sends a bought scarf straight to the wardrobe, where wearing it makes you cosy', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on({ ...state, stats: { ...state.stats, coins: 50 } }, 1, 'morning'), places.go('high-street'), act('places/scarf'))
+    state = run(on({ ...state, stats: { ...state.stats, coins: 50 } }, 2, 'morning'), places.go('high-street'), act('places/scarf'))
     expect(ownedCount(state, game, 'clothing:scarf', undefined, 'wardrobe')).toBe(1)
     expect(ownedCount(state, game, 'clothing:scarf', undefined, 'inventory')).toBe(0)
     state = run(state, wardrobe.wear('clothing:scarf'))
@@ -110,9 +110,9 @@ describe('Small Town', () => {
 
   it('turns up the postcard in the flat once you have lived there a day', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('flat'))
-    expect(view(state, game).notices.unseen.some((notice) => notice.title === 'Something behind the radiator')).toBe(false)
     state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('flat'))
+    expect(view(state, game).notices.unseen.some((notice) => notice.title === 'Something behind the radiator')).toBe(false)
+    state = run(on(state, 3, 'morning'), places.go('high-street'), places.go('flat'))
     expect(view(state, game).notices.unseen.some((notice) => notice.title === 'Something behind the radiator')).toBe(true)
     state = run(state, places.pickUp('keepsake:postcard'))
     expect(ownedCount(state, game, 'keepsake:postcard')).toBe(1)
@@ -120,7 +120,7 @@ describe('Small Town', () => {
 
   it('plays a first day: a note under the door, coffee, Ava, a photo and a post', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'))
     expect(view(state, game).notices.unseen[0].title).toBe('A note under your door')
     expect(ownedCount(state, game, 'note:welcome', 'player')).toBe(1)
 
@@ -158,10 +158,10 @@ describe('Small Town', () => {
 
   it('brings Ava’s text the next day, and she picks up in the evening', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'))
     state = run(state, cast.talk('ava'), { type: 'choose', id: 'bye' }, places.go('high-street'), places.go('flat'))
     expect(apply(state, game, cast.call('ava')).reason).toBe('She’s busy at the counter. Try her this evening.')
-    state = run(on(state, 1, 'night'), calendar.sleep())
+    state = run(on(state, 2, 'night'), calendar.sleep())
     expect(state.stats.energy).toBe(100)
     const texts = (view(state, game).plugins.messages as MessagesView).channels[0]
     expect(texts.threads[0].messages[0].text).toContain('Coffee’s on me')
@@ -175,22 +175,22 @@ describe('Small Town', () => {
     expect(flat.actions.map((action) => action.id)).not.toContain('read-text')
     const opened = run(state, check.command)
     expect((view(opened, game).plugins.devices as DevicesView).devices[0].open?.id).toBe('texts')
-    state = run(on(state, 2, 'evening'), cast.call('ava'))
+    state = run(on(state, 3, 'evening'), cast.call('ava'))
     expect(view(state, game).scene.title).toBe('Ava, on the phone')
   })
 
   it('draws a line of Ava’s small talk each day once her text is answered, never one twice in three days', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'))
     state = run(state, cast.talk('ava'), { type: 'choose', id: 'bye' }, places.go('high-street'), places.go('flat'))
-    state = run(on(state, 1, 'night'), calendar.sleep())
+    state = run(on(state, 2, 'night'), calendar.sleep())
     const lines = (at: GameState) =>
       (view(at, game).plugins.messages as MessagesView).channels[0].threads[0].messages.filter((message) => message.id.startsWith('ava.chat.'))
     // Nothing until she has her answer.
     state = run(state, messages.reply('ava.text', 'yes'))
     expect(lines(state)).toHaveLength(1)
     // A week of nights in: one line each morning.
-    for (let night = 2; night < 8; night += 1) state = run(on(state, night, 'night'), calendar.sleep())
+    for (let night = 2; night < 8; night += 1) state = run(on(state, night + 1, 'night'), calendar.sleep())
     const drawn = lines(state)
     expect(drawn).toHaveLength(7)
     // Each line rests three days after it comes.
@@ -203,11 +203,11 @@ describe('Small Town', () => {
 
   it('rings the phone at home one evening once her text is answered: answer within ten seconds, or miss the call', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'))
     state = run(state, cast.talk('ava'), { type: 'choose', id: 'bye' }, places.go('high-street'), places.go('flat'))
-    state = run(on(state, 1, 'night'), calendar.sleep())
+    state = run(on(state, 2, 'night'), calendar.sleep())
     // Answering her text in the evening at home: the phone rings straight after, with ten seconds on it.
-    state = run(on(state, 2, 'evening'), messages.reply('ava.text', 'yes'))
+    state = run(on(state, 3, 'evening'), messages.reply('ava.text', 'yes'))
     expect(state.sceneId).toBe('flat.ring')
     // Her P.S. is still on its way, on the messages' own timer.
     expect(view(state, game).timers).toEqual([
@@ -225,15 +225,15 @@ describe('Small Town', () => {
     expect(missed.kv.missedAva).toBe(true)
     expect(missed.notices.map((notice) => notice.title)).toContain('Missed call: Ava')
     // It rings once.
-    expect(run(on(missed, 3, 'evening'), { type: 'action', id: 'wardrobe/open' }).sceneId).toBeNull()
+    expect(run(on(missed, 4, 'evening'), { type: 'action', id: 'wardrobe/open' }).sceneId).toBeNull()
   })
 
   it('charges rent on Sundays, and meets Ava by the river once a friendship has had time', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'))
     state = run(state, cast.talk('ava'), { type: 'choose', id: 'bye' })
     // A Sunday a week in, with 40 coins and Ava a friend.
-    state = writeEntity({ ...on(state, 6, 'evening'), stats: { ...state.stats, coins: 40 } }, 'character:ava', {
+    state = writeEntity({ ...on(state, 7, 'evening'), stats: { ...state.stats, coins: 40 } }, 'character:ava', {
       ...entityOf(state, game, 'character:ava'),
       stats: { friendship: 30 },
     })
@@ -256,9 +256,9 @@ describe('Small Town', () => {
 
   it('keeps a shell from the river, and gives it to Ava at the café', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'))
     state = run(state, cast.talk('ava'), { type: 'choose', id: 'bye' })
-    state = writeEntity({ ...on(state, 6, 'evening'), stats: { ...state.stats, coins: 40 } }, 'character:ava', {
+    state = writeEntity({ ...on(state, 7, 'evening'), stats: { ...state.stats, coins: 40 } }, 'character:ava', {
       ...entityOf(state, game, 'character:ava'),
       stats: { friendship: 30 },
     })
@@ -280,7 +280,7 @@ describe('Small Town', () => {
     expect(view(state, game).scene.choices.map((choice) => choice.id)).toEqual(['ducks', 'stay'])
     state = run(state, { type: 'choose', id: 'stay' }, { type: 'choose', id: 'home' })
     // The next morning at the café she takes it, and keeps it by the till.
-    state = run(on(state, 7, 'morning'), places.go('high-street'), places.go('cafe'), cast.talk('ava'), { type: 'choose', id: 'shell' })
+    state = run(on(state, 8, 'morning'), places.go('high-street'), places.go('cafe'), cast.talk('ava'), { type: 'choose', id: 'shell' })
     expect(holds(state, game, { owned: 'keepsake:shell', of: 'character:ava' })).toBe(true)
     expect(carried()).toEqual(['item:paper'])
     expect(statValue(state, game, 'friendship', 'character:ava')).toBeGreaterThanOrEqual(35)
@@ -303,7 +303,7 @@ describe('Small Town', () => {
 
   it('shows Ava as an entity once met: her line, her portrait, and the friendship she keeps', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'))
     expect((view(state, game).plugins.cast as CastView).present[0]).toMatchObject({
       id: 'ava',
       ref: 'character:ava',
@@ -365,7 +365,7 @@ describe('Small Town', () => {
     expect(full.problems).toEqual([])
     let state: GameState = apply(startingState(full.game, { seed: 4 }), full.game, unlocks.record('supporter')).state
     state = apply(state, full.game, { type: 'choose', id: 'unpack' }).state
-    state = apply(on(state, 1, 'morning'), full.game, places.go('high-street')).state
+    state = apply(on(state, 2, 'morning'), full.game, places.go('high-street')).state
     state = apply(state, full.game, places.go('cafe')).state
     state = apply(state, full.game, act('places/sit')).state
     expect(state.sceneId).toBe('cafe.back-room')
@@ -375,7 +375,7 @@ describe('Small Town', () => {
   it('draws something to happen when you sit a while at the café, and a quiet table when nothing can', () => {
     const sitDown = (seed: number) => {
       let state = run(startingState(game, { seed }), { type: 'choose', id: 'unpack' })
-      state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'), act('places/sit'))
+      state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'), act('places/sit'))
       return state
     }
     const drawn = new Set(Array.from({ length: 20 }, (_, seed) => sitDown(seed).sceneId))
@@ -384,7 +384,7 @@ describe('Small Town', () => {
     // Every storylet's when has run out: the window seen twice, the crossword done, and Ava off on a Sunday.
     const state = sitDown(1)
     const spent = {
-      ...on(state, 6, 'afternoon'),
+      ...on(state, 7, 'afternoon'),
       sceneId: null,
       seen: { ...state.seen, 'cafe.window': { n: 2, first: 1, last: 5 }, 'cafe.crossword': { n: 1, first: 4, last: 4 } },
     }
@@ -394,7 +394,7 @@ describe('Small Town', () => {
 
   it('plays quick feet at the park: inputs in time win coins, letting the clock run out loses', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('park'), act('places/arrows'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('park'), act('places/arrows'))
     expect(view(state, game).minigame).toMatchObject({ id: 'arrows', title: 'Quick feet', timeLeft: 1500 })
     expect(view(state, game).minigame?.inputs.map((input) => [input.id, input.label])).toEqual([
       ['up', 'Up'],
@@ -425,7 +425,7 @@ describe('Small Town', () => {
 
   it('leaves you caffeinated after a coffee, until the evening', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'), act('places/coffee'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'), act('places/coffee'))
     const effects = () => (view(state, game).plugins.statuses as StatusesView).active
     // 80 kept, plus 15 for the coffee: 95, and 10 more on top while it lasts.
     expect(state.stats.energy).toBe(95)
@@ -439,7 +439,7 @@ describe('Small Town', () => {
 
   it('sells a sandwich at the café as a plain action too, beside the counter', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'))
     const labels = view(state, game).actions.map((action) => action.label)
     expect(labels).toEqual(expect.arrayContaining(['Buy a sandwich']))
     // The counter sells one too, from the shop's view, which the React UI draws as the counter's dialog.
@@ -456,7 +456,7 @@ describe('Small Town', () => {
 
   it('sells from the café counter: two flapjacks a day, half off one thing, and half back on a sandwich', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'))
     const counter = () => (view(state, game).plugins.shop as ShopView).vendors[0]
     expect(counter()).toMatchObject({ id: 'counter', here: true, closed: null })
     expect(counter().goods.filter((good) => good.off > 0)).toHaveLength(1)
@@ -473,33 +473,33 @@ describe('Small Town', () => {
     state = run(state, shop.buy('counter', 'item:sandwich'), shop.sell('counter', 'item:sandwich'))
     expect(state.stats.coins).toBe(coins - counter().goods[0].buy.price!.stats![0].amount + 2)
     // Baked again the next morning.
-    expect(apply(on(state, 2, 'morning'), game, shop.buy('counter', 'item:flapjack')).reason).toBeUndefined()
+    expect(apply(on(state, 3, 'morning'), game, shop.buy('counter', 'item:flapjack')).reason).toBeUndefined()
     // Closed in the evening, with the café.
-    expect(apply(on(state, 1, 'evening'), game, shop.buy('counter', 'item:sandwich')).reason).toBe('Closed.')
+    expect(apply(on(state, 2, 'evening'), game, shop.buy('counter', 'item:sandwich')).reason).toBe('Closed.')
   })
 
   it('takes you on at the café for Saturday mornings once Ava knows you, and pays for each shift', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('cafe'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'))
     expect(apply(state, game, jobs.apply('weekend')).reason).toBe('Ava doesn’t know you well enough yet.')
     state = run(state, cast.talk('ava'), { type: 'choose', id: 'chat' }, { type: 'choose', id: 'bye' })
     state = writeEntity(state, 'character:ava', { ...entityOf(state, game, 'character:ava'), stats: { friendship: 10 } })
     state = run(state, jobs.apply('weekend'))
     const job = () => (view(state, game).plugins.jobs as JobsView).jobs[0]
-    expect(job()).toMatchObject({ hired: true, rank: { name: 'Weekend help' }, nextShift: { day: 5, inDays: 4 } })
+    expect(job()).toMatchObject({ hired: true, rank: { name: 'Weekend help' }, nextShift: { day: 6, inDays: 4 } })
     expect(apply(state, game, jobs.work('weekend')).reason).toBe('No shift today.')
     // Saturday morning: a shift takes the morning and 25 energy, and pays 12 coins.
-    state = on({ ...state, stats: { ...state.stats, energy: 100 } }, 5, 'morning')
+    state = on({ ...state, stats: { ...state.stats, energy: 100 } }, 6, 'morning')
     const coins = state.stats.coins
     state = run(state, jobs.work('weekend'))
     expect(state.stats).toMatchObject({ coins: coins + 12, energy: 75 })
-    expect(clock.read(state, game)).toEqual({ day: 5, period: 'afternoon' })
-    expect(job()).toMatchObject({ shifts: 1, nextShift: { day: 12, inDays: 7 } })
+    expect(clock.read(state, game)).toEqual({ day: 6, period: 'afternoon' })
+    expect(job()).toMatchObject({ shifts: 1, nextShift: { day: 13, inDays: 7 } })
   })
 
   it('fills the park with two new visitors each day, drawn from the town’s pools', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('park'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('park'))
     const visitors = () => entitiesOf(state, game, 'visitor').map((ref) => ({ name: entityName(state, game, ref), kv: entityKv(state, game, ref) }))
     expect(visitors()).toHaveLength(2)
     for (const visitor of visitors()) {
@@ -509,7 +509,7 @@ describe('Small Town', () => {
     expect(view(state, game).scene.body).toContain('A few people are out along the path')
     const first = visitors()
     // Back the next day: yesterday's have gone home, and two more are out.
-    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('park'))
+    state = run(on(state, 3, 'morning'), places.go('high-street'), places.go('park'))
     expect(entitiesOf(state, game, 'visitor')).toEqual(['visitor:#3', 'visitor:#4'])
     expect(visitors()).not.toEqual(first)
   })
@@ -528,7 +528,7 @@ describe('Small Town', () => {
 
   it('skims a stone at the park on two dice against 8, and counts the ducks as you come in', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('park'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('park'))
     // The ducks' roll came with arriving, from the park's trigger, and no line hints it.
     const [ducks] = view(state, game).rolls
     expect(ducks).toMatchObject({ key: 'ducks', dice: '1d6', plus: 2 })
@@ -552,7 +552,7 @@ describe('Small Town', () => {
 
   it('keeps the phone in the pocket at work', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(on(state, 1, 'morning'), places.go('high-street'), places.go('office'))
+    state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('office'))
     expect(apply(state, game, openCamera).reason).toBe('Not at work.')
     state = run(state, act('places/work'))
     expect(state.stats.coins).toBe(32)
@@ -592,7 +592,7 @@ describe('Small Town', () => {
     })
     expect(intro.choices.map((choice) => choice.label)).toEqual(['Déballer'])
     const fresh = startingState(french.game)
-    const home = on({ ...fresh, sceneId: null, kv: { ...fresh.kv, phase: 'open' } }, 1, 'morning')
+    const home = on({ ...fresh, sceneId: null, kv: { ...fresh.kv, phase: 'open' } }, 2, 'morning')
     const room = view(home, french.game)
     expect(room.scene.title).toBe('Votre appartement')
     expect(room.actions.map((action) => action.label)).toEqual(expect.arrayContaining(['Aller au lit', 'Attendre un peu']))

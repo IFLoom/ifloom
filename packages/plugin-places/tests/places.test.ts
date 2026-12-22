@@ -139,7 +139,7 @@ describe('places', () => {
     expect(whyNot(house, g, places.go('house'))).toBe('You are already here.')
     expect(whyNot(house, g, places.go('moon'))).toBe('There is no such place.')
     expect(whyNot({ ...house, sceneId: 'x' }, g, places.go('street'))).toBe('Finish this first.')
-    const evening = clock.write(walk(g, house, 'street'), { day: 0, period: 'evening' })
+    const evening = clock.write(walk(g, house, 'street'), { day: 1, period: 'evening' })
     expect(whyNot(evening, g, places.go('cafe'))).toBe('Closed. Opens tomorrow morning.')
     expect(shown(evening, g).exits.find((exit) => exit.id === 'cafe')?.disabled).toBe('Closed. Opens tomorrow morning.')
   })

@@ -232,24 +232,24 @@ describe('jobs with the calendar', () => {
     // No curfew, so a week can go by in one command.
     const clock = calendar({ turn: 'period', curfew: false })
     const g = game(clock)
-    // Day 0 is a Monday: no shift until Saturday, day 5.
+    // Day 1 is a Monday: no shift until Saturday, day 6.
     let state = play(freshState(g), g, act('meet'), jobs.apply('cafe'))
     expect(whyNot(state, g, jobs.work('cafe'))).toBe('No shift today.')
-    expect(board(state, g).nextShift).toEqual({ day: 5, inDays: 5 })
-    state = clock.write(state, { day: 5, period: 'afternoon' })
+    expect(board(state, g).nextShift).toEqual({ day: 6, inDays: 5 })
+    state = clock.write(state, { day: 6, period: 'afternoon' })
     expect(whyNot(state, g, jobs.work('cafe'))).toBe('Not a time for a shift.')
-    state = clock.write(state, { day: 5, period: 'morning' })
+    state = clock.write(state, { day: 6, period: 'morning' })
     state = play(state, g, jobs.work('cafe'))
     // The shift took the morning, and was the work's price note.
-    expect(clock.read(state, g)).toEqual({ day: 5, period: 'afternoon' })
+    expect(clock.read(state, g)).toEqual({ day: 6, period: 'afternoon' })
     // Done for the day says so, not that the hours are over.
     expect(whyNot(state, g, jobs.work('cafe'))).toBe('You’ve done today’s shift.')
     // Worked today for the rest of the calendar's day, as the refusal reads it.
     expect(holds(state, g, jobs.worked('cafe'))).toBe(true)
-    expect(board(state, g)).toMatchObject({ shifts: 1, missed: 0, nextShift: { day: 12, inDays: 7 } })
+    expect(board(state, g)).toMatchObject({ shifts: 1, missed: 0, nextShift: { day: 13, inDays: 7 } })
     // A whole week passes in one go: one Saturday missed, the weekdays not counted.
     state = play(state, g, act('week'))
-    expect(clock.read(state, g)).toEqual({ day: 12, period: 'afternoon' })
+    expect(clock.read(state, g)).toEqual({ day: 13, period: 'afternoon' })
     expect(holds(state, g, jobs.worked('cafe'))).toBe(false)
     expect(board(state, g)).toMatchObject({ hired: true, missed: 0 })
     state = play(state, g, act('week'))
@@ -261,7 +261,7 @@ describe('jobs with the calendar', () => {
   it('price a shift with the calendar’s note for the time it takes', () => {
     const clock = calendar({ turn: 'period' })
     const g = game(clock)
-    const state = clock.write(play(freshState(g), g, act('meet'), jobs.apply('cafe')), { day: 5, period: 'morning' })
+    const state = clock.write(play(freshState(g), g, act('meet'), jobs.apply('cafe')), { day: 6, period: 'morning' })
     expect(board(state, g).work?.price?.notes?.length).toBeGreaterThan(0)
   })
 })

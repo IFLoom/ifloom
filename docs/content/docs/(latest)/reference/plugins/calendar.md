@@ -4,7 +4,7 @@ description: "The calendar plugin gives a game days, weekdays and periods of the
 ---
 `@ifloom/plugin-calendar` gives a game days, weekdays and periods of the day, a bed to go to and an optional curfew. It also sets how long a [turn](/docs/reference/state#turn) is: one period, one day or one week. The calendar needs no other plugin, and the [places](/docs/reference/plugins/places) and [cast](/docs/reference/plugins/cast) plugins read its conditions for opening hours and schedules. [Turns and time](/docs/explanation/turns-and-time#the-calendar-makes-a-turn-a-period-a-day-or-a-week) explains how the calendar's clock and the engine's turn keep step, [Add a plugin](/docs/how-to/add-a-plugin) installs it, and [Set up days and times of day](/docs/how-to/set-up-the-clock) builds a day with it.
 
-In the showcase: `examples/showcase/src/game.ts`, which lists `calendar({ start: { day: 0, period: 'night' } })` first among its plugins.
+In the showcase: `examples/showcase/src/game.ts`, which lists `calendar({ start: { day: 1, period: 'night' } })` first among its plugins.
 
 ```ts
 import { calendar, type CalendarOptions, type CalendarState, type CalendarView, type PeriodDef } from '@ifloom/plugin-calendar'
@@ -14,7 +14,7 @@ import { calendar, type CalendarOptions, type CalendarState, type CalendarView, 
 
 The plugin's factory, which returns the plugin with the id `calendar`. Every field of its result is in [`calendar`](/docs/api/plugin-calendar#calendar), and its helpers are listed under [Functions](#functions).
 
-With no options, a day has five periods, a week has seven days, a turn is a day, and a new game starts on day 0 in the morning. List the calendar first in the game's `plugins`. The engine runs plugins' `onTurn` hooks in the order `plugins` lists them, and the calendar's hook moves the clock, so plugins listed after it see the new day.
+With no options, a day has five periods, a week has seven days, a turn is a day, and a new game starts on day 1 in the morning. List the calendar first in the game's `plugins`. The engine runs plugins' `onTurn` hooks in the order `plugins` lists them, and the calendar's hook moves the clock, so plugins listed after it see the new day.
 
 The calendar's `onTurn` hook runs on every turn, however the turn ended. It moves the clock to the start of the next unit of [`turn`](#calendaroptions): the next period, the first period of the next day, or the first period of the next week counted from `start.day`. With `turn: false` the clock stays put. The game's [`rules.onTurn`](/docs/reference/rules#onturn) runs before every plugin's `onTurn`, so it sees the clock as the turn ended, and [`rules.onTurnDone`](/docs/reference/rules#onturndone) sees the new day.
 
@@ -29,7 +29,7 @@ declare const town: Content
 const clock = calendar()
 const { game } = loadGame([town], { id: 'small-town', title: 'Small Town', plugins: [clock] })
 
-clock.read(startingState(game), game) // { day: 0, period: 'morning' }
+clock.read(startingState(game), game) // { day: 1, period: 'morning' }
 ```
 
 ### CalendarOptions
@@ -93,10 +93,10 @@ Holds on one of the [`weekend`](#calendaroptions) days.
 
 ### calendar/day
 
-Holds while the day, counting from 0, is in the [range](/docs/reference/common#range). The player reads the day from 1, so `calendar.day({ gte: 6 })` holds from the day the header calls Day 7.
+Holds while the day is in the [range](/docs/reference/common#range). Days count from 1 everywhere, as the player reads them, so `calendar.day({ gte: 7 })` holds from the day the header calls Day 7.
 
 ```ts fragment
-{ 'calendar/day': { gte: 6 } } // calendar.day({ gte: 6 })
+{ 'calendar/day': { gte: 7 } } // calendar.day({ gte: 7 })
 ```
 
 ### calendar/curfew
@@ -109,7 +109,7 @@ Holds while the [curfew](#calendaroptions) binds. It has no helper.
 
 ### calendar/before
 
-Holds while the clock is earlier than a moment: a `day`, counting from 0, and a `period` of that day, the day's first if left out. It compares the day and the period together, so `calendar.before(1, 'evening')` holds through day 1's afternoon and fails from its evening on. A `period` the calendar doesn't have is reported by the content checker.
+Holds while the clock is earlier than a moment: a `day`, counting from 1, and a `period` of that day, the day's first if left out. It compares the day and the period together, so `calendar.before(1, 'evening')` holds through day 1's afternoon and fails from its evening on. A `period` the calendar doesn't have, or a `day` before 1, is reported by the content checker.
 
 ```ts fragment
 { 'calendar/before': { day: 1, period: 'evening' } } // calendar.before(1, 'evening')
@@ -135,9 +135,9 @@ Passes that many periods, 1 if `by` is left out, and ends a turn at each boundar
 
 With the default `turn: 'day'` and five periods, a pass ends one turn for each new day it reaches:
 
-- From day 0 in the morning, `calendar.pass(2)` lands on day 0 in the evening and ends no turn.
-- From day 0 at night, `calendar.pass(4)` lands on day 1 in the evening and ends one turn.
-- From day 1 in the evening, `calendar.pass(11)` lands on day 3 at night and ends two turns.
+- From day 1 in the morning, `calendar.pass(2)` lands on day 1 in the evening and ends no turn.
+- From day 1 at night, `calendar.pass(4)` lands on day 2 in the evening and ends one turn.
+- From day 2 in the evening, `calendar.pass(11)` lands on day 4 at night and ends two turns.
 
 A button whose effects pass time carries a note in its [`price.notes`](/docs/reference/view#price) saying where the clock will be: `until evening` the same day, `until tomorrow morning` the next, and `until Wednesday afternoon` further on.
 
@@ -233,7 +233,7 @@ Prose prints these as tokens.
 
 | Key | Meaning |
 |---|---|
-| `{{calendar/day}}` | The day as the player counts it, from 1. |
+| `{{calendar/day}}` | The day, from 1. |
 | `{{calendar/weekday}}` | The weekday's name, such as `Monday`. |
 | `{{calendar/period}}` | The period's word, such as `morning`, or its [`label`](#perioddef). |
 
@@ -243,7 +243,7 @@ On a new game, `Day {{calendar/day}}, a {{calendar/weekday}} {{calendar/period}}
 
 ### CalendarState
 
-The clock a save keeps at `state.plugins.calendar`, the day from 0 and the period's id. Every field is in [`CalendarState`](/docs/api/plugin-calendar#calendarstate).
+The clock a save keeps at `state.plugins.calendar`, the day from 1 and the period's id. Every field is in [`CalendarState`](/docs/api/plugin-calendar#calendarstate).
 
 The save keeps only the clock, and the calendar reads its periods and week from its options. A UI reads [`CalendarView`](#calendarview) instead.
 
@@ -253,7 +253,7 @@ The save keeps only the clock, and the calendar reads its periods and week from 
 
 The calendar as the player sees it, in `view.plugins.calendar`. Every field is in [`CalendarView`](/docs/api/plugin-calendar#calendarview).
 
-`day` counts from 1, as the player does. `label` is the whole line, `Day 3 · Wednesday morning`, from the `calendar/label` string. `curfew` is `true` in the day's last period while the curfew binds and no scene is open, which is a UI's cue to offer bed.
+`label` is the whole line, `Day 3 · Wednesday morning`, from the `calendar/label` string. `curfew` is `true` in the day's last period while the curfew binds and no scene is open, which is a UI's cue to offer bed.
 
 The calendar's [`label`](/docs/reference/plugin-api#label) provider gives the same line to [`view.when`](/docs/reference/view#view), ahead of the labels of plugins listed after it. With places listed second, `view.when` reads `Day 1 · Monday morning · High Street`.
 
@@ -312,12 +312,13 @@ When the game loads, the calendar reports problems with its options, each on `ba
 |---|---|
 | `options periods · a calendar needs at least one period` | `periods` is empty. |
 | `options periods · two periods share an id` | Two periods have the same id. |
+| `options start · days count from 1` | `start.day` is less than 1. |
 | `options start · no period called "noon"` | `start.period` names a period the calendar doesn't have. |
 | `options sleep · no period called "pm"` | `sleep.wake` or an entry of `sleep.from` names a period the calendar doesn't have. |
 | `options weekend · no day 9 in a week of 7` | A weekend day is outside the week. |
 | `options curfew · unknown kind "pet"` | The `curfew` condition names something the game doesn't have. |
 
-A `calendar/before` or `calendar/after` condition whose `period` the calendar doesn't have gives `no period called "teatime"` where it's written.
+A `calendar/before` or `calendar/after` condition whose `period` the calendar doesn't have gives `no period called "teatime"` where it's written. One of those or a `calendar/set` with a `day` before 1 gives `no day 0: days count from 1`.
 
 ## Strings
 
@@ -338,5 +339,5 @@ A game, a pack or a translation rewords these by their full key in its [strings]
 
 - `rules.onTurn` sees the clock before the calendar moves it, so a rule for the day that has just begun belongs in `rules.onTurnDone`.
 - `calendar/pass` applied from an `onTurn` hook moves the clock but ends no turn, because a `turn` effect does nothing while a turn is ending.
-- The weekday counts from day 0, but a `week` turn counts from `start.day`. With `start: { day: 3 }` and `turn: 'week'`, the game starts on a Thursday and each turn runs from Thursday to Wednesday.
+- Day 1 is the first day of the week, but a `week` turn counts from `start.day`. With `start: { day: 4 }` and `turn: 'week'`, the game starts on a Thursday and each turn runs from Thursday to Wednesday.
 - When one pass ends several turns, only the first turn's `rules.onTurn` sees the clock where the pass began. Each later one sees the clock at the start of the unit the turn before moved it to.

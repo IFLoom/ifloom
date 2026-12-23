@@ -36,12 +36,16 @@ That's a small two-scene game, ready to change. You'll need Node 20.19 or later,
 
 ## What you can make
 
-Three example games, on the same engine:
+<p align="center">
+  <img src="https://ifloom.dev/readme/going-all-the-way.webp" alt="Going All the Way on a desktop: a rooftop over Istanbul at sunset, two travellers and the host's welcome, with the budget, the route from London to Samarkand and the race's standings down the side." width="100%">
+</p>
+
+*Going All the Way*, a race overland from London to Samarkand, is a game for adults being made with IFLoom.
+
+Three smaller games come with the engine, to play and to copy from:
 
 <p align="center">
-  <a href="examples/novel"><img src="https://ifloom.dev/readme/novel.png" alt="The Letter: a chapter of prose set like a printed book, with three replies to choose from." width="260"></a>
-  <a href="examples/cafe"><img src="https://ifloom.dev/readme/cafe.png" alt="The Corner Café: tables of staff and dishes with their numbers, and buttons that spend the week's money." width="260"></a>
-  <a href="examples/showcase"><img src="https://ifloom.dev/readme/showcase.png" alt="Small Town: the High Street on a Tuesday morning, with places to go, a scarf to buy and a neighbour to talk to." width="260"></a>
+  <a href="examples"><img src="https://ifloom.dev/readme/examples.webp" alt="The three example games in overlapping windows: The Letter, set like a printed book; The Corner Café, with its staff and money; and Small Town, on its High Street." width="100%"></a>
 </p>
 
 - [**The Letter**](examples/novel): a linear novel in three chapters that remembers your choices, with no plugins.

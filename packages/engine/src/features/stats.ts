@@ -11,7 +11,7 @@ import type { Amount, Condition, GameState, Range, StatKey, Stats } from '../typ
 import type { StatModifier } from '../plugin.ts'
 import { byId, defineFeature, listWords, type FeatureContext } from './feature.ts'
 import { withUi, type StatUi, type Ui } from './ui.ts'
-import { inRange, wanted } from '../range.ts'
+import { cappedBy, inRange, wanted } from '../range.ts'
 
 /**
  * A formula a derived stat declares in its `derive`, to work the stat out from other stats. A number is itself, and a
@@ -511,16 +511,6 @@ function levelUps(before: GameState, after: GameState, game: Game, cx: FeatureCo
 }
 
 /** What a `stat` effect leaves: held to the stat's range, on the player or an entity. */
-/**
- * Returns the change `by` makes to a stat at `was`, held so a rise stops at `upTo` and a fall at `downTo`. A stat
- * already past the bound doesn't move, and a bound in the other direction is ignored. Internal.
- */
-export function cappedBy(was: number, by: number, upTo?: number, downTo?: number): number {
-  if (by > 0 && upTo !== undefined) return Math.max(0, Math.min(by, upTo - was))
-  if (by < 0 && downTo !== undefined) return Math.min(0, Math.max(by, downTo - was))
-  return by
-}
-
 function writeStat(state: GameState, game: Game, key: StatKey, of: string | undefined, to: (was: number) => number, cx: FeatureContext): GameState {
   // Written with `of` already made real: `'you'` and `'player'` are read by `ownerOf` first.
   // A derived stat is worked out, never written: the loader reports the effect.

@@ -165,4 +165,17 @@ describe('the React UI', () => {
     })
     expect(runner.state.stats.coins).toBe(40)
   })
+
+  it('copies the play from the debug panel, to be replayed', async () => {
+    const written: string[] = []
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => void written.push(text) } })
+    play(game())
+    act(() => void fireEvent.click(screen.getByRole('button', { name: /Get up/ })))
+    if (!screen.queryByRole('button', { name: 'Copy play' })) act(() => void fireEvent.mouseDown(screen.getByRole('tab', { name: 'Log' }), { button: 0 }))
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Copy play' })))
+    Reflect.deleteProperty(navigator, 'clipboard')
+    expect(written).toHaveLength(1)
+    expect(JSON.parse(written[0]).log.commands).toEqual([{ type: 'choose', id: 'up' }])
+    expect(document.querySelector('[data-part="debug-export"]')?.textContent).toContain('Copied')
+  })
 })

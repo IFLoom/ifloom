@@ -2,6 +2,8 @@
 import type { Content } from '@ifloom/engine'
 
 export const actions: Content = {
+  // The headings the React UI lists the actions under.
+  strings: { 'ui.group.staff': 'The staff', 'ui.group.kitchen': 'The kitchen' },
   actions: [
     {
       id: 'end-week',
@@ -19,6 +21,7 @@ export const actions: Content = {
     {
       id: 'lunch',
       label: 'Buy the staff lunch',
+      ui: { group: 'staff' },
       cost: { stats: { coins: 25 } },
       blocked: [{ when: { not: { count: 'staff' } }, reason: 'There is nobody to feed.' }],
       effects: [{ each: 'staff', effects: [{ stat: 'morale', by: 15, of: '$' }] }],
@@ -26,6 +29,7 @@ export const actions: Content = {
     {
       id: 'soup',
       label: 'Better ingredients for the soup',
+      ui: { group: 'kitchen' },
       cost: { stats: { coins: 40 } },
       blocked: [{ when: { stat: 'quality', of: 'dish:soup', gte: 5 }, reason: 'It could not be better.' }],
       effects: [{ stat: 'quality', by: 1, of: 'dish:soup' }],
@@ -33,6 +37,7 @@ export const actions: Content = {
     {
       id: 'hire',
       label: 'Put a card in the window',
+      ui: { group: 'staff' },
       blocked: [{ when: { count: 'staff', gte: 4 }, reason: 'There is no room behind the counter.' }],
       effects: [{ scene: 'hiring' }],
     },

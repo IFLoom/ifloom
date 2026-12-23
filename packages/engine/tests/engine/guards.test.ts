@@ -36,7 +36,7 @@ const tide = definePlugin<{ height: number }>({
     const by = rising.reduce((sum, call) => sum + Number(call.with.by ?? 1), 0)
     return slice.height + by > 3 ? { reason: 'The tide would turn.', soft: true } : undefined
   },
-  price: (_state, effects) => {
+  price: (_state, { effects }) => {
     const rises = effects.filter((effect) => callOf(effect)?.name === 'tide/rise').length
     return rises ? [`the tide rises ${rises === 1 ? 'once' : `${rises} times`}`] : undefined
   },
@@ -99,6 +99,15 @@ describe('plugin prices and labels', () => {
       text: '1c · the tide rises once',
     })
     expect(action(game, 0, 'paddle').price).toEqual({ notes: ['the tide rises once'], text: 'the tide rises once' })
+    // A price is asked with the command and its effects, a guard's question.
+    const asked: string[] = []
+    const watching = definePlugin({
+      id: 'watch',
+      version: 1,
+      price: (_state, { command, effects }) => (asked.push(`${command.type} ${'id' in command ? command.id : ''} ${effects.length}`), undefined),
+    })
+    view(at(game, 0), { ...game, plugins: [...game.plugins!, watching] })
+    expect(asked).toContain('action dig 3')
     // The separator is a string a game can reword.
     const worded = { ...game, strings: { ...game.strings, priceSeparator: ', ' } }
     expect(action(worded, 0, 'dig').price?.text).toBe('1c, the tide rises once')

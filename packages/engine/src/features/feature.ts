@@ -380,6 +380,11 @@ export type RunnerHooks = {
    * for the next one due. Undefined when it can save.
    */
   refusesSave?: (state: GameState, game: Game, cx: FeatureContext) => string | undefined
+  /**
+   * Returns the saves to write now that play has gone from `before` to `after`, each a slot and a name. `before` is
+   * undefined for a new game's first state.
+   */
+  reached?: (before: GameState | undefined, after: GameState, game: Game, cx: FeatureContext) => { slot: string; name?: string }[]
   /** The player's settings as a runner keeps them. Only one feature gives them. */
   settings?: PlayerSettings
 }

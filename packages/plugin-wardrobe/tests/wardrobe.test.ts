@@ -95,6 +95,48 @@ describe('the wardrobe, on its own', () => {
     expect(state.kv.dry).toBe(false)
   })
 
+  it('dresses and undresses from content, for any body, with the same hooks', () => {
+    const g = game([
+      {
+        name: 'story',
+        actions: [
+          { id: 'storm', effects: [{ 'wardrobe/wear': { entity: 'clothing:raincoat' } }] },
+          { id: 'indoors', effects: [{ 'wardrobe/takeOff': { slot: 'coat' } }] },
+          {
+            id: 'kim',
+            effects: [
+              { 'wardrobe/add': { entity: 'clothing:raincoat', at: 'friend:kim' } },
+              { 'wardrobe/wear': { entity: 'clothing:raincoat', at: 'friend:kim' } },
+            ],
+          },
+          { id: 'umbrella', effects: [{ 'wardrobe/wear': { entity: 'clothing:umbrella' } }] },
+        ],
+      },
+    ])
+    const fresh = freshState(g)
+    // Not owned yet, not something to wear, and nothing to take off: each leaves things as they were.
+    for (const id of ['storm', 'umbrella', 'indoors']) {
+      expect(act(fresh, g, id).plugins.wardrobe).toEqual(fresh.plugins.wardrobe)
+      expect(act(fresh, g, id).kv.dry).toBeUndefined()
+    }
+    let state = act(act(fresh, g, 'buyRaincoat'), g, 'storm')
+    expect(holds(state, g, wardrobe.wearing('clothing:raincoat', 'coat'))).toBe(true)
+    expect(state.kv.dry).toBe(true)
+    state = act(state, g, 'indoors')
+    expect(holds(state, g, wardrobe.slotFilled('coat'))).toBe(false)
+    expect(state.kv.dry).toBe(false)
+    const kim = act(fresh, g, 'kim')
+    expect(holds(kim, g, { 'wardrobe/wearing': { entity: 'clothing:raincoat', at: 'friend:kim' } })).toBe(true)
+    expect(holds(kim, g, wardrobe.wearing('clothing:raincoat'))).toBe(false)
+  })
+
+  it('lets a lock stop a change of clothes, by the effect its buttons and content share', () => {
+    const g = game([{ name: 'cast', locks: [{ when: { kv: 'onDuty' }, deny: ['*'], effect: 'wardrobe/takeOff', reason: 'Not on duty.' }] }])
+    const state = { ...freshState(g), kv: { onDuty: true } }
+    expect(whyNot(state, g, wardrobe.takeOff('feet'))).toBe('Not on duty.')
+    expect(whyNot(state, g, wardrobe.wear('clothing:sandals'))).toBeUndefined()
+  })
+
   it('offers ready buttons: take off what is in a slot, and wear each spare thing', () => {
     const g = game()
     const { slots: shownSlots, spare } = shown(freshState(g), g)

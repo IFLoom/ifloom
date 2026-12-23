@@ -9,12 +9,13 @@
  */
 import { amountOf } from './amount.ts'
 import { reasonOf, stringOf } from './strings.ts'
-import { pluginActions, pluginCommand, pluginPrices, pluginScene, pluginsWatch, pluginViews } from './plugin.ts'
+import { pluginActions, pluginCommand, pluginPrices, pluginScene, pluginsWatch, pluginViews, type Asked } from './plugin.ts'
 import { defaultRuntime, renderScene } from './scene.ts'
 import { blockBeats } from './beats.ts'
 import { lineSpeakers, speakerOf, type SpeakerView } from './speakers.ts'
 import { effectsIn, rendering, warningIn, whyNotIn, type Rendering } from './availability.ts'
-import { cappedBy, formatStat, namesItself, statOf } from './features/stats.ts'
+import { formatStat, namesItself, statOf } from './features/stats.ts'
+import { cappedBy } from './range.ts'
 import { holds } from './condition.ts'
 import { lockIn, lockedOut } from './locks.ts'
 import { sceneOf, type ActionDef, type Blocked, type Game, type SceneMedia } from './game.ts'
@@ -427,7 +428,12 @@ function actionButton(state: GameState, game: Game, action: Action, rendered: Re
   const choice: RenderedChoice = {
     id: action.id,
     label: action.label,
-    price: priced(state, game, { stats: commandEntry(action.command)?.spends?.(action.command, game, state, featureContext()) }, watched ? effects : []),
+    price: priced(
+      state,
+      game,
+      { stats: commandEntry(action.command)?.spends?.(action.command, game, state, featureContext()) },
+      { command: action.command, effects: (watched && effects) || [] },
+    ),
     disabled: blockedReason(state, game, action.blocked) ?? whyNotIn(rendered, state, game, action.command, effects),
     ...(action.tags ? { tags: action.tags } : {}),
     ...(action.irreversible !== undefined ? { irreversible: action.irreversible } : {}),
@@ -439,8 +445,8 @@ function actionButton(state: GameState, game: Game, action: Action, rendered: Re
   return choice
 }
 
-function priced(state: GameState, game: Game, cost: { stats?: Record<string, number> }, effects: readonly Effect[] = []): Price | undefined {
-  return priceView(game, cost.stats ?? {}, effects.length ? pluginPrices(game, state, effects) : []) ?? undefined
+function priced(state: GameState, game: Game, cost: { stats?: Record<string, number> }, asked: Asked): Price | undefined {
+  return priceView(game, cost.stats ?? {}, asked.effects.length ? pluginPrices(game, state, asked) : []) ?? undefined
 }
 
 /**
@@ -468,7 +474,7 @@ export function priceView(game: Game, stats: Readonly<Record<string, number>>, n
  * A scene choice spends through its effects: any spendable
  * stat down, by the amount it reads now. Listed in the order the game declared its stats.
  */
-function priceOfEffects(state: GameState, game: Game, effects: readonly Effect[], spends: Record<string, number> = {}): Price | undefined {
+function priceOfEffects(state: GameState, game: Game, { command, effects }: Asked, spends: Record<string, number> = {}): Price | undefined {
   const spent: Record<string, number> = { ...spends }
   for (const effect of effects) {
     if (!('stat' in effect && 'by' in effect && effect.of === undefined && statOf(game, effect.stat)?.spendable)) continue
@@ -481,7 +487,7 @@ function priceOfEffects(state: GameState, game: Game, effects: readonly Effect[]
   for (const stat of game.stats ?? []) {
     if (spent[stat.id]) stats[stat.id] = spent[stat.id]
   }
-  return priced(state, game, { stats }, effects)
+  return priced(state, game, { stats }, { command, effects })
 }
 
 type Dialogue = {
@@ -531,7 +537,7 @@ function renderDialogue(state: GameState, game: Game, drawing: Drawing): Dialogu
       return {
         id: choice.id,
         label: choice.label,
-        price: priceOfEffects(state, game, paid, spends),
+        price: priceOfEffects(state, game, { command, effects: paid }, spends),
         // The choice's own reason first; then a lock or a plugin's guard, as the reducer will ask.
         disabled: choice.disabled ?? whyNotIn(drawing.rendered, state, game, command, effects),
         tags: choice.tags,

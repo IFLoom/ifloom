@@ -20,7 +20,8 @@
  *   shuts, under the words given. `fold()` from `@ifloom/engine` writes it.
  * - `ui.portraits` on a scene or the game: `false` leaves out the picture
  *   beside each spoken line, which shows whenever the speaker has one.
- * - `ui.tone` on a scene, a choice or a block: a word of the game's own,
+ * - `ui.group` on an action: the heading the room's actions list it under.
+ * - `ui.tone` on a scene, a choice, a block or a minigame's state: a word of the game's own,
  *   rendered as `data-tone` for the game's CSS to style by.
  *
  * It also declares the inline pieces it draws in prose by default, by
@@ -77,6 +78,11 @@ declare module '@ifloom/engine' {
     transition?: Transition | TransitionName
     /** A word of the game's own, rendered as the button's `data-tone` for its CSS, such as `ui: { tone: 'tender' }`. */
     tone?: string
+    /**
+     * The heading `RoomActions` lists an action under, as an id, such as `ui: { group: 'food' }`. The game's
+     * `ui.group.<id>` string gives its words, or the id itself if there's none.
+     */
+    group?: string
   }
   interface BlockUi {
     /** The reveal that holds this block back until after the ones before it, such as `{ delay: 1200, as: 'slide-up' }`. */
@@ -130,6 +136,10 @@ declare module '@ifloom/engine' {
     /** The arguments of `[[ui:mono|words]]`, which takes none. It sets the words in a typewriter face, such as a sign or a screen. */
     mono: []
   }
+  interface MinigameUi {
+    /** A word of the game's own, rendered as the minigame card's `data-tone` for its CSS while the minigame is in this state, such as `ui: { tone: 'urgent' }`. */
+    tone?: string
+  }
   interface GameUi {
     /** The transitions every screen comes and goes with when it sets none itself. `'none'` if left out. */
     transition?: Transition | TransitionName
@@ -172,7 +182,7 @@ export const MAX_PIPS = 20
 export type HintCheckContext = {
   /** The loaded game, for a hint that names something in it. */
   game: Game
-  /** The sort of target the hint is on, such as a scene, a choice, a block, a stat, an entity or the game. */
+  /** The sort of target the hint is on, such as a scene, a choice, a block, a stat, an entity, a minigame's state or the game. */
   on: UiTarget
   /** The target's id, such as a stat's, a scene's or a choice's id, or a kind's or an entity's reference. */
   id?: string
@@ -286,8 +296,16 @@ export const UI_HINTS: readonly UiHint[] = [
   { name: 'portraits', on: ['scene', 'game'], check: (portraits) => (typeof portraits === 'boolean' ? undefined : 'ui.portraits is true or false') },
   {
     name: 'tone',
-    on: ['scene', 'choice', 'block'],
+    on: ['scene', 'choice', 'block', 'minigame'],
     check: (tone) => (typeof tone === 'string' && /^[a-z][a-z0-9-]*$/.test(tone) ? undefined : 'ui.tone is a word of lower-case letters, digits and "-"'),
+  },
+  {
+    name: 'group',
+    on: ['choice'],
+    check: (group) =>
+      typeof group === 'string' && /^[\w-]+(\.[\w-]+)*$/.test(group)
+        ? undefined
+        : 'ui.group is an id of letters, digits, "-" and "_", worded by the string ui.group.<id>',
   },
   { name: 'fold', on: ['block'], check: (fold) => (typeof fold === 'string' && fold.trim() ? undefined : 'ui.fold is the words the fold is opened by') },
   {

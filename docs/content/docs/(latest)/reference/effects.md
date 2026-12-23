@@ -71,12 +71,14 @@ With `of`, the effect changes an [entity](/docs/reference/entities)'s stat. `of`
 
 ### kv
 
-Sets a key in the [kv store](/docs/reference/glossary#kv) `to` a value, or changes its number `by` an [`Amount`](/docs/reference/amounts#amount). A key that isn't a number yet (unset, text or `true`) counts as 0, so the first `by: 1` makes it 1. `to` is set as written, since text there is a value, not a stat's id. `by` has no bounds, so a negative `by` can take the number below 0.
+Sets a key in the [kv store](/docs/reference/glossary#kv) `to` a value, or changes its number `by` an [`Amount`](/docs/reference/amounts#amount). A key that isn't a number yet (unset, text or `true`) counts as 0, so the first `by: 1` makes it 1. `to` is set as written, since text there is a value, not a stat's id. An amount written as an object, such as `{ kv: 'score' }`, is worked out first. `by` has no bounds of its own, so a negative `by` can take the number below 0. `upTo` stops a rise at that amount and `downTo` a fall, and neither moves a number already past it back.
 
 ```ts fragment
 { kv: 'hadCoffee', to: true }
 { kv: 'coffeesBought', by: 1 }
 { kv: 'savings', by: { stat: 'wage' } }
+{ kv: 'heat', by: -1, downTo: 0 }
+{ kv: 'bestScore', to: { kv: 'score' } }
 { kv: 'arrow', random: [1, 4] }
 ```
 
@@ -104,9 +106,10 @@ Puts a [scene](/docs/reference/scenes) on screen, or closes it with `null`. The 
 { scene: 'ava.hi' }
 { scene: null }
 { scene: { from: 'cafe', otherwise: 'cafe.quiet' } }
+{ scene: { from: 'ava.chat', order: 'shuffle' } }
 ```
 
-With `{ from }`, it draws a [storylet](/docs/reference/storylets) from the set `from` names, among the scenes whose `when` holds, by their `weight`. When none can be drawn, it puts `otherwise` on screen, and with no `otherwise` it leaves the screen as it was. The draw is seeded by the save, the turn and a count of draws from that set, kept in the kv key `storylet:<from>`, so [`replay`](/docs/reference/runner#replay) draws the same scene.
+With `{ from }`, it draws a [storylet](/docs/reference/storylets) from the set `from` names, among the scenes whose `when` holds, by their `weight`. When none can be drawn, it puts `otherwise` on screen, and with no `otherwise` it leaves the screen as it was. An [`order`](/docs/reference/storylets#storyletorder) keeps a scene from coming up again. The draw is seeded by the save, the turn and a count of draws from that set, kept in the kv key `storylet:<from>`, so [`replay`](/docs/reference/runner#replay) draws the same scene.
 
 The engine has no effect that moves the player. The [places plugin](/docs/reference/plugins/places)'s `places.move('park')` writes `{ 'places/move': { location: 'park' } }`, which does.
 
@@ -173,6 +176,24 @@ In place of a kind, `each` takes a [`Select`](/docs/reference/entities#select), 
 - **A nested `each`**, or a [`count`](/docs/reference/conditions#count) in `where`, binds its own `'$'`.
 
 An effect inside that doesn't name `'$'` still runs once per entity, so `{ stat: 'coins', by: -10 }` in an `each` over three staff takes 30 coins. The checker reads the effects with `'$'` as one of the kind, so a stat named on `'$'` has to belong to that kind.
+
+### cases
+
+Runs the effects of the first [`EffectCase`](/docs/api/engine#effectcase) whose `when` holds. A case with no `when` always holds, so it goes last. With no case that holds, the effect does nothing.
+
+```ts
+import type { Effect } from '@ifloom/engine'
+
+export const payRent: Effect = {
+  cases: [
+    { when: { stat: 'coins', gte: 30 }, effects: [{ stat: 'coins', by: -30 }, { notify: 'Rent paid: 30 coins' }] },
+    { when: { kv: 'rentLate' }, effects: [{ scene: 'flat.landlord' }] },
+    { effects: [{ kv: 'rentLate', to: true }, { notify: 'The rent is late' }] },
+  ],
+}
+```
+
+Each `when` is tested on the state the effects before the `cases` left, and the case it picks can hold any effects, another `cases` included. Inside an [`each`](#each), `'$'` in a case is the entity it runs for. A button's [price](/docs/reference/view#price), plugins' guards and [locks](/docs/reference/locks) see the effects of the case that holds as the button is shown, as they see what a [macro](/docs/reference/custom#macros) stands for. A [`point`](#point) can't go in a case, since a jump works only as a choice's own effect.
 
 ### receive
 

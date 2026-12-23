@@ -6,7 +6,7 @@
  */
 import type { Game } from '../game.ts'
 import { fail, type Result } from '../result.ts'
-import type { LoadedSave, SaveListing, SaveMeta, Saves } from '../save.ts'
+import type { LoadedSave, SaveExtra, SaveListing, SaveMeta, Saves } from '../save.ts'
 import { stringOf } from '../strings.ts'
 import type { GameState } from '../types.ts'
 
@@ -28,9 +28,13 @@ export type SaveKeeper = {
   /** Every save, as `saves.list()` orders them: read once when the keeper starts, then kept up to date. */
   listed(): readonly SaveListing[]
   /** After any change of state, save if the policy says so. `ticking` for a `tick`, which isn't a command for `'command'`. */
-  changed(before: GameState, after: GameState, ticking: boolean, played: () => number): void
+  changed(before: GameState, after: GameState, ticking: boolean, extra: () => SaveExtra): void
+  /** Write the checkpoints play has just reached, each to its slot, unless saving is refused in this state. */
+  reached(checkpoints: readonly { slot: string; name?: string }[], state: GameState, extra: () => SaveExtra): void
+  /** Whether a slot holds a save that can be read, or is about to. */
+  has(slot: string): boolean
   /** Save `state` to a slot now, or why not. */
-  save(slot: string, state: GameState, name: string | undefined, played: number): Promise<Result<SaveMeta>>
+  save(slot: string, state: GameState, extra: SaveExtra): Promise<Result<SaveMeta>>
   /** Read a slot: the save, null when it's empty, or why it can't be read. */
   load(slot: string): Promise<Result<LoadedSave | null>>
   /** Settles when every write queued so far, and the first listing, are done. */
@@ -56,6 +60,8 @@ export function saveKeeper(game: Game, options: SaveOptions): SaveKeeper {
   const { saves: given, autosave, onError, refuses, changedList } = options
   let queue: Promise<unknown> = Promise.resolve()
   let listed: readonly SaveListing[] = []
+  // The checkpoints queued and not yet written, by slot.
+  const coming = new Set<string>()
 
   /** Tell `onError` about a failure the driver caused, and pass the answer on. */
   function reported<T>(result: Result<T>): Result<T> {
@@ -107,22 +113,37 @@ export function saveKeeper(game: Game, options: SaveOptions): SaveKeeper {
   return {
     store,
     listed: () => listed,
-    changed(before, after, ticking, played) {
+    changed(before, after, ticking, extra) {
       // While the game's `saveable` refuses, autosave waits for the next change that's due.
       if (!store || !due(before, after, ticking) || refuses(after) !== undefined) return
       const slot = autosave?.slot ?? 'auto'
+      const recorded = extra()
       // A write that fails is reported, and the ones after it still run.
-      queue = queue.then(() => store.write(slot, after, { played: played() }))
+      queue = queue.then(() => store.write(slot, after, recorded))
     },
-    async save(slot, state, name, played) {
+    reached(checkpoints, state, extra) {
+      if (!store || !checkpoints.length || refuses(state) !== undefined) return
+      const recorded = extra()
+      for (const { slot, name } of checkpoints) {
+        coming.add(slot)
+        queue = queue.then(async () => {
+          await store.write(slot, state, { ...recorded, name })
+          coming.delete(slot)
+        })
+      }
+    },
+    has: (slot) => coming.has(slot) || listed.some((entry) => entry.slot === slot && !('broken' in entry)),
+    async save(slot, state, extra) {
       if (!store) return fail(stringOf(game, 'noSaves'))
       const refused = refuses(state)
       if (refused !== undefined) return fail(refused)
       await queue
-      return store.write(slot, state, { name, played })
+      return store.write(slot, state, extra)
     },
     async load(slot) {
       if (!store) return fail(stringOf(game, 'noSaves'))
+      // What was saved a moment ago is written before it's read.
+      await queue
       return store.read(slot)
     },
     async settled() {

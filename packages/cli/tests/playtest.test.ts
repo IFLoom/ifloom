@@ -124,6 +124,8 @@ describe('playtest', () => {
               states: {
                 ready: {
                   on: [
+                    // Refused with a reason: shown, and never pressed.
+                    { input: 'edge', go: 'done', blocked: [{ when: { not: { kv: 'lucky' } }, reason: 'It never lands on its edge.' }] },
                     { input: 'heads', go: 'air' },
                     { input: 'tails', go: 'air' },
                   ],
@@ -143,6 +145,8 @@ describe('playtest', () => {
       { id: 'coin', title: 'Coin' },
     ).game
     const result = playtest(g, { ...startingState(g), sceneId: null }, explorer(), { steps: 12 })
+    expect(result.transcript).toContain('[ ] Edge — It never lands on its edge.')
+    expect(result.transcript).not.toContain('"input":"edge"')
     expect(result.transcript).toContain('> {"type":"minigame","input":"heads"}')
     expect(result.transcript).toContain('> {"type":"minigame","input":"tails"}')
     expect(result.transcript).toContain('> {"type":"tick","ms":500}')

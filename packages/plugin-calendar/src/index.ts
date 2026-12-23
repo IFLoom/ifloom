@@ -6,7 +6,20 @@
  * of its own, moves them on whenever a turn ends, and ends turns itself when
  * content passes time with `{ 'calendar/pass': n }`.
  */
-import { callOf, holds, inRange, stringOf, type CommandRef, type Condition, type Effect, type EffectRef, type GameState, type Range } from '@ifloom/engine'
+import {
+  amountOf,
+  callOf,
+  holds,
+  inRange,
+  stringOf,
+  type Amount,
+  type CommandRef,
+  type Condition,
+  type Effect,
+  type EffectRef,
+  type GameState,
+  type Range,
+} from '@ifloom/engine'
 import {
   arg,
   defineCalls,
@@ -125,9 +138,9 @@ const CALLS = defineCalls(ID, {
     /** The curfew binds right now. */
     curfew: {},
     /** Earlier than a moment: `{ day: 2, period: 'evening' }`, the day from 1 and its first period if left out. */
-    before: { day: arg.number(), period: arg.string().optional() },
+    before: { day: arg.amount(), period: arg.string().optional() },
     /** At or after a moment: `{ day: 2, period: 'evening' }`, the day from 1 and its first period if left out. */
-    after: { day: arg.number(), period: arg.string().optional() },
+    after: { day: arg.amount(), period: arg.string().optional() },
   },
   effects: {
     /** Time goes by that many periods, or one with no `by`. */
@@ -272,9 +285,9 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       /** `{ 'calendar/curfew': true }`: the curfew binds right now. */
       curfew: (state, _args, context) => curfewBinds(state, context),
       /** `{ 'calendar/before': { day: 2, period: 'evening' } }`: the clock is earlier than that moment. */
-      before: (_state, { day, period }, { slice }) => absolute(slice) < moment(day, period),
+      before: (state, { day, period }, { slice, game }) => absolute(slice) < moment(amountOf(state, game, day), period),
       /** `{ 'calendar/after': { day: 2, period: 'evening' } }`: the clock is at that moment or later. */
-      after: (_state, { day, period }, { slice }) => absolute(slice) >= moment(day, period),
+      after: (state, { day, period }, { slice, game }) => absolute(slice) >= moment(amountOf(state, game, day), period),
     },
     effects: {
       /** `{ 'calendar/pass': { by: 2 } }`: time goes by that many periods, or one with no `by`. */
@@ -311,6 +324,8 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
     },
     values: {
       day: (_state, _args, { slice }) => slice.day,
+      /** The whole clock as one number: the periods since day 1 began, for a moment set in play to compare with. */
+      moment: (_state, _args, { slice }) => absolute(slice),
       weekday: (_state, _args, context) => words(context, context.slice).weekday,
       period: (_state, _args, context) => words(context, context.slice).period,
     },
@@ -330,7 +345,7 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       if (n <= 0 || index(context.slice.period) + n < P) return undefined
       return curfewBinds(state, context) ? { reason: stringOf(context.game, `${ID}/pastDawn`), soft: true } : undefined
     },
-    price: (_state, effects, context) => {
+    price: (_state, { effects }, context) => {
       const n = passed(effects, index(context.slice.period), toward)
       if (n <= 0) return undefined
       const after = fromAbsolute(absolute(context.slice) + n)
@@ -400,9 +415,9 @@ const weekend = (): Condition => CALLS.conditions.weekend()
 /** The day, from 1, in a range: `calendar.day({ gte: 7 })`. */
 const day = (range: Range): Condition => CALLS.conditions.day(range)
 /** Earlier than a moment: `calendar.before(2, 'evening')`. */
-const before = (onDay: number, period?: string): Condition => CALLS.conditions.before(period === undefined ? { day: onDay } : { day: onDay, period })
+const before = (onDay: Amount, period?: string): Condition => CALLS.conditions.before(period === undefined ? { day: onDay } : { day: onDay, period })
 /** At or after a moment: `calendar.after(2, 'evening')`. */
-const after = (onDay: number, period?: string): Condition => CALLS.conditions.after(period === undefined ? { day: onDay } : { day: onDay, period })
+const after = (onDay: Amount, period?: string): Condition => CALLS.conditions.after(period === undefined ? { day: onDay } : { day: onDay, period })
 /** Time going by to the next day's waking period. */
 const wake = (): EffectRef => CALLS.effects.wake()
 /** Time going by until it's this period: `calendar.until('evening')`. */

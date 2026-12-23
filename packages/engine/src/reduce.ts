@@ -8,7 +8,7 @@ import { defaultRuntime, renderScene } from './scene.ts'
 import { everyBlock } from './features/flows.ts'
 import { buildEffects, commandOf, type CommandRef, type EffectRef } from './custom.ts'
 import { startingState } from './intake.ts'
-import { StartOver, commandContext, commandEntry, effectContext, effectEntry, featureContext } from './core.ts'
+import { LoadCheckpoint, StartOver, commandContext, commandEntry, effectContext, effectEntry, featureContext } from './core.ts'
 import { draw } from './random.ts'
 import { afterSteps, screenSteps } from './features/registry.ts'
 
@@ -23,8 +23,12 @@ export function clamp(n: number, min = 0, max = 100): number {
  *
  * `newGame` is true when the command was a `newGame` and `state` is the new game's first state. `carry` is then the
  * state the game ended on, when the command carried it into a New Game+.
+ *
+ * `load` is the checkpoint's id when the command was a `load`, and `state` is then unchanged. A runner loads the save.
  */
-export type Applied = { ok: true; state: GameState; reason?: never; newGame?: true; carry?: GameState } | { ok: false; state: GameState; reason: string }
+export type Applied =
+  | { ok: true; state: GameState; reason?: never; newGame?: true; carry?: GameState; load?: string }
+  | { ok: false; state: GameState; reason: string }
 
 class Refused extends Error {
   readonly detail: string
@@ -116,6 +120,7 @@ export function apply(state: GameState | null, game: Game, ref: CommandRef): App
       const started = startedOver(current, game, error.carry)
       return error.carry ? { state: started, ok: true, newGame: true, carry: error.carry } : { state: started, ok: true, newGame: true }
     }
+    if (error instanceof LoadCheckpoint) return { state: current, ok: true, load: error.id }
     throw error
   }
 }

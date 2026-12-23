@@ -163,7 +163,7 @@ export const dishes = definePlugin<{ dirty: number }>({
   strings: { piling: 'The dishes would pile up. Wash up first.' },
   effects: { add: (_state, _args, { slice, set }) => set({ dirty: slice.dirty + 1 }) },
   guard: (_state, { effects }, { slice, game }) => (slice.dirty + added(effects) > 3 ? stringOf(game, 'dishes/piling') : undefined),
-  price: (_state, effects) => (added(effects) ? ['a dish to wash'] : undefined),
+  price: (_state, { effects }) => (added(effects) ? ['a dish to wash'] : undefined),
   label: (_state, { slice }) => (slice.dirty ? `${slice.dirty} in the sink` : undefined),
 })
 ```

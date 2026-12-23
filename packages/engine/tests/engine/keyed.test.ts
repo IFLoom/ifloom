@@ -23,7 +23,7 @@ describe('effects told apart by their key', () => {
   it('narrow by their key in TypeScript', () => {
     const effect = { stat: 'coins', by: 1 } as Effect
     if ('stat' in effect) expectTypeOf(effect.stat).toEqualTypeOf<string>()
-    if ('scene' in effect) expectTypeOf(effect.scene).toEqualTypeOf<string | null | { from: string; otherwise?: string }>()
+    if ('scene' in effect) expectTypeOf(effect.scene).toEqualTypeOf<string | null | { from: string; order?: 'once' | 'shuffle'; otherwise?: string }>()
     expect(callOf({ 'calendar/pass': { by: 2 } })).toEqual({ name: 'calendar/pass', with: { by: 2 } })
     expect(callOf({ stat: 'coins', by: 1 })).toBeUndefined()
   })

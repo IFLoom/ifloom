@@ -6,6 +6,7 @@ import { checkGame } from '../../src/check.ts'
 import { loadGame } from '../../src/loader.ts'
 import { startingState } from '../../src/intake.ts'
 import type { Game } from '../../src/game.ts'
+import type { Effect } from '../../src/types.ts'
 import { begin, fixture } from '../fixtures/town.ts'
 
 /** The town, with Ana on the staff and a minigame of counting. */
@@ -59,6 +60,39 @@ describe('one kv vocabulary, with whose store in `of`', () => {
     expect(holds(state, game, { kv: 'visits', of: 'storyline:rosa', is: 0 })).toBe(true)
     // A key set to text is that text, not 0.
     expect(holds(state, game, { kv: 'role', of: 'staff:ana', is: 0 })).toBe(false)
+  })
+
+  it('stops a change at `upTo` or `downTo`, and moves nothing already past it', () => {
+    const game = town()
+    const at = (heat: number, effect: Effect) => applyEffects(begin(game, { kv: { heat, cap: 6 } }), game, [effect]).kv.heat
+    expect(at(1, { kv: 'heat', by: -3, downTo: 0 })).toBe(0)
+    expect(at(-2, { kv: 'heat', by: -3, downTo: 0 })).toBe(-2)
+    expect(at(5, { kv: 'heat', by: 3, upTo: { kv: 'cap' } })).toBe(6)
+    expect(at(9, { kv: 'heat', by: 3, upTo: 6 })).toBe(9)
+    // A bound the other way is ignored.
+    expect(at(5, { kv: 'heat', by: 3, downTo: 0 })).toBe(8)
+  })
+
+  it('sets a key `to` an amount written as an object, and to text as it is', () => {
+    const game = town()
+    const state = applyEffects(begin(game, { kv: { score: 4 } }), game, [
+      { kv: 'best', to: { max: [{ kv: 'score' }, 2] } },
+      { kv: 'word', to: 'coins' },
+    ])
+    expect(state.kv).toMatchObject({ best: 4, word: 'coins' })
+    const bad = {
+      ...game,
+      actions: [
+        {
+          id: 'x',
+          effects: [
+            { kv: 'a', to: { stat: 'fame' } },
+            { kv: 'a', by: 1, upTo: { stat: 'nerve' } },
+          ] satisfies Effect[],
+        },
+      ],
+    }
+    expect(checkGame(bad).problems.map((problem) => problem.what)).toEqual(expect.arrayContaining(['unknown stat "fame"', 'unknown stat "nerve"']))
   })
 
   it('draws a whole number from `random`, seeded by the save, the same on every replay', () => {

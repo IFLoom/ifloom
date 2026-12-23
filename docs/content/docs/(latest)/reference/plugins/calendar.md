@@ -115,6 +115,8 @@ Holds while the clock is earlier than a moment: a `day`, counting from 1, and a 
 { 'calendar/before': { day: 1, period: 'evening' } } // calendar.before(1, 'evening')
 ```
 
+`day` is an [`Amount`](/docs/reference/amounts#amount), so it can be a day kept during play, as `calendar.before({ kv: 'backOn' })`.
+
 ### calendar/after
 
 Holds once the clock is at a moment or later, so it holds exactly when [`calendar/before`](#calendarbefore) on the same moment fails. `calendar.after(3)` holds from day 3's first period on.
@@ -234,10 +236,29 @@ Prose prints these as tokens.
 | Key | Meaning |
 |---|---|
 | `{{calendar/day}}` | The day, from 1. |
+| `{{calendar/moment}}` | The whole clock as one number, the periods since day 1 began. |
 | `{{calendar/weekday}}` | The weekday's name, such as `Monday`. |
 | `{{calendar/period}}` | The period's word, such as `morning`, or its [`label`](#perioddef). |
 
 On a new game, `Day {{calendar/day}}, a {{calendar/weekday}} {{calendar/period}}.` prints `Day 1, a Monday morning.`
+
+`calendar/moment` is for a deadline set during play. An effect keeps the moment it falls due in a kv key, and a [`value`](/docs/reference/conditions#value) condition compares the clock with it. This order is ready three periods after the player places it:
+
+```ts
+import type { ActionDef, TriggerDef } from '@ifloom/engine'
+
+export const order: ActionDef = {
+  id: 'order-cake',
+  label: 'Order a cake',
+  effects: [{ kv: 'cakeDue', to: { value: 'calendar/moment' } }, { kv: 'cakeDue', by: 3 }],
+}
+
+export const ready: TriggerDef = {
+  id: 'cake-ready',
+  when: { all: [{ kv: 'cakeDue' }, { value: 'calendar/moment', gte: { kv: 'cakeDue' } }] },
+  effects: [{ notify: 'Your cake is ready' }],
+}
+```
 
 ## State
 

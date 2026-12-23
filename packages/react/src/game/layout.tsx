@@ -1,6 +1,8 @@
+import { useId } from 'react'
 import { Changes } from './changes.tsx'
 import { ChoiceList } from './choices.tsx'
 import { useGame } from './context.tsx'
+import { groupActions, type ActionGroup } from './groups.ts'
 import { InputFields } from './inputs.tsx'
 import { GameMenu } from './menu.tsx'
 import { Notices } from './notices.tsx'
@@ -11,6 +13,7 @@ import { Game, Overlay, Section, Sidebar, Story } from './regions.tsx'
 import { Scene } from './scene.tsx'
 import { Clock, StatList } from './sidebar.tsx'
 import { useWords } from './words.ts'
+import { cn, PROSE } from '../lib/utils.ts'
 
 function TitleImpl({ className }: { className?: string }) {
   const { view } = useGame()
@@ -22,12 +25,37 @@ export const Title = overridable('Title', TitleImpl)
 
 function RoomActionsImpl({ className }: { className?: string }) {
   const { view } = useGame()
-  return <ChoiceList choices={view.actions} part="actions" className={className} />
+  const attrs = usePart('action-groups', cn(PROSE, 'flex flex-col gap-4'), className)
+  const groups = groupActions(view.actions)
+  if (groups.every((group) => group.id === undefined)) return <ChoiceList choices={view.actions} part="actions" className={className} />
+  return (
+    <div {...attrs}>
+      {groups.map((group) =>
+        group.id === undefined ? <ChoiceList key="" choices={group.actions} part="actions" /> : <Group key={group.id} id={group.id} actions={group.actions} />,
+      )}
+    </div>
+  )
+}
+
+function Group({ id, actions }: ActionGroup & { id: string }) {
+  const { runner } = useGame()
+  const heading = useId()
+  const title = usePart('action-group-title', 'font-heading text-sm font-semibold')
+  return (
+    <section {...usePart('action-group', 'flex flex-col gap-2')} data-group={id} aria-labelledby={heading}>
+      <h3 {...title} id={heading}>
+        {runner.game.strings?.[`ui.group.${id}`] ?? id}
+      </h3>
+      <ChoiceList choices={actions} part="actions" />
+    </section>
+  )
 }
 
 /**
  * Renders the room's actions from `view.actions`, the game's own and its plugins', such as a location's. Its list is
  * the `actions` part.
+ *
+ * Actions with a `ui.group` come after the rest, each group in an `action-group` part under its heading.
  */
 export const RoomActions = overridable('RoomActions', RoomActionsImpl)
 

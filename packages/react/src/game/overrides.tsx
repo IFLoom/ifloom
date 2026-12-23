@@ -113,6 +113,9 @@ export const PART_KEYS = [
   'viewer-close',
   // Choices and buttons
   'actions',
+  'action-groups',
+  'action-group',
+  'action-group-title',
   'choices',
   'choice',
   'choice-key',

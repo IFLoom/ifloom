@@ -180,7 +180,7 @@ class Walk implements WordWalk {
     this.blocks(choice.then, entry, [...at, 'then'], where)
   }
 
-  /** The words of the notices a list of effects raises, under `<entry>.notify.<id>`, and of the effects inside an `each`. */
+  /** The words of the notices a list of effects raises, under `<entry>.notify.<id>`, and of the effects inside an `each` or a `cases`. */
   effects(value: unknown, entry: string, at: WordPath, where: string): void {
     if (!Array.isArray(value)) return
     value.forEach((effect, index) => {
@@ -200,6 +200,10 @@ class Walk implements WordWalk {
       const call = callOf(effect)
       const shape = call && this.calls.get(call.name)
       if (call && shape) this.part(shape, call.with, entry, `${entry}.${call.name}.${entryName(call.with, shape, index)}`, [...here, call.name], where)
+      if (Array.isArray(effect.cases))
+        effect.cases.forEach((one: unknown, n) => {
+          if (isRecord(one)) this.effects(one.effects, entry, [...here, 'cases', n, 'effects'], where)
+        })
       if (Array.isArray(effect.effects)) this.effects(effect.effects, entry, [...here, 'effects'], where)
     })
   }

@@ -27,7 +27,9 @@ import {
   startingState,
   storylineOpen,
   stringOf,
+  reasonOf,
   whyNot,
+  type Blocked,
   type CommandRef,
   type Condition,
   type EntityDef,
@@ -36,6 +38,7 @@ import {
   type Game,
   type GameState,
   type RenderedChoice,
+  type StoryletOrder,
   type Ui,
 } from '@ifloom/engine'
 import {
@@ -56,19 +59,37 @@ import {
   type TraitDef,
 } from '@ifloom/engine/plugin'
 
+/**
+ * A conversation drawn from a storylet set, written as the `scene` effect takes it, such as `{ from: 'ava.chat' }`. With
+ * no `otherwise`, the option is passed over while the set has no scene to draw.
+ */
+export type TalkDraw = {
+  /** The set's name, which the scenes in it list in `drawnFrom`. */
+  from: string
+  /** The order the set's scenes come up in, `'once'` or `'shuffle'`. Any scene can come up each time if left out. */
+  order?: StoryletOrder
+  /** The id of the scene that opens when none can be drawn. */
+  otherwise?: string
+}
+
 /** A way a conversation with a person can open, one entry of a person's `talk`. The first entry whose `when` holds opens. */
 export type TalkOption = {
-  /** The id of the scene the conversation opens. */
-  scene: string
+  /** The scene the conversation opens, by id, or a {@link TalkDraw} for one drawn from a set. */
+  scene: string | TalkDraw
   /** The option's condition, with `'$'` as the person. The option always holds if left out. */
   when?: Condition
   /** The talk button's label for this option. The `cast/talk` string ("Talk") if left out. */
   label?: string
   /**
-   * True for a conversation that happens once. The option is passed over once its scene has been seen, so the next
-   * option opens, or the person has nothing more to say.
+   * True for a conversation that happens once. The option is passed over once its scene, or any scene of its set, has
+   * been seen.
    */
   once?: boolean
+  /**
+   * The reasons this conversation can be refused, as a choice's `blocked`, with `'$'` as the person. The first entry
+   * that holds greys out the talk button with its reason, or hides the button with `hide`.
+   */
+  blocked?: Blocked[]
 }
 
 /**
@@ -299,6 +320,15 @@ function uiOf(state: GameState, game: Game, ref: EntityRef): { ui?: Ui<EntityUi>
 
 const talkOptions = (person: Person): TalkOption[] => (typeof person.talk === 'string' ? [{ scene: person.talk }] : (person.talk ?? []))
 
+/** The ids of the scenes a talk option can open: the one it names, or its set's and its `otherwise`. */
+const scenesOfTalk = (game: Game, scene: TalkOption['scene']): string[] =>
+  typeof scene === 'string'
+    ? [scene]
+    : [
+        ...game.scenes.filter((entry) => entry.drawnFrom?.includes(scene.from)).map((entry) => entry.id),
+        ...(scene.otherwise !== undefined ? [scene.otherwise] : []),
+      ]
+
 /** Build the plugin. It asks the places plugin where the player is, by name, wherever each is listed. */
 function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
   const kind = options.kind ?? KIND
@@ -329,13 +359,28 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
     const at = playerAt(context)
     return at !== null && placeOf(state, context, them) === at
   }
+  /** Whether the player has seen the scene, or any scene of the set. */
+  const seenAny = (state: GameState, game: Game, scene: TalkOption['scene']) => scenesOfTalk(game, scene).some((id) => (state.seen?.[id]?.n ?? 0) > 0)
+  /** Whether there is a scene to open: always for one by id or with an `otherwise`, else while the set has one to draw. */
+  const canOpen = (state: GameState, game: Game, scene: TalkOption['scene']) =>
+    typeof scene === 'string' ||
+    scene.otherwise !== undefined ||
+    holds(state, game, { drawable: scene.from, ...(scene.order !== undefined ? { order: scene.order } : {}) })
   const talkOption = (state: GameState, game: Game, them: One) =>
-    talkOptions(them.person).find((option) => !(option.once && (state.seen?.[option.scene]?.n ?? 0) > 0) && holdsFor(state, game, them, option.when))
+    talkOptions(them.person).find(
+      (option) => !(option.once && seenAny(state, game, option.scene)) && holdsFor(state, game, them, option.when) && canOpen(state, game, option.scene),
+    )
+  /** The entry that refuses a conversation now, if any does. */
+  const refusal = (state: GameState, game: Game, them: One, option: TalkOption | undefined) =>
+    option?.blocked?.find((entry) => holdsFor(state, game, them, entry.when))
+  /** The scene a call opens: its own, else the talk scene that would open now, else the first. */
+  const callScene = (state: GameState, game: Game, them: One): TalkOption['scene'] | undefined =>
+    them.person.call?.scene ?? talkOption(state, game, them)?.scene ?? talkOptions(them.person)[0]?.scene
   const closed = (state: GameState, them: One) => them.person.storyline !== undefined && !storylineOpen(state, them.person.storyline)
   const met = (state: GameState, game: Game, them: One) =>
     them.person.met !== undefined
       ? holdsFor(state, game, them, them.person.met)
-      : [...talkOptions(them.person).map((option) => option.scene), them.person.call?.scene].some((scene) => scene && (state.seen?.[scene]?.n ?? 0) > 0)
+      : [...talkOptions(them.person).map((option) => option.scene), them.person.call?.scene].some((scene) => scene !== undefined && seenAny(state, game, scene))
   const imageOf = (state: GameState, game: Game, ref: EntityRef) => {
     const parts = parseRef(ref)!
     return artSrc(entityImage(state, game, ref) ?? `${parts.kind}/${parts.id}`)
@@ -356,8 +401,10 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
     if (!them) return stringOf(game, `${ID}/noSuchPerson`)
     if (!isHere(state, context, them)) return stringOf(game, `${ID}/notHere`, { name: nameOf(state, game, them) })
     if (closed(state, them)) return stringOf(game, `${ID}/notTaking`, { name: nameOf(state, game, them) })
-    if (!talkOption(state, game, them)) return stringOf(game, `${ID}/nothingToSay`, { name: nameOf(state, game, them) })
-    return undefined
+    const option = talkOption(state, game, them)
+    if (!option) return stringOf(game, `${ID}/nothingToSay`, { name: nameOf(state, game, them) })
+    const refused = refusal(state, game, them, option)
+    return refused && reasonOf(game, refused.reason)
   }
 
   function callBlocked(state: GameState, game: Game, ref: EntityRef | undefined): string | undefined {
@@ -368,6 +415,8 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
     if (!call) return stringOf(game, `${ID}/cannotCall`, { name: nameOf(state, game, them) })
     if (closed(state, them)) return stringOf(game, `${ID}/notTaking`, { name: nameOf(state, game, them) })
     if (!holdsFor(state, game, them, call.when)) return call.busy ?? stringOf(game, `${ID}/notPickingUp`, { name: nameOf(state, game, them) })
+    const scene = callScene(state, game, them)
+    if (scene !== undefined && !canOpen(state, game, scene)) return stringOf(game, `${ID}/notPickingUp`, { name: nameOf(state, game, them) })
     return undefined
   }
 
@@ -387,15 +436,16 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
       here: isHere(state, context, them),
       closed: closed(state, them),
       met: met(state, game, them),
-      actions: them.person.talk
-        ? [renderAction(state, game, { id: `talk-${id}`, label: option?.label ?? stringOf(game, `${ID}/talk`), command: talk(id) })]
-        : [],
+      actions:
+        them.person.talk && !refusal(state, game, them, option)?.hide
+          ? [renderAction(state, game, { id: `talk-${id}`, label: option?.label ?? stringOf(game, `${ID}/talk`), command: talk(id) })]
+          : [],
     }
   }
 
   const personTrait: TraitDef<'cast/person'> = {
     id: PERSON,
-    words: { fullName: true, pronouns: true, talk: [{ label: true }], call: { busy: true } },
+    words: { fullName: true, pronouns: true, talk: [{ label: true, blocked: [{ reason: true }] }], call: { busy: true } },
     check: (data, { game }) => {
       const problems: string[] = []
       if (data?.call && !data.call.scene && !talkOptions(data).length)
@@ -414,7 +464,18 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
     references: (data, { ref }) => {
       const options = talkOptions(data ?? {})
       return [
-        { within: 'talk', refs: options.map((option) => ({ scene: option.scene, as: 'open' as const })) },
+        {
+          within: 'talk',
+          refs: options.map((option): Reference =>
+            typeof option.scene === 'string' ? { scene: option.scene, as: 'open' } : { effects: [{ scene: option.scene }] },
+          ),
+        },
+        {
+          within: 'talk',
+          refs: options.flatMap((option) =>
+            (option.blocked ?? []).flatMap((entry): Reference[] => [{ when: bindCurrent(entry.when, ref) }, { reason: entry.reason }]),
+          ),
+        },
         { within: 'call', refs: data?.call?.scene ? [{ scene: data.call.scene, as: 'open' as const }] : [] },
         ...(data?.storyline !== undefined ? [{ storyline: data.storyline }] : []),
         ...(data?.portrait !== undefined ? [{ picture: data.portrait }] : []),
@@ -477,18 +538,12 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
       /** `{ 'cast/talk': { id } }`: start a conversation with someone here. */
       talk: {
         whyNot: (state, { id }, context) => talkBlocked(state, context, refOf(id)),
-        run: (state, { id }, { game }) => {
-          const them = one(state, game, refOf(id))!
-          return { ...state, sceneId: talkOption(state, game, them)!.scene }
-        },
+        run: (state, { id }, { game, apply }) => apply([{ scene: talkOption(state, game, one(state, game, refOf(id))!)!.scene }]),
       },
       /** `{ 'cast/call': { id } }`: reach someone from anywhere. */
       call: {
         whyNot: (state, { id }, { game }) => callBlocked(state, game, refOf(id)),
-        run: (state, { id }, { game }) => {
-          const them = one(state, game, refOf(id))!
-          return { ...state, sceneId: them.person.call?.scene ?? talkOption(state, game, them)?.scene ?? talkOptions(them.person)[0]?.scene ?? null }
-        },
+        run: (state, { id }, { game, apply }) => apply([{ scene: callScene(state, game, one(state, game, refOf(id))!) ?? null }]),
       },
     },
     queries: {

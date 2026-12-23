@@ -37,8 +37,8 @@ export type History = {
   readonly canRedo: boolean
   /**
    * A command ran from `prior`: at a barrier, nothing before it can be undone;
-   * otherwise `prior` is a step back, unless the command was a tick, which is
-   * no step of its own. `shown` is the view the command was sent from.
+   * otherwise `prior` is a step back, unless the command was a tick or closed
+   * a notice, which are no steps of their own. `shown` is the view the command was sent from.
    */
   ran(prior: Step, before: GameState, after: GameState, command: Command, shown: () => View): void
   /** Step back from `current`: the step to go to, or undefined with none. */
@@ -82,8 +82,8 @@ export function history(game: Game, given: HistoryOptions | boolean | undefined)
         back = []
         forward = []
       }
-      // A tick is no step of its own: one undo goes back to before the last command that wasn't one.
-      else if (command.type !== 'tick') {
+      // A tick and a notice closed are no steps of their own: one undo goes back to before the last command that was neither.
+      else if (command.type !== 'tick' && command.type !== 'dismiss') {
         back = [...back, prior].slice(-depth)
         forward = []
       }

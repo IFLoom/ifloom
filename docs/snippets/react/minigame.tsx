@@ -11,7 +11,7 @@ export function ArrowPad() {
       <p>{minigame.label}</p>
       {/* Each input's words come from the game's minigame.<input> strings: Up, Space. */}
       {minigame.inputs.map((input) => (
-        <button key={input.id} onClick={() => send(input.id)}>
+        <button key={input.id} disabled={Boolean(input.disabled)} title={input.disabled} onClick={() => send(input.id)}>
           {input.label}
         </button>
       ))}

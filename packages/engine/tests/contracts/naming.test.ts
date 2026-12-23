@@ -71,6 +71,10 @@ const TARGETS = [
   'timer',
   // a set of scenes a draw picks from, for the drawable condition
   'drawable',
+  // that nothing is open, for the idle condition
+  'idle',
+  // the cases an effect picks among
+  'cases',
   // a plugin's or the game's value by name, for the value condition only
   'value',
   // a thing someone has, across the plugins that keep things
@@ -127,6 +131,8 @@ const DETAILS = [
   'effects',
   'from',
   'otherwise',
+  // the order a storylet draw takes its set in
+  'order',
   'title',
   'text',
   'image',
@@ -242,6 +248,8 @@ const SAMPLES: Record<string, Call> = {
   'effects:inventory/set': inventory.set('food:apple', 2),
   'effects:wardrobe/add': { 'wardrobe/add': { entity: 'clothing:scarf' } },
   'effects:wardrobe/remove': { 'wardrobe/remove': { entity: 'clothing:scarf' } },
+  'effects:wardrobe/wear': { 'wardrobe/wear': { entity: 'clothing:scarf' } },
+  'effects:wardrobe/takeOff': { 'wardrobe/takeOff': { slot: 'neck' } },
   'effects:wardrobe/store': wardrobe.store('clothing:scarf'),
   'effects:wardrobe/takeOut': wardrobe.takeOut('clothing:scarf'),
   'commands:places/go': places.go('park'),

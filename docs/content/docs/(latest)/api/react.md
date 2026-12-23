@@ -7,7 +7,7 @@ Generated from the source of `@ifloom/react` and its TSDoc by `npm run api-docs`
 - Components: [`DefaultLayout`](#defaultlayout), [`GameProvider`](#gameprovider), [`GameShell`](#gameshell), [`InlineImage`](#inlineimage), [`InlineMail`](#inlinemail), [`InlineModal`](#inlinemodal), [`InlineMono`](#inlinemono), [`InlineProp`](#inlineprop), [`InlineTrigger`](#inlinetrigger), [`KeepPicturesOn`](#keeppictureson), [`Plugins`](#plugins), [`StatGauge`](#statgauge), [`UiProvider`](#uiprovider), [`WithPages`](#withpages)
 - Functions: [`assetUrl`](#asseturl), [`checkUiHints`](#checkuihints), [`mountGame`](#mountgame), [`poweredByIFLoom`](#poweredbyifloom), [`TextSize`](#textsize), [`useAudio`](#useaudio), [`useBacklog`](#usebacklog), [`useClock`](#useclock), [`useGame`](#usegame), [`useHolds`](#useholds), [`useMinigame`](#useminigame), [`useMods`](#usemods), [`useMotion`](#usemotion), [`usePage`](#usepage), [`usePart`](#usepart), [`usePicturesShown`](#usepicturesshown), [`usePluginUis`](#usepluginuis), [`useProfile`](#useprofile), [`useReducedMotion`](#usereducedmotion), [`useSaves`](#usesaves), [`useScene`](#usescene), [`useSetting`](#usesetting), [`useTimer`](#usetimer), [`useTimers`](#usetimers), [`useWords`](#usewords)
 - Constants: [`Backlog`](#backlog), [`Beat`](#beat), [`BeatGroup`](#beatgroup), [`ChangeItem`](#changeitem), [`Changes`](#changes), [`ChoiceButton`](#choicebutton), [`ChoiceList`](#choicelist), [`Clock`](#clock), [`Countdown`](#countdown), [`CreditsPage`](#creditspage), [`DiceOverlay`](#diceoverlay), [`DiceRoll`](#diceroll), [`EntityTable`](#entitytable), [`Fold`](#fold), [`Game`](#game), [`GameMenu`](#gamemenu), [`GatePage`](#gatepage), [`Hotspot`](#hotspot), [`InlineAction`](#inlineaction), [`InputField`](#inputfield), [`InputFields`](#inputfields), [`LayeredPicture`](#layeredpicture), [`LoadPage`](#loadpage), [`MediaViewer`](#mediaviewer), [`MinigameCard`](#minigamecard), [`ModManager`](#modmanager), [`Notice`](#notice), [`Notices`](#notices), [`NoticeStrip`](#noticestrip), [`Overlay`](#overlay), [`PanelHost`](#panelhost), [`Picture`](#picture), [`PriceTag`](#pricetag), [`RoomActions`](#roomactions), [`SavesMenu`](#savesmenu), [`Scene`](#scene), [`SceneHeader`](#sceneheader), [`Section`](#section), [`SettingsPage`](#settingspage), [`Sidebar`](#sidebar), [`SplashPage`](#splashpage), [`StatList`](#statlist), [`Story`](#story), [`TEXT_SIZES`](#text_sizes), [`Timers`](#timers), [`Tip`](#tip), [`Title`](#title), [`TitlePage`](#titlepage), [`TRANSITIONS`](#transitions), [`Video`](#video), [`When`](#when)
-- Types: [`BehaviourOptions`](#behaviouroptions), [`CheckUiOptions`](#checkuioptions), [`Classes`](#classes), [`ClockState`](#clockstate), [`Components`](#components), [`CountdownProps`](#countdownprops), [`DiceRollProps`](#dicerollprops), [`GameContextValue`](#gamecontextvalue), [`GameProps`](#gameprops), [`GameProviderProps`](#gameproviderprops), [`GameShellProps`](#gameshellprops), [`GateOptions`](#gateoptions), [`InlineComponent`](#inlinecomponent), [`InlineComponents`](#inlinecomponents), [`InlineProps`](#inlineprops), [`KeyOptions`](#keyoptions), [`MediaViewerProps`](#mediaviewerprops), [`MinigameControls`](#minigamecontrols), [`ModsOption`](#modsoption), [`ModsState`](#modsstate), [`MountOptions`](#mountoptions), [`OverridableComponents`](#overridablecomponents), [`Page`](#page), [`PageDef`](#pagedef), [`PagesOptions`](#pagesoptions), [`PageState`](#pagestate), [`PanelComponent`](#panelcomponent), [`PartKey`](#partkey), [`PartNames`](#partnames), [`PluginSectionComponent`](#pluginsectioncomponent), [`PluginSpot`](#pluginspot), [`Reveal`](#reveal), [`RevealBeat`](#revealbeat), [`RevealGroup`](#revealgroup), [`RevealPoint`](#revealpoint), [`SavesState`](#savesstate), [`Say`](#say), [`SceneRolls`](#scenerolls), [`SceneTiming`](#scenetiming), [`ScreenTransition`](#screentransition), [`SectionProps`](#sectionprops), [`SidebarProps`](#sidebarprops), [`SplashCard`](#splashcard), [`SplashOptions`](#splashoptions), [`StatDisplay`](#statdisplay), [`StoryProps`](#storyprops), [`StyleOptions`](#styleoptions), [`Transition`](#transition), [`TransitionName`](#transitionname), [`UiOptions`](#uioptions), [`UiStringKey`](#uistringkey), [`VideoProps`](#videoprops), [`ViewerMedia`](#viewermedia), [`Words`](#words)
+- Types: [`BehaviourOptions`](#behaviouroptions), [`CheckUiOptions`](#checkuioptions), [`Classes`](#classes), [`ClockState`](#clockstate), [`Components`](#components), [`CountdownProps`](#countdownprops), [`DiceRollProps`](#dicerollprops), [`GameContextValue`](#gamecontextvalue), [`GameProps`](#gameprops), [`GameProviderProps`](#gameproviderprops), [`GameShellProps`](#gameshellprops), [`GateOptions`](#gateoptions), [`InlineComponent`](#inlinecomponent), [`InlineComponents`](#inlinecomponents), [`InlineProps`](#inlineprops), [`KeyOptions`](#keyoptions), [`MediaViewerProps`](#mediaviewerprops), [`MinigameControls`](#minigamecontrols), [`ModsOption`](#modsoption), [`ModsState`](#modsstate), [`MountOptions`](#mountoptions), [`NoticesProps`](#noticesprops), [`OverridableComponents`](#overridablecomponents), [`Page`](#page), [`PageDef`](#pagedef), [`PagesOptions`](#pagesoptions), [`PageState`](#pagestate), [`PanelComponent`](#panelcomponent), [`PartKey`](#partkey), [`PartNames`](#partnames), [`PluginSectionComponent`](#pluginsectioncomponent), [`PluginSpot`](#pluginspot), [`Reveal`](#reveal), [`RevealBeat`](#revealbeat), [`RevealGroup`](#revealgroup), [`RevealPoint`](#revealpoint), [`SavesState`](#savesstate), [`Say`](#say), [`SceneRolls`](#scenerolls), [`SceneTiming`](#scenetiming), [`ScreenTransition`](#screentransition), [`SectionProps`](#sectionprops), [`SidebarProps`](#sidebarprops), [`SplashCard`](#splashcard), [`SplashOptions`](#splashoptions), [`StatDisplay`](#statdisplay), [`StoryProps`](#storyprops), [`StyleOptions`](#styleoptions), [`Transition`](#transition), [`TransitionName`](#transitionname), [`UiOptions`](#uioptions), [`UiStringKey`](#uistringkey), [`VideoProps`](#videoprops), [`ViewerMedia`](#viewermedia), [`Words`](#words)
 
 ## assetUrl
 
@@ -320,6 +320,9 @@ type Classes = {
   'hotspot-warning'?: string | ((defaults: string) => string)
   'viewer-open'?: string | ((defaults: string) => string)
   'viewer-close'?: string | ((defaults: string) => string)
+  'action-groups'?: string | ((defaults: string) => string)
+  'action-group'?: string | ((defaults: string) => string)
+  'action-group-title'?: string | ((defaults: string) => string)
   choices?: string | ((defaults: string) => string)
   'choice-key'?: string | ((defaults: string) => string)
   'choice-label'?: string | ((defaults: string) => string)
@@ -462,6 +465,7 @@ type Classes = {
   'relationship-stats'?: string | ((defaults: string) => string)
   relationships?: string | ((defaults: string) => string)
   'debug-error'?: string | ((defaults: string) => string)
+  'debug-export'?: string | ((defaults: string) => string)
   'debug-field'?: string | ((defaults: string) => string)
   'debug-form'?: string | ((defaults: string) => string)
   'debug-header'?: string | ((defaults: string) => string)
@@ -641,7 +645,7 @@ type Components = {
   ChoiceList?: Override<{ choices: RenderedChoice[]; className?: string; part?: 'actions' | 'choices'; }> | undefined
   ChoiceButton?: Override<{ choice: RenderedChoice; className?: string; }> | undefined
   PriceTag?: Override<{ price: Price; className?: string; }> | undefined
-  Notices?: Override<{ className?: string; limit?: number; }> | undefined
+  Notices?: Override<NoticesProps> | undefined
   Notice?: Override<{ notice: NoticeView; }> | undefined
   NoticeStrip?: Override<{ className?: string; }> | undefined
   MinigameCard?: Override<{ className?: string; }> | undefined
@@ -699,7 +703,7 @@ Plugins add fields of their own to it, which their pages list.
 | `ChoiceList` | [`Override`](/docs/api/react-kit#override)`<{ choices:` [`RenderedChoice[]`](/docs/api/engine#renderedchoice)`; className?: string; part?: 'actions' \| 'choices'; }…` | yes |  | The replacement for `ChoiceList`. |
 | `ChoiceButton` | [`Override`](/docs/api/react-kit#override)`<{ choice:` [`RenderedChoice`](/docs/api/engine#renderedchoice)`; className?: string; }> \| undefined` | yes |  | The replacement for `ChoiceButton`. |
 | `PriceTag` | [`Override`](/docs/api/react-kit#override)`<{ price:` [`Price`](/docs/api/engine#price)`; className?: string; }> \| undefined` | yes |  | The replacement for `PriceTag`. |
-| `Notices` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; limit?: number; }> \| undefined` | yes |  | The replacement for `Notices`. |
+| `Notices` | [`Override`](/docs/api/react-kit#override)`<`[`NoticesProps`](#noticesprops)`> \| undefined` | yes |  | The replacement for `Notices`. |
 | `Notice` | [`Override`](/docs/api/react-kit#override)`<{ notice:` [`NoticeView`](/docs/api/engine#noticeview)`; }> \| undefined` | yes |  | The replacement for `Notice`. |
 | `NoticeStrip` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }> \| undefined` | yes |  | The replacement for `NoticeStrip`. |
 | `MinigameCard` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }> \| undefined` | yes |  | The replacement for `MinigameCard`. |
@@ -1441,6 +1445,8 @@ Const. Explained in [Components](/docs/reference/react/components#minigamecard).
 Renders the running minigame from `view.minigame` as the `minigame` part, with its title, its words, its timer's
 bar and a button for each live input. `Scene` renders it in place of the scene.
 
+An input its `blocked` refuses is greyed out with its reason.
+
 The keyboard presses inputs too, by the minigame's `keys`, else the arrow keys and space.
 
 ```ts shape
@@ -1629,8 +1635,31 @@ On a narrow screen only the first shows, with a `notices-more` button ("+2 more"
 
 ```ts shape
 import { Notices } from '@ifloom/react'
-const Notices: ComponentType<{ className?: string; limit?: number; }>
+const Notices: ComponentType<NoticesProps>
 ```
+
+Uses: [`NoticesProps`](#noticesprops).
+
+## NoticesProps
+
+Type.
+
+Settings for `Notices`. Each is optional.
+
+```ts shape
+import type { NoticesProps } from '@ifloom/react'
+type NoticesProps = {
+  className?: string
+  limit?: number
+  timeout?: number
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `className` | `string` | yes |  | Classes for the `notices` part. |
+| `limit` | `number` | yes |  | The most notices shown at once. 3 if left out. |
+| `timeout` | `number` | yes |  | The time the newest notice stays on the page, in milliseconds, before the next has its turn. A notice stays until the player closes it if left out or 0. A notice being pointed at or holding the keyboard's focus stays. One that has gone from the page is still unseen, so `NoticeStrip` counts it. |
 
 ## NoticeStrip
 
@@ -1695,7 +1724,7 @@ type OverridableComponents = {
   ChoiceList: Override<{ choices: RenderedChoice[]; className?: string; part?: 'actions' | 'choices'; }>
   ChoiceButton: Override<{ choice: RenderedChoice; className?: string; }>
   PriceTag: Override<{ price: Price; className?: string; }>
-  Notices: Override<{ className?: string; limit?: number; }>
+  Notices: Override<NoticesProps>
   Notice: Override<{ notice: NoticeView; }>
   NoticeStrip: Override<{ className?: string; }>
   MinigameCard: Override<{ className?: string; }>
@@ -1753,7 +1782,7 @@ Plugins add fields of their own to it, which their pages list.
 | `ChoiceList` | [`Override`](/docs/api/react-kit#override)`<{ choices:` [`RenderedChoice[]`](/docs/api/engine#renderedchoice)`; className?: string; part?: 'actions' \| 'choices'; }>` |  |  | The replacement for `ChoiceList`. |
 | `ChoiceButton` | [`Override`](/docs/api/react-kit#override)`<{ choice:` [`RenderedChoice`](/docs/api/engine#renderedchoice)`; className?: string; }>` |  |  | The replacement for `ChoiceButton`. |
 | `PriceTag` | [`Override`](/docs/api/react-kit#override)`<{ price:` [`Price`](/docs/api/engine#price)`; className?: string; }>` |  |  | The replacement for `PriceTag`. |
-| `Notices` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; limit?: number; }>` |  |  | The replacement for `Notices`. |
+| `Notices` | [`Override`](/docs/api/react-kit#override)`<`[`NoticesProps`](#noticesprops)`>` |  |  | The replacement for `Notices`. |
 | `Notice` | [`Override`](/docs/api/react-kit#override)`<{ notice:` [`NoticeView`](/docs/api/engine#noticeview)`; }>` |  |  | The replacement for `Notice`. |
 | `NoticeStrip` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }>` |  |  | The replacement for `NoticeStrip`. |
 | `MinigameCard` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }>` |  |  | The replacement for `MinigameCard`. |
@@ -1988,6 +2017,9 @@ type PartKey =
   | 'hotspot-warning'
   | 'viewer-open'
   | 'viewer-close'
+  | 'action-groups'
+  | 'action-group'
+  | 'action-group-title'
   | 'choices'
   | 'choice-key'
   | 'choice-label'
@@ -2314,6 +2346,8 @@ Const. Explained in [Components](/docs/reference/react/components#roomactions).
 
 Renders the room's actions from `view.actions`, the game's own and its plugins', such as a location's. Its list is
 the `actions` part.
+
+Actions with a `ui.group` come after the rest, each group in an `action-group` part under its heading.
 
 ```ts shape
 import { RoomActions } from '@ifloom/react'
@@ -2967,6 +3001,7 @@ type UiStringKey =
   | 'close'
   | 'remove'
   | 'newGame'
+  | 'load'
   | 'dismiss'
   | 'noSaves'
   | 'credits'
@@ -2976,7 +3011,6 @@ type UiStringKey =
   | 'saves'
   | 'backlog'
   | 'zoom'
-  | 'load'
   | 'statLevel'
   | 'statProgress'
   | 'allSeen'

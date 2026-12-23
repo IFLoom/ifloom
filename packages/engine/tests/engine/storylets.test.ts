@@ -103,6 +103,62 @@ describe('storylets', () => {
     expect(unwrap(replay(game, runner.log()))).toEqual(runner.state)
   })
 
+  it('draw each scene once a game with `order: once`, which drawable agrees with', () => {
+    const four = ['a', 'b', 'c', 'd'].map((id) => scene(`cafe.${id}`, { drawnFrom: ['cafe'] }))
+    const from = { from: 'cafe', order: 'once' } as const
+    const talk = { id: 'talk', label: 'Talk', when: { drawable: 'cafe', order: 'once' as const }, effects: [{ scene: from }] }
+    const { game, problems } = cafe([...four, quiet], { actions: [talk, { id: 'sit', effects: [{ scene: { ...from, otherwise: 'cafe.quiet' } }] }] })
+    expect(problems).toEqual([])
+    for (const seed of seeds.slice(0, 20)) {
+      let state = startingState(game, { seed })
+      const opened: (string | null)[] = []
+      for (let n = 0; n < 4; n += 1) {
+        const talked = apply(state, game, { type: 'action', id: 'talk' }).state
+        opened.push(talked.sceneId)
+        state = { ...talked, sceneId: null }
+      }
+      expect(new Set(opened).size).toBe(4)
+      expect(apply(state, game, { type: 'action', id: 'talk' }).ok).toBe(false)
+      // Without the order there is still something to draw.
+      expect(holds(state, game, { drawable: 'cafe' })).toBe(true)
+      expect(apply(state, game, { type: 'action', id: 'sit' }).state.sceneId).toBe('cafe.quiet')
+    }
+  })
+
+  it('draw every scene before any comes round with `order: shuffle`, and never one twice running', () => {
+    const four = ['a', 'b', 'c', 'd'].map((id, n) => scene(`cafe.${id}`, { drawnFrom: ['cafe'], weight: n + 1 }))
+    const { game } = cafe([...four, quiet], { actions: [{ id: 'sit', effects: [{ scene: { from: 'cafe', order: 'shuffle' } }] }] })
+    const runner = createRunner(game, startingState(game, { seed: 9 }))
+    const opened: string[] = []
+    for (let n = 0; n < 24; n += 1) {
+      runner.apply({ type: 'action', id: 'sit' })
+      opened.push(runner.state.sceneId!)
+      runner.apply({ type: 'choose', id: 'leave' })
+    }
+    for (let round = 0; round < 6; round += 1) expect(new Set(opened.slice(round * 4, round * 4 + 4)).size).toBe(4)
+    expect(opened.every((id, n) => id !== opened[n - 1])).toBe(true)
+    // The rounds aren't all in one order.
+    expect(new Set([0, 1, 2, 3, 4, 5].map((round) => opened.slice(round * 4, round * 4 + 4).join())).size).toBeGreaterThan(1)
+    expect(runner.state.dealt.cafe).toHaveLength(4)
+    expect(unwrap(replay(game, runner.log()))).toEqual(runner.state)
+  })
+
+  it('shuffle on with one scene left to draw, and take in one that becomes eligible in the same round', () => {
+    const { game } = cafe([busker, regular], { actions: [{ id: 'sit', effects: [{ scene: { from: 'cafe', order: 'shuffle' } }] }] })
+    const draw = (state: ReturnType<typeof startingState>) => apply({ ...state, sceneId: null }, game, { type: 'action', id: 'sit' }).state
+    let state = draw(draw(startingState(game, { seed: 2 })))
+    expect(state.sceneId).toBe('cafe.busker')
+    state = draw({ ...state, kv: { ...state.kv, tipped: true } })
+    expect(state.sceneId).toBe('cafe.regular')
+  })
+
+  it('report an order that isn’t one', () => {
+    const { problems } = cafe([busker], {
+      actions: [{ id: 'sit', when: { drawable: 'cafe', order: 'one' as never }, effects: [{ scene: { from: 'cafe', order: 'random' as never } }] }],
+    })
+    expect(problems.map((problem) => problem.what)).toEqual([`order is 'once' or 'shuffle', not "one"`, `order is 'once' or 'shuffle', not "random"`])
+  })
+
   it('report a draw no scene is in, an unknown otherwise and a bad weight', () => {
     const problems = cafe(
       [scene('cafe.lonely', { weight: 2 }), scene('cafe.heavy', { drawnFrom: ['cafe'], weight: 0 }), scene('cafe.picky', { when: { kv: 'x' } })],

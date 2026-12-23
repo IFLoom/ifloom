@@ -59,9 +59,24 @@ To offer the action only while there's something left to draw, and no `otherwise
 { id: 'chat', label: 'Chat with Ava', when: { drawable: 'ava.chat' }, effects: [{ scene: { from: 'ava.chat' } }] }
 ```
 
+## Keep the same scene from coming up again
+
+Give the draw an [`order`](/docs/reference/storylets#storyletorder). `'once'` leaves out each scene the player has seen, and `'shuffle'` goes through the whole set before any scene comes round again:
+
+```ts fragment
+{ scene: { from: 'ava.chat', order: 'shuffle' } }
+{ scene: { from: 'cafe', order: 'once', otherwise: 'cafe.quiet' } }
+```
+
+An action that draws once a game goes when nothing is left, with the same `order` on its `drawable` condition:
+
+```ts fragment
+{ id: 'chat', label: 'Chat with Ava', when: { drawable: 'ava.chat', order: 'once' }, effects: [{ scene: { from: 'ava.chat', order: 'once' } }] }
+```
+
 ## Limit how often each comes up
 
-Write the limit in the scene's `when`:
+Write the limit in the scene's `when` when one scene of the set differs from the rest:
 
 ```ts fragment
 when: { not: { seen: 'cafe.crossword' } }                          // once ever

@@ -21,6 +21,8 @@ export type {
   SettingDef,
   StorylineDef,
   StoryletFields,
+  StoryletOrder,
+  CheckpointDef,
 } from './game.ts'
 export { sceneOf, scenesOf } from './game.ts'
 export type { Formula, StatDef, StatLevels, StatRound, StatWords } from './stats.ts'
@@ -61,14 +63,14 @@ export { artSrc, inlineMarkup, mediaType } from './sceneBody.ts'
 export type { GameMedia, HotspotDef, HotspotView, PictureDef, MediaState, PoolFile, PictureLayer, PictureLayerView, PictureView } from './features/media.ts'
 
 // Presentation hints: carried to the view as written, given meaning by a UI package
-export type { BlockUi, ChoiceUi, EntityUi, GameUi, InlineUi, InlineUiArgs, SceneUi, StatUi, Ui, UiTarget } from './features/ui.ts'
+export type { BlockUi, ChoiceUi, EntityUi, GameUi, InlineUi, InlineUiArgs, MinigameUi, SceneUi, StatUi, Ui, UiTarget } from './features/ui.ts'
 
 // Audio
 export type { AudioChannelView, AudioCue, AudioState, AudioView, ChannelDef, GameAudio, PlaylistDef, TrackDef } from './features/audio.ts'
 export { audioSrc } from './features/audio.ts'
 
 // The state
-export type { Command, Effect, KvValue, GameState, StatKey, Stats, StorylineState } from './types.ts'
+export type { Command, Effect, EffectCase, KvValue, GameState, StatKey, Stats, StorylineState } from './types.ts'
 export type { Times } from './features/scenes.ts'
 export type { FlowState, FlowStep } from './features/flows.ts'
 export { SAVE_VERSION } from './types.ts'
@@ -179,6 +181,7 @@ export type {
   BacklogEntry,
   BacklogOptions,
   CommandLog,
+  ReplayStep,
   HelperRegistry,
   HelpersIn,
   HistoryOptions,

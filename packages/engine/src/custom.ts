@@ -3,7 +3,8 @@ import { GAME_ID, pluginCondition, pluginEffect, pluginMacro, pluginName, plugin
 import { draw } from './random.ts'
 import { phraseText } from './prose.ts'
 import { phraseRows } from './features/phrases.ts'
-import type { Effect, GameState } from './types.ts'
+import { holds } from './condition.ts'
+import type { Effect, EffectCase, GameState } from './types.ts'
 import { customCall, type EffectRef, type QueryAnswer, type QueryArgs, type QueryRegistry } from './calls.ts'
 
 /*
@@ -114,16 +115,25 @@ export function buildEffects(game: Game, refs: readonly EffectRef[]): Effect[] {
   })
 }
 
+/** Returns the first case of a `cases` effect whose `when` holds in this state, or undefined when none does. */
+export function caseThatHolds(state: GameState, game: Game, cases: readonly EffectCase[]): EffectCase | undefined {
+  return cases.find((entry) => holds(state, game, entry.when))
+}
+
 /**
- * Returns the effects with each macro, the game's or a plugin's, worked out against `state`. Prices, guards and locks
- * read them before a command runs.
+ * Returns the effects with each macro, the game's or a plugin's, and each `cases` worked out against `state`. Prices,
+ * guards and locks read them before a command runs.
  *
- * Applying the effects works each macro out in its turn instead, so this preview reads the state from before any of
+ * Applying the effects works each one out in its turn instead, so this preview reads the state from before any of
  * them apply.
  */
 export function previewEffects(state: GameState, game: Game, effects: readonly Effect[], depth = 0): Effect[] {
   const out: Effect[] = []
   for (const effect of effects) {
+    if ('cases' in effect) {
+      out.push(...previewEffects(state, game, buildEffects(game, caseThatHolds(state, game, effect.cases)?.effects ?? []), depth))
+      continue
+    }
     const call = customCall(effect)
     const fn = call && !pluginEffect(game, call.custom) ? pluginMacro(game, call.custom) : undefined
     if (!fn) out.push(effect)

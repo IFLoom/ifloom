@@ -40,6 +40,19 @@ describe('the runner', () => {
     expect(runner.snapshot().canRedo).toBe(false)
   })
 
+  it('steps over a closed notice, as over a tick', () => {
+    const game: Game = { ...fixture(), triggers: [{ id: 'note', when: { kv: 'at', is: 'street' }, effects: [{ notify: 'A note', id: 'note' }] }] }
+    const runner = createRunner(game, begin(game), { history: true })
+    runner.apply({ type: 'action', id: 'go-street' })
+    runner.apply({ type: 'dismiss', id: 'note' })
+    expect(runner.state.notices[0].seen).toBe(true)
+    expect(runner.undo()).toBe(true)
+    expect(runner.state.kv.at).toBe('house')
+    expect(runner.undo()).toBe(false)
+    runner.redo()
+    expect(runner.state.notices[0].seen).toBe(true)
+  })
+
   it('never undoes past a barrier: a new turn, an irreversible choice, or a condition', () => {
     const game = fixture()
     const night = createRunner(game, begin(game), { history: { stopAtNewTurn: true } })

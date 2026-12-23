@@ -6,7 +6,7 @@ Generated from the source of `@ifloom/engine` and its TSDoc by `npm run api-docs
 
 - Functions: [`actionOf`](#actionof), [`amountOf`](#amountof), [`apply`](#apply), [`applyEffects`](#applyeffects), [`artSrc`](#artsrc), [`audioSrc`](#audiosrc), [`buildEffects`](#buildeffects), [`callOf`](#callof), [`cases`](#cases), [`chance`](#chance), [`checkGame`](#checkgame), [`choice`](#choice-1), [`clampStat`](#clampstat), [`commandOf`](#commandof), [`createRunner`](#createrunner), [`creditsOf`](#creditsof), [`decide`](#decide), [`declaredTrait`](#declaredtrait), [`declaredWithTrait`](#declaredwithtrait), [`describeProblem`](#describeproblem), [`dismiss`](#dismiss), [`draw`](#draw), [`drawOne`](#drawone), [`effectsOf`](#effectsof), [`entitiesOf`](#entitiesof), [`entityDescription`](#entitydescription), [`entityImage`](#entityimage), [`entityKv`](#entitykv), [`entityName`](#entityname), [`entityOf`](#entityof), [`entityTags`](#entitytags), [`explain`](#explain), [`explainText`](#explaintext), [`fillTokens`](#filltokens), [`fold`](#fold), [`hash`](#hash), [`holds`](#holds), [`image`](#image), [`inlineChoices`](#inlinechoices), [`inlineMarkup`](#inlinemarkup), [`inRange`](#inrange), [`isUnique`](#isunique), [`jump`](#jump), [`lackingLine`](#lackingline), [`loadGame`](#loadgame), [`loadState`](#loadstate), [`mediaType`](#mediatype), [`memoryDriver`](#memorydriver), [`minigame`](#minigame), [`mods`](#mods-1), [`need`](#need), [`notify`](#notify), [`ownedCount`](#ownedcount), [`panel`](#panel), [`parseRef`](#parseref), [`pluginQuery`](#pluginquery), [`point`](#point), [`profile`](#profile-1), [`proseBeats`](#prosebeats), [`protagonist`](#protagonist), [`reasonOf`](#reasonof), [`receiversOf`](#receiversof), [`receiveThing`](#receivething), [`releaseThing`](#releasething), [`replay`](#replay), [`resolveYou`](#resolveyou), [`saves`](#saves-1), [`say`](#say), [`sceneOf`](#sceneof), [`scenesOf`](#scenesof), [`screen`](#screen-1), [`startingState`](#startingstate), [`statLevel`](#statlevel), [`statOf`](#statof), [`statValue`](#statvalue), [`storylineOpen`](#storylineopen), [`stringOf`](#stringof), [`text`](#text), [`traitOf`](#traitof), [`translatableFields`](#translatablefields), [`uiInContent`](#uiincontent-1), [`upgradePack`](#upgradepack), [`view`](#view-1), [`weighted`](#weighted), [`when`](#when), [`whyNot`](#whynot), [`withTrait`](#withtrait), [`writeEntity`](#writeentity)
 - Constants: [`PLAYER`](#player), [`SAVE_VERSION`](#save_version), [`SCHEMA`](#schema), [`STRINGS`](#strings), [`YOU`](#you)
-- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
+- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`CheckpointDef`](#checkpointdef), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectCase`](#effectcase), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameUi`](#minigameui), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`ReplayStep`](#replaystep), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StoryletOrder`](#storyletorder), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
 
 ## ActionCost
 
@@ -137,9 +137,11 @@ refused, `state` is unchanged and `reason` says why.
 `newGame` is true when the command was a `newGame` and `state` is the new game's first state. `carry` is then the
 state the game ended on, when the command carried it into a New Game+.
 
+`load` is the checkpoint's id when the command was a `load`, and `state` is then unchanged. A runner loads the save.
+
 ```ts shape
 import type { Applied } from '@ifloom/engine'
-type Applied = { ok: true; state: GameState; reason?: never; newGame?: true; carry?: GameState } | { ok: false; state: GameState; reason: string }
+type Applied = { ok: true; state: GameState; reason?: never; newGame?: true; carry?: GameState; load?: string } | { ok: false; state: GameState; reason: string }
 ```
 
 Uses: [`GameState`](#gamestate).
@@ -444,7 +446,7 @@ type BlockExtras = {
 
 ## BlockUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints a block of a scene's body takes in its `ui`, carried on the first beat the block makes. The engine
 declares none, and a UI package augments this interface with its own.
@@ -569,7 +571,7 @@ type CarryOver = {
 
 ## cases
 
-Function. Explained in [Flowing scenes](/docs/reference/flows#cases).
+Function. Explained in [Effects](/docs/reference/effects#cases).
 
 Returns a `{ cases }` block that shows only the first of `blocks` whose own `when` holds, or that has none. Leave the
 last without a `when` as the fallback.
@@ -741,6 +743,28 @@ function checkGame(game: Game, options?: { probes?: readonly Probe[] }): Checked
 
 Uses: [`Game`](#game), [`Probe`](#probe), [`Checked`](#checked).
 
+## CheckpointDef
+
+Type.
+
+A moment in the story the game declares in `checkpoints`, where the runner saves by itself. The runner writes the save
+when `when` starts to hold, and the `load` command goes back to it.
+
+```ts shape
+import type { CheckpointDef } from '@ifloom/engine'
+type CheckpointDef = {
+  id: string
+  name?: string
+  when: Condition
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `id` | `string` |  |  | The checkpoint's id, which is also the slot its save is written to. The `load` command names it. |
+| `name` | `string` | yes |  | The save's name on a load page, with its tokens filled. The save is named as an autosave is if left out. |
+| `when` | [`Condition`](#condition) |  |  | The checkpoint's moment. The runner saves after the command that makes the condition hold, and again each time it starts to hold after it didn't. |
+
 ## Choice
 
 Type. Explained in [Scenes](/docs/reference/scenes#choice).
@@ -802,7 +826,7 @@ Uses: [`FlowChoice`](#flowchoice).
 
 ## ChoiceUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints a choice or an action takes in its `ui`. The engine declares none, and a UI package augments this interface with its own.
 
@@ -845,6 +869,7 @@ type Command =
   | { type: 'minigame'; input: string; }
   | { type: 'start'; seed?: number; kv?: Record<string, KvValue>; }
   | { type: 'newGame'; carry?: boolean; }
+  | { type: 'load'; id: string; }
   | { type: 'custom'; name: string; with?: Record<string, unknown>; }
   | { type: 'dismiss'; id?: string; }
   | { type: 'choose'; id: string; }
@@ -892,7 +917,7 @@ type CommandLog = {
 |---|---|---|---|---|
 | `game` | `string` |  |  | The id of the game the log was played in, so it isn't played against another game. |
 | `start` | [`GameState`](#gamestate) |  |  | The state the log's first command was applied to. |
-| `commands` | [`Command[]`](#command) |  |  | The log's commands, oldest first, refused ones included. |
+| `commands` | [`Command[]`](#command) |  |  | The log's commands, oldest first. The runner leaves out a command that was refused. |
 | `schema` | `number` | yes |  | The engine's `SCHEMA` the log's commands were written in. A log without one is read as the oldest schema. |
 | `plugins` | `Record<string, number>` | yes |  | The `commandVersion` of each plugin the log's commands were written in, by plugin id. |
 
@@ -969,13 +994,14 @@ type Condition =
   | { seen: string; } & Range
   | { since: string; last?: boolean; } & Range
   | { scene: string[]; }
-  | { drawable: string; }
+  | { drawable: string; order?: StoryletOrder; }
+  | { idle: true; }
   | { timer: string; } & Range
   | { roll: string; passed?: boolean; critical?: boolean | 'max' | 'min'; }
   | ConditionCall
 ```
 
-Uses: [`KvValue`](#kvvalue), [`Range`](#range), [`Select`](#select), [`PluginArgs`](/docs/api/engine-plugin#pluginargs), [`ConditionCall`](#conditioncall).
+Uses: [`KvValue`](#kvvalue), [`Range`](#range), [`Select`](#select), [`PluginArgs`](/docs/api/engine-plugin#pluginargs), [`StoryletOrder`](#storyletorder), [`ConditionCall`](#conditioncall).
 
 ## ConditionCall
 
@@ -1053,6 +1079,7 @@ type Content = {
   media?: GameMedia
   ui?: Ui<GameUi>
   saveable?: Blocked[]
+  checkpoints?: CheckpointDef[]
   locks?: Lock[]
   phrases?: Phrases
   changes?: ChangesDef
@@ -1090,6 +1117,7 @@ type Content = {
 | `media` | [`GameMedia`](#gamemedia) | yes |  | The pack's pools of pictures and videos. A later pack's pool replaces an earlier one with the same id, files and all. |
 | `ui` | [`Ui`](#ui)`<`[`GameUi`](#gameui)`>` | yes |  | The pack's ui hints for the whole game, merged hint by hint. A later pack's hint replaces an earlier one's, and the rest stay. |
 | `saveable` | [`Blocked[]`](#blocked) | yes |  | The pack's reasons to refuse saving, added after the content's. An entry with the `id` of an earlier one replaces it. |
+| `checkpoints` | [`CheckpointDef[]`](#checkpointdef) | yes |  | The pack's checkpoints. One with the `id` of an earlier one replaces it. |
 | `locks` | [`Lock[]`](/docs/api/engine-plugin#lock) | yes |  | The pack's locks, added after the content's. A lock with the `id` of an earlier one replaces it. |
 | `phrases` | [`Phrases`](#phrases) | yes |  | The pack's phrases, words that change with the state, printed in a line as `{{name}}`. Each is a plain string or a list of `{ when?, text }` rows tried in order, and an object is a group. A later pack's phrase replaces an earlier one with the same full name, and a pack can add phrases to a group. |
 | `changes` | [`ChangesDef`](#changesdef) | yes |  | The pack's tracked stats, by id, such as `{ stats: ['coins', 'trust'] }`. The engine adds every file's and pack's lists together. |
@@ -1416,17 +1444,16 @@ It runs in its turn, on the state the effects before it left.
 A plugin's effect, or the game's own, is a `PluginCall` in the short form, such as
 `{ 'quests/start': { quest: 'bakery' } }` or `{ 'game/payRent': {} }`.
 
-```ts shape
-import type { Effect } from '@ifloom/engine'
+```ts fragment
 type Effect =
-  | { kv: string; to: KvValue; of?: string; }
-  | { kv: string; by: Amount; of?: string; }
+  | { kv: string; to: KvValue | AmountObject; of?: string; }
+  | { kv: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string; }
   | { kv: string; random: [Amount, Amount]; of?: string; }
   | { audio: string; to?: string | null; }
   | { turn: true | { by: number; }; }
   | { stat: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string; }
   | { stat: string; to: Amount; of?: string; }
-  | { scene: string | { from: string; otherwise?: string; } | null; }
+  | { scene: string | { from: string; order?: StoryletOrder; otherwise?: string; } | null; }
   | { timer: string; to?: number | null; }
   | { timer: string; by: number; }
   | { roll: string; dice: Dice; plus?: Amount; against?: Amount; }
@@ -1434,6 +1461,7 @@ type Effect =
   | { minigame: string; }
   | { sound: string; }
   | { remove: string; }
+  | { cases: readonly EffectCase[]; }
   | { create: string; } & CreateFields
   | { each: string | Select; where?: Condition; effects: Effect[]; }
   | { receive: string; by?: Amount; to?: string; via?: string; }
@@ -1445,7 +1473,7 @@ type Effect =
   | EffectCall
 ```
 
-Uses: [`KvValue`](#kvvalue), [`Amount`](#amount), [`Dice`](#dice), [`CreateFields`](#createfields), [`Select`](#select), [`Condition`](#condition), [`PluginArgs`](/docs/api/engine-plugin#pluginargs), [`EffectCall`](#effectcall).
+Uses: [`KvValue`](#kvvalue), [`Amount`](#amount), [`StoryletOrder`](#storyletorder), [`Dice`](#dice), [`EffectCase`](#effectcase), [`CreateFields`](#createfields), [`Select`](#select), [`Condition`](#condition), [`PluginArgs`](/docs/api/engine-plugin#pluginargs), [`EffectCall`](#effectcall).
 
 ## EffectCall
 
@@ -1459,6 +1487,25 @@ type EffectCall = CallIn<EffectRegistry>
 ```
 
 Uses: [`CallIn`](/docs/api/engine-plugin#callin), [`EffectRegistry`](#effectregistry).
+
+## EffectCase
+
+Type.
+
+One case of a `cases` effect, the effects to run and the condition they run under. A case with no `when` always holds.
+
+```ts shape
+import type { EffectCase } from '@ifloom/engine'
+type EffectCase = {
+  when?: Condition
+  effects: readonly EffectRef[]
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `when` | [`Condition`](#condition) | yes |  | The case's condition. The case always holds if left out. |
+| `effects` | `readonly` [`EffectRef[]`](#effectref) |  |  | The case's effects, which run when it's the first that holds. |
 
 ## EffectRef
 
@@ -1714,7 +1761,7 @@ Uses: [`GameState`](#gamestate), [`Game`](#game).
 
 ## EntityUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints a kind takes for each of its entities, and an entity takes over its kind's. The engine declares none,
 and a UI package augments this interface with its own.
@@ -2029,6 +2076,7 @@ type Game = {
   media?: GameMedia
   ui?: Ui<GameUi>
   saveable?: Blocked[]
+  checkpoints?: CheckpointDef[]
   locks?: Lock[]
   phrases?: Record<string, PhraseRow[] | PhraseWithArgs>
   changes?: ChangesDef
@@ -2070,6 +2118,7 @@ type Game = {
 | `media` | [`GameMedia`](#gamemedia) | yes |  | The game's pools of pictures and videos. None if left out. |
 | `ui` | [`Ui`](#ui)`<`[`GameUi`](#gameui)`>` | yes |  | The game's ui hints, such as how every screen comes in. The engine carries them to the view as written and gives them no meaning. |
 | `saveable` | [`Blocked[]`](#blocked) | yes |  | The game's reasons to refuse saving, as `blocked` entries refused while their `when` holds. The first entry that holds gives the reason, and saving is always allowed if left out. |
+| `checkpoints` | [`CheckpointDef[]`](#checkpointdef) | yes |  | The moments the runner saves at by itself, each in a slot of its own. None if left out. |
 | `locks` | [`Lock[]`](/docs/api/engine-plugin#lock) | yes |  | The game's locks, checked in order. The first one that stops a command gives the reason. |
 | `phrases` | `Record<string,` [`PhraseRow[]`](#phraserow) `\|` [`PhraseWithArgs`](#phrasewithargs)`>` | yes |  | The game's phrases, by full dotted name (`outfit.verdict`), each as its rows or its rows with the arguments it takes. None if left out. |
 | `changes` | [`ChangesDef`](#changesdef) | yes |  | The stats the engine tracks changes of, from the content and every pack together. Nothing is tracked if left out. |
@@ -2189,7 +2238,7 @@ type GameRules<S = any> = {
   onStat?: ((before: GameState, after: GameState, stat: string, by: number, context: PluginContext<S>) => GameState)
   onCommand?: ((before: GameState, after: GameState, context: PluginContext<S>) => GameState)
   guard?: ((state: GameState, asked: Asked, context: PluginContext<S>) => Refusal | undefined)
-  price?: ((state: GameState, effects: readonly Effect[], context: PluginContext<S>) => string[] | undefined)
+  price?: ((state: GameState, asked: Asked, context: PluginContext<S>) => string[] | undefined)
   saveName?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   profile?: ((state: GameState, previous: GameState, stored: unknown, context: PluginContext<S>) => unknown)
   check?: (game: Game, tools: CheckTools) => PluginProblem[]
@@ -2221,7 +2270,7 @@ type GameRules<S = any> = {
 | `onStat` | `((before:` [`GameState`](#gamestate)`, after:` [`GameState`](#gamestate)`, stat: string, by: number, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<…` | yes |  | The hook run when a `stat` effect changes one of the player's stats. `before` is the state before it, `after` the state with it, and `by` how far it moved. Return `before` to undo the change, `after` to keep it, or `after` with more changes. The hooks run in order, the game's first, each seeing what the one before returned. |
 | `onCommand` | `((before:` [`GameState`](#gamestate)`, after:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`GameState`](#gamestate)`)` | yes |  | The hook run after every command that took, with the state before and the state after. It returns the next state, and its context is the state after. |
 | `guard` | `((state:` [`GameState`](#gamestate)`, asked:` [`Asked`](/docs/api/engine-plugin#asked)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`Refusal`](/docs/api/engine-plugin#refusal) `\| undefined)` | yes |  | Returns a `Refusal` for a command, given the effects it would apply, or undefined to let it through. The engine asks it after the locks, of every command but the ones that ignore locks. |
-| `price` | `((state:` [`GameState`](#gamestate)`, effects: readonly` [`Effect[]`](#effect)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string[] \|…` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the effects the button would apply. |
+| `price` | `((state:` [`GameState`](#gamestate)`, asked:` [`Asked`](/docs/api/engine-plugin#asked)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string[] \| undefined)` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the button's command and the effects it would apply, as it asks `guard`. |
 | `saveName` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns the name a save is listed under, such as the name the player typed. It is kept as `SaveMeta.playerName` and shown for `@you`'s lines. The first that answers names it, the game's first. With none, saves have no player name. |
 | `profile` | `((state:` [`GameState`](#gamestate)`, previous:` [`GameState`](#gamestate)`, stored: unknown, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>…` | yes |  | Returns the value the plugin keeps in the player's profile, which outlives saves and new games, such as earned achievements. Return undefined to leave the stored value. The runner asks it after every command that took, with the state after, the state before and the value the plugin's profile namespace (its id) holds now. Only a runner with a `profile` asks, and `apply` never does. |
 | `check` | `(game:` [`Game`](#game)`, tools:` [`CheckTools`](/docs/api/engine-plugin#checktools)`) =>` [`PluginProblem[]`](/docs/api/engine-plugin#pluginproblem) | yes |  | Returns the problems the plugin's own rules find that a reference can't express, such as two entries with one id or an exit to nowhere. The content checker runs it after the references. `tools` words problems with anything else the plugin names as the checker does. |
@@ -2257,6 +2306,7 @@ type GameState = {
   sceneId: string | null
   seen: Record<string, Times>
   chosen: Record<string, Times>
+  dealt: Record<string, string[]>
   minigame: MinigameState | null
   flow: FlowState | null
   timers: Record<string, RunningTimer>
@@ -2288,6 +2338,7 @@ type GameState = {
 | `sceneId` | `string \| null` |  |  | The id of the open scene. Null while no scene is open and the room shows. |
 | `seen` | `Record<string,` [`Times`](#times)`>` |  |  | The scenes the player has entered, by id, with a count and the first and last turn of each. Content can gate a chain of scenes on it without a kv key per link. Entering the scene that's already open, such as a hub rendered again after a choice, doesn't count. |
 | `chosen` | `Record<string,` [`Times`](#times)`>` |  |  | The choices the player has chosen, by `scene#choice`, with a count and the first and last turn of each. Content can gate on an earlier decision with it, and a choice's `once` reads it. |
+| `dealt` | `Record<string, string[]>` |  |  | The scenes each storylet set has drawn since it last came round, by set name, the latest last. Only a draw with `order: 'shuffle'` keeps one. |
 | `minigame` | [`MinigameState`](#minigamestate) `\| null` |  |  | The minigame being played, or null. |
 | `flow` | [`FlowState`](#flowstate) `\| null` |  |  | The open scene's visit, each choice, jump and wait passed in order, and the wait the flow stands at. It starts again each time a scene is entered. Null while no scene is open, and for a visit with nothing to keep yet. |
 | `timers` | `Record<string,` [`RunningTimer`](#runningtimer)`>` |  |  | The running timers, by id, in the order they started. |
@@ -2299,7 +2350,7 @@ type GameState = {
 
 ## GameUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints the whole game takes in its `ui`. The engine declares none, and a UI package augments this interface with its own.
 
@@ -2802,6 +2853,7 @@ type LoadedSave = {
   state: GameState
   missingPacks: string[]
   missingPlugins: string[]
+  log?: CommandLog
 }
 ```
 
@@ -2811,6 +2863,7 @@ type LoadedSave = {
 | `state` | [`GameState`](#gamestate) |  |  | The save's state, carried forward to this game's version through `loadState`. |
 | `missingPacks` | `string[]` |  |  | The ids of the mods the save was made with that the game wasn't loaded with, such as a mod since turned off. |
 | `missingPlugins` | `string[]` |  |  | The ids of the plugins the save was made with that this game does not have. The save keeps their state, unused. |
+| `log` | [`CommandLog`](#commandlog) | yes |  | The save's command log as it was written, when it has one. A runner with `keepLog` goes on from it. |
 
 ## loadGame
 
@@ -2975,6 +3028,7 @@ import type { MinigameInput } from '@ifloom/engine'
 type MinigameInput = {
   id: string
   label: string
+  disabled?: string
   command: { type: 'minigame'; input: string }
 }
 ```
@@ -2983,6 +3037,7 @@ type MinigameInput = {
 |---|---|---|---|---|
 | `id` | `string` |  |  | The input's name, as the minigame's `on` names it, such as `'up'`. |
 | `label` | `string` |  |  | The input's label, from its `on` entry, else the `minigame.<input>` string (`Up`, `Space`), else its name with a capital. |
+| `disabled` | `string` | yes |  | The reason the input is refused now, from its `blocked`, for a greyed-out button. Left out when pressing it does something. |
 | `command` | `{ type: 'minigame'; input: string }` |  |  | The command pressing the input sends. |
 
 ## MinigameSceneFields
@@ -3038,9 +3093,10 @@ import type { MinigameStateDef } from '@ifloom/engine'
 type MinigameStateDef = {
   label?: string
   after?: { ms: number } & MinigameTransition
-  on?: ({ input: string; when?: Condition; label?: string } & MinigameTransition)[]
+  on?: ({ input: string; when?: Condition; label?: string; blocked?: Blocked[] } & MinigameTransition)[]
   always?: ({ when?: Condition } & MinigameTransition)[]
   final?: { effects?: EffectRef[]; copy?: Record<string, string> }
+  ui?: Ui<MinigameUi>
 }
 ```
 
@@ -3048,20 +3104,24 @@ type MinigameStateDef = {
 |---|---|---|---|---|
 | `label` | `string` | yes |  | The words the player reads while the minigame is in this state, with tokens filled. |
 | `after` | `{ ms: number } &` [`MinigameTransition`](#minigametransition) | yes |  | The state's timer. Once `ms` milliseconds of ticks have passed in the state, the engine takes the transition, and one that stays put starts the timer again. The `tick` that runs down the game's named timers runs it down too, in the order they run out. |
-| `on` | `({ input: string; when?:` [`Condition`](#condition)`; label?: string } &` [`MinigameTransition`](#minigametransition)`)[]` | yes |  | The state's inputs. For each input, the first entry whose `when` holds is taken, and an input with no such entry isn't live. `label` is the input's words for its button in this state, with tokens filled, such as a quiz's answer. The first live entry with one gives it. Without one the button reads the `minigame.<input>` string, else the input's name. |
+| `on` | `({ input: string; when?:` [`Condition`](#condition)`; label?: string; blocked?:` [`Blocked[]`](#blocked) `} &…` | yes |  | The state's inputs. For each input, the first entry whose `when` holds is taken, and an input with no such entry isn't live. `label` is the input's words for its button in this state, with tokens filled, such as a quiz's answer. The first live entry with one gives it. Without one the button reads the `minigame.<input>` string, else the input's name. `blocked` refuses a live input with a reason while its `when` holds, as a choice's does. The input stays on screen greyed out, or off it with `hide`. |
 | `always` | `({ when?:` [`Condition`](#condition) `} &` [`MinigameTransition`](#minigametransition)`)[]` | yes |  | The state's automatic transitions, the first whose `when` holds taken on entering the state. Use them for a state that only decides where to go next, such as a win. |
 | `final` | `{ effects?:` [`EffectRef[]`](#effectref)`; copy?: Record<string, string> }` | yes |  | The state's ending. Entering the state ends the minigame. `copy` writes keys of the minigame's kv store to the player's (`{ score: 'arrows.best' }`). Then the minigame closes and `effects` run. |
+| `ui` | [`Ui`](#ui)`<`[`MinigameUi`](#minigameui)`>` | yes |  | The state's ui hints, such as how its timer looks. `view.minigame.ui` carries them as written while the minigame is in the state. |
 
 ## MinigameTarget
 
 Type. Explained in [Minigames](/docs/reference/minigames#minigametarget).
 
-A state a transition can go to at random, as its id or as its id with a weight. The weight is 1 if left out.
+A state a transition can go to at random, as its id or with a `weight` (1 if left out) and a `when`. A state whose `when`
+doesn't hold isn't drawn.
 
 ```ts shape
 import type { MinigameTarget } from '@ifloom/engine'
-type MinigameTarget = string | { state: string; weight?: number }
+type MinigameTarget = string | { state: string; weight?: number; when?: Condition }
 ```
+
+Uses: [`Condition`](#condition).
 
 ## MinigameTransition
 
@@ -3074,6 +3134,7 @@ import type { MinigameTransition } from '@ifloom/engine'
 type MinigameTransition = {
   go?: string
   to?: MinigameTarget[]
+  otherwise?: string
   effects?: EffectRef[]
 }
 ```
@@ -3081,8 +3142,26 @@ type MinigameTransition = {
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `go` | `string` | yes |  | The id of the state the transition goes to. |
-| `to` | [`MinigameTarget[]`](#minigametarget) | yes |  | The states the transition draws one from at random, by weight, when there's no `go`. The draw is seeded by the save. |
+| `to` | [`MinigameTarget[]`](#minigametarget) | yes |  | The states the transition draws one from at random, by weight, when there's no `go`. The draw is seeded by the save, and leaves out each state whose `when` doesn't hold. |
+| `otherwise` | `string` | yes |  | The id of the state the transition goes to when no state in `to` can be drawn. It stays in its state if left out. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects the transition runs before it moves. Any effect works, such as a `kv` effect with `of: 'minigame'` or a `turn`. |
+
+## MinigameUi
+
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
+
+The ui hints a minigame's state takes in its `ui`, in `view.minigame.ui` while the minigame is in it. The engine
+declares none, and a UI package augments this interface with its own.
+
+```ts shape
+import type { MinigameUi } from '@ifloom/engine'
+type MinigameUi = {
+
+  // …
+}
+```
+
+Plugins add fields of their own to it, which their pages list.
 
 ## MinigameView
 
@@ -3102,6 +3181,7 @@ type MinigameView = {
   inputs: MinigameInput[]
   kv: Record<string, number>
   keys: Record<string, string[]>
+  ui?: Ui<MinigameUi>
 }
 ```
 
@@ -3113,9 +3193,10 @@ type MinigameView = {
 | `label` | `string \| null` |  |  | The state's `label`, with tokens filled, or null. `view.scene.body` has it rendered. |
 | `timeLeft` | `number \| null` |  |  | The milliseconds left on the state's timer. Null when the state has no timer. |
 | `timeTotal` | `number \| null` |  |  | The whole length of the state's timer in milliseconds. Null when the state has no timer. |
-| `inputs` | [`MinigameInput[]`](#minigameinput) |  |  | The inputs that are live now, in the order the state lists them. |
+| `inputs` | [`MinigameInput[]`](#minigameinput) |  |  | The inputs that are live now, in the order the state lists them. One its `blocked` refuses has the reason in `disabled`. |
 | `kv` | `Record<string, number>` |  |  | The minigame's kv store now. |
 | `keys` | `Record<string, string[]>` |  |  | The keys the game maps to each input, by input name. Empty when it maps none. |
+| `ui` | [`Ui`](#ui)`<`[`MinigameUi`](#minigameui)`>` | yes |  | The state's ui hints, as content wrote them. Left out when it has none. |
 
 ## ModFile
 
@@ -3384,6 +3465,7 @@ type Pack = {
   media?: GameMedia
   ui?: Ui<GameUi>
   saveable?: Blocked[]
+  checkpoints?: CheckpointDef[]
   locks?: Lock[]
   phrases?: Phrases
   changes?: ChangesDef
@@ -3424,6 +3506,7 @@ type Pack = {
 | `media` | [`GameMedia`](#gamemedia) | yes |  | The pack's pools of pictures and videos. A later pack's pool replaces an earlier one with the same id, files and all. |
 | `ui` | [`Ui`](#ui)`<`[`GameUi`](#gameui)`>` | yes |  | The pack's ui hints for the whole game, merged hint by hint. A later pack's hint replaces an earlier one's, and the rest stay. |
 | `saveable` | [`Blocked[]`](#blocked) | yes |  | The pack's reasons to refuse saving, added after the content's. An entry with the `id` of an earlier one replaces it. |
+| `checkpoints` | [`CheckpointDef[]`](#checkpointdef) | yes |  | The pack's checkpoints. One with the `id` of an earlier one replaces it. |
 | `locks` | [`Lock[]`](/docs/api/engine-plugin#lock) | yes |  | The pack's locks, added after the content's. A lock with the `id` of an earlier one replaces it. |
 | `phrases` | [`Phrases`](#phrases) | yes |  | The pack's phrases, words that change with the state, printed in a line as `{{name}}`. Each is a plain string or a list of `{ when?, text }` rows tried in order, and an object is a group. A later pack's phrase replaces an earlier one with the same full name, and a pack can add phrases to a group. |
 | `changes` | [`ChangesDef`](#changesdef) | yes |  | The pack's tracked stats, by id, such as `{ stats: ['coins', 'trust'] }`. The engine adds every file's and pack's lists together. |
@@ -4107,14 +4190,37 @@ a newer engine, gives the reason.
 
 The log's start comes in through `loadState`. The engine's command steps and each plugin's `commandMigrations` carry
 its commands forward from the versions the log records, so a log from an older engine, plugin or game still plays.
-A command that is refused is skipped, as it was when it was played.
+A command the game refuses is skipped. Pass `each` to hear about every command as it's played, refused or not.
 
 ```ts shape
 import { replay, type Game } from '@ifloom/engine'
-function replay(game: Game, log: CommandLog): Result<GameState>
+function replay(game: Game, log: CommandLog, each?: (step: ReplayStep) => void): Result<GameState>
 ```
 
-Uses: [`Game`](#game), [`CommandLog`](#commandlog), [`Result`](#result), [`GameState`](#gamestate).
+Uses: [`Game`](#game), [`CommandLog`](#commandlog), [`ReplayStep`](#replaystep), [`Result`](#result), [`GameState`](#gamestate).
+
+## ReplayStep
+
+Type.
+
+One command of a log as `replay` plays it, passed to its `each`.
+
+```ts shape
+import type { ReplayStep } from '@ifloom/engine'
+type ReplayStep = {
+  command: Command
+  before: GameState
+  state: GameState
+  refused?: string
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `command` | [`Command`](#command) |  |  | The command, carried forward to this game's versions. |
+| `before` | [`GameState`](#gamestate) |  |  | The state the command was applied to. |
+| `state` | [`GameState`](#gamestate) |  |  | The state after the command, the same as `before` when it was refused. |
+| `refused` | `string` | yes |  | The reason the game refused the command. Left out when it took. |
 
 ## resolveYou
 
@@ -4220,6 +4326,7 @@ type Runner = {
   readonly offers: { undo: boolean; backlog: boolean }
   save: (slot: string, name?: string | undefined) => Promise<Result<SaveMeta>>
   restore: (loaded: LoadedSave) => void
+  exportPlay: () => string
   load: (slot: string) => Promise<Result<LoadedSave>>
   settled: () => Promise<void>
   readonly profile: Profile | undefined
@@ -4236,17 +4343,18 @@ type Runner = {
 | `game` | [`Game`](#game) |  |  | The game this runner plays. |
 | `state` | [`GameState`](#gamestate) |  |  | The state in play. |
 | `view` | `() =>` [`View`](#view) |  |  | Returns the view of the state in play. It returns the same object for the same state, so a UI, the audio player and the backlog can all read it. Each plugin's view reads that plugin's profile namespace. When a namespace changes, the runner builds that plugin's view again into a new view object and tells listeners, though the state is the same. |
-| `apply` | `(ref:` [`CommandRef`](#commandref)`) =>` [`Result`](#result)`<`[`GameState`](#gamestate)`>` |  |  | Runs a command and returns the next state. A refused command leaves the state as it was and returns the reason. The runner logs a `tick` like any command, but undo steps over it, it adds nothing to the backlog, and it autosaves only when it changes the scene or the turn. A `newGame`, sent on its own or by a choice, starts a new game as `newGame()` does, with the profile's play settings as last read, and one with `carry: true` as `newGame({ carry })` does from the state it ended on. |
+| `apply` | `(ref:` [`CommandRef`](#commandref)`) =>` [`Result`](#result)`<`[`GameState`](#gamestate)`>` |  |  | Runs a command and returns the next state. A refused command leaves the state as it was and returns the reason. The runner logs a `tick` like any command, but undo steps over it, as it does over `dismiss`, it adds nothing to the backlog, and it autosaves only when it changes the scene or the turn. A `newGame`, sent on its own or by a choice, starts a new game as `newGame()` does, with the profile's play settings as last read, and one with `carry: true` as `newGame({ carry })` does from the state it ended on. A `load` loads a checkpoint as `load` does, a moment after `apply` returns, and is refused when the checkpoint has no save. |
 | `undo` | `() => boolean` |  |  | Steps back one command. Returns false when there is nothing to undo. |
 | `redo` | `() => boolean` |  |  | Steps forward one command after an undo. Returns false when there is nothing to redo. |
-| `log` | `() =>` [`CommandLog`](#commandlog) |  |  | Returns the `CommandLog` of this game, its start state and every command since, for `replay`. |
+| `log` | `() =>` [`CommandLog`](#commandlog) |  |  | Returns the `CommandLog` of this game, its start state and every command since, for `replay`. A load starts a new one without `keepLog`. |
 | `played` | `() => number` |  |  | Returns the time played, in milliseconds. It counts on from the time a loaded save recorded. |
 | `saves` | [`Saves`](#saves) `\| undefined` |  |  | The save store this runner writes to, for a menu that reads, exports or imports saves. It is undefined without `saves`. Its writes and removals show in the snapshot's `saves`. Like the store, it never rejects. When the driver fails, each call answers why and tells `onSaveError`. |
 | `offers` | `{ undo: boolean; backlog: boolean }` |  |  | The features a menu should offer, `undo` true when history is on and `backlog` true when the backlog is on. |
 | `save` | `(slot: string, name?: string \| undefined) => Promise<`[`Result`](#result)`<`[`SaveMeta`](#savemeta)`>>` |  |  | Saves the state in play to a slot and returns the save's `SaveMeta`. It fails with the reason when there are no `saves`, the game's `saveable` refuses saving now, or the driver fails. `view().saving` says beforehand whether a save would be refused. |
 | `restore` | `(loaded:` [`LoadedSave`](#loadedsave)`) => void` |  |  | Puts a save in play that did not come from a slot, such as one the player imported from a file (`saves.importText`). It starts a fresh history, backlog and log, as `load` does. |
-| `load` | `(slot: string) => Promise<`[`Result`](#result)`<`[`LoadedSave`](#loadedsave)`>>` |  |  | Loads a slot into play and returns the save. The runner starts a fresh history, backlog and log from it, and the time played it recorded. It fails with the reason when there are no `saves`, the slot is empty, this game can't read the save, or the driver fails. A driver's failure is told to `onSaveError` too. |
-| `settled` | `() => Promise<void>` |  |  | Returns a promise that settles once every autosave and profile write so far is written. It also waits for the first listing of the saves and the first read of the profile. |
+| `exportPlay` | `() => string` |  |  | Returns the game in play as the text of a save file, with its command log, for a bug report. `ifloom replay` plays the file back, and `saves.importText` reads it as a save. It needs no `saves`, and the game's `saveable` doesn't refuse it. |
+| `load` | `(slot: string) => Promise<`[`Result`](#result)`<`[`LoadedSave`](#loadedsave)`>>` |  |  | Loads a slot into play and returns the save. The runner starts a fresh history, backlog and log from it, and the time played it recorded. With `keepLog`, the log goes on from the save's. It fails with the reason when there are no `saves`, the slot is empty, this game can't read the save, or the driver fails. A driver's failure is told to `onSaveError` too. |
+| `settled` | `() => Promise<void>` |  |  | Returns a promise that settles once every autosave, checkpoint and profile write so far is written. It also waits for a checkpoint being loaded, the first listing of the saves and the first read of the profile. |
 | `profile` | [`Profile`](#profile) `\| undefined` |  |  | The profile this runner writes settings and `finished` to, which a UI can use for namespaces of its own. It is undefined without `profile`. It never rejects. A read the driver fails answers undefined, and a write it fails is dropped, each told to `onSaveError`. |
 | `setSetting` | `(id: string, to:` [`KvValue`](#kvvalue)`) =>` [`Result`](#result)`<`[`KvValue`](#kvvalue)`>` |  |  | Changes a setting of either kind and returns the value set. A value its declaration refuses, or a `ui` setting without a profile, fails with the reason. The runner sends a `play` setting as the `setting` command, so it changes the game in play, and the profile keeps it for the next new game. It writes a `ui` setting to the profile only. Listeners are told either way. |
 | `newGame` | `(start?:` [`StartOptions`](#startoptions) `\| undefined) => Promise<`[`GameState`](#gamestate)`>` |  |  | Starts a new game in place and returns its first state. The history, backlog, log and time played start fresh. Play settings not given are the player's, from the profile, or from the game in play without one. The seed is random unless given. For New Game+, pass `carry: runner.state`. |
@@ -4267,6 +4375,7 @@ type RunnerOptions = {
   history?: HistoryOptions | boolean
   backlog?: BacklogOptions | boolean
   autosave?: AutosaveOptions
+  keepLog?: boolean
   now?: () => number
   onSaveError?: (error: unknown) => void
   profile?: Profile
@@ -4279,6 +4388,7 @@ type RunnerOptions = {
 | `history` | [`HistoryOptions`](#historyoptions) `\| boolean` | yes |  | The undo and redo settings, `true` for 50 steps back or a `HistoryOptions`. Undo is off if left out. |
 | `backlog` | [`BacklogOptions`](#backlogoptions) `\| boolean` | yes |  | The backlog settings, `true` for 200 entries or a `BacklogOptions`. The backlog is off if left out. |
 | `autosave` | [`AutosaveOptions`](#autosaveoptions) | yes |  | The autosave policy, which writes a slot of its own (`'auto'`) as the game goes on. It needs `saves`, and autosave is off if left out. |
+| `keepLog` | `boolean` | yes |  | The setting that keeps the command log in each save, so a loaded game goes on with the log it was saved with. Off if left out, and each load starts a new log. It makes a save bigger, by its first state and every command since, so it suits a test build. |
 | `now` | `() => number` | yes |  | The clock that times play, in milliseconds. `Date.now` if left out, and tests pass their own. |
 | `onSaveError` | `(error: unknown) => void` | yes |  | The function the runner tells each error a save driver or the profile throws. Without it, the runner drops the error. It hears about an autosave, `save`, `load`, any call through `runner.saves` or `runner.profile`, the first listing of the saves and a profile write. The writes queued after a failed one still run. |
 | `profile` | [`Profile`](#profile) | yes |  | The profile that keeps what outlives a save, such as settings, `finished` and plugins' namespaces. Without one, the runner writes nothing there and refuses to change a `ui` setting. |
@@ -4398,6 +4508,7 @@ type SaveExtra = {
   name?: string
   played?: number
   savedAt?: number
+  log?: CommandLog
 }
 ```
 
@@ -4406,6 +4517,7 @@ type SaveExtra = {
 | `name` | `string` | yes |  | The player's name for the save. The plugins' `when` words, else the turn, if left out. |
 | `played` | `number` | yes |  | The time played, in milliseconds. 0 if left out. |
 | `savedAt` | `number` | yes |  | The time the save was written, in epoch milliseconds. Now if left out. |
+| `log` | [`CommandLog`](#commandlog) | yes |  | The command log to keep in the save. None if left out. |
 
 ## SaveFile
 
@@ -4420,6 +4532,7 @@ type SaveFile = {
   ifloom: 1
   meta: SaveMeta
   state: GameState
+  log?: CommandLog
 }
 ```
 
@@ -4428,6 +4541,7 @@ type SaveFile = {
 | `ifloom` | `1` |  |  | The envelope's format, 1. |
 | `meta` | [`SaveMeta`](#savemeta) |  |  | The save's `SaveMeta`. |
 | `state` | [`GameState`](#gamestate) |  |  | The saved state, in the shape of the version that wrote it. |
+| `log` | [`CommandLog`](#commandlog) | yes |  | The commands that led to the state, when the runner that wrote the save keeps its log. |
 
 ## SaveListing
 
@@ -4707,7 +4821,7 @@ Uses: [`Game`](#game), [`SceneDef`](#scenedef).
 
 ## SceneUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints a scene or a room scene takes in its `ui`, for the UI that renders it. The engine declares none, and
 a UI package augments this interface with its own.
@@ -5145,7 +5259,7 @@ type Stats = {
 
 ## StatUi
 
-Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-and-gameui).
+Type. Explained in [Presentation hints](/docs/reference/ui-hints#sceneui-choiceui-blockui-entityui-statui-minigameui-and-gameui).
 
 The ui hints a stat takes in its `ui`. The engine declares none, and a UI package augments this interface with its own.
 
@@ -5238,6 +5352,18 @@ type StoryletFields = {
 | `drawnFrom` | `string[]` | yes |  | The sets the scene can be drawn from, by name, such as `['cafe']`. A `{ scene: { from: 'cafe' } }` effect draws one of the scenes that name `'cafe'` here. It's separate from `tags`, which only style the scene. |
 | `weight` | `number` | yes |  | The scene's weight in a draw, against the other scenes it could be drawn with. 1 if left out, and it needs `drawnFrom`. |
 | `when` | [`Condition`](#condition) | yes |  | The storylet's condition. The scene can be drawn only while it holds, but a `scene` command or effect that names the scene opens it regardless. |
+
+## StoryletOrder
+
+Type. Explained in [Storylets](/docs/reference/storylets#storyletorder).
+
+The order a storylet draw takes a set's scenes in. `'once'` draws each scene until the player has seen it, and
+`'shuffle'` draws every scene before any comes round again.
+
+```ts shape
+import type { StoryletOrder } from '@ifloom/engine'
+type StoryletOrder = 'once' | 'shuffle'
+```
 
 ## StorylineDef
 
@@ -5860,11 +5986,11 @@ Type. Explained in [Presentation hints](/docs/reference/ui-hints#uitarget).
 The target a `ui` field is written on, which a UI package's checker reads.
 
 It's a scene or room scene (`scene`), a choice or action (`choice`), a block or section (`block`), a stat, a kind or
-entity (`entity`), or the game.
+entity (`entity`), a minigame's state (`minigame`), or the game.
 
 ```ts shape
 import type { UiTarget } from '@ifloom/engine'
-type UiTarget = 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'game'
+type UiTarget = 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'minigame' | 'game'
 ```
 
 ## upgradePack

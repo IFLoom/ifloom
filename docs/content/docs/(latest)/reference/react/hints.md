@@ -15,7 +15,8 @@ A ui hint is a `ui` field content writes on a scene, a choice, a block, a stat, 
 | [`timer`](#timer) | On a block, the running timer that counts down under it. |
 | [`tilt`](#tilt) | On a block, its picture set at a slight angle. |
 | [`portraits`](#portraits) | On a scene or the game, `false` to leave out the picture beside each spoken line. |
-| [`tone`](#tone) | On a scene, a choice or a block, a word of the game's own that its CSS styles by. |
+| [`tone`](#tone) | On a scene, a choice, a block or a minigame's state, a word of the game's own that its CSS styles by. |
+| [`group`](#group) | On an action, the heading the room's actions list it under. |
 | [`fold`](#fold) | On a section, the words the player opens and shuts its beats by. |
 | [`display`](#display) | On a stat, a number, a bar or pips. |
 | [`hue`](#hue) | On an entity or a kind, the colour of their spoken lines. |
@@ -154,7 +155,7 @@ export const look: Content = {
 
 ## tone
 
-`tone` on a [scene](/docs/reference/scenes#scenedef), a [choice](/docs/reference/scenes#choice) or a block is a word of the game's own, which the React UI gives no meaning. It renders the word as a `data-tone` attribute on the `scene` part, the choice's button, or the block's first beat (on a section, on its `group`), so the game's CSS styles its own kinds of thing without a component of its own. [`checkUiHints`](#checkuihints) reports a tone that isn't one word of lower-case letters, digits and `-`.
+`tone` on a [scene](/docs/reference/scenes#scenedef), a [choice](/docs/reference/scenes#choice), a block or a [minigame's state](/docs/reference/minigames#minigamestatedef) is a word of the game's own, which the React UI gives no meaning. It renders the word as a `data-tone` attribute on the `scene` part, the choice's button, the `minigame` part, or the block's first beat (on a section, on its `group`), so the game's CSS styles its own kinds of thing without a component of its own. [`checkUiHints`](#checkuihints) reports a tone that isn't one word of lower-case letters, digits and `-`.
 
 A choice's button also carries `data-decision`, the id of the [decision](/docs/reference/flows#decide) it waits at, so the moves partway through a scene can look different from the choices that end it.
 
@@ -176,6 +177,29 @@ export const doorstep: SceneDef = {
 [data-tone='night'] { background: oklch(0.2 0.03 260); }
 [data-part='choice'][data-decision] { border-style: dashed; }
 ```
+
+## group
+
+`group` on an [action](/docs/reference/actions) is the id of the heading that [`RoomActions`](/docs/reference/react/components#roomactions) lists it under. The actions with no group come first, then each group in the order its first action comes. A location with a dozen actions reads as a few short lists.
+
+The game's `ui.group.<id>` [string](/docs/reference/strings#stringkey-and-strings) gives the heading its words, so a translation rewords it as it does any string. With no such string, the heading is the id. This market puts two of its actions under "Food and drink":
+
+```ts
+import type { Content } from '@ifloom/engine'
+
+export const market: Content = {
+  strings: { 'ui.group.food': 'Food and drink' },
+  actions: [
+    { id: 'buy-soup', label: 'Buy soup', ui: { group: 'food' }, effects: [{ stat: 'coins', by: -3 }] },
+    { id: 'buy-tea', label: 'Buy tea', ui: { group: 'food' }, effects: [{ stat: 'coins', by: -1 }] },
+    { id: 'browse', label: 'Look round the stalls', effects: [{ kv: 'browsed', to: true }] },
+  ],
+}
+```
+
+The café does the same with its staff and its kitchen, in `examples/cafe/src/world/actions.ts`.
+
+Only `RoomActions` reads it, so a `group` on a scene's choice changes nothing. [`checkUiHints`](#checkuihints) reports a group that isn't an id of letters, digits, `-`, `_` and `.`.
 
 ## fold
 

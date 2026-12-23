@@ -139,6 +139,8 @@ The words the debug card uses, by key, which a game rewords as `ui.<key>` in its
 | `ui.debugSet`, `ui.debugWhy`, `ui.debugState`, `ui.debugLog` | `Set`, `Why not`, `State` and `Log`, the tabs' labels. |
 | `ui.debugStat`, `ui.debugKv`, `ui.debugHeld`, `ui.debugStatOf` | `Stat`, `kv key`, `Held` and `Stat of`, the labels of the forms that set a stat, a kv key, a count held and an entity's stat. |
 | `ui.debugGo`, `ui.debugScene`, `ui.debugTime`, `ui.debugTurn` | `Go`, `Scene`, `Time` and `Turn`, the labels of the forms that set the location, the scene, the clock and the turn. |
+| `ui.copyPlay`, `ui.savePlay` | `Copy play` and `Save play`, the buttons over the log. |
+| `ui.copiedPlay`, `ui.copyFailed` | `Copied.` and `The browser would not copy it. Save it as a file instead.`, the line beside them after a copy. |
 | `ui.set` | `Set`, each form's button. |
 | `ui.closeScene` | `Close the scene`, the button that closes the open scene. |
 | `ui.locksOn`, `ui.noneOn` | `Locks on` and `None.`, the heading over the locks and the line while none is on. |
@@ -153,9 +155,9 @@ The heading shows the seed, with undo and redo buttons for the runner's history,
 - **Set**: a form for each command, each showing its refusal beside it. The **Go** form shows only with places, and the **Time** form only with the calendar. The kv key form sends `true`, `false` and numbers as themselves, and a number box left empty is refused with `debug/notANumber`.
 - **Why not**: the locks that are on, and every disabled action, choice and person's button on screen with its reason.
 - **State**: the whole game state, as JSON.
-- **Log**: the [command log](/docs/reference/runner#commandlog), one command a line.
+- **Log**: the [command log](/docs/reference/runner#commandlog), one command a line, under buttons that copy the play and save it as a file. The file is a save with its log, from [`runner.exportPlay`](/docs/reference/runner#exportplay), for [`ifloom replay`](/docs/reference/cli#ifloom-replay).
 
-It renders nothing in a game without the plugin. The forms' placeholders are in English and aren't words a game rewords. A game replaces it as `DebugCard` in [`components`](/docs/reference/react/components#components). Its parts are `debug`, `debug-header`, `debug-title`, `debug-seed`, `debug-section`, `debug-form`, `debug-label`, `debug-field`, `debug-error`, `debug-heading`, `debug-list`, `debug-state`, `debug-log` and `button`.
+It renders nothing in a game without the plugin. The forms' placeholders are in English and aren't words a game rewords. A game replaces it as `DebugCard` in [`components`](/docs/reference/react/components#components). Its parts are `debug`, `debug-header`, `debug-title`, `debug-seed`, `debug-section`, `debug-form`, `debug-label`, `debug-field`, `debug-error`, `debug-heading`, `debug-list`, `debug-state`, `debug-log`, `debug-export` and `button`.
 
 ### useDebug
 
@@ -165,7 +167,7 @@ Returns the debug view from the running game with the state, the log and the und
 
 The value `useDebug` returns, a [`DebugView`](#debugview) with what the debug card shows. Every field is in [`DebugControls`](/docs/api/plugin-debug#debugcontrols).
 
-`greyed` lists the disabled buttons on screen, from the actions, the scene's choices and the people here. `state` is the runner's state, `log` its commands, and `canUndo`, `canRedo`, `undo` and `redo` its history. A component sends a debug command with [`useGame`](/docs/reference/react/components#usegame)'s `send`, such as `send(debug.stat('coins', 50))`.
+`greyed` lists the disabled buttons on screen, from the actions, the scene's choices and the people here. `state` is the runner's state, `log` its commands, and `canUndo`, `canRedo`, `undo` and `redo` its history. `exportPlay` returns the play as the text of a save file with its log. A component sends a debug command with [`useGame`](/docs/reference/react/components#usegame)'s `send`, such as `send(debug.stat('coins', 50))`.
 
 ## Functions
 

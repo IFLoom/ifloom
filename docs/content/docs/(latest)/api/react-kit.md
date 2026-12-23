@@ -306,7 +306,7 @@ type HintCheckContext = {
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `game` | [`Game`](/docs/api/engine#game) |  |  | The loaded game, for a hint that names something in it. |
-| `on` | [`UiTarget`](/docs/api/engine#uitarget) |  |  | The sort of target the hint is on, such as a scene, a choice, a block, a stat, an entity or the game. |
+| `on` | [`UiTarget`](/docs/api/engine#uitarget) |  |  | The sort of target the hint is on, such as a scene, a choice, a block, a stat, an entity, a minigame's state or the game. |
 | `id` | `string` | yes |  | The target's id, such as a stat's, a scene's or a choice's id, or a kind's or an entity's reference. |
 | `transitions` | `ReadonlySet<string>` |  |  | The transition names the game has, `TRANSITIONS` with the game's own `ui.transitionNames`. |
 

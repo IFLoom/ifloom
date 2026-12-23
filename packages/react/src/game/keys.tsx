@@ -7,6 +7,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { numberedChoices, startKeys } from '@ifloom/browser'
 import type { Command, RenderedChoice } from '@ifloom/engine'
+import { groupActions } from './groups.ts'
 import { useGame } from './context.tsx'
 import { useKeysOption } from './overrides.tsx'
 
@@ -35,7 +36,9 @@ export function useChoiceKey(choice: RenderedChoice): number | null {
   const { on } = useContext(KeysContext)
   const { view } = useGame()
   if (!on) return null
-  const index = numberedChoices(view).indexOf(choice)
+  // The room's actions are numbered as they're shown, group by group.
+  const numbered = view.scene.choices.length ? numberedChoices(view) : groupActions(view.actions).flatMap((group) => group.actions)
+  const index = numbered.indexOf(choice)
   return index >= 0 && index < 9 ? index + 1 : null
 }
 

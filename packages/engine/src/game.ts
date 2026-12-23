@@ -11,7 +11,8 @@ import type { MigrationTools } from './intake.ts'
 import type { Effect, Flat, GameState } from './types.ts'
 
 export type { SettingDef } from './features/settings.ts'
-export type { StoryletFields } from './features/scenes.ts'
+export type { StoryletFields, StoryletOrder } from './features/scenes.ts'
+export type { CheckpointDef } from './features/saving.ts'
 export type { MinigameSceneFields } from './features/minigames.ts'
 
 /**

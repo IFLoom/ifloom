@@ -90,6 +90,10 @@
  * it's written on (`on`) and that thing's `id`, for `uiInContent`.
  * New Game+ from content: the `newGame` command's `carry`. Capped stat changes:
  * the `stat` effect's `upTo` and `downTo`. Draws: the `drawable` condition.
+ * Minigame states' `ui` (`on: 'minigame'` in a `{ ui }` reference). The `kv` effect's `upTo` and
+ * `downTo`, and a `to` that is an amount written as an object. The `idle` condition, a storylet
+ * draw's `order` with `GameState.dealt`, and the `cases` effect. `checkpoints`, and the `load`
+ * command that goes back to one.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -103,6 +107,7 @@ import type {
   AudioState,
   AudioView,
   CarryOver,
+  CheckpointDef,
   SceneDef,
   EffectRef,
   EntitiesView,
@@ -233,7 +238,9 @@ export type FrozenCondition =
   | { storyline: string; open?: boolean }
   /** The scene on screen is one of these. */
   | { scene: string[] }
-  | { drawable: string }
+  | { drawable: string; order?: 'once' | 'shuffle' }
+  /** Nothing is open: no scene and no minigame. */
+  | { idle: true }
   /** How many turns have passed. Turn 0 is the first, so `{ turn: { gte: 3 } }` is the fourth on. */
   | { turn: FrozenRange }
   /** A timer: bare, whether it is running; with a range, its milliseconds left. */
@@ -259,6 +266,8 @@ export type FrozenGameState = {
   seen: Record<string, { n: number; first: number; last: number }>
   /** Each choice picked, by `scene#choice`: how many times, and the turn of the first and the last. */
   chosen: Record<string, { n: number; first: number; last: number }>
+  /** The scenes each shuffled storylet set has drawn since it last came round. */
+  dealt: Record<string, string[]>
   /** The player's stats. An entity's are on the entity. */
   stats: Stats
   /** What play changed about the game's entities, by kind and id: `entities.staff.ana`. */
@@ -314,6 +323,8 @@ export type FrozenCommand =
    */
   | { type: 'start'; seed?: number; kv?: Record<string, KvValue> }
   | { type: 'newGame'; carry?: boolean }
+  /** Back to a checkpoint's save. */
+  | { type: 'load'; id: string }
   /** An action, by its id: the game's, or a plugin's as `'<plugin>/<id>'`. */
   | { type: 'action'; id: string }
   | { type: 'scene'; id: string }
@@ -339,8 +350,8 @@ export type FrozenEffect =
   | { stat: StatKey; by: Amount; upTo?: Amount; downTo?: Amount; of?: string }
   | { stat: StatKey; to: Amount; of?: string }
   /** Set a kv key `to` a value, change its number `by` an amount, or draw it at random: the player's, or with `of`, someone else's. */
-  | { kv: string; to: KvValue; of?: string }
-  | { kv: string; by: Amount; of?: string }
+  | { kv: string; to: KvValue | Exclude<Amount, string | number>; of?: string }
+  | { kv: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string }
   | { kv: string; random: [Amount, Amount]; of?: string }
   /** A new entity of a kind, made `with` what it is given, `like` another, then its `effects` with `'$'` as it. */
   | { create: string; like?: string; with?: CreatedEntity; effects?: EffectRef[] }
@@ -355,7 +366,7 @@ export type FrozenEffect =
   /** Play as a protagonist, or `null` for the player. */
   | { you: string | null }
   /** Open a scene, close the one on screen with null, or draw one from a set. */
-  | { scene: string | null | { from: string; otherwise?: string } }
+  | { scene: string | null | { from: string; order?: 'once' | 'shuffle'; otherwise?: string } }
   | { closeStoryline: string; turns: number }
   /** End the turn, once or `by` times. */
   | { turn: true | { by: number } }
@@ -376,6 +387,8 @@ export type FrozenEffect =
   | { panel: string | null; with?: Record<string, unknown> }
   /** In a choice of a flowing scene: carry the flow on from this point. */
   | { point: string }
+  /** The first case that holds. */
+  | { cases: readonly { when?: FrozenCondition; effects: readonly EffectRef[] }[] }
   /** A plugin's effect or the game's own, in short. */
   | EffectCall
 
@@ -400,6 +413,7 @@ export type FrozenEffectKey =
   | 'roll'
   | 'panel'
   | 'point'
+  | 'cases'
 
 /** The screen this command leaves on comes in with `to`. */
 
@@ -438,6 +452,8 @@ export type FrozenGame = {
   kv?: Record<string, KvValue>
   /** When saving is refused, and why. Always allowed if left out. */
   saveable?: Blocked[]
+  /** The moments the runner saves at by itself. */
+  checkpoints?: CheckpointDef[]
   /** Every stat the game keeps. The engine has none of its own. */
   stats?: StatDef[]
   /** The kinds of thing the game keeps several of, each with its own stats. */
@@ -563,6 +579,8 @@ export type FrozenPack = {
   resets?: Record<string, KvValue>
   /** When saving is refused, after the entries before. */
   saveable?: Blocked[]
+  /** The moments the runner saves at by itself. */
+  checkpoints?: CheckpointDef[]
   /** When the game counts as finished. A later pack's replaces an earlier one's. */
   finished?: FrozenCondition
   /** What a New Game+ carries over. A later pack's replaces an earlier one's. */
@@ -637,6 +655,8 @@ export type FrozenReference =
   | { scene: string; as?: 'gate' | 'go' | 'open' }
   /** A choice, by `scene#choice`. */
   | { choice: string }
+  /** A checkpoint the game declares, by id. */
+  | { checkpoint: string }
   /** A draw some scene's `drawnFrom` has to name. */
   | { drawnFrom: string }
   /**
@@ -709,7 +729,7 @@ export type FrozenReference =
   /** A roll effect's dice and key, which must be well formed. */
   | { dice: unknown; key?: unknown }
   /** A `ui` field of presentation hints, which must be data. */
-  | { ui: unknown; on: 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'game'; id?: string }
+  | { ui: unknown; on: 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'minigame' | 'game'; id?: string }
   /** A pool, with the tags asked of it. */
   | { pool: string; tags?: readonly string[] }
   /** A call to a plugin's condition, effect or command by name, or the game's own (`game/…`). */

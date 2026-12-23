@@ -25,7 +25,7 @@ const tide = definePlugin<{ height: number }>({
   start: () => ({ height: 0 }),
   effects: { rise: (_state, _args, { slice, set }) => set({ height: slice.height + 1 }) },
   guard: (_state, { effects }) => (effects.length > 3 ? 'Too much at once.' : undefined),
-  price: (_state, effects) => (effects.some((effect) => callOf(effect) !== undefined) ? ['the tide rises'] : undefined),
+  price: (_state, { effects }) => (effects.some((effect) => callOf(effect) !== undefined) ? ['the tide rises'] : undefined),
   view: (state, { game, picks, profile }) => ({
     picture: pictureView(state, game, { layers: [{ pool: 'sea' }] }, 'tide', null, picks),
     remembered: profile ?? null,

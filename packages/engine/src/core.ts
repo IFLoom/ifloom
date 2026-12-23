@@ -2,7 +2,7 @@
  * The core's own kinds, and the complete tables built from them and the
  * features' (`features/registry.ts`). The core keeps only what is no
  * feature's: the `all`, `any` and `not` conditions, which hold or fail by
- * their parts, and the custom calls that are the plugins' seam (a custom
+ * their parts, the `cases` effect, which picks among others, and the custom calls that are the plugins' seam (a custom
  * condition, effect and command), plus the `start` command. Every other kind
  * is a feature's. The shared code (`holds`, `explain`, `applyEffect`, `run`,
  * `whyNotIn`, `effectsIn`, the reference resolver) looks a kind up in `TABLES`
@@ -13,7 +13,7 @@
  */
 import { stringOf } from './strings.ts'
 import { holds } from './condition.ts'
-import { buildEffects, customCall, customCondition, customValue } from './custom.ts'
+import { buildEffects, caseThatHolds, customCall, customCondition, customValue } from './custom.ts'
 import { sceneOf } from './game.ts'
 import { actionOf } from './action.ts'
 import { defaultRuntime, renderScene } from './scene.ts'
@@ -138,8 +138,20 @@ const callCondition: ConditionEntry<Condition> = {
 /** How deep macros are running inside each other: ten deep is a loop, not a design. */
 let customDepth = 0
 
-/** The core's effects: none. A call by name is `callEffect`. */
-const effects: { [K in keyof CoreEffects]: EffectEntry<CoreEffects[K]> } = {}
+/** The core's one effect, which picks among others by their conditions. A call by name is `callEffect`. */
+const effects: { [K in keyof CoreEffects]: EffectEntry<CoreEffects[K]> } = {
+  cases: {
+    apply: (state, effect, game, cx) => cx.runEffects(state, game, cx.buildEffects(game, caseThatHolds(state, game, effect.cases)?.effects ?? []), cx.ending),
+    references: (effect) => {
+      const open = effect.cases.findIndex((entry) => entry.when === undefined)
+      return [
+        ...(effect.cases.length ? [] : [{ problem: 'cases lists no effects, so it does nothing' }]),
+        ...(open >= 0 && open < effect.cases.length - 1 ? [{ problem: `case ${open + 1} has no when, so the cases after it never run` }] : []),
+        ...effect.cases.flatMap((entry): Reference[] => [{ when: entry.when }, { effects: entry.effects }]),
+      ]
+    },
+  },
+}
 
 /**
  * An effect in short: a plugin's, or the game's own worked out now, on the
@@ -183,6 +195,21 @@ export class StartOver extends Error {
   }
 }
 
+/**
+ * The error the `load` command throws from wherever it runs, on its own or sent by a choice. `apply` catches it and
+ * reports the checkpoint for the runner to load. Internal.
+ */
+export class LoadCheckpoint extends Error {
+  /** The id of the checkpoint to go back to. */
+  readonly id: string
+
+  constructor(id: string) {
+    super('load')
+    this.id = id
+    this.name = 'LoadCheckpoint'
+  }
+}
+
 /** The core's commands. `start` is handled by `apply` before any of these are asked. */
 const commands: { [K in keyof CoreCommands]: CommandEntry<CoreCommands[K]> } = {
   start: {
@@ -201,6 +228,16 @@ const commands: { [K in keyof CoreCommands]: CommandEntry<CoreCommands[K]> } = {
     // No lock keeps a player in a run that's over.
     ignoresLocks: () => true,
     references: none,
+  },
+  load: {
+    // The state doesn't know which saves there are: the runner refuses one that isn't there.
+    whyNot: () => undefined,
+    run: (_state, command) => {
+      throw new LoadCheckpoint(command.id)
+    },
+    // Loading a save is never locked, from content or from a menu.
+    ignoresLocks: () => true,
+    references: (command) => [{ checkpoint: command.id }],
   },
   custom: {
     whyNot: (state, command, game) => {

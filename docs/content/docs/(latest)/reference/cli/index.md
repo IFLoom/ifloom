@@ -195,7 +195,7 @@ The play stops at the first of these:
 - The run has sent 2000 commands, refused ones included.
 - The same command is refused on two steps in a row.
 - The same screen and state, a running minigame's included, come round with the same command three times in one turn, written as `going round in circles`.
-- A [`newGame`](/docs/reference/commands#newgame) command starts the game over.
+- A [`newGame`](/docs/reference/commands#newgame) command starts the game over, or a [`load`](/docs/reference/commands#load) command goes back to a checkpoint.
 
 A turn ends only when the game ends one, with a [`turn`](/docs/reference/effects#turn) effect such as the calendar's. In a game that never ends a turn, the run stops at the policy or a limit instead.
 
@@ -237,6 +237,21 @@ On each screen it takes the first of these that applies:
 The explorer tells which actions end the turn by running each one's command with [`apply`](/docs/reference/commands#apply) and checking whether `turn` went up. So the game's own [functions](/docs/reference/custom) run for actions it never takes. It asks the calendar, places and cast plugins by name with [`pluginQuery`](/docs/reference/plugin-queries#pluginquery), so in a game without places it never walks, and without the cast it has nobody to talk to. It never presses a button with a [`warning`](/docs/reference/view#renderedchoice), and it never uses a thing, opens a device, answers a message or types into an [input](/docs/reference/inputs). An input with no fallback therefore stops the run.
 
 Its memory of what it has done this turn is per action id and per character, not per location, and it resets each turn. The choices it has made in scenes last for the whole playtest.
+
+## ifloom replay
+
+`ifloom replay` plays a tester's command log back against the game as it is now.
+
+```sh
+ifloom replay <file> [module] [--screens <n>]
+```
+
+The file is a save with a log in it, as the debug card's [Save play](/docs/reference/plugins/debug#debugcard) and [`runner.exportPlay`](/docs/reference/runner#exportplay) write, or a [`CommandLog`](/docs/reference/runner#commandlog) as JSON. The command prints the last screens as the [playtest](#ifloom-playtest)'s transcript shows them, with the command sent from each, then one line on how the play ended:
+
+- **Every command took.** It exits with `0` when the play ended in the state the file holds, or the file is only a log. Otherwise it names the parts of the state that came out different, such as `stats, plugins`, and exits with `1`.
+- **The game refused a command.** It stops there, prints the reason and which command it was, such as `Stopped at command 12 of 40`, and exits with `1`.
+
+`--screens` is the number of screens to print, `3` if left out. The game module builds the game with no unlocked packs or mods, and the command names any the file was played with that the game lacks. A log with [debug commands](/docs/reference/plugins/debug#commands) in it needs a game module that builds the game with the debug plugin.
 
 ## ifloom snapshot
 
@@ -371,6 +386,10 @@ export default ifloom({ vite: { plugins: [react(), tailwindcss()], resolve: { de
 ### metricsText
 
 `metricsText` returns the turns' numbers as a tab-separated table, as `ifloom playtest` writes them. Its signature is in [`metricsText`](/docs/api/cli#metricstext).
+
+### replayFile
+
+`replayFile` plays a file's text as `ifloom replay` does and returns a [`Replayed`](/docs/api/cli#replayed), whether it played to its end and the text to print. It takes [`ReplayOptions`](/docs/api/cli#replayoptions). Its signature is in [`replayFile`](/docs/api/cli#replayfile).
 
 ### snapshot
 

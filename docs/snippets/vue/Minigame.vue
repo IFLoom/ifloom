@@ -12,7 +12,15 @@ import { runner, view } from './runner.ts'
     </div>
     <div class="choices">
       <!-- Each input's words come from the game's minigame.<input> strings: Up, Space. -->
-      <button v-for="input in view.minigame.inputs" :key="input.id" @click="runner.apply(input.command)">{{ input.label }}</button>
+      <button
+        v-for="input in view.minigame.inputs"
+        :key="input.id"
+        :disabled="Boolean(input.disabled)"
+        :title="input.disabled"
+        @click="runner.apply(input.command)"
+      >
+        {{ input.label }}
+      </button>
     </div>
   </section>
 </template>

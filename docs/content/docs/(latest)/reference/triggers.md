@@ -40,6 +40,20 @@ export const rent: TriggerDef = {
 }
 ```
 
+### Wait for a quiet moment
+
+A trigger is tested after every command, one in the middle of a scene or a minigame included. A trigger that opens a scene waits for the player to finish with the [`idle`](/docs/reference/conditions#idle) condition, which holds while no scene is open and no minigame runs. A trigger that hasn't fired stays due, so this visit happens after the first command that leaves the player free:
+
+```ts
+import type { TriggerDef } from '@ifloom/engine'
+
+export const visit: TriggerDef = {
+  id: 'visit',
+  when: { all: [{ seen: 'ava.hi' }, { idle: true }] },
+  effects: [{ scene: 'ava.visit' }],
+}
+```
+
 ## State
 
 [`state.fired`](/docs/reference/state#fired) holds the turn each trigger last fired in, by id, such as `{ welcome: 1, rent: 6 }`. A trigger with an entry there and no `once: { per: 'turn' }` never fires again.
@@ -54,4 +68,4 @@ The [content checker](/docs/reference/checks) checks each trigger's `when` and `
 - Triggers don't fire on a refused command, under [`applyEffects`](/docs/reference/effects#applyeffects), or when code sets the state by hand.
 - A trigger that has fired once a game never fires again, even when its condition stops holding and holds again. For effects on every time something happens, put them on the choice or action that does it.
 - The engine tests triggers on every command, those that take no time included, such as [`dismiss`](/docs/reference/commands#dismiss). A `per: 'turn'` trigger whose condition holds all turn fires after the turn's first command, whatever it is.
-- A trigger with a `scene` effect opens that scene over any scene that's open. Add `{ not: { scene: [...] } }` to its `when` for the scenes it shouldn't interrupt.
+- A trigger with a `scene` effect opens that scene over any scene that's open. Add [`{ idle: true }`](#wait-for-a-quiet-moment) to its `when` so it waits, or `{ not: { scene: [...] } }` for only the scenes it shouldn't interrupt.

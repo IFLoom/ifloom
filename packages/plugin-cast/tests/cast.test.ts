@@ -6,6 +6,7 @@ import {
   loadGame,
   startingState,
   statValue,
+  translatableFields,
   view,
   whyNot,
   fillTokens,
@@ -17,7 +18,7 @@ import {
 import { loadChecked, play } from '@ifloom/engine/testing'
 import { calendar } from '@ifloom/plugin-calendar'
 import { places } from '@ifloom/plugin-places'
-import { cast, HERE, peopleOf, personOf, type CastView } from '../src/index.ts'
+import { cast, HERE, peopleOf, personOf, type CastView, type PersonDef } from '../src/index.ts'
 
 const ava = cast.person({
   id: 'ava',
@@ -103,6 +104,93 @@ describe('a conversation that happens once', () => {
     expect(state.sceneId).toBe('sam.hi')
     state = play(state, g, { type: 'choose', id: 'bye' })
     expect(whyNot(state, g, cast.talk('sam'))).toBe('Sam has nothing to say just now.')
+  })
+})
+
+describe('a talk option that draws', () => {
+  const chat = (n: string) => ({ ...scene(`sam.${n}`), drawnFrom: ['sam'] })
+  const drawing = (talk: PersonDef['talk'], extra: Partial<PersonDef> = {}) =>
+    loadChecked(
+      [
+        {
+          ...town,
+          entities: [ava, cast.person({ id: 'sam', name: 'Sam', home: 'park', talk, ...extra })],
+          scenes: [...(town.scenes ?? []), chat('rain'), chat('dog')],
+          prose: { ...town.prose, 'sam.rain': 'Wet.', 'sam.dog': 'Woof.' },
+        },
+        map,
+      ],
+      { id: 'town', title: 'Town', plugins: [calendar(), places({ start: 'street' }), cast()] },
+    )
+  const bye = { type: 'choose', id: 'bye' } as const
+  const inPark = (g: Game) => play(startingState(g), g, places.go('park'))
+
+  it('opens a scene of the set, and is passed over when there is none to draw', () => {
+    const g = drawing([{ scene: { from: 'sam', order: 'once' }, label: 'Chat' }, { scene: 'sam.hi' }])
+    let state = inPark(g)
+    expect(holds(state, g, cast.met('sam'))).toBe(false)
+    const opened: (string | null)[] = []
+    for (let n = 0; n < 3; n += 1) {
+      expect(shown(state, g).present[0].actions[0].label).toBe(n < 2 ? 'Chat' : 'Talk')
+      state = play(state, g, cast.talk('sam'))
+      opened.push(state.sceneId)
+      state = play(state, g, bye)
+      expect(holds(state, g, cast.met('sam'))).toBe(true)
+    }
+    expect(new Set(opened.slice(0, 2))).toEqual(new Set(['sam.rain', 'sam.dog']))
+    expect(opened[2]).toBe('sam.hi')
+  })
+
+  it('has nothing to say with an empty set and no other option, and opens `otherwise` when given one', () => {
+    const only = drawing([{ scene: { from: 'sam', order: 'once' } }], { call: {} })
+    let state = play(inPark(only), only, cast.talk('sam'), bye, cast.talk('sam'), bye)
+    expect(whyNot(state, only, cast.talk('sam'))).toBe('Sam has nothing to say just now.')
+    expect(whyNot(state, only, cast.call('sam'))).toBe('Sam does not pick up.')
+    const more = drawing([{ scene: { from: 'sam', order: 'once', otherwise: 'sam.hi' } }])
+    state = play(inPark(more), more, cast.talk('sam'), bye, cast.talk('sam'), bye, cast.talk('sam'))
+    expect(state.sceneId).toBe('sam.hi')
+  })
+
+  it('happens once for the whole set with `once`', () => {
+    const g = drawing([{ scene: { from: 'sam' }, once: true }])
+    const state = play(inPark(g), g, cast.talk('sam'), bye)
+    expect(whyNot(state, g, cast.talk('sam'))).toBe('Sam has nothing to say just now.')
+  })
+
+  it('is refused with its own reason, or hidden, while a blocked entry holds', () => {
+    const g = drawing([
+      {
+        scene: 'sam.hi',
+        blocked: [
+          { when: { stat: 'friendship', of: '$', lt: 0 }, reason: 'Sam looks away.', hide: true },
+          { when: { kv: 'late' }, reason: 'Sam is asleep.' },
+        ],
+      },
+    ])
+    const state = inPark(g)
+    const late = { ...state, kv: { ...state.kv, late: true } }
+    expect(whyNot(state, g, cast.talk('sam'))).toBeUndefined()
+    expect(whyNot(late, g, cast.talk('sam'))).toBe('Sam is asleep.')
+    expect(shown(late, g).present[0].actions[0].disabled).toBe('Sam is asleep.')
+    const cross = writeEntity(state, 'character:sam', { stats: { friendship: -1 } })
+    expect(shown(cross, g).present[0].actions).toEqual([])
+    expect(whyNot(cross, g, cast.talk('sam'))).toBe('Sam looks away.')
+    expect(translatableFields(g).map((field) => field.text)).toContain('Sam is asleep.')
+  })
+
+  it('is checked: a set no scene is in, and what `blocked` names', () => {
+    const { problems } = loadGame(
+      [
+        {
+          ...town,
+          entities: [
+            cast.person({ id: 'sam', name: 'Sam', talk: [{ scene: { from: 'nobody' }, blocked: [{ when: { stat: 'fame', gte: 1 }, reason: 'No.' }] }] }),
+          ],
+        },
+      ],
+      { id: 't', title: 'T', plugins: [cast()] },
+    )
+    expect(problems.map((problem) => problem.what)).toEqual(['talk: draws from "nobody", but no scene is drawn from it', 'talk: unknown stat "fame"'])
   })
 })
 

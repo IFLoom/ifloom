@@ -24,6 +24,7 @@ import { calendar, type CalendarOptions, type CalendarView } from '../src/index.
 function house(
   options: CalendarOptions = {},
   { locks, ...rules }: GameRules & Pick<Content, 'locks'> = {},
+  actions: Content['actions'] = [],
 ): { game: Game; clock: ReturnType<typeof calendar> } {
   const clock = calendar(options)
   const game = loadChecked(
@@ -43,6 +44,7 @@ function house(
           { id: 'outing', label: 'Go out', effects: [calendar.pass(2), { kv: 'out', to: true }] },
           { id: 'walk', label: 'Long walk', effects: [calendar.pass(3)] },
           { id: 'rest', effects: [{ turn: true }] },
+          ...actions,
         ],
         prose: { diary: 'Day {{calendar/day}}, a {{calendar/weekday}} {{calendar/period}}.' },
       },
@@ -300,6 +302,34 @@ describe('the calendar', () => {
         ],
       },
     })
+  })
+
+  it('gives the moment as one number, for a deadline set in play', () => {
+    const due = { value: 'calendar/moment', gte: { kv: 'due' } } as const
+    const { game } = house({ curfew: false }, {}, [
+      {
+        id: 'order',
+        effects: [
+          { kv: 'due', to: { value: 'calendar/moment' } },
+          { kv: 'due', by: 3 },
+          { kv: 'back', to: { value: 'calendar/day' } },
+          { kv: 'back', by: 2 },
+        ],
+      },
+      { id: 'step', effects: [calendar.pass(1)] },
+    ])
+    expect(checkGame(game).problems).toEqual([])
+    const step = (from: GameState) => apply(from, game, act('step')).state
+    let state = apply(startingState(game), game, act('order')).state
+    expect(state.kv).toMatchObject({ due: 3, back: 3 })
+    for (const holdsNow of [false, false, false, true, true]) {
+      expect(holds(state, game, due)).toBe(holdsNow)
+      state = step(state)
+    }
+    // Day 2 now: the day to be back is worked out from the key.
+    expect(holds(state, game, calendar.before({ kv: 'back' }))).toBe(true)
+    for (let n = 0; n < 5; n += 1) state = step(state)
+    expect(holds(state, game, calendar.after({ kv: 'back' }))).toBe(true)
   })
 
   it('takes its own periods, week and words', () => {

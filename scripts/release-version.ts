@@ -12,8 +12,9 @@
  *    changeset of its own saying so, `.changeset/needs-<package>.md`, until no more do.
  * 2. When the engine goes up a minor or a major, the latest docs are kept as the engine's outgoing version
  *    (`scripts/snapshot-docs.ts`), before they move on.
- * 3. The root CHANGELOG.md, the changelog on the docs site, gets a section for the release: the versions it publishes,
- *    then each changeset's summary under Added, Changed, Removed or Fixed, by its first word.
+ * 3. The root CHANGELOG.md, the changelog on the docs site, gets a section for the release, headed by the engine's
+ *    version and the date: the versions it publishes, then each changeset's summary under Added, Changed, Removed or
+ *    Fixed, by its first word.
  * 4. `changeset version` sets the versions, the ranges between packages and each package's own CHANGELOG.md.
  * 5. What Changesets doesn't manage names each package at `^` its new version: the CLI's templates, the tests'
  *    fixtures, and the latest docs' lines that print a range or a tarball.
@@ -136,8 +137,12 @@ for (const entry of said) {
 // After the changes they follow from.
 for (const [what, names] of needed)
   lines.get('Changed')!.push(`- ${names.length === 1 ? `${names[0]} needs` : 'These need'} ${what}, so each has a new version too: ${names.join(', ')}.`)
+// The heading names the engine's version, else the only package's. Several packages without the engine have no one
+// version to name, so theirs is the date.
+const engineOut = published.find((entry) => entry.name === '@ifloom/engine')
+const named = engineOut ? `Engine ${engineOut.newVersion}` : published.length === 1 ? `${published[0].name} ${published[0].newVersion}` : ''
 const section = [
-  `## ${date}`,
+  `## ${named ? `${named} - ` : ''}${date}`,
   '',
   published.map((entry) => `\`${entry.name}\` ${entry.newVersion}`).join(', ') + '.',
   ...headings.flatMap((heading) => (lines.get(heading)!.length ? ['', `### ${heading}`, '', ...lines.get(heading)!] : [])),

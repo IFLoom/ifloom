@@ -8,11 +8,14 @@
  *   node scripts/release-publish.ts          publish
  *   node scripts/release-publish.ts --list   the packages it would publish, and their count in $GITHUB_OUTPUT
  *
- * In the workflow it publishes by trusted publishing (npm's OIDC exchange), with no token: release.yml says how.
+ * In the workflow it publishes by trusted publishing (npm's OIDC exchange), with no token: release.yml says how. It
+ * first asks npm whether it would take each package from this workflow, and publishes none if it would refuse one, so
+ * a release never stops halfway for a missing or wrong trusted publisher.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { appendFileSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { refusedByNpm } from './trusted-publishing.ts'
 
 const root = join(import.meta.dirname, '..')
 type Manifest = { name: string; version: string; private?: boolean }
@@ -34,6 +37,18 @@ if (process.argv.includes('--list')) {
   if (!ready.length) console.log('Every package is on npm at its version.')
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `count=${ready.length}\n`)
   process.exit(0)
+}
+
+const refused = await refusedByNpm(unpublished.map(({ name }) => name))
+if (refused.length) {
+  console.error(`Nothing was published, as npm refuses ${refused.length} of ${unpublished.length} packages:`)
+  for (const { name, reason } of refused) console.error(`  ${name}: ${reason}`)
+  console.error('\nIf npm refused the publisher, compare its entry with one that works, and replace it (signed in to npm, with 2FA):')
+  console.error('  npm trust list <package>')
+  console.error('  npm trust revoke <package> --id=<id>')
+  console.error('  npm trust github <package> --file release.yml --repo IFLoom/ifloom --allow-publish')
+  console.error('Then re-run the failed job.')
+  process.exit(1)
 }
 
 // Its output goes to the terminal as it is: changesets/action reads its `New tag:` lines.

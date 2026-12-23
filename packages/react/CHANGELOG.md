@@ -1,5 +1,23 @@
 # @ifloom/react
 
+## 0.3.0
+
+### Minor Changes
+
+- Changed: `@ifloom/react` needs `@ifloom/engine` 0.3.0.
+
+### Patch Changes
+
+- [#74](https://github.com/IFLoom/ifloom/pull/74) [`5cf1a77`](https://github.com/IFLoom/ifloom/commit/5cf1a77cec65ede5970ae8b9527ac9d5b15497eb) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: the `group` hint on an action, `ui: { group: 'food' }`, lists the room's actions under a heading for each group. The string `ui.group.food` gives the heading its words.
+
+- [#74](https://github.com/IFLoom/ifloom/pull/74) [`fe26002`](https://github.com/IFLoom/ifloom/commit/fe2600282a8b0c331971f62120c69f498e84f1a6) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: three things a minigame's states can say. A state in a transition's `to` takes a `when`, so a draw leaves out the ones that don't hold, and `otherwise` names where it goes when none does. An `on` entry takes `blocked`, as a choice does, so an input shows greyed out with its reason (`disabled` on the input in `view.minigame.inputs`). A state takes `ui` hints, in `view.minigame.ui`, typed by `MinigameUi`; the React UI reads `tone` there.
+
+- [#74](https://github.com/IFLoom/ifloom/pull/74) [`5cf1a77`](https://github.com/IFLoom/ifloom/commit/5cf1a77cec65ede5970ae8b9527ac9d5b15497eb) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: a `timeout` on `Notices` takes each notice off the page once the player has had time to read it. It's off unless you set it, waits while the notices are pointed at or focused, and leaves the notice unseen in the game.
+- Updated dependencies [[`ef6efb7`](https://github.com/IFLoom/ifloom/commit/ef6efb7333b66d35c383a2bbbb72ad5b30654afe), [`a6d395a`](https://github.com/IFLoom/ifloom/commit/a6d395ae8618d942212bc6aafab63109b9de0ecc), [`ef6efb7`](https://github.com/IFLoom/ifloom/commit/ef6efb7333b66d35c383a2bbbb72ad5b30654afe), [`a6d395a`](https://github.com/IFLoom/ifloom/commit/a6d395ae8618d942212bc6aafab63109b9de0ecc), [`fe26002`](https://github.com/IFLoom/ifloom/commit/fe2600282a8b0c331971f62120c69f498e84f1a6), [`fe26002`](https://github.com/IFLoom/ifloom/commit/fe2600282a8b0c331971f62120c69f498e84f1a6), [`a6d395a`](https://github.com/IFLoom/ifloom/commit/a6d395ae8618d942212bc6aafab63109b9de0ecc), [`2bd02e2`](https://github.com/IFLoom/ifloom/commit/2bd02e2ba337c4433286214d87e136200d1c779c), [`ef6efb7`](https://github.com/IFLoom/ifloom/commit/ef6efb7333b66d35c383a2bbbb72ad5b30654afe), [`a6d395a`](https://github.com/IFLoom/ifloom/commit/a6d395ae8618d942212bc6aafab63109b9de0ecc)]:
+  - @ifloom/engine@0.3.0
+  - @ifloom/audio@0.3.0
+  - @ifloom/browser@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

@@ -1,0 +1,12 @@
+{
+  "title": "0.2.1",
+  "root": "version",
+  "pages": [
+    "tutorial",
+    "how-to",
+    "explanation",
+    "reference",
+    "upgrading",
+    "api"
+  ]
+}

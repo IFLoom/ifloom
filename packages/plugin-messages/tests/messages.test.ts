@@ -71,7 +71,7 @@ function game(extra: Partial<Content> = {}): Game {
   return loadChecked([{ name: 'base', data: channels }, pack], { id: 'msgs', title: 'Msgs', plugins: [clock, cast(), plugin] })
 }
 
-const begin = (g: Game): GameState => clock.write({ ...startingState(g, { kv: { playerFirst: 'Sam' } }), sceneId: null }, { day: 1, period: 'morning' })
+const begin = (g: Game): GameState => clock.write({ ...startingState(g, { kv: { playerFirst: 'Sam' } }), sceneId: null }, { day: 2, period: 'morning' })
 const shown = (state: GameState, g: Game) => view(state, g).plugins.messages as MessagesView
 
 describe('messages', () => {
@@ -114,11 +114,11 @@ describe('messages', () => {
     const g = game()
     let state = apply(begin(g), g, { type: 'action', id: 'goOut' }).state
     expect(holds(state, g, messages.replied('msg.hey', undefined, { gte: 0 }))).toBe(false)
-    state = clock.write(state, { day: 3, period: 'morning' })
+    state = clock.write(state, { day: 4, period: 'morning' })
     state = apply(state, g, messages.reply('msg.hey', 'yes')).state
     expect(holds(state, g, messages.replied('msg.hey', 'yes', { lt: 1 }))).toBe(true)
     expect(holds(state, g, messages.replied('msg.hey', 'no', { lt: 1 }))).toBe(false)
-    state = clock.write(state, { day: 5, period: 'morning' })
+    state = clock.write(state, { day: 6, period: 'morning' })
     expect(holds(state, g, messages.replied('msg.hey', undefined, { gte: 2 }))).toBe(true)
     expect(holds(state, g, messages.replied('msg.hey', undefined, { gte: 3 }))).toBe(false)
   })
@@ -292,7 +292,7 @@ describe('pools', () => {
     expect([...keys(state, g)].sort()).toEqual(['chat.beans', 'chat.rain'])
     expect(apply(state, g, chat).state.plugins).toEqual(state.plugins)
     // Two days on, both can come again.
-    state = clock.write(state, { day: 3, period: 'morning' })
+    state = clock.write(state, { day: 4, period: 'morning' })
     expect(holds(state, g, messages.since('chat.rain', { gte: 2 }))).toBe(true)
     state = apply(state, g, chat).state
     state = apply(state, g, chat).state

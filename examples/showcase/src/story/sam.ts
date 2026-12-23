@@ -36,7 +36,7 @@ export const sam: Content = {
   },
   data: {
     feed: {
-      posts: [{ id: 'sam.river', feed: 'social', from: 'sam', when: calendar.day({ gte: 2 }), body: [{ text: 'The ducks have unionised.' }], likes: 3 }],
+      posts: [{ id: 'sam.river', feed: 'social', from: 'sam', when: calendar.day({ gte: 3 }), body: [{ text: 'The ducks have unionised.' }], likes: 3 }],
     },
   },
 }

@@ -11,6 +11,7 @@ import {
   whyNot,
   type Command,
   type Game,
+  type GameRules,
   type GameState,
   type Content,
 } from '@ifloom/engine'
@@ -35,7 +36,7 @@ const cold: StatusDef = {
   effects: { start: [{ stat: 'sneezes', by: 1 }], turn: [{ stat: 'coins', by: -1 }], end: [{ stat: 'recovered', by: 1 }] },
 }
 
-function game(extra: StatusDef[] = []): Game {
+function game(extra: StatusDef[] = [], rules: GameRules = {}): Game {
   const town: Content = {
     name: 'town',
     stats: [
@@ -56,7 +57,7 @@ function game(extra: StatusDef[] = []): Game {
     ],
     data: { statuses: { statuses: [caffeinated, cold, ...extra] } },
   }
-  return loadChecked([town], { id: 'g', title: 'g', plugins: [statuses()] })
+  return loadChecked([town], { id: 'g', title: 'g', plugins: [statuses()], rules })
 }
 
 /** Each action in turn, by id. */
@@ -163,6 +164,40 @@ describe('timed statuses', () => {
     expect(cured.stats.recovered).toBe(0)
     const fully = run(sick, g, 'cureFully')
     expect(fully.stats.recovered).toBe(2)
+  })
+
+  it('last the turn that is starting when a hook applies them as a turn ends', () => {
+    const rested: StatusDef = { id: 'rested', name: 'Rested', turns: 1, effects: { turn: [{ stat: 'coins', by: 1 }], end: [{ stat: 'recovered', by: 1 }] } }
+    // Turns 1 and 2 begin rested; the refresh into turn 2 keeps it on.
+    const g = game([rested], { onTurn: (state, { apply }) => (state.turn <= 2 ? apply([statuses.apply('rested')], state) : state) })
+    let state = run(freshState(g), g, 'rest')
+    expect(shown(state, g).active).toMatchObject([{ id: 'rested', turnsLeft: 1, stacks: 1 }])
+    // It wasn't on during the turn that ended, so its `turn` effects wait for the end of this one.
+    expect(state.stats.coins).toBe(20)
+    state = run(state, g, 'rest')
+    expect(shown(state, g).active).toMatchObject([{ id: 'rested', turnsLeft: 1 }])
+    expect(state.stats).toMatchObject({ coins: 21, recovered: 0 })
+    state = run(state, g, 'rest')
+    expect(shown(state, g).active).toEqual([])
+    expect(state.stats).toMatchObject({ coins: 22, recovered: 1 })
+  })
+
+  it('last the turn that is starting when another status’s turn or end effects apply them', () => {
+    const after: StatusDef = { id: 'after', name: 'After', turns: 1 }
+    for (const when of ['turn', 'end'] as const) {
+      const g = game([after, { id: 'first', name: 'First', turns: 1, effects: { start: [], [when]: [statuses.apply('after')] } }])
+      let state = apply(freshState(g), g, { type: 'custom', name: 'statuses/apply', with: { id: 'first' } }).state
+      state = run(state, g, 'rest')
+      expect(shown(state, g).active).toMatchObject([{ id: 'after', turnsLeft: 1 }])
+      expect(shown(run(state, g, 'rest'), g).active).toEqual([])
+    }
+  })
+
+  it('load a save from before a stack kept the turn it ends at', () => {
+    const g = game()
+    const now = run(freshState(g), g, 'rest', 'sneeze', 'rest', 'sneeze')
+    const old = { ...now, plugins: { ...now.plugins, statuses: { version: 1, state: { active: [{ id: 'cold', left: [2, 3] }] } } } }
+    expect(loadState(JSON.parse(JSON.stringify(old)), g)).toEqual({ ok: true, value: now })
   })
 
   it('take commands, refused for an unknown status or one that is not active', () => {

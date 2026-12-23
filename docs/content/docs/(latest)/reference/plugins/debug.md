@@ -82,13 +82,13 @@ The plugin refuses it with `There is no scene called ava.bye.` (`debug/noSuchSce
 
 ### debug/time
 
-Sets the calendar's clock through its [`calendar/set`](/docs/reference/plugins/calendar#calendarset) effect. `day` counts from 0, and a half left out stays as it is. The command leaves [`state.turn`](/docs/reference/state#turn) alone.
+Sets the calendar's clock through its [`calendar/set`](/docs/reference/plugins/calendar#calendarset) effect. `day` counts from 1, and a half left out stays as it is. The command leaves [`state.turn`](/docs/reference/state#turn) alone.
 
 ```ts fragment
 { 'debug/time': { day: 4, period: 'afternoon' } } // debug.time({ day: 4, period: 'afternoon' })
 ```
 
-The plugin refuses it with `This game has no calendar.` (`debug/noCalendar`) in a game without the calendar. It refuses a day that isn't a whole number from 0, or a period that isn't one of the calendar's, with `A day is a whole number from 0, and a period one of morning, afternoon, evening, night, late.` (`debug/badTime`), where `{periods}` lists the calendar's periods from its `calendar/periods` [query](/docs/reference/plugins/calendar#queries).
+The plugin refuses it with `This game has no calendar.` (`debug/noCalendar`) in a game without the calendar. It refuses a day that isn't a whole number from 1, or a period that isn't one of the calendar's, with `A day is a whole number from 1, and a period one of morning, afternoon, evening, night, late.` (`debug/badTime`), where `{periods}` lists the calendar's periods from its `calendar/periods` [query](/docs/reference/plugins/calendar#queries).
 
 ### debug/turn
 
@@ -213,7 +213,7 @@ A game rewords these by their full key in its [strings](/docs/reference/strings#
 | `debug/noPlaces` | `This game has no places.` |
 | `debug/noSuchScene` | `There is no scene called {id}.` |
 | `debug/notANumber` | `That needs a number.` |
-| `debug/badTime` | `A day is a whole number from 0, and a period one of {periods}.` |
+| `debug/badTime` | `A day is a whole number from 1, and a period one of {periods}.` |
 | `debug/noCalendar` | `This game has no calendar.` |
 | `debug/notATurn` | `A turn is a whole number from 0.` |
 

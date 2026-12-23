@@ -37,7 +37,7 @@ afterEach(() => {
 describe('quick feet, in the browser', () => {
   it('reads the arrow, takes the key in time, and pays out after five rounds', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
-    state = run(clock.write({ ...state, turn: 1 }, { day: 1, period: 'morning' }), places.go('high-street'), places.go('park'))
+    state = run(clock.write({ ...state, turn: 1 }, { day: 2, period: 'morning' }), places.go('high-street'), places.go('park'))
     const runner = createRunner(game, state)
     render(<GameShell runner={runner} plugins={townUi()} keys />)
     const coins = runner.state.stats.coins

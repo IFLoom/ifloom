@@ -164,7 +164,7 @@ function game(): Game {
   )
 }
 
-const begin = (g: Game): GameState => clock.write(freshState(g), { day: 1, period: 'morning' })
+const begin = (g: Game): GameState => clock.write(freshState(g), { day: 2, period: 'morning' })
 const phoneOf = (state: GameState, g: Game) => (view(state, g).plugins.devices as DevicesView).devices[0]
 
 describe('a smartphone on the sidebar', () => {
@@ -179,7 +179,7 @@ describe('a smartphone on the sidebar', () => {
     const g = game()
     let state = play(begin(g), g, places.go('cafe'), cast.talk('ava'), { type: 'choose', id: 'bye' })
     state = play(state, g, places.go('house'))
-    state = play(clock.write(state, { day: 1, period: 'night' }), g, calendar.sleep())
+    state = play(clock.write(state, { day: 2, period: 'night' }), g, calendar.sleep())
     expect(view(state, g).notices.byTag).toEqual({ texts: 1 })
     expect(phoneOf(state, g).badge).toBe(1)
     expect(phoneOf(state, g).apps.find((app) => app.id === 'texts')?.badge).toBe(1)
@@ -228,7 +228,7 @@ describe('a smartphone on the sidebar', () => {
     state = play(state, g, cast.call('ava'))
     expect(state.sceneId).toBe('ava.call')
     expect(places.where(state, g)).toBe('house')
-    const night = clock.write(begin(g), { day: 1, period: 'night' })
+    const night = clock.write(begin(g), { day: 2, period: 'night' })
     expect(apply(night, g, cast.call('ava')).reason).toBe('Straight to voicemail.')
   })
 

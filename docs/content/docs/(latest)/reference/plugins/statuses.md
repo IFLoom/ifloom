@@ -25,11 +25,12 @@ import {
 
 The plugin's factory, which returns the plugin with the id `statuses`. It takes no options. Every field of its result is in [`statuses`](/docs/api/plugin-statuses#statuses), and its helpers are listed under [Functions](#functions).
 
-Nothing is active in a new game. The plugin counts statuses down in its [`onTurn`](/docs/reference/plugin-api#onturn-and-onturndone) hook, which runs as each turn ends. It goes through the active statuses in the order they were first applied:
+Nothing is active in a new game. The plugin runs and ends statuses in its [`onTurn`](/docs/reference/plugin-api#onturn-and-onturndone) hook, which runs as each turn ends. It goes through the active statuses in the order they were first applied:
 
-1. It applies each status's `turn` effects once per stack.
-2. It takes a turn off every stack of every status active now, including any the `turn` effects applied.
-3. It takes off each stack with no turns left, and applies its status's `end` effects once for each.
+1. It applies each status's `turn` effects, once for each stack that was on as the turn ended.
+2. It takes off each stack with no turns left, and applies its status's `end` effects once for each.
+
+A status applied while a turn is ending belongs to the turn that is starting, whether the game's own `onTurn` applies it or another status's `turn` or `end` effects do. So a `turns: 1` status given as the night ends lasts all the next day.
 
 After every command, in its [`onCommand`](/docs/reference/plugin-api#oncommand) hook, it also takes off every stack of a status whose `until` condition holds, and applies its `end` effects once for each.
 
@@ -50,7 +51,7 @@ export const { game } = loadGame([town], { id: 'small-town', title: 'Small Town'
 
 A timed status the game declares in `data.statuses.statuses`. Every field is in [`StatusDef`](/docs/api/plugin-statuses#statusdef).
 
-The loader merges statuses by id, so a mod adds a status or replaces one whole. `turns` counts the turn the status is applied in, so `turns: 2` lasts the rest of this turn and all of the next. `modifiers` apply once per stack while the status lasts. `effects.start` runs as the status starts and as each new stack is added, `effects.turn` runs once per stack at the end of each turn before its turns go down, and `effects.end` runs once for each stack that runs out.
+The loader merges statuses by id, so a mod adds a status or replaces one whole. `turns` counts the turn the status is applied in, so `turns: 2` lasts the rest of this turn and all of the next, or the next two when it's applied as a turn ends. `modifiers` apply once per stack while the status lasts. `effects.start` runs as the status starts and as each new stack is added, `effects.turn` runs once per stack at the end of each turn before its turns go down, and `effects.end` runs once for each stack that runs out.
 
 `until` ends a status early, on a [condition](/docs/reference/conditions) rather than a count of turns. The plugin checks it after every command, so it suits a game whose turn is a day and a status that should wear off by the evening. A status applied while its `until` holds ends after the same command.
 
@@ -175,7 +176,7 @@ The save keeps no status's name, modifiers or effects, which the plugin reads fr
 
 ### ActiveRecord
 
-One active status in a save: its id and the turns left on each of its stacks, oldest first. Every field is in [`ActiveRecord`](/docs/api/plugin-statuses#activerecord).
+One active status in a save: its id and the turn each of its stacks is gone by, oldest first. Every field is in [`ActiveRecord`](/docs/api/plugin-statuses#activerecord).
 
 ## View
 

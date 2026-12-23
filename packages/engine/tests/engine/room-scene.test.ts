@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { definePlugin } from '../../src/plugin.ts'
+import { apply } from '../../src/reduce.ts'
+import type { VariantOrder } from '../../src/scene.ts'
+import type { GameState } from '../../src/types.ts'
 import { loadGame, type Content } from '../../src/loader.ts'
 import { startingState } from '../../src/intake.ts'
 import { view } from '../../src/view.ts'
@@ -61,6 +64,79 @@ describe('a plugin’s room scene', () => {
     const { game: g } = game()
     const closed = stall.write(startingState(g), { open: false })
     expect(view(closed, g).scene).toMatchObject({ title: 'Market Day', body: '' })
+  })
+})
+
+describe('a room’s variants', () => {
+  /** Two rooms, a hall whose body deals lines and a yard that shares none, and what can happen in them. */
+  const house = (order?: VariantOrder) => {
+    const rooms = definePlugin<{ at: string }>({
+      id: 'rooms',
+      version: 1,
+      start: () => ({ at: 'hall' }),
+      effects: { go: (_state, { to }, { set }) => set({ at: String(to) }) },
+      scene: (_state, { slice }) => ({
+        id: slice.at,
+        title: slice.at,
+        body: slice.at === 'hall' ? [{ variants: 'hall', ...(order ? { order } : {}) }] : [{ text: 'Rain.' }],
+      }),
+    })
+    const { game: g } = loadGame(
+      [
+        {
+          name: 'house',
+          prose: { a: 'A', b: 'B', c: 'C' },
+          variants: { hall: ['a', 'b', 'c'] },
+          scenes: [{ id: 'chat', body: [{ text: 'Hello.' }], choices: [{ id: 'bye', label: 'Bye', effects: [{ scene: null }] }] }],
+          minigames: [{ id: 'catch', start: 'wait', states: { wait: { on: [{ input: 'grab', go: 'done' }] }, done: { final: {} } } }],
+          actions: [
+            { id: 'yard', effects: [{ 'rooms/go': { to: 'yard' } }] },
+            { id: 'hall', effects: [{ 'rooms/go': { to: 'hall' } }] },
+            { id: 'look', effects: [{ kv: 'looked', by: 1 }] },
+            { id: 'chat', effects: [{ scene: 'chat' }] },
+            { id: 'play', effects: [{ minigame: 'catch' }] },
+            { id: 'wait', effects: [{ turn: true }] },
+            { id: 'afresh', effects: [{ kv: 'variants:hall', to: 0 }, { 'rooms/go': { to: 'yard' } }] },
+          ],
+        },
+      ],
+      { id: 'house', title: 'House', plugins: [rooms] },
+    )
+    let state: GameState = { ...startingState(g), sceneId: null }
+    const body = () => view(state, g).scene.body
+    const act = (...ids: string[]) => {
+      for (const id of ids) {
+        const done = apply(state, g, id === 'bye' ? { type: 'choose', id } : id === 'grab' ? { type: 'minigame', input: id } : { type: 'action', id })
+        if (!done.ok) throw new Error(done.reason)
+        state = done.state
+      }
+      return body()
+    }
+    return { body, act }
+  }
+
+  it('hold still while the player is in the room, and move on when they come back', () => {
+    const { body, act } = house('cycle')
+    expect([body(), act('look'), act('look')]).toEqual(['A', 'A', 'A'])
+    expect([act('yard', 'hall'), act('chat', 'bye'), act('yard', 'look', 'hall'), act('play', 'grab')]).toEqual(['B', 'C', 'A', 'B'])
+  })
+
+  it('move on as a turn ends in the room', () => {
+    const { act } = house('cycle')
+    expect([act('wait'), act('wait'), act('wait')]).toEqual(['B', 'C', 'A'])
+  })
+
+  it('go round a rotation without a repeat in one turn, and run out with order once', () => {
+    const rotating = house()
+    expect([rotating.body(), rotating.act('yard', 'hall'), rotating.act('yard', 'hall')].sort()).toEqual(['A', 'B', 'C'])
+    const once = house('once')
+    expect([once.body(), once.act('yard', 'hall'), once.act('yard', 'hall'), once.act('yard', 'hall')]).toEqual(['A', 'B', 'C', ''])
+  })
+
+  it('leave a count the command set itself', () => {
+    const { act } = house('cycle')
+    act('yard', 'hall')
+    expect(act('afresh', 'hall')).toBe('A')
   })
 })
 

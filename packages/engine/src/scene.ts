@@ -261,6 +261,8 @@ export type RenderedScene = {
   fresh: number
   /** The labels of the choices chosen on the way, by id, for inline markup that names one. */
   picked: Record<string, string>
+  /** The effects that count this render's variants draws. Each choice carries them, and a room's are applied as it's left. */
+  remember: Effect[]
 }
 
 /**
@@ -350,6 +352,7 @@ export function renderScene(scene: SceneDef, state: GameState, runtime: SceneRun
     stop: stop.at,
     fresh,
     picked,
+    remember,
     media: media.length ? media : undefined,
     ...(scene.picture ? { picture: scene.picture } : {}),
     ...(scene.audio ? { audio: scene.audio } : {}),

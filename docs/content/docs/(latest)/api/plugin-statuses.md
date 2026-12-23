@@ -19,14 +19,14 @@ The record a save keeps for one active status, in `StatusesState`'s `active`. Th
 import type { ActiveRecord } from '@ifloom/plugin-statuses'
 type ActiveRecord = {
   id: string
-  left: number[]
+  ends: number[]
 }
 ```
 
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `id` | `string` |  |  | The status's id. |
-| `left` | `number[]` |  |  | The turns left on each stack, oldest stack first. |
+| `ends` | `number[]` |  |  | The turn each stack is gone by, oldest stack first. A stack that ends at turn 5 lasts through turn 4. |
 
 ### ActiveStatus
 
@@ -92,7 +92,7 @@ type StatusDef = {
 | `id` | `string` |  |  | The status's id. |
 | `name` | `string` |  |  | The status's name, such as "Caffeinated". |
 | `description` | `string` | yes |  | The status's description, a line for the UI to show. |
-| `turns` | `number` |  |  | The number of turns the status lasts, counting the end of the turn it was applied in. |
+| `turns` | `number` |  |  | The number of turns the status lasts, counting the turn it is applied in. A status applied as a turn ends, from an `onTurn` hook or another status's `turn` or `end` effects, counts from the turn that is starting. |
 | `until` | [`Condition`](/docs/api/engine#condition) | yes |  | A condition that ends the status early, every stack at once, checked after each command, such as `calendar.period('evening')` for a coffee that wears off by the evening. Its `end` effects run once per stack. |
 | `modifiers` | [`StatusModifier[]`](#statusmodifier) | yes |  | The status's changes to the player's stats while it lasts, per stack. The plugin never writes them to the stats. |
 | `effects` | `{ start?:` [`EffectRef[]`](/docs/api/engine#effectref)`; turn?:` [`EffectRef[]`](/docs/api/engine#effectref)`; end?:` [`EffectRef[]`](/docs/api/engine#effectref) `}` | yes |  | The status's effects as it runs. `start` runs as the status starts, `turn` once per stack at the end of each turn, and `end` once per stack that runs out. `start` also runs for each stack added, but not for a refresh or a stack that replaces the oldest at `max`. The `turn` effects run before the status's turns go down. |

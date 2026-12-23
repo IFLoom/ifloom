@@ -203,7 +203,7 @@ describe('the cast', () => {
     expect(shown(cafe, g).present.map((person) => person.id)).toEqual(['ava'])
     expect(holds(cafe, g, cast.here('ava'))).toBe(true)
     expect(holds(cafe, g, cast.here('sam'))).toBe(false)
-    const evening = clock.write(cafe, { day: 0, period: 'evening' })
+    const evening = clock.write(cafe, { day: 1, period: 'evening' })
     expect(holds(evening, g, cast.at('ava', 'park'))).toBe(true)
     expect(shown(evening, g).present).toEqual([])
   })
@@ -229,7 +229,7 @@ describe('the cast', () => {
 
   it('talk in the first scene whose condition holds, `$` being them', () => {
     const { game: g, clock } = game()
-    const park = clock.write(play(startingState(g), g, places.go('park')), { day: 0, period: 'evening' })
+    const park = clock.write(play(startingState(g), g, places.go('park')), { day: 1, period: 'evening' })
     expect(play(park, g, cast.talk('ava')).sceneId).toBe('ava.hi')
     const friends = writeEntity(park, cast.character('ava'), { stats: { friendship: 30 } })
     expect(shown(friends, g).present.find((person) => person.id === 'ava')?.actions[0].label).toBe('Walk with Ava')
@@ -254,7 +254,7 @@ describe('the cast', () => {
     const day = startingState(g)
     expect(whyNot(day, g, cast.call('ava'))).toBe('She’s at the counter. Try this evening.')
     expect(whyNot(day, g, cast.call('sam'))).toBe('You cannot reach Sam from here.')
-    const evening = clock.write(day, { day: 0, period: 'evening' })
+    const evening = clock.write(day, { day: 1, period: 'evening' })
     expect(play(evening, g, cast.call('ava')).sceneId).toBe('ava.call')
   })
 
@@ -265,7 +265,7 @@ describe('the cast', () => {
     const met = play(state, g, places.go('cafe'), cast.talk('ava'), { type: 'choose', id: 'bye' })
     expect(holds(met, g, cast.met('ava'))).toBe(true)
     expect(shown(met, g).people.map((person) => person.id)).toEqual(['ava'])
-    expect(view(clock.write(met, { day: 0, period: 'evening' }), g).plugins.cast).toBeDefined()
+    expect(view(clock.write(met, { day: 1, period: 'evening' }), g).plugins.cast).toBeDefined()
   })
 
   it('answer queries about whoever is named as character', () => {
@@ -304,7 +304,7 @@ describe('the cast', () => {
 
   it('are never in the room without places, but still answer the phone', () => {
     const { game: g, clock } = game(false)
-    const state = clock.write(startingState(g), { day: 0, period: 'evening' })
+    const state = clock.write(startingState(g), { day: 1, period: 'evening' })
     expect(shown(state, g).present).toEqual([])
     expect(whyNot(state, g, cast.talk('ava'))).toBe('Ava is not here.')
     expect(play(state, g, cast.call('ava')).sceneId).toBe('ava.call')

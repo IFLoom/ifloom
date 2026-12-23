@@ -33,7 +33,7 @@ function game(): Game {
     data: {
       feed: {
         posts: [
-          { id: 'ava.cake', feed: 'social', from: 'Ava', when: calendar.day({ gte: 1 }), body: [{ prose: 'post.cake' }], likes: 3 },
+          { id: 'ava.cake', feed: 'social', from: 'Ava', when: calendar.day({ gte: 2 }), body: [{ prose: 'post.cake' }], likes: 3 },
           { id: 'fete', feed: 'board', from: 'Parish council', when: calendar.period('afternoon'), body: [{ prose: 'post.fete' }] },
         ],
       },
@@ -44,7 +44,7 @@ function game(): Game {
   return loadChecked([{ name: 'base', data: feeds }, pack], { id: 'feeds', title: 'Feeds', plugins: [clock, plugin], rules })
 }
 
-const begin = (g: Game): GameState => clock.write(freshState(g), { day: 1, period: 'morning' })
+const begin = (g: Game): GameState => clock.write(freshState(g), { day: 2, period: 'morning' })
 const shown = (state: GameState, g: Game) => view(state, g).plugins.feed as FeedsView
 
 describe('feeds', () => {
@@ -122,7 +122,7 @@ describe('video on a post', () => {
               id: 'fete',
               feed: 'board',
               from: 'Parish council',
-              when: calendar.day({ gte: 1 }),
+              when: calendar.day({ gte: 2 }),
               body: [{ prose: 'post.fete' }],
               image: 'art/fete.jpg',
               video: 'art/fete.webm',

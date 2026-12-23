@@ -188,7 +188,7 @@ export const ava: Content = {
           id: 'ava.cake',
           feed: 'social',
           from: 'ava',
-          when: calendar.day({ gte: 1 }),
+          when: calendar.day({ gte: 2 }),
           body: [{ text: 'Lemon drizzle today. It will not last until noon.' }],
           likes: 14,
         },

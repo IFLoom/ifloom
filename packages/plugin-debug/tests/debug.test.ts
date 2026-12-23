@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { startingState, view, whyNot, type Game } from '@ifloom/engine'
+import { createRunner, replay, startingState, view, whyNot, type Game } from '@ifloom/engine'
 import { play } from '@ifloom/engine/testing'
 import { calendar } from '@ifloom/plugin-calendar'
 import { places } from '@ifloom/plugin-places'
@@ -53,7 +53,7 @@ describe('the debugger', () => {
       debug.stat('luck', 50),
       debug.kv('metAva', true),
       debug.held('thing:key', 2),
-      debug.time({ day: 6, period: 'evening' }),
+      debug.time({ day: 7, period: 'evening' }),
       debug.turn(9),
       debug.go('island'),
       debug.scene('ending'),
@@ -65,11 +65,21 @@ describe('the debugger', () => {
       turn: 9,
       sceneId: 'ending',
     })
-    expect(clock.read(state, g)).toEqual({ day: 6, period: 'evening' })
+    expect(clock.read(state, g)).toEqual({ day: 7, period: 'evening' })
     expect(places.where(state, g)).toBe('island')
     expect(play(state, g, debug.scene()).sceneId).toBeNull()
     // Down by the difference, released as the game would.
     expect(play(state, g, debug.held('thing:key', 1)).plugins.pocket.state).toEqual({ 'thing:key': 1 })
+  })
+
+  it('replays a log from when days were counted from 0', () => {
+    const g = game()
+    const runner = createRunner(g, startingState(g))
+    runner.apply(debug.time({ day: 6, period: 'evening' }))
+    const log = runner.log()
+    const commands = log.commands.map((command) => ({ ...command, with: { day: 5, period: 'evening' } }))
+    const old = { ...log, commands, plugins: { ...log.plugins, debug: 1 } } as typeof log
+    expect(replay(g, old)).toEqual({ ok: true, value: runner.state })
   })
 
   it('refuses what the game does not have', () => {
@@ -78,12 +88,12 @@ describe('the debugger', () => {
     expect(whyNot(state, g, debug.stat('charm', 1))).toBe('There is no stat called charm.')
     expect(whyNot(state, g, debug.go('moon'))).toBe('There is no location called moon.')
     expect(whyNot(state, g, debug.scene('epilogue'))).toBe('There is no scene called epilogue.')
-    expect(whyNot(state, g, debug.time({ day: -1 }))).toContain('A day is a whole number')
+    expect(whyNot(state, g, debug.time({ day: 0 }))).toContain('A day is a whole number')
     expect(whyNot(state, g, debug.time({ period: 'teatime' }))).toContain('one of morning, afternoon, evening, night, late')
     expect(whyNot(state, g, debug.turn(-2))).toBe('A turn is a whole number from 0.')
     // An argument of the wrong type is refused by the command's declaration.
     expect(whyNot(state, g, { type: 'custom', name: 'debug/turn', with: { to: '3' } })).toBe('That can’t be done: "to" must be a number.')
-    expect(whyNot(state, g, { type: 'custom', name: 'debug/time', with: { day: '' } })).toBe('That can’t be done: "day" must be a number.')
+    expect(whyNot(state, g, { type: 'custom', name: 'debug/time', with: { day: '' } })).toContain('A day is a whole number')
     expect(whyNot(state, g, { type: 'custom', name: 'debug/kv', with: { key: 'mood', to: { odd: true } } })).toBe(
       'That can’t be done: "to" must be true or false, a number or text.',
     )

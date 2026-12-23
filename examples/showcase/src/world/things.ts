@@ -67,7 +67,7 @@ export const things: Content = {
       description: 'From the last tenant: “Look after the place. The radiator knocks, but it means well.”',
       traits: {
         ...places.lies('flat', {
-          when: calendar.day({ gte: 2 }),
+          when: calendar.day({ gte: 3 }),
           onFind: [{ notify: 'Something behind the radiator', text: 'A postcard has slipped down behind it.', tag: 'post' }],
         }),
       },

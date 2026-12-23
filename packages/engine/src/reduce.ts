@@ -3,7 +3,9 @@ import { rendering, warningIn, whyNotIn, type Rendering } from './availability.t
 import type { Game } from './game.ts'
 import type { Command, Effect, GameState } from './types.ts'
 import { screen } from './screen.ts'
-import { runCommandHooks } from './plugin.ts'
+import { pluginScene, runCommandHooks } from './plugin.ts'
+import { defaultRuntime, renderScene } from './scene.ts'
+import { everyBlock } from './features/flows.ts'
 import { buildEffects, commandOf, type CommandRef, type EffectRef } from './custom.ts'
 import { startingState } from './intake.ts'
 import { StartOver, commandContext, commandEntry, effectContext, effectEntry, featureContext } from './core.ts'
@@ -54,10 +56,29 @@ function noteShown(state: GameState, game: Game): GameState {
 }
 
 /**
+ * Count the variants a room dealt, once the player is done with them: when a
+ * scene, a minigame or another room takes its place, or a turn ends in it. A
+ * scene's choices count its draws, and a room has none. Until then the count
+ * stays, so the room's words hold still under the commands sent from it.
+ */
+function noteRoomLeft(before: GameState, after: GameState, game: Game): GameState {
+  if (before.sceneId || before.minigame) return after
+  const room = pluginScene(game, before)
+  if (!room?.body || !everyBlock(room.body).some(({ block }) => 'variants' in block)) return after
+  const stays = !after.sceneId && !after.minigame && after.turn === before.turn && pluginScene(game, after)?.id === room.id
+  if (stays) return after
+  const { remember } = renderScene({ id: room.id, body: [...room.body], choices: [] }, before, defaultRuntime(game))
+  // A count the command moved itself stands.
+  const own = remember.filter((effect) => 'kv' in effect && after.kv[effect.kv] === before.kv[effect.kv])
+  return applyEffects(after, game, own)
+}
+
+/**
  * The steps after a command took, in order: the features' steps that come
  * before the plugins' `onCommand` hooks (the game's triggers fire, then a new
  * showing is seen), those hooks, the features' steps after them (a level
- * gained is noticed), then what the new state's screen shows.
+ * gained is noticed), then the draws of a room left, then what the new state's
+ * screen shows.
  */
 function after(before: GameState, ran: GameState, game: Game, command: Command): GameState {
   const cx = featureContext()
@@ -65,7 +86,7 @@ function after(before: GameState, ran: GameState, game: Game, command: Command):
   for (const step of afterSteps.beforePlugins) next = step(before, next, game, cx, command)
   next = runCommandHooks(game, before, next)
   for (const step of afterSteps.afterPlugins) next = step(before, next, game, cx, command)
-  return noteShown(next, game)
+  return noteShown(noteRoomLeft(before, next, game), game)
 }
 
 /**

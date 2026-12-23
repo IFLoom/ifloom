@@ -2,11 +2,11 @@
 
 Every change you'd notice as someone making a game with IFLoom is listed here, newest first, a section for each release. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-From 0.1.2, each package has its own version, and a release publishes only the packages that changed: its section names each version it published. Before that, every package shared one version. Each package's own changes are also in its `CHANGELOG.md`, on its npm page.
+From 0.1.2, each package has its own version, and a release publishes only the packages that changed: its section is headed by the engine's version, when it has a new one, and names each version it published. Before that, every package shared one version. Each package's own changes are also in its `CHANGELOG.md`, on its npm page.
 
 IFLoom is before 1.0, so nothing is a stable API yet: a new minor version of a package, such as 0.2.0, can change what the one before it offered.
 
-## 2026-12-23
+## Engine 0.3.0 - 2026-12-23
 
 `@ifloom/audio` 0.3.0, `@ifloom/browser` 0.3.0, `@ifloom/cli` 0.3.0, `@ifloom/engine` 0.3.0, `@ifloom/plugin-achievements` 0.3.0, `@ifloom/plugin-calendar` 0.3.0, `@ifloom/plugin-cast` 0.3.0, `@ifloom/plugin-debug` 0.3.0, `@ifloom/plugin-devices` 0.3.0, `@ifloom/plugin-feed` 0.3.0, `@ifloom/plugin-generators` 0.3.0, `@ifloom/plugin-inventory` 0.3.0, `@ifloom/plugin-jobs` 0.3.0, `@ifloom/plugin-messages` 0.3.0, `@ifloom/plugin-places` 0.3.0, `@ifloom/plugin-quests` 0.3.0, `@ifloom/plugin-shop` 0.3.0, `@ifloom/plugin-statuses` 0.3.0, `@ifloom/plugin-unlocks` 0.3.0, `@ifloom/plugin-wardrobe` 0.3.0, `@ifloom/react` 0.3.0, `create-ifloom` 0.3.0, `ifloom` 0.3.0.
 
@@ -38,7 +38,7 @@ IFLoom is before 1.0, so nothing is a stable API yet: a new minor version of a p
 - A status applied as a turn ends, from the game's `onTurn` or another status's `turn` effects, lasts the turn that is starting. A `turns: 1` status used to be gone before the player saw it, so if you wrote `turns: 2` to get round that, write 1. A saved stack now keeps the turn it `ends` at rather than the turns `left`, and older saves are carried forward. (`@ifloom/plugin-statuses`)
 - Undo after closing a notice takes back the last choice, where it only brought the notice back. Closing a notice is no longer an undo step. (`@ifloom/engine`)
 
-## 2026-12-20
+## Engine 0.2.1 - 2026-12-20
 
 `@ifloom/browser` 0.2.1, `@ifloom/cli` 0.2.1, `@ifloom/engine` 0.2.1, `@ifloom/plugin-achievements` 0.2.1, `@ifloom/plugin-calendar` 0.2.1, `@ifloom/plugin-cast` 0.2.1, `@ifloom/plugin-places` 0.2.1, `@ifloom/plugin-statuses` 0.2.1, `@ifloom/plugin-wardrobe` 0.2.1, `@ifloom/react` 0.2.1, `create-ifloom` 0.2.1, `ifloom` 0.2.1.
 
@@ -74,7 +74,7 @@ IFLoom is before 1.0, so nothing is a stable API yet: a new minor version of a p
 - Walking to another location with `places/go` closes a panel left open, such as a vendor's counter or the wardrobe, so a UI that draws panels beside the story no longer shows one from the location the player left. A location's `arrive` can still open one. (`@ifloom/plugin-places`)
 - `ifloom playtest`'s explorer plays a running minigame, pressing its live inputs in turn and waiting out its timer, where it used to stop the run; the transcript writes the minigame's state, inputs and numbers; and a minigame's own state counts in the check for going round in circles, so twelve hands of the same game are no longer taken for a loop. (`@ifloom/cli`)
 
-## 2026-11-28
+## Engine 0.2.0 - 2026-11-28
 
 `@ifloom/audio` 0.2.0, `@ifloom/browser` 0.2.0, `@ifloom/cli` 0.2.0, `@ifloom/engine` 0.2.0, `@ifloom/plugin-achievements` 0.2.0, `@ifloom/plugin-calendar` 0.2.0, `@ifloom/plugin-cast` 0.2.0, `@ifloom/plugin-debug` 0.2.0, `@ifloom/plugin-devices` 0.2.0, `@ifloom/plugin-feed` 0.2.0, `@ifloom/plugin-generators` 0.2.0, `@ifloom/plugin-inventory` 0.2.0, `@ifloom/plugin-jobs` 0.2.0, `@ifloom/plugin-messages` 0.2.0, `@ifloom/plugin-places` 0.2.0, `@ifloom/plugin-quests` 0.2.0, `@ifloom/plugin-shop` 0.2.0, `@ifloom/plugin-statuses` 0.2.0, `@ifloom/plugin-unlocks` 0.2.0, `@ifloom/plugin-wardrobe` 0.2.0, `@ifloom/react` 0.2.0, `create-ifloom` 0.2.0, `ifloom` 0.2.0.
 

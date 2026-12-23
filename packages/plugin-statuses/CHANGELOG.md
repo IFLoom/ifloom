@@ -1,5 +1,17 @@
 # @ifloom/plugin-statuses
 
+## 0.3.0
+
+### Minor Changes
+
+- [#73](https://github.com/IFLoom/ifloom/pull/73) [`2e73dfd`](https://github.com/IFLoom/ifloom/commit/2e73dfd88547e34db15cc52450b27dfe24bc9e5a) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a status applied as a turn ends, from the game's `onTurn` or another status's `turn` effects, lasts the turn that is starting. A `turns: 1` status used to be gone before the player saw it, so if you wrote `turns: 2` to get round that, write 1. A saved stack now keeps the turn it `ends` at rather than the turns `left`, and older saves are carried forward.
+
+### Patch Changes
+
+- Updated dependencies [[`5cf1a77`](https://github.com/IFLoom/ifloom/commit/5cf1a77cec65ede5970ae8b9527ac9d5b15497eb), [`ef6efb7`](https://github.com/IFLoom/ifloom/commit/ef6efb7333b66d35c383a2bbbb72ad5b30654afe), [`a6d395a`](https://github.com/IFLoom/ifloom/commit/a6d395ae8618d942212bc6aafab63109b9de0ecc), [`ef6efb7`](https://github.com/IFLoom/ifloom/commit/ef6efb7333b66d35c383a2bbbb72ad5b30654afe), [`a6d395a`](https://github.com/IFLoom/ifloom/commit/a6d395ae8618d942212bc6aafab63109b9de0ecc), [`fe26002`](https://github.com/IFLoom/ifloom/commit/fe2600282a8b0c331971f62120c69f498e84f1a6), [`fe26002`](https://github.com/IFLoom/ifloom/commit/fe2600282a8b0c331971f62120c69f498e84f1a6), [`5cf1a77`](https://github.com/IFLoom/ifloom/commit/5cf1a77cec65ede5970ae8b9527ac9d5b15497eb), [`a6d395a`](https://github.com/IFLoom/ifloom/commit/a6d395ae8618d942212bc6aafab63109b9de0ecc), [`2bd02e2`](https://github.com/IFLoom/ifloom/commit/2bd02e2ba337c4433286214d87e136200d1c779c), [`ef6efb7`](https://github.com/IFLoom/ifloom/commit/ef6efb7333b66d35c383a2bbbb72ad5b30654afe), [`a6d395a`](https://github.com/IFLoom/ifloom/commit/a6d395ae8618d942212bc6aafab63109b9de0ecc)]:
+  - @ifloom/react@0.3.0
+  - @ifloom/engine@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

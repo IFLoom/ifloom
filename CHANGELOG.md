@@ -6,6 +6,38 @@ From 0.1.2, each package has its own version, and a release publishes only the p
 
 IFLoom is before 1.0, so nothing is a stable API yet: a new minor version of a package, such as 0.2.0, can change what the one before it offered.
 
+## 2026-12-23
+
+`@ifloom/audio` 0.3.0, `@ifloom/browser` 0.3.0, `@ifloom/cli` 0.3.0, `@ifloom/engine` 0.3.0, `@ifloom/plugin-achievements` 0.3.0, `@ifloom/plugin-calendar` 0.3.0, `@ifloom/plugin-cast` 0.3.0, `@ifloom/plugin-debug` 0.3.0, `@ifloom/plugin-devices` 0.3.0, `@ifloom/plugin-feed` 0.3.0, `@ifloom/plugin-generators` 0.3.0, `@ifloom/plugin-inventory` 0.3.0, `@ifloom/plugin-jobs` 0.3.0, `@ifloom/plugin-messages` 0.3.0, `@ifloom/plugin-places` 0.3.0, `@ifloom/plugin-quests` 0.3.0, `@ifloom/plugin-shop` 0.3.0, `@ifloom/plugin-statuses` 0.3.0, `@ifloom/plugin-unlocks` 0.3.0, `@ifloom/plugin-wardrobe` 0.3.0, `@ifloom/react` 0.3.0, `create-ifloom` 0.3.0, `ifloom` 0.3.0.
+
+### Added
+
+- The `group` hint on an action, `ui: { group: 'food' }`, lists the room's actions under a heading for each group. The string `ui.group.food` gives the heading its words. (`@ifloom/react`)
+- The `calendar/moment` value, the whole clock as one number, to keep a deadline set during play and compare the clock with it. The `day` of `calendar/before` and `calendar/after` takes an amount, such as `{ kv: 'backOn' }`. (`@ifloom/plugin-calendar`)
+- The `cases` effect, `{ cases: [{ when, effects }, { effects }] }`, which runs the effects of the first case that holds. A button's price, guards and locks see the effects of that case, and the content checker reads every case. (`@ifloom/engine`)
+- `checkpoints` in content, moments in the story the runner saves at by itself, each in a slot of its own, and the `load` command that goes back to one from a choice, such as a "Try again" after losing. `runner.load` now waits for the saves queued before it. (`@ifloom/engine`, `@ifloom/cli`)
+- The `idle` condition, `{ idle: true }`, which holds while no scene is open and no minigame runs. A trigger that opens a scene asks it to wait for a quiet moment. (`@ifloom/engine`)
+- `ifloom replay <file>` plays a tester's file back against the game, prints the last screens and says where it stops. The debug card's Log tab has buttons that copy that file and save it. (`@ifloom/cli`, `@ifloom/plugin-debug`)
+- `keepLog` on `createRunner` keeps the command log in each save, so a loaded game goes on with it. `runner.exportPlay()` returns the game in play as the text of a save file with its log, and `replay` takes a function that hears about each command as it's played. (`@ifloom/engine`)
+- The `kv` effect takes `upTo` and `downTo` with `by`, as the `stat` effect does: `{ kv: 'heat', by: -1, downTo: 0 }`. Its `to` takes an amount written as an object, `{ kv: 'bestScore', to: { kv: 'score' } }`. Text in `to` is still the text itself. (`@ifloom/engine`)
+- Three things a minigame's states can say. A state in a transition's `to` takes a `when`, so a draw leaves out the ones that don't hold, and `otherwise` names where it goes when none does. An `on` entry takes `blocked`, as a choice does, so an input shows greyed out with its reason (`disabled` on the input in `view.minigame.inputs`). A state takes `ui` hints, in `view.minigame.ui`, typed by `MinigameUi`; the React UI reads `tone` there. (`@ifloom/engine`, `@ifloom/react`, `@ifloom/cli`)
+- A `timeout` on `Notices` takes each notice off the page once the player has had time to read it. It's off unless you set it, waits while the notices are pointed at or focused, and leaves the notice unseen in the game. (`@ifloom/react`)
+- A storylet draw takes an `order`. `{ scene: { from: 'ava.chat', order: 'shuffle' } }` goes through the whole set before any scene comes round again, never the same one twice running, and `order: 'once'` leaves out each scene the player has seen. The `drawable` condition takes the same `order`. The state has a new field, `dealt`, which older saves load without any. (`@ifloom/engine`)
+- A person's talk option can draw its scene from a storylet set, `scene: { from: 'sam.chat' }`, and can be refused with a reason of its own in `blocked`, such as "Sam is asleep." (`@ifloom/plugin-cast`)
+- The `wardrobe/wear` and `wardrobe/takeOff` effects, so a scene, a trigger or a rule can change what anyone is wearing. The commands of the same names list them as their effects, so a lock by `effect`, a guard or a price sees a change of clothes. (`@ifloom/plugin-wardrobe`)
+
+### Changed
+
+- The calendar counts days from 1 everywhere, as the player reads them. `calendar.day`, `calendar.before`, `calendar.after`, `calendar/set`, the `start` option, the `calendar/now` query and `debug/time` used to count from 0, while the `calendar/day` value counted from 1. Add 1 to each day your content and rules write: `calendar.day({ gte: 6 })` is now `calendar.day({ gte: 7 })`. Weekdays still count from 0. Saves, command logs and packs that record the calendar's version are carried forward, and the content checker reports a day before 1. (`@ifloom/plugin-calendar`, `@ifloom/plugin-debug`)
+- A plugin's or the game's `price` is asked with `{ command, effects }`, as `guard` is, so it can tell one button from another. Change `price: (state, effects) => …` to `price: (state, { effects }) => …`. (`@ifloom/engine`, `@ifloom/plugin-calendar`)
+- These need `@ifloom/engine` 0.3.0, so each has a new version too: `@ifloom/audio`, `@ifloom/browser`, `@ifloom/cli`, `@ifloom/plugin-achievements`, `@ifloom/plugin-cast`, `@ifloom/plugin-devices`, `@ifloom/plugin-feed`, `@ifloom/plugin-generators`, `@ifloom/plugin-inventory`, `@ifloom/plugin-jobs`, `@ifloom/plugin-messages`, `@ifloom/plugin-places`, `@ifloom/plugin-quests`, `@ifloom/plugin-shop`, `@ifloom/plugin-unlocks`, `@ifloom/plugin-wardrobe`, `@ifloom/react`.
+
+### Fixed
+
+- A `variants` block in a room, such as a location's body, deals its next line when the player comes back to the room or a turn ends in it. It used to show one line all turn, and `order` never got past the first. The words stay the same while the player is in the room. (`@ifloom/engine`)
+- A status applied as a turn ends, from the game's `onTurn` or another status's `turn` effects, lasts the turn that is starting. A `turns: 1` status used to be gone before the player saw it, so if you wrote `turns: 2` to get round that, write 1. A saved stack now keeps the turn it `ends` at rather than the turns `left`, and older saves are carried forward. (`@ifloom/plugin-statuses`)
+- Undo after closing a notice takes back the last choice, where it only brought the notice back. Closing a notice is no longer an undo step. (`@ifloom/engine`)
+
 ## 2026-12-20
 
 `@ifloom/browser` 0.2.1, `@ifloom/cli` 0.2.1, `@ifloom/engine` 0.2.1, `@ifloom/plugin-achievements` 0.2.1, `@ifloom/plugin-calendar` 0.2.1, `@ifloom/plugin-cast` 0.2.1, `@ifloom/plugin-places` 0.2.1, `@ifloom/plugin-statuses` 0.2.1, `@ifloom/plugin-wardrobe` 0.2.1, `@ifloom/react` 0.2.1, `create-ifloom` 0.2.1, `ifloom` 0.2.1.

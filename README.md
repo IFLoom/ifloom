@@ -1,82 +1,118 @@
-# IFLoom
+<p align="center">
+  <a href="https://ifloom.dev"><img src="https://ifloom.dev/readme/banner.png" alt="IFLoom: interactive fiction for any shape of game. A few lines of TypeScript, and the café scene they make." width="100%"></a>
+</p>
 
-An interactive fiction engine for any shape of game. It handles a linear novel
-that remembers your choices, a management game played a week at a time, or a
-town where characters keep their own schedules.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@ifloom/engine"><img src="https://img.shields.io/npm/v/@ifloom/engine?label=%40ifloom%2Fengine&color=f0642a" alt="The engine's version on npm"></a>
+  <a href="https://github.com/IFLoom/ifloom/actions/workflows/ci.yml"><img src="https://github.com/IFLoom/ifloom/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-f0642a" alt="MIT licence"></a>
+</p>
 
-You write the game in TypeScript and the engine runs it. A finished game builds
-to a single `index.html` that opens straight from disk or uploads to itch.io as
-it is.
+<p align="center">
+  <a href="https://ifloom.dev/docs/tutorial"><b>Tutorial</b></a> ·
+  <a href="https://ifloom.dev/docs/reference"><b>Reference</b></a> ·
+  <a href="https://ifloom.dev/twine"><b>Coming from Twine</b></a> ·
+  <a href="https://github.com/IFLoom/ifloom/discussions"><b>Discussions</b></a>
+</p>
 
-IFLoom hasn't reached 1.0, so its API can still change. See
-[Stability before 1.0](https://ifloom.dev/docs/upgrading/status).
+IFLoom is an interactive fiction engine. You write the game in TypeScript, as plain data, and the engine runs it. A
+finished game builds to a single `index.html` that opens straight from disk, or uploads to itch.io as it is.
 
-**Docs:** in [`docs/content/docs/`](docs/content/docs); run `npm run docs:dev` to
-read them in a browser (it needs the website's repo beside this one, see below). They're published at https://ifloom.dev/docs, with
-[llms.txt](https://ifloom.dev/llms.txt), [llms-full.txt](https://ifloom.dev/llms-full.txt)
-and an MCP server at `https://ifloom.dev/api/mcp` for AI agents.
+## Start a game
 
-## What a game looks like
+```bash
+npm create ifloom@latest my-game
+cd my-game
+npm install
+npm run dev
+```
 
-A game is plain data: scenes, choices, stats and the text that goes with them.
+That's a small two-scene game, ready to change. You'll need Node 20.19 or later, or 22.12 or later (24 is recommended).
+[Your first story](https://ifloom.dev/docs/tutorial/story/start-a-story) takes it from there.
+
+> [!NOTE]
+> IFLoom hasn't reached 1.0, so its API can still change. See
+> [Stability before 1.0](https://ifloom.dev/docs/upgrading/status).
+
+## What you can make
+
+Three example games, on the same engine:
+
+<p align="center">
+  <a href="examples/novel"><img src="https://ifloom.dev/readme/novel.png" alt="The Letter: a chapter of prose set like a printed book, with three replies to choose from." width="260"></a>
+  <a href="examples/cafe"><img src="https://ifloom.dev/readme/cafe.png" alt="The Corner Café: tables of staff and dishes with their numbers, and buttons that spend the week's money." width="260"></a>
+  <a href="examples/showcase"><img src="https://ifloom.dev/readme/showcase.png" alt="Small Town: the High Street on a Tuesday morning, with places to go, a scarf to buy and a neighbour to talk to." width="260"></a>
+</p>
+
+- [**The Letter**](examples/novel): a linear novel in three chapters that remembers your choices, with no plugins.
+- [**The Corner Café**](examples/cafe): a management game played a week at a time.
+- [**Small Town**](examples/showcase): a life sim where characters keep their own schedules. It uses every feature.
+
+## What the code looks like
+
+A scene, two choices and some money to spend:
 
 ```ts
 import type { Content } from '@ifloom/engine'
 
-export const letter: Content = {
-  stats: [{ id: 'courage', label: 'Courage', start: 1, max: 5 }],
+export const cafe: Content = {
+  stats: [{ id: 'coins', label: 'Coins', start: 3, format: '£{n}', spendable: true }],
+  introScene: 'counter',
   scenes: [
     {
-      id: 'mat',
-      body: [{ text: 'mat' }],
+      id: 'counter',
+      title: 'The Corner Café',
+      body: [{ text: 'A lemon cake sits under a glass dome.' }],
       choices: [
-        { id: 'open', effects: [{ stat: 'courage', by: 1 }, { scene: 'stairs' }] },
-        { id: 'shelf', effects: [{ scene: 'stairs' }] },
+        { id: 'tea', label: 'A pot of tea', effects: [{ stat: 'coins', by: -2 }] },
+        {
+          id: 'cake',
+          label: 'A slice of lemon cake',
+          effects: [{ stat: 'coins', by: -5 }],
+          blocked: [{ when: { stat: 'coins', lt: 5 }, reason: 'You only have £3 on you.' }],
+        },
       ],
     },
-    {
-      id: 'stairs',
-      // The engine remembers every choice, so later scenes can ask about it.
-      body: [{ text: 'stairs' }, { text: 'stairs.opened', when: { chose: 'mat#open' } }],
-      choices: [],
-    },
   ],
-  prose: {
-    mat: 'On the mat is a letter with a name on it that isn’t yours.',
-    'mat#open': 'Open it',
-    'mat#shelf': 'Put it on the shelf',
-    stairs: 'Your neighbour catches you on the landing.',
-    'stairs.opened': 'You think of the postcard you found inside.',
-  },
 }
 ```
 
-The engine works out what is on screen and which choices are available, and
-explains why the others are not. You can draw the screen yourself with any
-framework, or let `@ifloom/react` draw it for you in React.
+The engine works out what's on screen: each choice with its price, and the cake greyed out with the reason why. Let
+`@ifloom/react` draw that for you, or draw it yourself.
 
-## How it is put together
+## Why IFLoom
 
-The **core** handles turns, scenes, stats, a kv store, entities, storylines,
-triggers, inputs and saves. It has no built-in idea of time or place, and no
-characters.
+- **Saves replay exactly.** Randomness is seeded from the save, so the same choices always give the same results. Undo,
+  snapshot tests and automated playtests all [depend on it](https://ifloom.dev/docs/reference/saves).
+- **One file to ship.** A game loads nothing over the network, so it
+  [works anywhere a browser does](https://ifloom.dev/docs/how-to/ship-your-game), offline included.
+- **Mistakes found before players find them.** `ifloom check` lists broken links and misspelt ids, `ifloom playtest` plays
+  the game on its own, and `ifloom snapshot` shows [every scene that changed](https://ifloom.dev/docs/how-to/playtest-and-snapshot).
+- **Your game's look, not the engine's.** The core has no UI. Use the React one with its four themes, or
+  [draw the game](https://ifloom.dev/docs/explanation/choosing-a-ui) with Vue, Svelte or plain DOM.
+- **Only what you need.** The core has no idea of time, places or characters. [Plugins](#plugins) add them.
+- **Ready for coding agents.** The docs come as [llms.txt](https://ifloom.dev/llms.txt),
+  [llms-full.txt](https://ifloom.dev/llms-full.txt) and an MCP server at `https://ifloom.dev/api/mcp`.
+  [Use a coding agent](https://ifloom.dev/docs/how-to/use-a-coding-agent) shows how.
 
-**Plugins** add those things when a game needs them. Each plugin is its own
-package, and a game includes only the ones it uses. A novel needs no plugins at
-all, and a life sim might use the calendar, places and cast.
+## Plugins
 
-A few guarantees hold for every game:
+Each is its own package, and a game includes only the ones it uses.
 
-- **Saves replay exactly.** Randomness is seeded from the save, so loading a
-  save and making the same choices gives the same results. Undo, snapshot tests
-  and automated playtests all depend on this.
-- **Everything is bundled.** A game loads nothing over the network at runtime,
-  so it still works when opened from a file.
-- **The engine is headless.** It has no DOM and no UI framework, and runs the
-  same in a browser, in Node or in a test. The React UI is one way to draw a
-  game, and the templates also draw one with plain DOM, Vue or Svelte.
+| For | Plugins |
+|---|---|
+| Time and place | [calendar](https://ifloom.dev/docs/reference/plugins/calendar), [places](https://ifloom.dev/docs/reference/plugins/places) |
+| People | [cast](https://ifloom.dev/docs/reference/plugins/cast), [messages](https://ifloom.dev/docs/reference/plugins/messages), [feed](https://ifloom.dev/docs/reference/plugins/feed), [devices](https://ifloom.dev/docs/reference/plugins/devices) |
+| Things and money | [inventory](https://ifloom.dev/docs/reference/plugins/inventory), [shop](https://ifloom.dev/docs/reference/plugins/shop), [jobs](https://ifloom.dev/docs/reference/plugins/jobs), [wardrobe](https://ifloom.dev/docs/reference/plugins/wardrobe) |
+| Goals and progress | [quests](https://ifloom.dev/docs/reference/plugins/quests), [achievements](https://ifloom.dev/docs/reference/plugins/achievements), [statuses](https://ifloom.dev/docs/reference/plugins/statuses), [unlocks](https://ifloom.dev/docs/reference/plugins/unlocks) |
+| Making and testing | [generators](https://ifloom.dev/docs/reference/plugins/generators), [debug](https://ifloom.dev/docs/reference/plugins/debug) |
 
-## Packages
+You can also [write your own](https://ifloom.dev/docs/how-to/write-a-plugin).
+
+<details>
+<summary><b>Every package, and what it does</b></summary>
+
+<br>
 
 | Package | What it is |
 |---|---|
@@ -103,31 +139,18 @@ A few guarantees hold for every game:
 | `@ifloom/browser` | Browser helpers for any UI: the minigame clock, keyboard shortcuts and save slots. |
 | `@ifloom/audio` | The audio player: plays a game's music and sounds in the browser. |
 
-## Examples
+</details>
 
-| Example | Shape |
-|---|---|
-| [`examples/novel`](examples/novel) | *The Letter*: a three-chapter linear story with no plugins. |
-| [`examples/cafe`](examples/cafe) | *The Corner Café*: a management game played a week at a time. |
-| [`examples/showcase`](examples/showcase) | *Small Town*: a life sim that uses every feature. |
-
-## Getting started
-
-You'll need Node 20.19 or later, or 22.12 or later (24 is recommended).
-
-### Start a new game
-
-```bash
-npm create ifloom@latest my-game
-cd my-game
-npm install
-npm run dev
-```
+## Other ways to start
 
 With pnpm, yarn or bun, it's `pnpm create ifloom my-game`, `yarn create ifloom my-game` or `bun create ifloom my-game`.
 
-That gives you a small two-scene game drawn with the React UI. Add
-`--template` to start from something else (after `--` with npm, as in
+<details>
+<summary><b>Every template and theme</b></summary>
+
+<br>
+
+Add `--template` to start from something else (after `--` with npm, as in
 `npm create ifloom@latest my-game -- --template vue`):
 
 | Template | What you get |
@@ -142,61 +165,26 @@ That gives you a small two-scene game drawn with the React UI. Add
 A React game also gets a theme preset (`paper`, `terminal`, `studio` or
 `storybook`), picked at random unless you choose one with `--theme`.
 
-### Add IFLoom to an existing project
+</details>
+
+To put IFLoom in a project you already have, install the engine and its command line:
 
 ```bash
 npm install @ifloom/engine
 npm install --save-dev @ifloom/cli
 ```
 
-Add `@ifloom/react` for the ready-made React UI, or draw the game yourself with
-any framework. [Add IFLoom to an existing project](https://ifloom.dev/docs/how-to/add-to-a-project)
-shows a game and the code that mounts it in plain JS, React and Vue.
+[Add IFLoom to an existing project](https://ifloom.dev/docs/how-to/add-to-a-project) shows the rest, in plain JS, React
+and Vue.
 
-### From this repository
-
-To try unreleased code, clone the repo and work inside it. That needs Node 22.18
-or later, because the checkout runs the packages' TypeScript source.
-
-```bash
-git clone https://github.com/IFLoom/ifloom.git
-cd ifloom
-npm install
-npm run dev -w @ifloom/example-novel   # play The Letter in your browser
-npm run new -- my-story                # makes games/my-story, which git ignores
-```
-
-[Working from the repository](https://ifloom.dev/docs/how-to/work-in-the-repository)
-covers games inside the checkout and beside it.
-
-## Documentation
-
-The docs are Markdown pages in [`docs/content/docs/`](docs/content/docs). The
-website that shows them, with the homepage, is a Next.js app in its own repo,
-[IFLoom/ifloom-site](https://github.com/IFLoom/ifloom-site). Clone it beside this
-one (`../ifloom-site`) and run `npm run docs:dev` here to browse these docs, as
-they are on disk, at http://localhost:3000/. A
-good order for a first read is the introduction, *Installation*, *Your first
-story*, then *How the pieces fit*.
-
-## Working on the engine
-
-```bash
-npm install
-npm test
-npm run check        # the format, lint and typecheck
-npm run docs:build   # checks the docs' links, then builds the site (needs ../ifloom-site)
-```
-
-[AGENTS.md](AGENTS.md) has the conventions the code follows, and
-[CONTRIBUTING.md](CONTRIBUTING.md) how a change is made.
-
-## Community
+## Community and contributing
 
 Ask a question, share a game or a plugin, or talk through an idea in
 [Discussions](https://github.com/IFLoom/ifloom/discussions). Report a bug or ask for a feature in an
 [issue](https://github.com/IFLoom/ifloom/issues/new/choose), and a security problem privately, as
 [SECURITY.md](.github/SECURITY.md) says.
+
+To work on the engine or its docs, or try unreleased code, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 

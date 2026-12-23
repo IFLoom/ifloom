@@ -54,7 +54,7 @@ export async function refusedByNpm(names: string[], env: Env = process.env, requ
       refused.push({ name, reason: 'GitHub answered without an OIDC token' })
       continue
     }
-    const exchange = await ask('npm', `${REGISTRY}/-/npm/v1/oidc/token/exchange/package/${name.replace('/', '%2f')}`, identity.body.value, 'POST')
+    const exchange = await ask('npm', `${REGISTRY}/-/npm/v1/oidc/token/exchange/package/${name.replaceAll('/', '%2f')}`, identity.body.value, 'POST')
     if ('reason' in exchange) refused.push({ name, reason: exchange.reason })
     else if (typeof exchange.body.token !== 'string') refused.push({ name, reason: 'npm answered without a token to publish with' })
   }

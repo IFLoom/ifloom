@@ -19,9 +19,16 @@ npm install
 npm test
 ```
 
-The checkout runs each package's TypeScript source, so there's nothing to build first. [Run the examples from the
-repository](https://ifloom.dev/docs/how-to/work-in-the-repository) shows how to play them, and how to try your change
-in a game of your own.
+The checkout runs each package's TypeScript source, so there's nothing to build first. Play an example, or try your
+change in a game of your own:
+
+```sh
+npm run dev -w @ifloom/example-novel   # play The Letter in your browser
+npm run new -- my-story                # makes games/my-story, which git ignores
+```
+
+[Working from the repository](https://ifloom.dev/docs/how-to/work-in-the-repository) covers games inside the checkout
+and beside it.
 
 ## Make a change
 

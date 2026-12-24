@@ -6,6 +6,27 @@ From 0.1.2, each package has its own version, and a release publishes only the p
 
 IFLoom is before 1.0, so nothing is a stable API yet: a new minor version of a package, such as 0.2.0, can change what the one before it offered.
 
+## Engine 0.4.0 - 2026-12-24
+
+`@ifloom/audio` 0.4.0, `@ifloom/browser` 0.4.0, `@ifloom/cli` 0.4.0, `@ifloom/engine` 0.4.0, `@ifloom/plugin-achievements` 0.4.0, `@ifloom/plugin-calendar` 0.4.0, `@ifloom/plugin-cast` 0.4.0, `@ifloom/plugin-debug` 0.4.0, `@ifloom/plugin-devices` 0.4.0, `@ifloom/plugin-feed` 0.4.0, `@ifloom/plugin-inventory` 0.4.0, `@ifloom/plugin-jobs` 0.4.0, `@ifloom/plugin-messages` 0.4.0, `@ifloom/plugin-places` 0.4.0, `@ifloom/plugin-quests` 0.4.0, `@ifloom/plugin-shop` 0.4.0, `@ifloom/plugin-statuses` 0.4.0, `@ifloom/plugin-unlocks` 0.4.0, `@ifloom/plugin-wardrobe` 0.4.0, `@ifloom/react` 0.4.0, `create-ifloom` 0.4.0, `ifloom` 0.4.0.
+
+### Added
+
+- `create` draws the fields of what it makes, so a park visitor with a name from a list needs no plugin. In its `with`, a name, a description, a stat or a kv key can be `{ pool }`, `{ random: [1, 3] }` or `{ join: [...] }`, and an `image` can be a pool in `media.pools`. `by` makes several, and pools of values go in the new `pools` key of your content. See [Pools and drawn fields](https://ifloom.dev/docs/reference/pools). (`@ifloom/engine`)
+
+### Changed
+
+- A new React or Next.js game starts with the `paper` theme when you don't name one with `--theme`. It used to get one at random. (`@ifloom/cli`, `create-ifloom`)
+- These need `@ifloom/engine` 0.4.0, so each has a new version too: `@ifloom/audio`, `@ifloom/browser`, `@ifloom/cli`, `@ifloom/plugin-achievements`, `@ifloom/plugin-calendar`, `@ifloom/plugin-cast`, `@ifloom/plugin-debug`, `@ifloom/plugin-devices`, `@ifloom/plugin-feed`, `@ifloom/plugin-inventory`, `@ifloom/plugin-jobs`, `@ifloom/plugin-messages`, `@ifloom/plugin-places`, `@ifloom/plugin-quests`, `@ifloom/plugin-shop`, `@ifloom/plugin-statuses`, `@ifloom/plugin-unlocks`, `@ifloom/plugin-wardrobe`, `@ifloom/react`.
+
+### Removed
+
+- The generators plugin, `@ifloom/plugin-generators`, whose last version is for the engine's 0.3. `create` does its work now. Take `generators()` out of your plugins, move `data.generators.pools` to `pools`, keyed by id, and write each template as the `create` it stood for, with `random` for `between`: ```ts // Before: { id: 'visitor', of: 'visitor', name: { pool: 'first-names' }, kv: { laps: { between: [1, 3] } } } // and generators.generate('visitor', 2) const visitors = (by: number): EffectRef => ({   create: 'visitor',   by,   with: { name: { pool: 'first-names' }, kv: { laps: { random: [1, 3] } } }, }) ``` Entities already in a save keep their values. New ones draw different values from the same seed than the plugin did. (`@ifloom/engine`)
+
+### Fixed
+
+- A new game copied from an example with another `--theme` no longer keeps the example's own colours, which left The Letter unreadable in `terminal`. (`@ifloom/cli`, `create-ifloom`)
+
 ## Engine 0.3.0 - 2026-12-23
 
 `@ifloom/audio` 0.3.0, `@ifloom/browser` 0.3.0, `@ifloom/cli` 0.3.0, `@ifloom/engine` 0.3.0, `@ifloom/plugin-achievements` 0.3.0, `@ifloom/plugin-calendar` 0.3.0, `@ifloom/plugin-cast` 0.3.0, `@ifloom/plugin-debug` 0.3.0, `@ifloom/plugin-devices` 0.3.0, `@ifloom/plugin-feed` 0.3.0, `@ifloom/plugin-generators` 0.3.0, `@ifloom/plugin-inventory` 0.3.0, `@ifloom/plugin-jobs` 0.3.0, `@ifloom/plugin-messages` 0.3.0, `@ifloom/plugin-places` 0.3.0, `@ifloom/plugin-quests` 0.3.0, `@ifloom/plugin-shop` 0.3.0, `@ifloom/plugin-statuses` 0.3.0, `@ifloom/plugin-unlocks` 0.3.0, `@ifloom/plugin-wardrobe` 0.3.0, `@ifloom/react` 0.3.0, `create-ifloom` 0.3.0, `ifloom` 0.3.0.

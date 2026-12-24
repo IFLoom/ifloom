@@ -1,5 +1,16 @@
 # @ifloom/browser
 
+## 0.4.0
+
+### Minor Changes
+
+- Changed: `@ifloom/browser` needs `@ifloom/engine` 0.4.0.
+
+### Patch Changes
+
+- Updated dependencies [[`36bfd21`](https://github.com/IFLoom/ifloom/commit/36bfd21556748ca7a91e04bd58be0afdb0ee52e6), [`36bfd21`](https://github.com/IFLoom/ifloom/commit/36bfd21556748ca7a91e04bd58be0afdb0ee52e6)]:
+  - @ifloom/engine@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

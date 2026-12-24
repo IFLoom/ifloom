@@ -1,5 +1,19 @@
 # @ifloom/cli
 
+## 0.4.0
+
+### Minor Changes
+
+- Changed: `@ifloom/cli` needs `@ifloom/engine` 0.4.0.
+
+### Patch Changes
+
+- [#84](https://github.com/IFLoom/ifloom/pull/84) [`c50fe7c`](https://github.com/IFLoom/ifloom/commit/c50fe7cfbe0bbce04816df6088b9e9ab2e1e33f4) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a new game copied from an example with another `--theme` no longer keeps the example's own colours, which left The Letter unreadable in `terminal`.
+
+- [#84](https://github.com/IFLoom/ifloom/pull/84) [`c50fe7c`](https://github.com/IFLoom/ifloom/commit/c50fe7cfbe0bbce04816df6088b9e9ab2e1e33f4) Thanks [@ianleckey](https://github.com/ianleckey)! - Changed: a new React or Next.js game starts with the `paper` theme when you don't name one with `--theme`. It used to get one at random.
+- Updated dependencies [[`36bfd21`](https://github.com/IFLoom/ifloom/commit/36bfd21556748ca7a91e04bd58be0afdb0ee52e6), [`36bfd21`](https://github.com/IFLoom/ifloom/commit/36bfd21556748ca7a91e04bd58be0afdb0ee52e6)]:
+  - @ifloom/engine@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

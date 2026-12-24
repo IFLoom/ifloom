@@ -1,5 +1,25 @@
 # @ifloom/engine
 
+## 0.4.0
+
+### Minor Changes
+
+- [#85](https://github.com/IFLoom/ifloom/pull/85) [`36bfd21`](https://github.com/IFLoom/ifloom/commit/36bfd21556748ca7a91e04bd58be0afdb0ee52e6) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `create` draws the fields of what it makes, so a park visitor with a name from a list needs no plugin. In its `with`, a name, a description, a stat or a kv key can be `{ pool }`, `{ random: [1, 3] }` or `{ join: [...] }`, and an `image` can be a pool in `media.pools`. `by` makes several, and pools of values go in the new `pools` key of your content. See [Pools and drawn fields](https://ifloom.dev/docs/reference/pools).
+
+- [#85](https://github.com/IFLoom/ifloom/pull/85) [`36bfd21`](https://github.com/IFLoom/ifloom/commit/36bfd21556748ca7a91e04bd58be0afdb0ee52e6) Thanks [@ianleckey](https://github.com/ianleckey)! - Removed: the generators plugin, `@ifloom/plugin-generators`, whose last version is for the engine's 0.3. `create` does its work now. Take `generators()` out of your plugins, move `data.generators.pools` to `pools`, keyed by id, and write each template as the `create` it stood for, with `random` for `between`:
+
+  ```ts
+  // Before: { id: 'visitor', of: 'visitor', name: { pool: 'first-names' }, kv: { laps: { between: [1, 3] } } }
+  // and generators.generate('visitor', 2)
+  const visitors = (by: number): EffectRef => ({
+    create: "visitor",
+    by,
+    with: { name: { pool: "first-names" }, kv: { laps: { random: [1, 3] } } },
+  });
+  ```
+
+  Entities already in a save keep their values. New ones draw different values from the same seed than the plugin did.
+
 ## 0.3.0
 
 ### Minor Changes

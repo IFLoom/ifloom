@@ -11,7 +11,6 @@ import { debug } from '@ifloom/plugin-debug'
 import { devices } from '@ifloom/plugin-devices'
 import { statuses } from '@ifloom/plugin-statuses'
 import { feed } from '@ifloom/plugin-feed'
-import { generators } from '@ifloom/plugin-generators'
 import { jobs } from '@ifloom/plugin-jobs'
 import { messages } from '@ifloom/plugin-messages'
 import { places } from '@ifloom/plugin-places'
@@ -217,7 +216,6 @@ const SAMPLES: Record<string, Call> = {
   'effects:feed/post': feed.post('fans', 'p1', { text: 'p1', image: 'p1.jpg', video: 'p1.mp4', likes: 2 }),
   'effects:feed/react': feed.react('p1', { likes: 2, from: 'ava', text: 'p1.reply' }),
   'commands:feed/seen': feed.seen('fans'),
-  'effects:generators/generate': generators.generate('regular', 2),
   'conditions:jobs/hired': jobs.hired('barista', 'head'),
   'conditions:jobs/fired': jobs.fired('barista'),
   'conditions:jobs/shifts': jobs.shifts('barista', { gte: 3 }),

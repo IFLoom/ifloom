@@ -109,7 +109,7 @@ Each is its own package, and a game includes only the ones it uses.
 | People | [cast](https://ifloom.dev/docs/reference/plugins/cast), [messages](https://ifloom.dev/docs/reference/plugins/messages), [feed](https://ifloom.dev/docs/reference/plugins/feed), [devices](https://ifloom.dev/docs/reference/plugins/devices) |
 | Things and money | [inventory](https://ifloom.dev/docs/reference/plugins/inventory), [shop](https://ifloom.dev/docs/reference/plugins/shop), [jobs](https://ifloom.dev/docs/reference/plugins/jobs), [wardrobe](https://ifloom.dev/docs/reference/plugins/wardrobe) |
 | Goals and progress | [quests](https://ifloom.dev/docs/reference/plugins/quests), [achievements](https://ifloom.dev/docs/reference/plugins/achievements), [statuses](https://ifloom.dev/docs/reference/plugins/statuses), [unlocks](https://ifloom.dev/docs/reference/plugins/unlocks) |
-| Making and testing | [generators](https://ifloom.dev/docs/reference/plugins/generators), [debug](https://ifloom.dev/docs/reference/plugins/debug) |
+| Testing | [debug](https://ifloom.dev/docs/reference/plugins/debug) |
 
 You can also [write your own](https://ifloom.dev/docs/how-to/write-a-plugin).
 
@@ -133,7 +133,6 @@ You can also [write your own](https://ifloom.dev/docs/how-to/write-a-plugin).
 | `@ifloom/plugin-inventory` | Using, dropping and giving away the things the player holds. |
 | `@ifloom/plugin-shop` | Vendors, stock they hold, selling back and daily discounts. |
 | `@ifloom/plugin-jobs` | Jobs, shifts and wages, promotions and getting fired. |
-| `@ifloom/plugin-generators` | Entities made from templates and pools of values, seeded. |
 | `@ifloom/plugin-wardrobe` | Clothing slots, wearable things and what the player is wearing. |
 | `@ifloom/plugin-devices` | Phones, laptops and other in-game devices with their own apps. |
 | `@ifloom/plugin-messages` | Message threads whose replies are choices. |

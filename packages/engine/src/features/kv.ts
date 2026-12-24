@@ -140,13 +140,17 @@ export function ownerReferences(of: string | undefined, key: string): Reference[
   return ofKind(of)
 }
 
+/** Returns a whole number drawn between two others, both included and in either order, seeded by `parts`. */
+export function drawBetween(ends: [number, number], cx: FeatureContext, ...parts: (string | number)[]): number {
+  const [low, high] = [Math.min(...ends), Math.max(...ends)].map(Math.round)
+  return low + cx.draw(high - low + 1, ...parts)
+}
+
 /** A whole number from `random`, both ends included: the minigame's own draw while one runs, else one seeded by the save, the turn and the key. */
 function drawn(state: GameState, of: string | undefined, key: string, ends: [number, number], cx: FeatureContext): number {
-  const [low, high] = [Math.min(...ends), Math.max(...ends)].map(Math.round)
   const running = state.minigame
-  if (of === MINIGAME_KV && running)
-    return low + cx.draw(high - low + 1, 'minigame', running.id, state.seed, plays(state, running.id), running.steps, 'var', key)
-  return low + cx.draw(high - low + 1, 'kv', of ?? '', key, state.seed, state.turn)
+  if (of === MINIGAME_KV && running) return drawBetween(ends, cx, 'minigame', running.id, state.seed, plays(state, running.id), running.steps, 'var', key)
+  return drawBetween(ends, cx, 'kv', of ?? '', key, state.seed, state.turn)
 }
 
 /** Returns true when a key's or a value's `read` matches what a condition asks: `is`, a range, or else truthiness. */

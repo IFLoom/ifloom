@@ -24,7 +24,6 @@
     "@ifloom/plugin-devices": "^0.3.0",
     "@ifloom/plugin-statuses": "^0.3.0",
     "@ifloom/plugin-feed": "^0.3.0",
-    "@ifloom/plugin-generators": "^0.3.0",
     "@ifloom/plugin-inventory": "^0.3.0",
     "@ifloom/plugin-jobs": "^0.3.0",
     "@ifloom/plugin-messages": "^0.3.0",

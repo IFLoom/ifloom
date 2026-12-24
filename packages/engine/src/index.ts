@@ -120,6 +120,7 @@ export {
   writeEntity,
 } from './entities.ts'
 export type { CreatedEntity, CreateFields, Select } from './features/entities.ts'
+export type { DrawnValue, FileDraw, JoinDraw, PoolDraw, PoolEntry, RandomDraw } from './features/pools.ts'
 export { ownedCount, receiversOf, receiveThing, releaseThing } from './receivers.ts'
 export type { Notice } from './notices.ts'
 export { dismiss, notify } from './notices.ts'

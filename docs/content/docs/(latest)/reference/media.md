@@ -36,11 +36,12 @@ export const doors: Content = {
 
 ### pools
 
-Each pool is a list of [`PoolFile`](#poolfile)s by id. Content asks a pool for a file in three places:
+Each pool is a list of [`PoolFile`](#poolfile)s by id. Content asks a pool for a file in four places:
 
 - Markup, as `[[img:@door|red,night]]`, `[[wide:@door]]` or `[[video:@window|rain]]`.
 - A `{ media }` block, as `{ pool: 'door', tags: ['red', 'night'] }`.
 - A picture layer, as `{ pool: 'window', tags: ['rain'] }`.
+- The `image` a [`create`](/docs/reference/pools#drawnvalue) effect gives a new entity, as `{ pool: 'faces' }`. The entity's record keeps the file.
 
 The engine picks a file in three steps:
 

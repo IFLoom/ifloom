@@ -64,7 +64,6 @@ Small Town, in `examples/showcase`, is a first week in a new town. You move into
 | [Inventory](/docs/reference/plugins/inventory) | `src/world/things.ts` makes the sandwich usable and lists only clothing, items and keepsakes. |
 | [Shop](/docs/reference/plugins/shop) | `src/story/cafe.ts` declares the counter, with stock that restocks each day and a daily discount. |
 | [Jobs](/docs/reference/plugins/jobs) | `src/story/cafe.ts` and `src/story/park.ts` declare the weekend job and dog walking. |
-| [Generators](/docs/reference/plugins/generators) | `src/story/park.ts` makes two visitors each day from the town's pools. |
 | [Wardrobe](/docs/reference/plugins/wardrobe) | `src/world/things.ts` declares the `coat` and `neck` slots, the raincoat and the scarf. |
 | [Messages](/docs/reference/plugins/messages), [feed](/docs/reference/plugins/feed) and [devices](/docs/reference/plugins/devices) | `src/world/phone.ts` builds the phone and its apps, and `src/story/ava.ts` and `src/story/sam.ts` hold their texts and posts. |
 | [Unlocks and cheats](/docs/reference/plugins/unlocks) | `src/world/cheats.ts` declares a free cheat and a supporter one, and the unlock whose code is in `.env`. `src/unlocks/supporter.ts` is the content the code opens. |

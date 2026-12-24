@@ -13,7 +13,6 @@ import { places } from '@ifloom/plugin-places'
 import { cast } from '@ifloom/plugin-cast'
 import { debug } from '@ifloom/plugin-debug'
 import { statuses } from '@ifloom/plugin-statuses'
-import { generators } from '@ifloom/plugin-generators'
 import { jobs } from '@ifloom/plugin-jobs'
 import { quests } from '@ifloom/plugin-quests'
 import { shop } from '@ifloom/plugin-shop'
@@ -39,7 +38,7 @@ import { ava } from './story/ava.ts'
 import { flat } from './story/flat.ts'
 import { highStreet } from './story/high-street.ts'
 import { cafe } from './story/cafe.ts'
-import { park } from './story/park.ts'
+import { park, visitors } from './story/park.ts'
 import { office } from './story/office.ts'
 import { sam } from './story/sam.ts'
 
@@ -103,7 +102,6 @@ export function smallTown({ withDebug = false, unlocked = [], mods = [] }: { wit
         achievements(),
         shop(),
         jobs(),
-        generators(),
         wardrobe(),
         // What you carry, used, dropped and given away: the sandwich, the paper, the shell.
         inventory(),
@@ -156,7 +154,7 @@ function probes(game: Game): Probe[] {
       // Still buzzing from the morning's coffee.
       statuses.apply('caffeinated'),
       // Two of the day's park visitors, made as the park's trigger makes them.
-      { 'generators/generate': { template: 'visitor', count: 2 } },
+      visitors(2),
     ],
     firstMorning,
   )

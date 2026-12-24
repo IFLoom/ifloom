@@ -1,5 +1,11 @@
 # @ifloom/cli
 
+## 0.4.1
+
+### Patch Changes
+
+- [#88](https://github.com/IFLoom/ifloom/pull/88) [`1fbe563`](https://github.com/IFLoom/ifloom/commit/1fbe5638b312afbd5a8b34400540d9f7f98a593c) Thanks [@ianleckey](https://github.com/ianleckey)! - Changed: a new game's `AGENTS.md` sends a coding agent to the short list of docs pages first, and to the pages on scenes, a first story and testing, rather than to all the docs in one 3 MB file.
+
 ## 0.4.0
 
 ### Minor Changes

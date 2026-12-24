@@ -86,7 +86,7 @@ work/
        "@ifloom/browser": "file:../ifloom/packs/ifloom-browser-0.4.0.tgz"
      },
      "devDependencies": {
-       "@ifloom/cli": "file:../ifloom/packs/ifloom-cli-0.4.0.tgz"
+       "@ifloom/cli": "file:../ifloom/packs/ifloom-cli-0.4.1.tgz"
      }
    }
    ```

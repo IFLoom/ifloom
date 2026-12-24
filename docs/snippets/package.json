@@ -28,11 +28,11 @@
     "@ifloom/showcase": "^0.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "vue": "3.5.47"
+    "vue": "3.5.48"
   },
   "devDependencies": {
     "@ifloom/cli": "^0.3.0",
     "typescript": "~6.0.2",
-    "vue-tsc": "3.4.3"
+    "vue-tsc": "3.4.4"
   }
 }

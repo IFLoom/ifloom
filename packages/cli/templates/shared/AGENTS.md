@@ -5,8 +5,15 @@ for coding agents working on the game.
 
 ## Learn the engine
 
-- The docs, in one file: https://ifloom.dev/llms-full.txt
+- Start with the list of every docs page, each with a line on what it covers: https://ifloom.dev/llms.txt.
+  Then fetch only the pages the task needs. Each is plain Markdown at
+  `https://ifloom.dev/llms.mdx/docs/<page>/content.md`.
+- Good first pages:
+  - a first story, step by step: https://ifloom.dev/llms.mdx/docs/tutorial/story/start-a-story/content.md
+  - scenes and choices: https://ifloom.dev/llms.mdx/docs/reference/scenes/content.md
+  - testing the game: https://ifloom.dev/llms.mdx/docs/how-to/test-a-route/content.md
 - The docs' MCP server, to search them and fetch single pages: https://ifloom.dev/api/mcp
+- All the docs in one file, about 3 MB, so too big for most agents to read whole: https://ifloom.dev/llms-full.txt
 - Working games to copy patterns from: `examples/novel`, `examples/cafe` and
   `examples/showcase` in the IFLoom repository, https://github.com/IFLoom/ifloom.
 

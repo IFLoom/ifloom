@@ -48,7 +48,7 @@
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "tsdown": "0.23.10",
-    "typescript": "~6.0.2",
+    "typescript": "~7.1.2",
     "vite": "^8.4.4",
     "vite-plugin-singlefile": "^2.3.4",
     "vite-plus": "1.11.0",

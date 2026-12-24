@@ -71,18 +71,6 @@ With `carry: true` the new game is a [New Game+](/docs/0.2.1/how-to/offer-new-ga
 { id: 'again', label: 'Read it again', command: { type: 'newGame', carry: true }, effects: [] }
 ```
 
-### load
-
-Goes back to one of the game's [checkpoints](/docs/0.2.1/reference/game#checkpoints), by `id`. Content sends it from a choice, such as an ending's "Try again".
-
-```ts fragment
-{ id: 'retry', label: 'Try the chapter again', command: { type: 'load', id: 'chapter' }, effects: [] }
-```
-
-A [runner](/docs/0.2.1/reference/runner)'s `apply` checks that the checkpoint has a save, answers, and then loads it as [`runner.load`](/docs/0.2.1/reference/runner#save-load-and-restore) does once the driver has read it. It refuses the command with "Nothing is saved there." when the checkpoint has no save. The state doesn't record which saves there are, so the choice isn't greyed out first. Give it a `when` that holds once the player has been there, such as `{ seen: 'chapter.start' }`.
-
-No lock or plugin guard stops it. As with [`newGame`](#newgame), the run ends where the command is sent, so the choice isn't counted in `chosen`, its effects don't run and no trigger or hook runs after it. `apply` on its own answers `{ ok: true, load: 'chapter', state }` with the state unchanged, and [`ifloom playtest`](/docs/0.2.1/reference/cli#ifloom-playtest) stops when it meets one. A menu that loads any slot calls `runner.load` itself.
-
 ### action
 
 Does the [action](/docs/0.2.1/reference/actions) with this `id`: one of the content's `actions`, or a plugin's with the plugin's id in front, such as `places/coffee`. It sends the action's `command` first, if it has one, then pays its cost and applies its effects. An action with `once` is counted in [`chosen`](/docs/0.2.1/reference/state#chosen) under its id before anything runs.

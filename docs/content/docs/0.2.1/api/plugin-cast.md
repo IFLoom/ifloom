@@ -8,7 +8,7 @@ Generated from the source of `@ifloom/plugin-cast` and `@ifloom/plugin-cast/reac
 
 - Functions: [`cast`](#cast), [`peopleOf`](#peopleof), [`personOf`](#personof)
 - Constants: [`AWAY`](#away), [`HERE`](#here)
-- Types: [`CastContact`](#castcontact), [`CastOptions`](#castoptions), [`CastView`](#castview), [`Person`](#person), [`PersonDef`](#persondef), [`PersonView`](#personview), [`SenderView`](#senderview), [`TalkDraw`](#talkdraw), [`TalkOption`](#talkoption)
+- Types: [`CastContact`](#castcontact), [`CastOptions`](#castoptions), [`CastView`](#castview), [`Person`](#person), [`PersonDef`](#persondef), [`PersonView`](#personview), [`SenderView`](#senderview), [`TalkOption`](#talkoption)
 
 ### AWAY
 
@@ -288,28 +288,6 @@ type SenderView = {
 | `image` | `string \| null` |  |  | The sender's picture, or null. |
 | `portrait` | `string \| null` |  |  | The sender's face for a small avatar, a person's `portrait`, or null. |
 
-### TalkDraw
-
-Type.
-
-A conversation drawn from a storylet set, written as the `scene` effect takes it, such as `{ from: 'ava.chat' }`. With
-no `otherwise`, the option is passed over while the set has no scene to draw.
-
-```ts shape
-import type { TalkDraw } from '@ifloom/plugin-cast'
-type TalkDraw = {
-  from: string
-  order?: StoryletOrder
-  otherwise?: string
-}
-```
-
-| Field | Type | Optional | Default | Description |
-|---|---|---|---|---|
-| `from` | `string` |  |  | The set's name, which the scenes in it list in `drawnFrom`. |
-| `order` | [`StoryletOrder`](/docs/0.2.1/api/engine#storyletorder) | yes |  | The order the set's scenes come up in, `'once'` or `'shuffle'`. Any scene can come up each time if left out. |
-| `otherwise` | `string` | yes |  | The id of the scene that opens when none can be drawn. |
-
 ### TalkOption
 
 Type. Explained in [Cast](/docs/0.2.1/reference/plugins/cast#talkoption).
@@ -319,21 +297,19 @@ A way a conversation with a person can open, one entry of a person's `talk`. The
 ```ts shape
 import type { TalkOption } from '@ifloom/plugin-cast'
 type TalkOption = {
-  scene: string | TalkDraw
+  scene: string
   when?: Condition
   label?: string
   once?: boolean
-  blocked?: Blocked[]
 }
 ```
 
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
-| `scene` | `string \|` [`TalkDraw`](#talkdraw) |  |  | The scene the conversation opens, by id, or a `TalkDraw` for one drawn from a set. |
+| `scene` | `string` |  |  | The id of the scene the conversation opens. |
 | `when` | [`Condition`](/docs/0.2.1/api/engine#condition) | yes |  | The option's condition, with `'$'` as the person. The option always holds if left out. |
 | `label` | `string` | yes |  | The talk button's label for this option. The `cast/talk` string ("Talk") if left out. |
-| `once` | `boolean` | yes |  | True for a conversation that happens once. The option is passed over once its scene, or any scene of its set, has been seen. |
-| `blocked` | [`Blocked[]`](/docs/0.2.1/api/engine#blocked) | yes |  | The reasons this conversation can be refused, as a choice's `blocked`, with `'$'` as the person. The first entry that holds greys out the talk button with its reason, or hides the button with `hide`. |
+| `once` | `boolean` | yes |  | True for a conversation that happens once. The option is passed over once its scene has been seen, so the next option opens, or the person has nothing more to say. |
 
 ## @ifloom/plugin-cast/react
 

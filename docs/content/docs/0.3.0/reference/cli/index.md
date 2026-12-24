@@ -36,7 +36,7 @@ The name must be a valid npm package name, in lower-case letters, digits and das
 - **`novel`**, **`cafe`** and **`town`**: copies of the examples The Letter, The Corner Café and the showcase, without their tests, builds and recorded runs.
 - **`plugin`**: a plugin package with its tests, to publish on npm (see [Write a plugin](/docs/0.3.0/how-to/write-a-plugin)). The plugin's id is the name without `ifloom-plugin-` or `plugin-` in front.
 
-`--theme` picks the React UI's theme preset and writes it into `src/styles.css`. Left out, a `react` or `next` game gets `paper` and a copied example keeps its own. Another theme for an example also takes out the colours the example set for its own. `none` leaves the preset out. The `vanilla`, `vue`, `svelte` and `plugin` templates ignore it. The command prints the theme it used.
+`--theme` picks the React UI's theme preset and writes it into `src/styles.css`. Left out, a `react` or `next` game gets one of the four at random and a copied example keeps its own. `none` leaves the preset out. The `vanilla`, `vue`, `svelte` and `plugin` templates ignore it. The command prints the theme it used.
 
 Every game has the scripts `dev`, `build`, `check`, `playtest` and `typecheck`, and an `AGENTS.md` for a coding agent (see [Use a coding agent](/docs/0.3.0/how-to/use-a-coding-agent)). Its files follow [Organise your files](/docs/0.3.0/how-to/organise-your-files).
 

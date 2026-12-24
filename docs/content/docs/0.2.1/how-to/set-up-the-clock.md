@@ -16,7 +16,7 @@ import { places } from '@ifloom/plugin-places'
 
 declare const town: Content
 
-export const clock = calendar({ start: { day: 1, period: 'night' } })
+export const clock = calendar({ start: { day: 0, period: 'night' } })
 
 export default defineGame({
   build: () => loadGame([town], { id: 'small-town', title: 'Small Town', plugins: [clock, places({ start: 'flat' })] }),
@@ -28,7 +28,7 @@ Choose the rest of the options for the shape of your game:
 - **`periods`** names the parts of a day, in order. Give a [`PeriodDef`](/docs/0.2.1/reference/plugins/calendar#perioddef) for a word the player reads that differs from the id: `periods: ['dawn', 'day', { id: 'dusk', label: 'after dark' }]`.
 - **`turn`** sets how long a turn is: `'period'`, `'day'` or `'week'`. A management game a week at a time uses `'week'`.
 - **`week`** and **`weekend`** set the days in a week and which of them, counting from `0`, are the weekend.
-- **`start`** sets the day, from `1`, and the period a new game starts at.
+- **`start`** sets the day, from `0`, and the period a new game starts at.
 
 The options are code, so a mod can't change them. [Turns, scenes and the room](/docs/0.2.1/explanation/turns-and-time#the-calendar-makes-a-turn-a-period-a-day-or-a-week) explains how the clock and the turn keep step.
 
@@ -100,11 +100,11 @@ import { calendar } from '@ifloom/plugin-calendar'
 export const lines: Block[] = [
   { text: 'Market day: the square is full of stalls.', when: calendar.weekday(5) },
   { text: 'The street lamps flicker on.', when: calendar.period('evening', 'night') },
-  { text: 'A week in, the boxes are nearly all unpacked.', when: calendar.day({ gte: 7 }) },
+  { text: 'A week in, the boxes are nearly all unpacked.', when: calendar.day({ gte: 6 }) },
 ]
 ```
 
-Weekdays count from `0`, Monday in a seven-day week. Days count from `1`, as the header does, so `calendar.day({ gte: 7 })` holds from Day 7. To print the time, write `{{calendar/day}}`, `{{calendar/weekday}}` or `{{calendar/period}}` in a line: `Day {{calendar/day}}, a {{calendar/weekday}} {{calendar/period}}.` reads `Day 1, a Monday morning.` on a new game.
+Weekdays count from `0`, Monday in a seven-day week. `calendar.day()` counts from `0` too, so `{ gte: 6 }` holds from the day the header calls Day 7. To print the time, write `{{calendar/day}}`, `{{calendar/weekday}}` or `{{calendar/period}}` in a line: `Day {{calendar/day}}, a {{calendar/weekday}} {{calendar/period}}.` reads `Day 1, a Monday morning.` on a new game.
 
 ## Check it worked
 

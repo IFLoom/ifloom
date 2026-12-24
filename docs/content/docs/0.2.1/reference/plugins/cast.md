@@ -64,9 +64,7 @@ One way a conversation can open, an entry of the trait's `talk`. Every field is 
 
 [`cast/talk`](#casttalk) opens the `scene` of the first option whose `when` holds, so the particular options go first and a plain one last. `label` goes on the Talk button, the `cast/talk` string if left out. `talk: 'ava.hi'` is short for `talk: [{ scene: 'ava.hi' }]`.
 
-`scene` is a scene's id, or a [`TalkDraw`](/docs/0.2.1/api/plugin-cast#talkdraw) that draws one from a [storylet](/docs/0.2.1/reference/storylets) set, with the `order` and `otherwise` of a draw. The plugin passes over an option whose set has no scene to draw now, unless it has an `otherwise`.
-
-An option with `once: true` is a conversation that happens once. Once its scene has been seen, or any scene of its set, the plugin passes it over, so the next option opens. When none is left, `cast/talk` is refused with the `cast/nothingToSay` string, so a conversation that rewards the player can't be had twice.
+An option with `once: true` is a conversation that happens once. Once its scene has been seen, the plugin passes it over, so the next option opens. When none is left, `cast/talk` is refused with the `cast/nothingToSay` string, so a conversation that rewards the player can't be had twice.
 
 ```ts
 import type { TalkOption } from '@ifloom/plugin-cast'
@@ -75,17 +73,6 @@ import { places } from '@ifloom/plugin-places'
 export const talk: TalkOption[] = [
   { scene: 'ava.river', when: { all: [places.at('park'), { stat: 'friendship', of: '$', gte: 25 }] }, label: 'Sit with Ava' },
   { scene: 'ava.hi' },
-]
-```
-
-`blocked` is a list of [`Blocked`](/docs/0.2.1/reference/actions#blocked) entries that refuse the conversation with a reason of its own. The first entry that holds greys out the Talk button, or hides it with `hide`. An option that's blocked is still the one the Talk button is for, so the plugin doesn't look past it for another. Sam has a set of small talk, and sleeps at night:
-
-```ts
-import { calendar } from '@ifloom/plugin-calendar'
-import type { TalkOption } from '@ifloom/plugin-cast'
-
-export const smallTalk: TalkOption[] = [
-  { scene: { from: 'sam.chat', order: 'shuffle' }, blocked: [{ when: calendar.period('night'), reason: 'Sam is asleep.' }] },
 ]
 ```
 
@@ -104,7 +91,7 @@ Inside a character's own conditions, `'$'` stands for them. Every `when` in `sch
 | `talk` | The scene that talking opens, or a list of [`TalkOption`](#talkoption)s. A character with no `talk` has no Talk button. |
 | `call` | A `scene`, a `when` and a `busy` line that make the character reachable from anywhere by [`cast/call`](#castcall). `call: {}` is a call at any time into their talk scene. |
 | `storyline` | The [storyline](/docs/0.2.1/reference/storylines) whose closing stops them talking and picking up. They are still here while it's closed. |
-| `met` | A [condition](/docs/0.2.1/reference/conditions) for having met them. With none, they are met once the player has [seen](/docs/0.2.1/reference/state#seen) one of their `talk` scenes, any scene of a set they draw from included, or their `call.scene`. |
+| `met` | A [condition](/docs/0.2.1/reference/conditions) for having met them. With none, they are met once the player has [seen](/docs/0.2.1/reference/state#seen) one of their `talk` scenes or their `call.scene`. |
 | `portrait` | A face for avatars, a path in `art/` as an `image` is, and their `image` if left out. Other plugins ask for it with `cast/portrait`. |
 | `pronouns` | Words for prose such as `{ they: 'she', them: 'her' }`, which the plugin doesn't read or pass to the view. |
 
@@ -189,7 +176,7 @@ Neither command lists effects, so a lock with `effect` doesn't see them and no p
 
 ### cast/talk
 
-Opens the scene of the character's first [`TalkOption`](#talkoption) whose `when` holds and that has a scene to open, drawing one when the option names a set.
+Opens the scene of the character's first [`TalkOption`](#talkoption) whose `when` holds.
 
 ```ts fragment
 { 'cast/talk': { id: 'ava' } } // cast.talk('ava')
@@ -201,12 +188,11 @@ The plugin refuses it, in this order:
 2. With `There is no such person.` (`cast/noSuchPerson`) when no entity with the trait has that id.
 3. With `Ava is not here.` (`cast/notHere`) when the character isn't here.
 4. With `Ava is not taking this right now.` (`cast/notTaking`) while their storyline is closed.
-5. With `Ava has nothing to say just now.` (`cast/nothingToSay`) when no talk option's `when` holds, or none has a scene to open, or they have no `talk`.
-6. With the reason of the option's first `blocked` entry that holds.
+5. With `Ava has nothing to say just now.` (`cast/nothingToSay`) when no talk option's `when` holds, or they have no `talk`.
 
 ### cast/call
 
-Opens the character's `call.scene` from anywhere, without moving the player, or else their talk scene. A talk option's `blocked` doesn't stop a call, which has a `when` and a `busy` line of its own. The view offers no call button of its own. A UI lists the characters it can call from the `cast/contacts` query, or a game puts the command on an [action](/docs/0.2.1/reference/actions#actiondef).
+Opens the character's `call.scene` from anywhere, without moving the player, or else their talk scene. The view offers no call button of its own. A UI lists the characters it can call from the `cast/contacts` query, or a game puts the command on an [action](/docs/0.2.1/reference/actions#actiondef).
 
 ```ts fragment
 { 'cast/call': { id: 'ava' } } // cast.call('ava')

@@ -66,7 +66,7 @@ runner.view() === runner.view() // true: the runner keeps the new view
 
 `load(slot)` reads a slot through the store, which carries its state forward with [`loadState`](/docs/0.2.1/reference/saves#loadstate). On success the runner plays on from it with a fresh history, backlog and log and the time played the save recorded, and resolves to the [`LoadedSave`](/docs/0.2.1/reference/saves#loadedsave). On a failure the runner is unchanged. `restore(loaded)` plays on from a `LoadedSave` that came from somewhere other than a slot, such as a file read with [`importText`](/docs/0.2.1/reference/saves#saves), as `load` would.
 
-A `load` waits for the saves queued before it, then starts the command log again from the loaded state. In a runner made with [`keepLog`](#runneroptions), each save holds the log that led to it and a `load` goes on with that log. A save with no log, or one whose log can't be carried forward to this engine and its plugins, starts a new one.
+A `load` starts the command log again from the loaded state, so a bug report carries `log()`, whose `start` is that state.
 
 ```ts given
 const loaded = await runner.load('1')
@@ -75,16 +75,6 @@ else if (loaded.value.missingPacks.length) console.warn(`Made with mods you don'
 ```
 
 The refusals are the [saves strings](/docs/0.2.1/reference/strings#saves): `noSaves` without a save store, `emptySlot` for an empty slot, and `notSaved` or `notLoaded` when the driver throws, which `onSaveError` hears about too.
-
-### exportPlay
-
-Returns the game in play as the text of a [save file](/docs/0.2.1/reference/saves#savefile) with its command log, for a tester to send with a bug report. [`ifloom replay`](/docs/0.2.1/reference/cli#ifloom-replay) plays it back, and [`importText`](/docs/0.2.1/reference/saves#saves) reads it as a save. It works in a runner with no `saves`, and [`saveable`](/docs/0.2.1/reference/game#saveable) doesn't refuse it. The debug plugin's [`DebugCard`](/docs/0.2.1/reference/plugins/debug#debugcard) has buttons that copy it and save it as a file.
-
-```ts given
-declare const report: HTMLButtonElement
-
-report.onclick = () => void navigator.clipboard.writeText(runner.exportPlay())
-```
 
 ### saves
 
@@ -122,7 +112,7 @@ again.onclick = () => void runner.newGame()
 
 ### settled
 
-Resolves once every autosave, [checkpoint](/docs/0.2.1/reference/game#checkpoints) and profile write so far has been written or has failed and been reported, a checkpoint the [`load`](/docs/0.2.1/reference/commands#load) command asked for is in play, the runner has read the profile for the settings and the plugins' views, and it has listed the saves. `browserRunner` waits for it before it returns. A test that reads an autosave back awaits it first.
+Resolves once every autosave and profile write so far has been written or has failed and been reported, the runner has read the profile for the settings and the plugins' views, and it has listed the saves. `browserRunner` waits for it before it returns. A test that reads an autosave back awaits it first.
 
 ### subscribe
 
@@ -187,7 +177,6 @@ Settings for `createRunner`. Every option is off if left out. Every field is in 
 | `history` | Undo and redo, as [`HistoryOptions`](#historyoptions), or `true` for their defaults. |
 | `backlog` | The backlog, as [`BacklogOptions`](#backlogoptions), or `true` for its defaults. |
 | `autosave` | When the runner saves by itself, as [`AutosaveOptions`](#autosaveoptions). It does nothing without `saves`. |
-| `keepLog` | Whether each save holds the [command log](#commandlog) that led to it, so the log outlives a `load`. A save grows by its first state and every command since, ticks included, so turn it on in test builds. |
 | `now` | The clock for time played and for `core:finished`, in milliseconds. `Date.now` if left out, and a test passes its own. |
 | `onSaveError` | Hears every error the driver throws, from an autosave, `save`, `load`, a call through `runner.saves` or `runner.profile`, the first listing of the saves or a profile write. Later writes still run. |
 | `profile` | The [profile](/docs/0.2.1/reference/profile) the runner keeps settings, `core:finished` and the plugins' namespaces in. A `ui` setting can't change without it. |
@@ -202,7 +191,7 @@ Settings for undo and redo: how far back undo reaches and the barriers it stops 
 - **`stopAtNewTurn`**, off unless set, makes the command that started a new [turn](/docs/0.2.1/reference/state#turn) a barrier, such as an action with a [`turn`](/docs/0.2.1/reference/effects#turn) effect or the calendar's bed.
 - **`stopWhen`** is a [condition](/docs/0.2.1/reference/conditions), tested after each command, that makes any command after which it holds a barrier.
 
-A [`tick`](/docs/0.2.1/reference/commands#tick) and a [`dismiss`](/docs/0.2.1/reference/commands#dismiss) are no steps of their own, so one undo goes back to before the last command that was neither. A minigame's clock doesn't fill the history, and undo after closing a notice takes back the last choice. A tick that crosses a barrier, such as a timer whose end starts a turn, still clears it.
+A [`tick`](/docs/0.2.1/reference/commands#tick) is no step of its own, so one undo goes back to before the last command that wasn't a tick and a minigame's clock doesn't fill the history. A tick that crosses a barrier, such as a timer whose end starts a turn, still clears it.
 
 ```ts given
 import { createRunner, startingState } from '@ifloom/engine'
@@ -250,8 +239,6 @@ Settings for the runner's autosave: which slot it writes and how often. Every fi
 | `'scene'` | The runner saves after a command that opened, changed or closed the scene. |
 | `'turn'` | The runner saves after a command that started a new [turn](/docs/0.2.1/reference/state#turn), such as going to bed with the calendar. |
 
-The game's [`checkpoints`](/docs/0.2.1/reference/game#checkpoints) save in slots of their own beside the autosave, with or without `autosave`.
-
 A tick saves under `'scene'` or `'turn'` only when it changed the scene or the turn. `undo`, `redo`, `load` and `restore` follow the same policy, so under `'command'` the autosave holds the state an undo stepped back to. While the game's [`saveable`](/docs/0.2.1/reference/game#saveable) refuses saving, the runner skips an autosave that's due, and writes the next one due once saving is allowed again.
 
 ## HelperRegistry
@@ -276,7 +263,7 @@ The snapshot's `helpers`, typed for each id in [`HelperRegistry`](#helperregistr
 
 The game's id, the state it started from and every command that took since, which is all [`replay`](#replay) needs to play a game back. Every field is in [`CommandLog`](/docs/0.2.1/api/engine#commandlog).
 
-The runner always keeps one. Undo takes commands off its end, so the log always leads to the state in play. A new game starts a new one, and so does a load without [`keepLog`](#runneroptions). `schema` records the engine's [`SCHEMA`](/docs/0.2.1/reference/content#schema) and `plugins` each plugin's `commandVersion` by plugin id, the versions its commands were written for.
+The runner always keeps one. Undo takes commands off its end, so the log always leads to the state in play, and a load or a new game starts a new one. `schema` records the engine's [`SCHEMA`](/docs/0.2.1/reference/content#schema) and `plugins` each plugin's `commandVersion` by plugin id, the versions its commands were written for.
 
 ## Functions
 
@@ -305,7 +292,7 @@ Returns the state a command log leads to, as a [`Result`](/docs/0.2.1/reference/
 
 The engine is deterministic, so the same log against the same game gives the same state every time. The log's `start` goes through [`loadState`](/docs/0.2.1/reference/saves#loadstate), and its commands go through the engine's command steps from its `schema` and each plugin's [command migrations](/docs/0.2.1/reference/plugin-migrations) from its version. A log written for a newer engine or plugin than the game has fails with the reason, such as `written for version 7 of the cast plugin's commands, this game's reads 6`.
 
-The log holds only commands that took, so the game refuses one only when it has changed since. `replay` skips it and plays on. Pass `each` to hear about every command as it's played, as a [`ReplayStep`](/docs/0.2.1/api/engine#replaystep) with the state before and after it and, when it was refused, the reason. [`ifloom replay`](/docs/0.2.1/reference/cli#ifloom-replay) uses it to say where a log stops. A [`newGame`](/docs/0.2.1/reference/commands#newgame) in a log replays as `apply` runs it, with a seed drawn from the state before.
+A command the game refuses is skipped, as it was at the time, so against a changed game a log can go its own way after the first command that no longer takes. A [`newGame`](/docs/0.2.1/reference/commands#newgame) in a log replays as `apply` runs it, with a seed drawn from the state before.
 
 ```ts given
 import { readFileSync } from 'node:fs'

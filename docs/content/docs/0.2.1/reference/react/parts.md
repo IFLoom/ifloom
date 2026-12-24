@@ -132,10 +132,7 @@ These parts make up the buttons a scene, the room and the menus render.
 | Key | Meaning |
 |---|---|
 | `choices` | A scene's list of choices, or an app's. |
-| `actions` | The room's and the game's buttons, when no scene is open. With [groups](/docs/0.2.1/reference/react/hints#group), there's one for each list. |
-| `action-groups` | The lists of actions, when any action has a `group`. |
-| `action-group` | One group's heading and its list. Carries `data-group` with the group's id. |
-| `action-group-title` | A group's heading. |
+| `actions` | The room's and the game's buttons, when no scene is open. |
 | `choice` | One choice or action button. Carries `data-choice`, and `data-choice-key` with its number when [keys](/docs/0.2.1/reference/react/components#keyoptions) are on. |
 | `choice-key` | The number key that picks a choice, a `<kbd>` at the start of its label. Only with keys on. |
 | `choice-label` | The button's label, with the warning icon. |

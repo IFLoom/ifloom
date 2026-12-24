@@ -53,7 +53,7 @@ The core has no time of day. The [calendar plugin](/docs/0.2.1/reference/plugins
 
 Two things move the calendar's clock, and both end turns through the `turn` effect:
 
-- **Passing time.** `calendar.pass()` moves the clock on and ends one turn for each boundary it crosses. With a turn of a day, passing from the night of day 1 into the evening of day 2 ends one turn. Going to bed with `calendar.sleep()` passes time to the next morning, so it ends the day's turn.
+- **Passing time.** `calendar.pass()` moves the clock on and ends one turn for each boundary it crosses. With a turn of a day, passing from the night of day 0 into the evening of day 1 ends one turn. Going to bed with `calendar.sleep()` passes time to the next morning, so it ends the day's turn.
 - **Ending a turn another way.** A `{ turn: true }` on a button runs the calendar's `onTurn` hook, which moves the clock to the start of the next unit. A management game whose turn is a week can close the week with a button, and the clock jumps to the first morning of the next week.
 
 Order matters here. The game's `rules.onTurn` runs before every plugin's `onTurn`, so it sees the clock as the turn ended, before the calendar moves it. If the player goes to bed at night, `rules.onTurn` sees night, and `rules.onTurnDone` sees the next morning. The hook decides which clock your code reads.

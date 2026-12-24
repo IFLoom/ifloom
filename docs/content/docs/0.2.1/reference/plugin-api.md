@@ -188,7 +188,7 @@ export const dishes = definePlugin<{ dirty: number }>({
     if (slice.dirty + added(effects) > 3) return { reason: stringOf(game, 'dishes/piling'), soft: true }
     return undefined
   },
-  price: (_state, { effects }) => (added(effects) ? [`${added(effects)} to wash`] : undefined),
+  price: (_state, effects) => (added(effects) ? [`${added(effects)} to wash`] : undefined),
   label: (_state, { slice }) => (slice.dirty ? `${slice.dirty} in the sink` : undefined),
 })
 ```
@@ -199,7 +199,7 @@ export const dishes = definePlugin<{ dirty: number }>({
 
 A provider that returns what a button costs that the engine can't say, in the plugin's words, such as `['2 to wash']`. Every plugin's notes go in the button's [`price.notes`](/docs/0.2.1/reference/view#price), in the order `game.plugins` lists them.
 
-The engine asks as it asks [`guard`](#guard), with the button's `command` and the `effects` it would apply, so a price can tell one button from another by its command. The effects are the command's, from `effectsOf`, or the scene choice's, with each [macro](/docs/0.2.1/reference/custom#macros) and each [`cases`](/docs/0.2.1/reference/effects#cases) already worked out. It doesn't ask about a button whose effects are empty, and a button with notes but no cost gets a price of only `{ notes }`. An action's effects begin with its cost, as a negative `stat` effect for each stat it spends, which the engine already shows in `stats`, so a price doesn't repeat them.
+The engine asks with the effects of each button's command, from `effectsOf`, and of each scene choice. It doesn't ask about a button whose effects are empty, and a button with notes but no cost gets a price of only `{ notes }`. An action's effects begin with its cost, as a negative `stat` effect for each stat it spends, which the engine already shows in `stats`, so a price doesn't repeat them.
 
 The engine works out a command's effects for guards and prices only when some plugin in the game has a `guard` or a `price`, or a [lock](/docs/0.2.1/reference/locks#lock) names an `effect`.
 

@@ -4,9 +4,9 @@ description: "Every export of @ifloom/cli, the command line's parts for scripts:
 ---
 Generated from the source of `@ifloom/cli` and its TSDoc by `npm run api-docs`. Each export links to the page that explains it, where one does.
 
-- Functions: [`buildFiles`](#buildfiles), [`checkBuild`](#checkbuild), [`checkFiles`](#checkfiles), [`checkGame`](#checkgame), [`defineGame`](#definegame), [`explorer`](#explorer), [`gameFrom`](#gamefrom), [`inlineAssets`](#inlineassets), [`metricsText`](#metricstext), [`newGame`](#newgame), [`playtest`](#playtest-1), [`probe`](#probe-1), [`replayFile`](#replayfile), [`screenText`](#screentext), [`snapshot`](#snapshot)
+- Functions: [`buildFiles`](#buildfiles), [`checkBuild`](#checkbuild), [`checkFiles`](#checkfiles), [`checkGame`](#checkgame), [`defineGame`](#definegame), [`explorer`](#explorer), [`gameFrom`](#gamefrom), [`inlineAssets`](#inlineassets), [`metricsText`](#metricstext), [`newGame`](#newgame), [`playtest`](#playtest-1), [`probe`](#probe-1), [`screenText`](#screentext), [`snapshot`](#snapshot)
 - Constants: [`TEMPLATES`](#templates), [`THEMES`](#themes)
-- Types: [`BuildOptions`](#buildoptions), [`GameModule`](#gamemodule), [`GameModuleDef`](#gamemoduledef), [`NewGameOptions`](#newgameoptions), [`Playtest`](#playtest), [`PlaytestOptions`](#playtestoptions), [`Policy`](#policy), [`Probe`](#probe), [`ProbeStep`](#probestep), [`Replayed`](#replayed), [`ReplayOptions`](#replayoptions), [`TemplateName`](#templatename), [`ThemeName`](#themename), [`TurnMetrics`](#turnmetrics)
+- Types: [`BuildOptions`](#buildoptions), [`GameModule`](#gamemodule), [`GameModuleDef`](#gamemoduledef), [`NewGameOptions`](#newgameoptions), [`Playtest`](#playtest), [`PlaytestOptions`](#playtestoptions), [`Policy`](#policy), [`Probe`](#probe), [`ProbeStep`](#probestep), [`TemplateName`](#templatename), [`ThemeName`](#themename), [`TurnMetrics`](#turnmetrics)
 
 ## buildFiles
 
@@ -114,8 +114,7 @@ Function. Explained in [The CLI](/docs/0.2.1/reference/cli#explorer).
 Returns a policy that explores the game as a curious player would, rather than following a route through the story.
 It never chooses a choice or action that carries a warning.
 
-In a running minigame it presses the live inputs in turn, but for any that is refused, and waits out the state's
-timer when there is none. With a
+In a running minigame it presses the live inputs in turn, and waits out the state's timer when none is live. With a
 panel open, it presses each of the panel's buttons once a turn, never one that quits, sells, drops or gives away,
 and then closes it. In a scene it chooses a choice it hasn't chosen yet. Otherwise, at the calendar's bedtime it goes to bed, walking
 home if it must. Failing that it talks to someone and does something, each once a turn, leaving an action that ends
@@ -384,59 +383,6 @@ type ProbeStep = Effect | { play: CommandRef }
 ```
 
 Uses: [`Effect`](/docs/0.2.1/api/engine#effect), [`CommandRef`](/docs/0.2.1/api/engine#commandref).
-
-## Replayed
-
-Type.
-
-The result of `replayFile`, with whether the log played to its end and the text `ifloom replay` prints.
-
-```ts shape
-import type { Replayed } from '@ifloom/cli'
-type Replayed = {
-  ok: boolean
-  text: string
-}
-```
-
-| Field | Type | Optional | Default | Description |
-|---|---|---|---|---|
-| `ok` | `boolean` |  |  | True when every command took and the play ended in the state the file recorded, if it recorded one. |
-| `text` | `string` |  |  | The last screens with the commands sent from them, then where the play stopped. |
-
-## replayFile
-
-Function. Explained in [The CLI](/docs/0.2.1/reference/cli#replayfile).
-
-Returns the result of playing a file's command log against a game, as `ifloom replay` prints it. The file is a save
-with a log in it, as `runner.exportPlay()` writes, or a `CommandLog` as JSON.
-
-It stops at the first command the game refuses. When the file holds the state it was played to, the text names each
-part of the state that came out different.
-
-```ts shape
-import { replayFile } from '@ifloom/cli'
-function replayFile(game: Game, text: string, options?: ReplayOptions): Replayed
-```
-
-Uses: [`Game`](/docs/0.2.1/api/engine#game), [`ReplayOptions`](#replayoptions), [`Replayed`](#replayed).
-
-## ReplayOptions
-
-Type.
-
-Settings for `replayFile`.
-
-```ts shape
-import type { ReplayOptions } from '@ifloom/cli'
-type ReplayOptions = {
-  screens?: number
-}
-```
-
-| Field | Type | Optional | Default | Description |
-|---|---|---|---|---|
-| `screens` | `number` | yes |  | The number of screens to write from the end of the play. 3 if left out. |
 
 ## screenText
 

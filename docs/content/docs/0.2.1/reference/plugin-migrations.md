@@ -4,7 +4,7 @@ description: "A plugin's versions and migration steps carry its saved state, the
 ---
 A plugin carries three things forward when their shape changes: its state in a save, the content packs write for it, and the commands in a [command log](/docs/0.2.1/reference/runner#commandlog). Each has a version on the [`Plugin`](/docs/0.2.1/reference/plugin-api#plugin) and a table of steps keyed by the version each step upgrades from. [Content, packs and the base](/docs/0.2.1/explanation/content-and-packs) explains why packs carry their own versions, and [Migrate your saves](/docs/0.2.1/upgrading/migrate-your-saves) does the same for a game's own state.
 
-None of the examples writes a plugin of its own. The first-party plugins' steps are in each package's `src/`, such as the calendar's `contentMigrations` in `packages/plugin-calendar/src/index.ts`.
+None of the examples writes a plugin of its own. The first-party plugins' steps are in each package's `src/`, such as the quests plugin's `contentMigrations` in `packages/plugin-quests/src/index.ts`.
 
 ```ts
 import type { RawPack } from '@ifloom/engine'
@@ -65,7 +65,7 @@ export const loyalty = definePlugin<{ stamps: number }>({
 })
 ```
 
-A pack records the content version of each plugin it was written for in its [`plugins`](/docs/0.2.1/reference/content#pack), beside its `schema`, and any pack with content for a plugin writes it. [`upgradePack`](/docs/0.2.1/reference/content#upgradepack) runs the plugin's steps from that version up to the plugin's own and records where it got to. A pack that records no version for a plugin is read as written for the plugin's current version, so nothing runs. The calendar is at content version 2, and the other first-party plugins are at 1.
+A pack records the content version of each plugin it was written for in its [`plugins`](/docs/0.2.1/reference/content#pack), beside its `schema`, and any pack with content for a plugin writes it. [`upgradePack`](/docs/0.2.1/reference/content#upgradepack) runs the plugin's steps from that version up to the plugin's own and records where it got to. A pack that records no version for a plugin is read as written for the plugin's current version, so nothing runs. The first-party plugins are all at content version 1.
 
 ```ts
 import { SCHEMA, type Pack } from '@ifloom/engine'

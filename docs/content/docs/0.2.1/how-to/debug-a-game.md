@@ -103,13 +103,7 @@ it('reaches the room inside', () => {
 })
 ```
 
-The debug card's **Log** tab has buttons that copy the play and save it as a file, with the state and the log together. [`ifloom replay`](/docs/0.2.1/reference/cli#ifloom-replay) plays that file against your game and says where it stops:
-
-```sh
-npx ifloom replay stuck.json
-```
-
-A `load`, Continue included, starts the log again. To keep a tester's log across sittings, make the test build's runner with [`keepLog: true`](/docs/0.2.1/reference/runner#runneroptions). In a UI of your own, [`runner.exportPlay()`](/docs/0.2.1/reference/runner#exportplay) returns the same file's text.
+To keep a log of your own play, write `JSON.stringify(runner.log())` to a file from the page, such as from a button in development builds.
 
 For more, see:
 

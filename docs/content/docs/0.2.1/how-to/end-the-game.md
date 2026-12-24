@@ -67,31 +67,6 @@ export const over: Content = {
 
 The `newGame` command is never refused, so a Start again choice still works under the lock.
 
-## Let the player try again
-
-Declare a [checkpoint](/docs/0.2.1/reference/game#checkpoints) at the moment to go back to. The runner saves there by itself, in a slot of its own. The ending's choice goes back to it with the [`load`](/docs/0.2.1/reference/commands#load) command:
-
-```ts
-import type { Content } from '@ifloom/engine'
-
-export const interview: Content = {
-  checkpoints: [{ id: 'interview', name: 'Before the interview', when: { scene: ['office.lobby'] } }],
-  scenes: [
-    {
-      id: 'end.rejected',
-      title: 'Another time',
-      body: [{ text: 'The door closes behind you.' }],
-      choices: [
-        { id: 'retry', label: 'Try the interview again', when: { seen: 'office.lobby' }, command: { type: 'load', id: 'interview' }, effects: [] },
-        { id: 'again', label: 'Start again', command: { type: 'newGame' }, effects: [] },
-      ],
-    },
-  ],
-}
-```
-
-The choice puts back everything as it was at the checkpoint, kv keys and random draws included, so the same choices lead to the same ending again.
-
 ## Know what a new game keeps
 
 A `newGame` choice starts a new game in place, with the player's play settings and a random seed. The runner starts a fresh history, backlog and command log, so undo can't go back past it. The profile carries on, so the player's settings, `core:finished`, unlocks and achievements stay. Nothing from the run carries over into the new game unless the command has `carry: true` ([Offer New Game+](/docs/0.2.1/how-to/offer-new-game-plus)), and the player's saves are left as they were.

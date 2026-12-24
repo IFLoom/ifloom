@@ -77,8 +77,6 @@ What [`write`](#saves) records besides the state. Every field is in [`SaveExtra`
 
 A save as the store writes it, in JSON: the tag `ifloom: 1`, the save's [`SaveMeta`](#savemeta) and the state. Every field is in [`SaveFile`](/docs/0.2.1/api/engine#savefile).
 
-`log` is the [command log](/docs/0.2.1/reference/runner#commandlog) that led to the state, in a file from [`runner.exportPlay`](/docs/0.2.1/reference/runner#exportplay) and in every save of a runner made with [`keepLog`](/docs/0.2.1/reference/runner#runneroptions).
-
 `ifloom` is the format of this wrapping around the state, and the store doesn't read a file without `ifloom: 1` as a save. It's separate from [`SAVE_VERSION`](#save_version), the format of the state inside, which the state keeps as `state.version`. `exportSlot` answers this text.
 
 ## SaveMeta

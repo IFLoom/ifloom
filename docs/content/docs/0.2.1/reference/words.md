@@ -50,7 +50,6 @@ export const french: Pack = {
 | `storyline.ava.name` | A storyline's name. |
 | `setting.difficulty.label` | A setting's or an input's label, and `setting.difficulty.options.hard.label` an option's. |
 | `lock.<id>.reason` | A lock's reason, beside `saveable.<id>.reason`. |
-| `checkpoint.chapter.name` | A checkpoint's name on a load page. |
 | `timer.phone.label` | A timer's label. |
 | `minigame.arrows.title` | A minigame's title, beside `minigame.arrows.states.round.label`. |
 | `phrase.outfit.verdict.0` | A [phrase](/docs/0.2.1/reference/phrases)'s row, counted from 0. |
@@ -115,7 +114,7 @@ What one field of a `WordShape` holds. Every form is in [`WordPart`](/docs/0.2.1
 
 Returns every field of a game's content that a player reads, each once, by its key, with its words now and where it is. Its signature is in [`translatableFields`](/docs/0.2.1/api/engine#translatablefields).
 
-It lists the fields of every storyline, trigger, scene, minigame, timer, action, input, setting, stat, kind and entity, lock, saveable reason, checkpoint and phrase, in that order, then each plugin's content. A field several entities share, such as a kind's trait default, is listed once. [`ifloom words`](/docs/0.2.1/reference/cli#ifloom-words) prints the list, and `ifloom words --out words.en.json` writes it as a table.
+It lists the fields of every storyline, trigger, scene, minigame, timer, action, input, setting, stat, kind and entity, lock, saveable reason and phrase, in that order, then each plugin's content. A field several entities share, such as a kind's trait default, is listed once. [`ifloom words`](/docs/0.2.1/reference/cli#ifloom-words) prints the list, and `ifloom words --out words.en.json` writes it as a table.
 
 ```ts
 import { loadGame, translatableFields } from '@ifloom/engine'

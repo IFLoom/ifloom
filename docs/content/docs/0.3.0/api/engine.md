@@ -6,7 +6,7 @@ Generated from the source of `@ifloom/engine` and its TSDoc by `npm run api-docs
 
 - Functions: [`actionOf`](#actionof), [`amountOf`](#amountof), [`apply`](#apply), [`applyEffects`](#applyeffects), [`artSrc`](#artsrc), [`audioSrc`](#audiosrc), [`buildEffects`](#buildeffects), [`callOf`](#callof), [`cases`](#cases), [`chance`](#chance), [`checkGame`](#checkgame), [`choice`](#choice-1), [`clampStat`](#clampstat), [`commandOf`](#commandof), [`createRunner`](#createrunner), [`creditsOf`](#creditsof), [`decide`](#decide), [`declaredTrait`](#declaredtrait), [`declaredWithTrait`](#declaredwithtrait), [`describeProblem`](#describeproblem), [`dismiss`](#dismiss), [`draw`](#draw), [`drawOne`](#drawone), [`effectsOf`](#effectsof), [`entitiesOf`](#entitiesof), [`entityDescription`](#entitydescription), [`entityImage`](#entityimage), [`entityKv`](#entitykv), [`entityName`](#entityname), [`entityOf`](#entityof), [`entityTags`](#entitytags), [`explain`](#explain), [`explainText`](#explaintext), [`fillTokens`](#filltokens), [`fold`](#fold), [`hash`](#hash), [`holds`](#holds), [`image`](#image), [`inlineChoices`](#inlinechoices), [`inlineMarkup`](#inlinemarkup), [`inRange`](#inrange), [`isUnique`](#isunique), [`jump`](#jump), [`lackingLine`](#lackingline), [`loadGame`](#loadgame), [`loadState`](#loadstate), [`mediaType`](#mediatype), [`memoryDriver`](#memorydriver), [`minigame`](#minigame), [`mods`](#mods-1), [`need`](#need), [`notify`](#notify), [`ownedCount`](#ownedcount), [`panel`](#panel), [`parseRef`](#parseref), [`pluginQuery`](#pluginquery), [`point`](#point), [`profile`](#profile-1), [`proseBeats`](#prosebeats), [`protagonist`](#protagonist), [`reasonOf`](#reasonof), [`receiversOf`](#receiversof), [`receiveThing`](#receivething), [`releaseThing`](#releasething), [`replay`](#replay), [`resolveYou`](#resolveyou), [`saves`](#saves-1), [`say`](#say), [`sceneOf`](#sceneof), [`scenesOf`](#scenesof), [`screen`](#screen-1), [`startingState`](#startingstate), [`statLevel`](#statlevel), [`statOf`](#statof), [`statValue`](#statvalue), [`storylineOpen`](#storylineopen), [`stringOf`](#stringof), [`text`](#text), [`traitOf`](#traitof), [`translatableFields`](#translatablefields), [`uiInContent`](#uiincontent-1), [`upgradePack`](#upgradepack), [`view`](#view-1), [`weighted`](#weighted), [`when`](#when), [`whyNot`](#whynot), [`withTrait`](#withtrait), [`writeEntity`](#writeentity)
 - Constants: [`PLAYER`](#player), [`SAVE_VERSION`](#save_version), [`SCHEMA`](#schema), [`STRINGS`](#strings), [`YOU`](#you)
-- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`CheckpointDef`](#checkpointdef), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`DrawnValue`](#drawnvalue), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectCase`](#effectcase), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileDraw`](#filedraw), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`JoinDraw`](#joindraw), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameUi`](#minigameui), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolDraw`](#pooldraw), [`PoolEntry`](#poolentry), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`RandomDraw`](#randomdraw), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`ReplayStep`](#replaystep), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StoryletOrder`](#storyletorder), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
+- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`CheckpointDef`](#checkpointdef), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectCase`](#effectcase), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameUi`](#minigameui), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`ReplayStep`](#replaystep), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StoryletOrder`](#storyletorder), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
 
 ## ActionCost
 
@@ -1077,7 +1077,6 @@ type Content = {
   timers?: TimerDef[]
   audio?: Partial<GameAudio>
   media?: GameMedia
-  pools?: Record<string, PoolEntry[]>
   ui?: Ui<GameUi>
   saveable?: Blocked[]
   checkpoints?: CheckpointDef[]
@@ -1116,7 +1115,6 @@ type Content = {
 | `timers` | [`TimerDef[]`](#timerdef) | yes |  | The pack's timers. A later pack's timer replaces an earlier one with the same id. |
 | `audio` | `Partial<`[`GameAudio`](#gameaudio)`>` | yes |  | The pack's tracks, channels and defaults, over the content's. A later pack's track or channel replaces an earlier one with the same id, and its `mute`, `sound` and `default` entries win too. |
 | `media` | [`GameMedia`](#gamemedia) | yes |  | The pack's pools of pictures and videos. A later pack's pool replaces an earlier one with the same id, files and all. |
-| `pools` | `Record<string,` [`PoolEntry[]`](#poolentry)`>` | yes |  | The pack's pools of values, by id. A later pack's pool replaces an earlier one with the same id, entries and all. |
 | `ui` | [`Ui`](#ui)`<`[`GameUi`](#gameui)`>` | yes |  | The pack's ui hints for the whole game, merged hint by hint. A later pack's hint replaces an earlier one's, and the rest stay. |
 | `saveable` | [`Blocked[]`](#blocked) | yes |  | The pack's reasons to refuse saving, added after the content's. An entry with the `id` of an earlier one replaces it. |
 | `checkpoints` | [`CheckpointDef[]`](#checkpointdef) | yes |  | The pack's checkpoints. One with the `id` of an earlier one replaces it. |
@@ -1134,33 +1132,30 @@ Type. Explained in [Effects](/docs/0.3.0/reference/effects#createdentity).
 The fields a `create` effect gives a new entity in its `with`. The engine reads each one left out from the entity it's
 made `like`, else from its kind.
 
-A name, a description, a picture, a stat and a kv key are each a fixed value or a draw, such as
-`{ pool: 'first-names' }` or `{ random: [1, 5] }`. A draw is made once, and the save keeps the value.
-
 ```ts shape
 import type { CreatedEntity } from '@ifloom/engine'
 type CreatedEntity = {
   id?: string
-  name?: string | PoolDraw | JoinDraw
-  description?: string | PoolDraw | JoinDraw
-  image?: string | FileDraw
+  name?: string
+  description?: string
+  image?: string
   tags?: string[]
   traits?: Record<string, unknown>
-  stats?: Record<string, number | PoolDraw | RandomDraw>
-  kv?: Record<string, DrawnValue>
+  stats?: Record<string, number>
+  kv?: Record<string, KvValue>
 }
 ```
 
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `id` | `string` | yes |  | The entity's id within its kind. The next free number (`#1`, `#2`) if left out. |
-| `name` | `string \|` [`PoolDraw`](#pooldraw) `\|` [`JoinDraw`](#joindraw) | yes |  | The entity's name, fixed, from a pool or joined from parts. The `like` entity's if left out. |
-| `description` | `string \|` [`PoolDraw`](#pooldraw) `\|` [`JoinDraw`](#joindraw) | yes |  | The entity's description, fixed or drawn as its name is, with tokens filled when it's read. The `like` entity's if left out. |
-| `image` | `string \|` [`FileDraw`](#filedraw) | yes |  | The entity's picture, through `artSrc`, fixed or drawn from a pool in `media.pools`. The `like` entity's if left out. |
+| `name` | `string` | yes |  | The entity's name. The `like` entity's if left out. |
+| `description` | `string` | yes |  | The entity's description, with tokens filled when it's read. The `like` entity's if left out. |
+| `image` | `string` | yes |  | The entity's picture, through `artSrc`. The `like` entity's if left out. |
 | `tags` | `string[]` | yes |  | The entity's own tags, after its kind's and its `like` entity's. |
 | `traits` | `Record<string, unknown>` | yes |  | The entity's trait data, by trait id, over its `like` entity's or its kind's. |
-| `stats` | `Record<string, number \|` [`PoolDraw`](#pooldraw) `\|` [`RandomDraw`](#randomdraw)`>` | yes |  | The entity's starting stats, over its `like` entity's, each a number, a pool of numbers or a range. |
-| `kv` | `Record<string,` [`DrawnValue`](#drawnvalue)`>` | yes |  | The entity's starting kv keys, over its `like` entity's, each fixed or drawn. |
+| `stats` | `Record<string, number>` | yes |  | The entity's starting stats, over its `like` entity's. |
+| `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The entity's starting kv keys, over its `like` entity's. |
 
 ## CreateFields
 
@@ -1173,7 +1168,6 @@ import type { CreateFields } from '@ifloom/engine'
 type CreateFields = {
   like?: string
   with?: CreatedEntity
-  by?: Amount
   effects?: EffectRef[]
 }
 ```
@@ -1182,7 +1176,6 @@ type CreateFields = {
 |---|---|---|---|---|
 | `like` | `string` | yes |  | The entity of the same kind the new one reads what it isn't given from. |
 | `with` | [`CreatedEntity`](#createdentity) | yes |  | The new entity's fields, its id, name, description, picture, tags, traits, stats and kv. |
-| `by` | [`Amount`](#amount) | yes |  | The number of entities to make, 1 if left out. Each has its own draws and runs `effects`. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | Effects that run once the entity is made, with `'$'` as it, such as `[{ receive: '$' }]` to hand it over. |
 
 ## createRunner
@@ -1429,19 +1422,6 @@ Returns a whole number from 0 up to but not including `max`, drawn from `parts`.
 import { draw } from '@ifloom/engine'
 function draw(max: number, ...parts: (string | number)[]): number
 ```
-
-## DrawnValue
-
-Type. Explained in [Pools and drawn fields](/docs/0.3.0/reference/pools#drawnvalue).
-
-A value a `create` effect gives a new entity, fixed or drawn as the entity is made.
-
-```ts shape
-import type { DrawnValue } from '@ifloom/engine'
-type DrawnValue = KvValue | PoolDraw | RandomDraw | JoinDraw
-```
-
-Uses: [`KvValue`](#kvvalue), [`PoolDraw`](#pooldraw), [`RandomDraw`](#randomdraw), [`JoinDraw`](#joindraw).
 
 ## drawOne
 
@@ -1881,25 +1861,6 @@ type Explanation = {
 | `why` | `string` |  |  | The part's one line, saying what it checked and what it found. |
 | `parts` | [`Explanation[]`](#explanation) | yes |  | The parts of an `all`, `any` or `not`, each explained. |
 
-## FileDraw
-
-Type.
-
-A draw of one file from a pool in the game's `media.pools`, by weight, among those that best fit the tags.
-
-```ts shape
-import type { FileDraw } from '@ifloom/engine'
-type FileDraw = {
-  pool: string
-  tags?: string[]
-}
-```
-
-| Field | Type | Optional | Default | Description |
-|---|---|---|---|---|
-| `pool` | `string` |  |  | The pool's id. |
-| `tags` | `string[]` | yes |  | The tags the file should have, most important first. |
-
 ## FileRef
 
 Type. Explained in [Checking content](/docs/0.3.0/reference/checks#fileref).
@@ -2113,7 +2074,6 @@ type Game = {
   timers?: TimerDef[]
   audio?: GameAudio
   media?: GameMedia
-  pools?: Record<string, PoolEntry[]>
   ui?: Ui<GameUi>
   saveable?: Blocked[]
   checkpoints?: CheckpointDef[]
@@ -2156,7 +2116,6 @@ type Game = {
 | `timers` | [`TimerDef[]`](#timerdef) | yes |  | The game's timers. None if left out. |
 | `audio` | [`GameAudio`](#gameaudio) | yes |  | The game's tracks and channels. No audio if left out. |
 | `media` | [`GameMedia`](#gamemedia) | yes |  | The game's pools of pictures and videos. None if left out. |
-| `pools` | `Record<string,` [`PoolEntry[]`](#poolentry)`>` | yes |  | The game's pools of values, by id, which a `create` effect draws from. Pools of files are in `media.pools`. |
 | `ui` | [`Ui`](#ui)`<`[`GameUi`](#gameui)`>` | yes |  | The game's ui hints, such as how every screen comes in. The engine carries them to the view as written and gives them no meaning. |
 | `saveable` | [`Blocked[]`](#blocked) | yes |  | The game's reasons to refuse saving, as `blocked` entries refused while their `when` holds. The first entry that holds gives the reason, and saving is always allowed if left out. |
 | `checkpoints` | [`CheckpointDef[]`](#checkpointdef) | yes |  | The moments the runner saves at by itself, each in a slot of its own. None if left out. |
@@ -2783,25 +2742,6 @@ function isUnique(game: Pick<Game, 'kinds' | 'plugins'>, ref: string): boolean
 ```
 
 Uses: [`Game`](#game).
-
-## JoinDraw
-
-Type.
-
-Several parts, each fixed or drawn, joined into one string.
-
-```ts shape
-import type { JoinDraw } from '@ifloom/engine'
-type JoinDraw = {
-  join: DrawnValue[]
-  with?: string
-}
-```
-
-| Field | Type | Optional | Default | Description |
-|---|---|---|---|---|
-| `join` | [`DrawnValue[]`](#drawnvalue) |  |  | The parts, in order. |
-| `with` | `string` | yes |  | The text between the parts. A space if left out. |
 
 ## jump
 
@@ -3523,7 +3463,6 @@ type Pack = {
   timers?: TimerDef[]
   audio?: Partial<GameAudio>
   media?: GameMedia
-  pools?: Record<string, PoolEntry[]>
   ui?: Ui<GameUi>
   saveable?: Blocked[]
   checkpoints?: CheckpointDef[]
@@ -3565,7 +3504,6 @@ type Pack = {
 | `timers` | [`TimerDef[]`](#timerdef) | yes |  | The pack's timers. A later pack's timer replaces an earlier one with the same id. |
 | `audio` | `Partial<`[`GameAudio`](#gameaudio)`>` | yes |  | The pack's tracks, channels and defaults, over the content's. A later pack's track or channel replaces an earlier one with the same id, and its `mute`, `sound` and `default` entries win too. |
 | `media` | [`GameMedia`](#gamemedia) | yes |  | The pack's pools of pictures and videos. A later pack's pool replaces an earlier one with the same id, files and all. |
-| `pools` | `Record<string,` [`PoolEntry[]`](#poolentry)`>` | yes |  | The pack's pools of values, by id. A later pack's pool replaces an earlier one with the same id, entries and all. |
 | `ui` | [`Ui`](#ui)`<`[`GameUi`](#gameui)`>` | yes |  | The pack's ui hints for the whole game, merged hint by hint. A later pack's hint replaces an earlier one's, and the rest stay. |
 | `saveable` | [`Blocked[]`](#blocked) | yes |  | The pack's reasons to refuse saving, added after the content's. An entry with the `id` of an earlier one replaces it. |
 | `checkpoints` | [`CheckpointDef[]`](#checkpointdef) | yes |  | The pack's checkpoints. One with the `id` of an earlier one replaces it. |
@@ -3879,36 +3817,6 @@ function point(id: string): Block
 
 Uses: [`Block`](#block).
 
-## PoolDraw
-
-Type.
-
-A draw of one value from a pool in the game's `pools`, by weight.
-
-```ts shape
-import type { PoolDraw } from '@ifloom/engine'
-type PoolDraw = {
-  pool: string
-}
-```
-
-| Field | Type | Optional | Default | Description |
-|---|---|---|---|---|
-| `pool` | `string` |  |  | The pool's id. |
-
-## PoolEntry
-
-Type. Explained in [Pools and drawn fields](/docs/0.3.0/reference/pools#poolentry).
-
-An entry of a pool of values, a value or a value with a weight. A bare value, or a weight left out, weighs 1.
-
-```ts shape
-import type { PoolEntry } from '@ifloom/engine'
-type PoolEntry = KvValue | { value: KvValue; weight?: number }
-```
-
-Uses: [`KvValue`](#kvvalue).
-
 ## PoolFile
 
 Type. Explained in [Media](/docs/0.3.0/reference/media#poolfile).
@@ -4125,23 +4033,6 @@ type QueryRegistry = {
 ```
 
 Plugins add fields of their own to it, which their pages list.
-
-## RandomDraw
-
-Type.
-
-A draw of a whole number between two amounts, both included.
-
-```ts shape
-import type { RandomDraw } from '@ifloom/engine'
-type RandomDraw = {
-  random: [ Amount, Amount ]
-}
-```
-
-| Field | Type | Optional | Default | Description |
-|---|---|---|---|---|
-| `random` | `[` [`Amount`](#amount)`,` [`Amount`](#amount) `]` |  |  | The lowest and the highest number. |
 
 ## Range
 

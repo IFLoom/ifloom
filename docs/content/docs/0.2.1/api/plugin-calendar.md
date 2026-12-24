@@ -32,9 +32,9 @@ Uses: [`CalendarOptions`](#calendaroptions), [`DefinedPlugin`](/docs/0.2.1/api/e
 | `calendar.period` | `(...ids: string[]):` [`Condition`](/docs/0.2.1/api/engine#condition) | Returns the `calendar/period` condition, which holds in any of the periods named. |
 | `calendar.weekday` | `(...days: number[]):` [`Condition`](/docs/0.2.1/api/engine#condition) | Returns the `calendar/weekday` condition, which holds on any of the days of the week named, counting from 0. |
 | `calendar.weekend` | `():` [`Condition`](/docs/0.2.1/api/engine#condition) | Returns the `calendar/weekend` condition, which holds on a day in `CalendarOptions.weekend`. |
-| `calendar.day` | `(range:` [`Range`](/docs/0.2.1/api/engine#range)`):` [`Condition`](/docs/0.2.1/api/engine#condition) | Returns the `calendar/day` condition, which holds while the day, counting from 1, is in the range. |
-| `calendar.before` | `(onDay:` [`Amount`](/docs/0.2.1/api/engine#amount)`, period?: string):` [`Condition`](/docs/0.2.1/api/engine#condition) | Returns the `calendar/before` condition, which holds while the clock is earlier than the day (from 1) and period, the day's first if left out. |
-| `calendar.after` | `(onDay:` [`Amount`](/docs/0.2.1/api/engine#amount)`, period?: string):` [`Condition`](/docs/0.2.1/api/engine#condition) | Returns the `calendar/after` condition, which holds once the clock is at or past the day (from 1) and period, the day's first if left out. |
+| `calendar.day` | `(range:` [`Range`](/docs/0.2.1/api/engine#range)`):` [`Condition`](/docs/0.2.1/api/engine#condition) | Returns the `calendar/day` condition, which holds while the day, counting from 0, is in the range. |
+| `calendar.before` | `(onDay: number, period?: string):` [`Condition`](/docs/0.2.1/api/engine#condition) | Returns the `calendar/before` condition, which holds while the clock is earlier than the day (from 0) and period, the day's first if left out. |
+| `calendar.after` | `(onDay: number, period?: string):` [`Condition`](/docs/0.2.1/api/engine#condition) | Returns the `calendar/after` condition, which holds once the clock is at or past the day (from 0) and period, the day's first if left out. |
 | `calendar.wake` | `():` [`EffectRef`](/docs/0.2.1/api/engine#effectref) | Returns the `calendar/wake` effect, which passes time to the next day's waking period, as `calendar.sleep()` does, for a choice's effects. |
 | `calendar.until` | `(period: string):` [`EffectRef`](/docs/0.2.1/api/engine#effectref) | Returns the `calendar/until` effect, which passes time until it's this period, none if it already is, such as `calendar.until('evening')`. |
 
@@ -63,7 +63,7 @@ type CalendarOptions = {
 | `week` | `number` | yes |  | The number of days in a week. 7 if left out. |
 | `weekend` | `number[]` | yes |  | The days of the week that are the weekend, counting from 0. The last two days of the week if left out. |
 | `turn` | `'period' \| 'day' \| 'week' \| false` | yes |  | The length of a turn, one `'period'`, one `'day'` or one `'week'`. `'day'` if left out. Passing time ends a turn at each boundary it crosses, and a turn ended any other way moves the clock to the start of the next. With `false`, the clock and the turn run independently. |
-| `start` | `{ day?: number; period?: string }` | yes |  | The day and period a new game starts at. Days count from 1, so day 1 and the first period if left out. |
+| `start` | `{ day?: number; period?: string }` | yes |  | The day and period a new game starts at. Day 0 and the first period if left out. |
 | `sleep` | `{ from?: string[]; wake?: string } \| false` | yes |  | The settings of the `calendar/sleep` command. `false` leaves the command out. `from` lists the periods the player can sleep from, the last three if left out. `wake` is the period the player wakes in the next day, the first if left out. |
 | `curfew` | [`Condition`](/docs/0.2.1/api/engine#condition) `\| false` | yes |  | The curfew's condition. While it holds, the calendar warns against passing time over the end of the day, and the engine refuses that command so the player goes to bed instead. The curfew always binds if left out, and never with `false`. |
 
@@ -83,7 +83,7 @@ type CalendarState = {
 
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
-| `day` | `number` |  |  | The day, counting from 1 as the player does. |
+| `day` | `number` |  |  | The day, counting from 0. |
 | `period` | `string` |  |  | The id of the period the clock is in. |
 
 ### CalendarView

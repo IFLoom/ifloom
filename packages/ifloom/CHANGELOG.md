@@ -1,5 +1,12 @@
 # ifloom
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [[`c50fe7c`](https://github.com/IFLoom/ifloom/commit/c50fe7cfbe0bbce04816df6088b9e9ab2e1e33f4), [`c50fe7c`](https://github.com/IFLoom/ifloom/commit/c50fe7cfbe0bbce04816df6088b9e9ab2e1e33f4)]:
+  - @ifloom/cli@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes

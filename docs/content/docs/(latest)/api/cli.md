@@ -259,7 +259,7 @@ type NewGameOptions = {
 | `name` | `string` |  |  | The game's package name, such as `my-story`, which is also its folder's name. For the `plugin` template it's the plugin's package name, such as `ifloom-plugin-weather`. The plugin's id is the name without `ifloom-plugin-` or `plugin-` in front, so `weather`. |
 | `template` | [`TemplateName`](#templatename) | yes |  | The template the game starts from. `react` if left out. |
 | `into` | `string` | yes |  | The folder to make the game in. `games/<name>` in the IFLoom checkout if left out, else `<name>` in the current folder. |
-| `theme` | [`ThemeName`](#themename) `\| 'none'` | yes |  | The React UI theme preset the game starts with. A `react` or `next` game gets one at random if left out, and a copied example keeps its own. `'none'` leaves the preset out, for the React UI's plain look. The `vanilla`, `vue` and `svelte` templates have no React UI and ignore it. |
+| `theme` | [`ThemeName`](#themename) `\| 'none'` | yes |  | The React UI theme preset the game starts with. A `react` or `next` game gets `paper` if left out, and a copied example keeps its own. Another preset for an example takes out the example's own colours, which were chosen for the one it had. `'none'` leaves the preset out, for the React UI's plain look. The `vanilla`, `vue` and `svelte` templates have no React UI and ignore it. |
 
 ## Playtest
 

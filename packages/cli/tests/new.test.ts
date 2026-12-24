@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { TEMPLATES, THEMES, newGame } from '../src/index.ts'
+import { TEMPLATES, THEMES, newGame, type ThemeName } from '../src/index.ts'
 import { BASE_COMPILER_OPTIONS, pluginNames } from '../src/new.ts'
 
 /** The packages each template adds besides IFLoom's, in the order its package.json lists them. */
@@ -113,7 +113,7 @@ describe('ifloom new', () => {
     expect(readFileSync(join(dir, 'index.html'), 'utf8')).toContain('<title>The Door</title>')
   })
 
-  it('starts a game with the theme asked for, a random one for a react game, and an example with its own', () => {
+  it('starts a game with the theme asked for, paper if none is, and an example with its own', () => {
     for (const theme of THEMES) {
       const { dir, theme: got } = newGame({ name: 'styled', theme, into: fresh() })
       expect(got).toBe(theme)
@@ -121,11 +121,25 @@ describe('ifloom new', () => {
       expect(css.match(/@ifloom\/react\/themes\//g)).toHaveLength(1)
       expect(css).toContain(`@import "@ifloom/react/themes/${theme}.css";`)
     }
-    expect(THEMES).toContain(newGame({ name: 'any', into: fresh() }).theme)
+    expect(newGame({ name: 'any', into: fresh() }).theme).toBe('paper')
     expect(newGame({ name: 'letter', template: 'novel', into: fresh() }).theme).toBe('paper')
     expect(newGame({ name: 'letter', template: 'novel', theme: 'terminal', into: fresh() }).theme).toBe('terminal')
     expect(newGame({ name: 'plain', template: 'vanilla', theme: 'paper', into: fresh() }).theme).toBeNull()
     expect(() => newGame({ name: 'odd', theme: 'neon' as never, into: fresh() })).toThrow(/no theme "neon"/)
+  })
+
+  it.each([
+    ['novel', 'paper'],
+    ['cafe', 'studio'],
+    ['town', 'storybook'],
+  ] as const)("keeps the %s example's colours with its own theme, %s, and takes them out for another", (template, own) => {
+    const css = (theme?: ThemeName | 'none') => readFileSync(join(newGame({ name: 'styled', template, theme, into: fresh() }).dir, 'src/styles.css'), 'utf8')
+    expect(css()).toContain(':root {')
+    expect(css(own)).toBe(css())
+    for (const theme of THEMES.filter((name) => name !== own)) {
+      expect(css(theme).trim()).toBe(`@import "@ifloom/react/styles.css";\n@import "@ifloom/react/themes/${theme}.css";`)
+    }
+    expect(css('none').trim()).toBe('@import "@ifloom/react/styles.css";')
   })
 
   it.each(['react', 'novel'] as const)('leaves the preset out of the %s template with theme none', (template) => {
@@ -171,7 +185,7 @@ describe('ifloom new', () => {
 
   it('makes the next template a Next app that draws the game with the React UI, and has no Vite config', () => {
     const { dir, files, theme } = newGame({ name: 'the-door', template: 'next', into: fresh() })
-    expect(THEMES).toContain(theme)
+    expect(theme).toBe('paper')
     expect(files).not.toContain('vite.config.ts')
     expect(files).not.toContain('index.html')
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))

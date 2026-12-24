@@ -167,7 +167,7 @@ Add `--template` to start from something else (after `--` with npm, as in
 | `plugin` | A plugin package of your own, with a test. |
 
 A React game also gets a theme preset (`paper`, `terminal`, `studio` or
-`storybook`), picked at random unless you choose one with `--theme`.
+`storybook`), `paper` unless you choose one with `--theme`.
 
 </details>
 

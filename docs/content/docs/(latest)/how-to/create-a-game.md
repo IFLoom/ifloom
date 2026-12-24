@@ -62,7 +62,7 @@ npm create ifloom@latest my-town -- --template town
 
 ## Pick a theme
 
-A `react` or `next` game gets one of the React UI's four presets at random, and the command prints the one it picked. Choose one with `--theme paper`, `terminal`, `studio` or `storybook`, or `--theme none` for the plain look. The command writes it into `src/styles.css`, where you can change it later. A copied example keeps its own theme unless you pass one, and the other templates ignore the flag.
+A `react` or `next` game starts with `paper`, one of the React UI's four presets. Choose another with `--theme terminal`, `studio` or `storybook`, or `--theme none` for the plain look. The command writes it into `src/styles.css`, where you can change it later. A copied example keeps its own theme and colours unless you pass another theme, which replaces both, and the other templates ignore the flag.
 
 ## Check it worked
 

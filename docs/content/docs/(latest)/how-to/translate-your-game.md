@@ -111,7 +111,8 @@ A failing key reads `lang:fr · words scene.cafe.counter.text.4c1f0a · names no
 A few words stay as they are:
 
 - **The player's own words.** A name the player types, or a post they make, is kept as written.
-- **Calls a plugin doesn't declare as words.** A plugin marks the arguments it translates with [`arg.words()`](/docs/reference/plugin-calls), and a generator's pools aren't in the table. Replace the entry that holds them with a pack of its own.
+- **Calls a plugin doesn't declare as words.** A plugin marks the arguments it translates with [`arg.words()`](/docs/reference/plugin-calls). Replace an entry that holds others with a pack of its own.
+- **Pools of values.** The values in [`pools`](/docs/reference/pools) aren't in the table. Declare each pool again in the translation's pack.
 
 For more, see:
 

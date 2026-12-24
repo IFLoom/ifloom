@@ -36,13 +36,15 @@ export const lunch: Effect[] = [
 
 The fields a [`create`](#create) effect takes besides its kind. Every field is in [`CreateFields`](/docs/api/engine#createfields).
 
-`like` names a declared entity of the same kind to copy from, `with` gives what the new entity is made with, and `effects` run once it's made, with `'$'` as the new entity, such as `[{ receive: '$' }]` to hand it to someone.
+`like` names a declared entity of the same kind to copy from, `with` gives what the new entity is made with, `by` is how many to make, an [`Amount`](/docs/reference/amounts) that is 1 if left out, and `effects` run once each is made, with `'$'` as the new entity, such as `[{ receive: '$' }]` to hand it to someone.
 
 ## CreatedEntity
 
-The record a save keeps of an entity made in play, from a `create` effect's `with`. Every field is in [`CreatedEntity`](/docs/api/engine#createdentity).
+The fields a `create` effect's `with` gives a new entity. Every field is in [`CreatedEntity`](/docs/api/engine#createdentity).
 
-Its `description` is read as a declared entity's is, with tokens filled in, and its `image` goes through [`artSrc`](/docs/reference/prose#artsrc). A stat of its kind that `stats` leaves out reads as that stat's `start`. `stats` is kept as written, outside the stat's range, until an effect next changes it.
+A name, a description, a picture, a stat or a kv key is a fixed value or a draw, such as `{ pool: 'first-names' }` or `{ random: [1, 5] }`. [Pools and drawn fields](/docs/reference/pools#drawnvalue) lists the forms each field takes. The save keeps the value drawn.
+
+Its `description` is read as a declared entity's is, with tokens filled in, and its `image` goes through [`artSrc`](/docs/reference/prose#artsrc). A stat of its kind that `stats` leaves out reads as that stat's `start`. `stats` is kept as given, outside the stat's range, until an effect next changes it.
 
 ## Effects
 
@@ -134,13 +136,16 @@ A `by` of 0 or less does nothing. A `turn` effect applied while a turn is ending
 
 ### create
 
-Adds an [entity](/docs/reference/entities) of the kind `create` names, after the ones already there, with the [`CreateFields`](#createfields) beside it. The save keeps it as a [`CreatedEntity`](#createdentity). A game keeps notes, photos and letters this way.
+Adds an [entity](/docs/reference/entities) of the kind `create` names, after the ones already there, with the [`CreateFields`](#createfields) beside it. A game keeps notes, photos and letters this way.
 
 ```ts fragment
 { create: 'staff', with: { name: 'Dev', stats: { skill: 2, wage: 8, morale: 80 } } }
 { create: 'food', like: 'food:cake', with: { stats: { fresh: 3 } }, effects: [{ receive: '$' }] }
 { create: 'photo', with: { id: 'ava', name: 'Ava at work', image: 'photo/ava.svg' }, effects: [{ receive: '$', to: 'player' }] }
+{ create: 'visitor', by: 2, with: { name: { pool: 'first-names' }, kv: { laps: { random: [1, 3] } } } }
 ```
+
+With `by`, the effect makes that many, one after another, each with its own [draws](/docs/reference/pools#draws) and its own run of `effects`. A `by` below 1 makes none. The checker reports a `by` beside an `id` in `with`, since an id names one entity.
 
 With `like`, the new entity reads whatever `with` doesn't give from the one it copies: name, description, picture, tags, stats, kv and traits. Its `effects` run once it's made, with `'$'` as the new entity, the only way to name an entity made without an `id`. They're the place to [`receive`](#receive) it, set its kv keys or note it on a storyline. A `'$'` outside them, such as in `with`, is the `each` or `count` around the `create`, if any.
 

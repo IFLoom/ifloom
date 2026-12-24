@@ -24,7 +24,6 @@
     "plugin-debug",
     "plugin-devices",
     "plugin-feed",
-    "plugin-generators",
     "plugin-inventory",
     "plugin-jobs",
     "plugin-messages",

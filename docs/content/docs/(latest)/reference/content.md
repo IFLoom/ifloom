@@ -36,6 +36,7 @@ Content has no id and no schema, because the engine it is compiled with reads it
 | `data` | The plugins' content, by plugin id and list name. See [data](#data). |
 | `audio` | The game's [music and sounds](/docs/reference/audio#gameaudio). Tracks and channels merge by id. |
 | `media` | [Pools of pictures](/docs/reference/media#gamemedia), merged by id. |
+| `pools` | [Pools of values](/docs/reference/pools#pools) a `create` effect draws from, merged by id. |
 | `ui` | [UI hints](/docs/reference/ui-hints) for the whole game, merged by key. |
 
 The base holds `id`, `title`, `version`, `plugins`, `receivers` and `rules`, and content never does. `loadGame` leaves out any of those keys that content holds, and reports `content has no "…", so it was left out`. It does the same for `id`, `schema` and `patches`, which only a pack has, and for `custom`, which belongs in [`rules`](/docs/reference/rules). TypeScript reports them sooner, because they aren't in the `Content` type.
@@ -113,7 +114,7 @@ Content from outside the game's code, such as a mod, unlocked supporter content 
 
 A pack may declare any key again, with no problem. Its scene, entity, stat, plugin entry or `traits` row replaces the one with the same id whole, so fields aren't merged. Its `prose`, `strings`, `words`, `kv`, `resets` and `ui` hints replace the keys it gives and keep the rest. Its `locks` and `saveable` entries come after the earlier ones, and a lock with an `id` replaces the one with that id. Its `introScene`, `finished` and `carryOver` replace the content's.
 
-A pack appends its `variants` members. Its audio `tracks` and media `pools` replace the ones with the same id, so a mod that adds a file to a pool declares the pool again with every file. Its audio `channels` merge field by field, and its `mute` and `default` win.
+A pack appends its `variants` members. Its audio `tracks`, its `pools` and its media `pools` replace the ones with the same id, so a mod that adds a file to a pool declares the pool again with every file. Its audio `channels` merge field by field, and its `mute` and `default` win.
 
 A pack holds data only. The game's functions are its [`rules`](/docs/reference/rules), which no pack can change. This mod replaces one action and leaves the game's other actions alone:
 
@@ -247,7 +248,7 @@ It also reports these problems with the content and packs themselves, which the 
 | `variants <name> · … a weight must be above 0` | A [variants member](/docs/reference/prose#variantmember) has a weight of 0 or less. |
 | `data <plugin> · the game has no plugin named "<plugin>"` | Content or a pack holds `data` for a plugin the game wasn't built with. |
 
-The declared-twice check covers every key content declares by id or key: scenes, prose keys, strings, stats, kinds, entities, `traits` rows, storylines, actions, locks with an `id`, triggers, inputs, minigames, timers, phrases, settings, kv and `resets` keys, `ui` hints, `introScene`, `finished`, `carryOver`, audio tracks, media pools and plugin entries. Files may add to one variants name, and only the same line listed twice is reported.
+The declared-twice check covers every key content declares by id or key: scenes, prose keys, strings, stats, kinds, entities, `traits` rows, storylines, actions, locks with an `id`, triggers, inputs, minigames, timers, phrases, settings, kv and `resets` keys, `ui` hints, `introScene`, `finished`, `carryOver`, audio tracks, `pools`, media pools and plugin entries. Files may add to one variants name, and only the same line listed twice is reported.
 
 [`describeProblem`](/docs/reference/checks#describeproblem) prints a problem with its source in front:
 

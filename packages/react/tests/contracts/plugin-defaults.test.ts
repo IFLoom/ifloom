@@ -33,9 +33,7 @@ const DEFAULTS: Record<string, { component: string; hook: string; panel?: string
 }
 
 /** First-party plugins with no React UI, and why. */
-const NO_UI: Record<string, string> = {
-  generators: 'it makes entities for the game to use; there is nothing of its own for the player to see or press',
-}
+const NO_UI: Record<string, string> = {}
 
 const SOURCES = import.meta.glob('../../../plugin-*/src/index.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 /** Every plugin's own modules, for an id declared beside its index, as the inventory's is in `held.ts`. */

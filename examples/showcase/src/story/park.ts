@@ -1,9 +1,15 @@
 /** Riverside Park: jogging, quick feet with the kids, skimming stones, the ducks, the day's visitors and dog walking. */
-import type { Block, Condition, MinigameDef, MinigameStateDef, Content } from '@ifloom/engine'
-import { generators } from '@ifloom/plugin-generators'
+import type { Block, Condition, EffectRef, MinigameDef, MinigameStateDef, Content } from '@ifloom/engine'
 import { calendar } from '@ifloom/plugin-calendar'
 import { places } from '@ifloom/plugin-places'
 import { place } from '../place.ts'
+
+/** People out for a walk, each with a name, whoever they came with and how many laps they do, drawn as they're made. */
+export const visitors = (by: number): EffectRef => ({
+  create: 'visitor',
+  by,
+  with: { name: { pool: 'first-names' }, kv: { with: { pool: 'company' }, laps: { random: [1, 3] } } },
+})
 
 /** The four arrows of quick feet, in the order the minigame's `arrow` variable numbers them from 1. */
 const ARROWS = ['up', 'down', 'left', 'right'] as const
@@ -86,7 +92,7 @@ export const park: Content = {
     },
   ],
   minigames: [quickFeet],
-  // People out in the park, made fresh each day by the generators plugin.
+  // People out in the park, made fresh each day from the pools below.
   kinds: [{ id: 'visitor', label: 'Visitor', plural: 'Visitors' }],
   triggers: [
     // The first time each day the player is in the park: yesterday's visitors go home and two new ones come.
@@ -94,7 +100,7 @@ export const park: Content = {
       id: 'visitors',
       once: { per: 'turn' },
       when: places.at('park'),
-      effects: [{ each: 'visitor', effects: [{ remove: '$' }] }, generators.generate('visitor', 2)],
+      effects: [{ each: 'visitor', effects: [{ remove: '$' }] }, visitors(2)],
     },
     // And the ducks come to see what you brought: a roll no line of prose hints, so the React UI shows it over the scene.
     { id: 'ducks', once: { per: 'turn' }, when: places.at('park'), effects: [{ roll: 'ducks', dice: '1d6+2' }] },
@@ -150,21 +156,16 @@ export const park: Content = {
         },
       ],
     },
-    generators: {
-      pools: [
-        { id: 'first-names', values: ['Ruth', 'Omar', 'Lena', 'Theo', 'Priya', 'Jonah', 'Maud', 'Kit'] },
-        // Most come alone; plenty bring a dog; now and then, a pushchair.
-        {
-          id: 'company',
-          values: [
-            { value: 'alone', weight: 5 },
-            { value: 'a dog', weight: 4 },
-            { value: 'a pushchair', weight: 1 },
-          ],
-        },
-      ],
-      templates: [{ id: 'visitor', of: 'visitor', name: { pool: 'first-names' }, kv: { with: { pool: 'company' }, laps: { between: [1, 3] } } }],
-    },
+  },
+  // What the day's visitors are drawn from.
+  pools: {
+    'first-names': ['Ruth', 'Omar', 'Lena', 'Theo', 'Priya', 'Jonah', 'Maud', 'Kit'],
+    // Most come alone; plenty bring a dog; now and then, a pushchair.
+    company: [
+      { value: 'alone', weight: 5 },
+      { value: 'a dog', weight: 4 },
+      { value: 'a pushchair', weight: 1 },
+    ],
   },
   prose: {
     'place.park': 'The river is slow and brown and full of ducks with opinions.',

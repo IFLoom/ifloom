@@ -21,6 +21,7 @@ import { minigames, type MinigamesShape } from './minigames.ts'
 import { flowsFeature, type FlowsShape } from './flows.ts'
 import { notices, type NoticesShape } from './notices.ts'
 import { panels, type PanelsShape } from './panels.ts'
+import { pools, type PoolsShape } from './pools.ts'
 import { saving, type SavingShape } from './saving.ts'
 import { scenes, type ScenesShape } from './scenes.ts'
 import { settings, type SettingsShape } from './settings.ts'
@@ -58,6 +59,7 @@ type Shapes =
   | TimersShape
   | AudioShape
   | MediaShape
+  | PoolsShape
   | UiShape
   | PanelsShape
   | SavingShape
@@ -81,7 +83,7 @@ type Shapes =
  * - Settings come before audio, which requires them.
  * - Stats come before entities, so a loaded save's entities are filled after their stats.
  * - Panels run after the plugins' hooks, so a turn or scene a hook moves on closes the panel the command found open.
- * - The player, receivers, saving, ui, phrases and credits can go anywhere, since they only apply, render, merge or
+ * - The player, receivers, pools, saving, ui, phrases and credits can go anywhere, since they only apply, render, merge or
  *   check. Receivers sit beside entities, whose things they hand to the plugins.
  * - Rolls run after the plugins' hooks, so the rolls a command keeps for the view include any a hook or a trigger made.
  * - Changes run after every other step, so the stats it compares are those the command left once everything had run.
@@ -103,6 +105,7 @@ export const FEATURES = [
   stats,
   audio,
   media,
+  pools,
   ui,
   panels,
   entities,

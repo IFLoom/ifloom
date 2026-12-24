@@ -93,7 +93,8 @@
  * Minigame states' `ui` (`on: 'minigame'` in a `{ ui }` reference). The `kv` effect's `upTo` and
  * `downTo`, and a `to` that is an amount written as an object. The `idle` condition, a storylet
  * draw's `order` with `GameState.dealt`, and the `cases` effect. `checkpoints`, and the `load`
- * command that goes back to one.
+ * command that goes back to one. `create` draws its fields (ADR 0017): its `by`, `Game.pools` and
+ * `Pack.pools`, and the `{ drawsFrom }` reference.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -122,6 +123,7 @@ import type {
   KindDef,
   Select,
   CreatedEntity,
+  PoolEntry,
   TraitTable,
   MinigameDef,
   MinigameState,
@@ -354,7 +356,7 @@ export type FrozenEffect =
   | { kv: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string }
   | { kv: string; random: [Amount, Amount]; of?: string }
   /** A new entity of a kind, made `with` what it is given, `like` another, then its `effects` with `'$'` as it. */
-  | { create: string; like?: string; with?: CreatedEntity; effects?: EffectRef[] }
+  | { create: string; like?: string; with?: CreatedEntity; by?: Amount; effects?: EffectRef[] }
   /** Take an entity out of the game. */
   | { remove: string }
   /** The same effects for every entity of a kind, or of a selection, where `where` holds, with `'$'` as each. */
@@ -499,6 +501,8 @@ export type FrozenGame = {
   audio?: GameAudio
   /** The game's pools of pictures and videos. None if left out. */
   media?: GameMedia
+  /** The game's pools of values, which a `create` draws from. */
+  pools?: Record<string, PoolEntry[]>
   /** The game's minigames. None if left out. */
   minigames?: MinigameDef[]
   /** The game's timers. None if left out. */
@@ -563,6 +567,8 @@ export type FrozenPack = {
   audio?: Partial<GameAudio>
   /** Pools of pictures and videos. A later pack's pool replaces an earlier one's by id. */
   media?: GameMedia
+  /** Pools of values. A later pack's pool replaces an earlier one's by id. */
+  pools?: Record<string, PoolEntry[]>
   /** Minigames. A later pack's replaces an earlier one's by id. */
   minigames?: MinigameDef[]
   /** Timers. A later pack's replaces an earlier one's by id. */
@@ -732,6 +738,8 @@ export type FrozenReference =
   | { ui: unknown; on: 'scene' | 'choice' | 'block' | 'stat' | 'entity' | 'minigame' | 'game'; id?: string }
   /** A pool, with the tags asked of it. */
   | { pool: string; tags?: readonly string[] }
+  /** A pool of values something draws from, all numbers with `numbers`. */
+  | { drawsFrom: string; numbers?: boolean }
   /** A call to a plugin's condition, effect or command by name, or the game's own (`game/…`). */
   | { call: CallTable; name: string; with?: PluginArgs }
   /**

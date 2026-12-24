@@ -66,7 +66,7 @@ The table leaves out these words, which a pack gives elsewhere:
 - The engine's and plugins' own lines, which the pack's [`strings`](/docs/reference/strings) translate.
 - UI hints, carried as written, apart from a fold's label.
 - A plugin call's arguments its plugin doesn't declare with `arg.words()`.
-- A generator's pools, whose values a condition can read. A translated game gives its own pools in a pack.
+- The values in [`pools`](/docs/reference/pools), which a condition can read. A translated game gives its own pools in a pack. The fixed parts of a name a `create` joins are in the table.
 
 ## WordField
 

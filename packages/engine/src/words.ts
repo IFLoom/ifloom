@@ -180,6 +180,13 @@ class Walk implements WordWalk {
     this.blocks(choice.then, entry, [...at, 'then'], where)
   }
 
+  /** The words of a field a `create` may draw: the field when it's fixed, and the fixed parts of a `join`. A pool's id isn't words. */
+  drawn(value: unknown, key: string, at: WordPath, where: string): void {
+    if (typeof value === 'string') this.field(key, value, at, where)
+    else if (isRecord(value) && Array.isArray(value.join))
+      value.join.forEach((part: unknown, index) => this.drawn(part, `${key}.join.${index}`, [...at, 'join', index], where))
+  }
+
   /** The words of the notices a list of effects raises, under `<entry>.notify.<id>`, and of the effects inside an `each` or a `cases`. */
   effects(value: unknown, entry: string, at: WordPath, where: string): void {
     if (!Array.isArray(value)) return
@@ -193,8 +200,8 @@ class Walk implements WordWalk {
       }
       // What a `create` effect gives the thing it makes: its name and description, named by a hash of them.
       if (typeof effect.create === 'string' && isRecord(effect.with)) {
-        const shape: WordShape = { name: true, description: true }
-        this.part(shape, effect.with, entry, `${entry}.create.${entryName(effect.with, shape, index)}`, [...here, 'with'], where)
+        const key = `${entry}.create.${entryName(effect.with, { name: true, description: true }, index)}`
+        for (const field of ['name', 'description']) this.drawn(effect.with[field], `${key}.${field}`, [...here, 'with', field], where)
       }
       // A plugin call with words in its arguments, as its plugin declares them: a post's text, under the call's name.
       const call = callOf(effect)

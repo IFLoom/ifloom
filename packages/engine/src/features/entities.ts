@@ -25,7 +25,6 @@ import {
   traitDef,
   declaredTrait,
   writeEntity,
-  type CreatedFields,
   type EntityDef,
   type EntityRef,
   type EntityState,
@@ -35,11 +34,12 @@ import {
 import type { EffectRef } from '../custom.ts'
 import type { Reference } from '../references.ts'
 import type { Game } from '../game.ts'
-import type { Condition, KvValue, GameState, Range } from '../types.ts'
+import type { Amount, Condition, KvValue, GameState, Range } from '../types.ts'
 import { withUi, type EntityUi, type Ui } from './ui.ts'
-import { byId, defineFeature, type FeatureCheckTools, type FeatureContext, type PackMerge } from './feature.ts'
+import { byId, defineFeature, type EffectContext, type FeatureCheckTools, type FeatureContext, type PackMerge } from './feature.ts'
 import type { WordShape, WordWalk } from '../words.ts'
 import { inRange, wanted } from '../range.ts'
+import { drawnFields, drawnReferences, type DrawnValue, type FileDraw, type JoinDraw, type PoolDraw, type RandomDraw } from './pools.ts'
 import { statOf, statView, type StatView } from './stats.ts'
 import { artSrc, spokenIds } from '../sceneBody.ts'
 
@@ -101,24 +101,27 @@ export type Select = {
 /**
  * The fields a `create` effect gives a new entity in its `with`. The engine reads each one left out from the entity it's
  * made `like`, else from its kind.
+ *
+ * A name, a description, a picture, a stat and a kv key are each a fixed value or a draw, such as
+ * `{ pool: 'first-names' }` or `{ random: [1, 5] }`. A draw is made once, and the save keeps the value.
  */
 export type CreatedEntity = {
   /** The entity's id within its kind. The next free number (`#1`, `#2`) if left out. */
   id?: string
-  /** The entity's name. The `like` entity's if left out. */
-  name?: string
-  /** The entity's description, with tokens filled when it's read. The `like` entity's if left out. */
-  description?: string
-  /** The entity's picture, through `artSrc`. The `like` entity's if left out. */
-  image?: string
+  /** The entity's name, fixed, from a pool or joined from parts. The `like` entity's if left out. */
+  name?: string | PoolDraw | JoinDraw
+  /** The entity's description, fixed or drawn as its name is, with tokens filled when it's read. The `like` entity's if left out. */
+  description?: string | PoolDraw | JoinDraw
+  /** The entity's picture, through `artSrc`, fixed or drawn from a pool in `media.pools`. The `like` entity's if left out. */
+  image?: string | FileDraw
   /** The entity's own tags, after its kind's and its `like` entity's. */
   tags?: string[]
   /** The entity's trait data, by trait id, over its `like` entity's or its kind's. */
   traits?: Record<string, unknown>
-  /** The entity's starting stats, over its `like` entity's. */
-  stats?: Record<string, number>
-  /** The entity's starting kv keys, over its `like` entity's. */
-  kv?: Record<string, KvValue>
+  /** The entity's starting stats, over its `like` entity's, each a number, a pool of numbers or a range. */
+  stats?: Record<string, number | PoolDraw | RandomDraw>
+  /** The entity's starting kv keys, over its `like` entity's, each fixed or drawn. */
+  kv?: Record<string, DrawnValue>
 }
 
 /** The fields a `create` effect takes besides its kind. */
@@ -127,6 +130,8 @@ export type CreateFields = {
   like?: string
   /** The new entity's fields, its id, name, description, picture, tags, traits, stats and kv. */
   with?: CreatedEntity
+  /** The number of entities to make, 1 if left out. Each has its own draws and runs `effects`. */
+  by?: Amount
   /** Effects that run once the entity is made, with `'$'` as it, such as `[{ receive: '$' }]` to hand it over. */
   effects?: EffectRef[]
 }
@@ -166,6 +171,9 @@ export type EntitiesShape = {
      *
      * Its `id` is the next free number (`#1`, `#2`) if left out, never reused. The effect does nothing for an id already
      * in the game or a whole number.
+     *
+     * With `by` it makes several, and `with` can draw a field for each, as in
+     * `{ create: 'visitor', by: 2, with: { name: { pool: 'first-names' }, kv: { laps: { random: [1, 3] } } } }`.
      */
     create: { create: string } & CreateFields
     /** An effect that takes an entity out of the game for good, such as `{ remove: 'staff:ana' }`. */
@@ -287,6 +295,30 @@ function eachLabel(effect: Select): string {
 /** The kind a `create` makes. */
 function createdKind(effect: EntitiesShape['effects']['create']): string | undefined {
   return typeof effect.create === 'string' ? effect.create : undefined
+}
+
+/** The state with one entity made as a `create` says, and its own effects run with `'$'` as it. */
+function createdOne(state: GameState, effect: EntitiesShape['effects']['create'], kind: string, game: Game, cx: EffectContext): GameState {
+  const made = (from: GameState, id: string) => {
+    const ref = `${kind}:${id}` as EntityRef
+    const next = writeEntity(from, ref, createdRecord({ ...drawnFields(effect.with ?? {}, ref, from, game, cx), like: effect.like as EntityRef | undefined }))
+    return effect.effects ? cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref)), cx.ending) : next
+  }
+  // A given id is used as it is, unless it is taken, or a whole number that would sort first.
+  const id = effect.with?.id
+  if (id !== undefined) {
+    const ref = `${kind}:${id}`
+    if (hasEntity(state, game, ref) || /^\d+$/.test(id)) return state
+    // Back after being removed: no longer gone for good.
+    const back = state.removed?.includes(ref) ? { ...state, removed: state.removed.filter((entry) => entry !== ref) } : state
+    return made(back, id)
+  }
+  // The next free number, `#1`, `#2`, never reused. Not a bare number: object keys
+  // that look like numbers sort before the rest, and entities keep the order they came.
+  let n = state.created?.[kind] ?? 0
+  do n += 1
+  while (hasEntity(state, game, `${kind}:#${n}`))
+  return made({ ...state, created: { ...state.created, [kind]: n } }, `#${n}`)
 }
 
 /** What an `each` runs over, as a `Select`, with its `where`. */
@@ -452,28 +484,11 @@ export const entities = defineFeature<EntitiesShape>({
       apply: (state, effect, game, cx) => {
         const kind = createdKind(effect)
         if (kind === undefined) return state
-        const given: CreatedFields = { ...effect.with, like: effect.like as EntityRef | undefined }
-        // Made, then its own effects run with `'$'` as it.
-        const made = (from: GameState, id: string) => {
-          const ref = `${kind}:${id}` as EntityRef
-          const next = writeEntity(from, ref, createdRecord(given))
-          return effect.effects ? cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref)), cx.ending) : next
-        }
-        // A given id is used as it is, unless it is taken, or a whole number that would sort first.
-        const id = effect.with?.id
-        if (id !== undefined) {
-          const ref = `${kind}:${id}`
-          if (hasEntity(state, game, ref) || /^\d+$/.test(id)) return state
-          // Back after being removed: no longer gone for good.
-          const back = state.removed?.includes(ref) ? { ...state, removed: state.removed.filter((entry) => entry !== ref) } : state
-          return made(back, id)
-        }
-        // The next free number, `#1`, `#2`, never reused. Not a bare number: object keys
-        // that look like numbers sort before the rest, and entities keep the order they came.
-        let n = state.created?.[kind] ?? 0
-        do n += 1
-        while (hasEntity(state, game, `${kind}:#${n}`))
-        return made({ ...state, created: { ...state.created, [kind]: n } }, `#${n}`)
+        // Each is made in turn, so one's effects are done before the next is drawn.
+        const count = effect.by === undefined ? 1 : Math.floor(cx.amount(state, game, effect.by))
+        let next = state
+        for (let made = 0; made < count; made += 1) next = createdOne(next, effect, kind, game, cx)
+        return next
       },
       references: (effect) => {
         const kind = createdKind(effect)
@@ -490,7 +505,12 @@ export const entities = defineFeature<EntitiesShape>({
               ]
             : []),
           ...Object.keys(effect.with?.traits ?? {}).map((trait) => ({ trait })),
-          ...(effect.with?.image !== undefined ? [{ picture: effect.with.image }] : []),
+          ...drawnReferences(effect.with),
+          ...(effect.by !== undefined ? [{ amount: effect.by }] : []),
+          ...(typeof effect.by === 'number' && !(Number.isInteger(effect.by) && effect.by >= 1) ? [{ problem: 'by must be a whole number, 1 or more' }] : []),
+          ...(effect.by !== undefined && effect.with?.id !== undefined
+            ? [{ problem: `by makes several, but the id "${effect.with.id}" names one: leave one of them out` }]
+            : []),
         ]
       },
     },

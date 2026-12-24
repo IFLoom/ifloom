@@ -32,7 +32,6 @@ const MIN_EXPORTS: Record<string, number> = {
   debug: 6,
   devices: 11,
   feed: 11,
-  generators: 6,
   jobs: 11,
   messages: 11,
   places: 6,
@@ -52,7 +51,7 @@ const pageOf = (name: string) =>
   PAGES[`../../../../docs/content/docs/(latest)/reference/plugins/${name}.md`] ?? PAGES[`../../../../docs/content/docs/(latest)/reference/plugins/${name}.mdx`]
 
 it('finds every first-party plugin', () => {
-  expect(PLUGIN_NAMES.length).toBeGreaterThanOrEqual(16)
+  expect(PLUGIN_NAMES.length).toBeGreaterThanOrEqual(15)
 })
 
 describe.each(PLUGIN_NAMES)('plugin-%s', (name) => {

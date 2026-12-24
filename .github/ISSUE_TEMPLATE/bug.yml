@@ -26,7 +26,6 @@ body:
         - "@ifloom/plugin-debug"
         - "@ifloom/plugin-devices"
         - "@ifloom/plugin-feed"
-        - "@ifloom/plugin-generators"
         - "@ifloom/plugin-inventory"
         - "@ifloom/plugin-jobs"
         - "@ifloom/plugin-messages"

@@ -179,7 +179,6 @@ export const ENTRIES = [
     'debug',
     'devices',
     'feed',
-    'generators',
     'inventory',
     'jobs',
     'messages',

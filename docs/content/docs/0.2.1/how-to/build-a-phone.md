@@ -163,7 +163,7 @@ export const cake: PostDef = {
   id: 'ava.cake',
   feed: 'social',
   from: 'ava',
-  when: calendar.day({ gte: 2 }),
+  when: calendar.day({ gte: 1 }),
   body: [{ text: 'Lemon drizzle today. It will not last until noon.' }],
   likes: 14,
 }

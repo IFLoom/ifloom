@@ -82,13 +82,13 @@ The plugin refuses it with `There is no scene called ava.bye.` (`debug/noSuchSce
 
 ### debug/time
 
-Sets the calendar's clock through its [`calendar/set`](/docs/0.2.1/reference/plugins/calendar#calendarset) effect. `day` counts from 1, and a half left out stays as it is. The command leaves [`state.turn`](/docs/0.2.1/reference/state#turn) alone.
+Sets the calendar's clock through its [`calendar/set`](/docs/0.2.1/reference/plugins/calendar#calendarset) effect. `day` counts from 0, and a half left out stays as it is. The command leaves [`state.turn`](/docs/0.2.1/reference/state#turn) alone.
 
 ```ts fragment
 { 'debug/time': { day: 4, period: 'afternoon' } } // debug.time({ day: 4, period: 'afternoon' })
 ```
 
-The plugin refuses it with `This game has no calendar.` (`debug/noCalendar`) in a game without the calendar. It refuses a day that isn't a whole number from 1, or a period that isn't one of the calendar's, with `A day is a whole number from 1, and a period one of morning, afternoon, evening, night, late.` (`debug/badTime`), where `{periods}` lists the calendar's periods from its `calendar/periods` [query](/docs/0.2.1/reference/plugins/calendar#queries).
+The plugin refuses it with `This game has no calendar.` (`debug/noCalendar`) in a game without the calendar. It refuses a day that isn't a whole number from 0, or a period that isn't one of the calendar's, with `A day is a whole number from 0, and a period one of morning, afternoon, evening, night, late.` (`debug/badTime`), where `{periods}` lists the calendar's periods from its `calendar/periods` [query](/docs/0.2.1/reference/plugins/calendar#queries).
 
 ### debug/turn
 
@@ -139,8 +139,6 @@ The words the debug card uses, by key, which a game rewords as `ui.<key>` in its
 | `ui.debugSet`, `ui.debugWhy`, `ui.debugState`, `ui.debugLog` | `Set`, `Why not`, `State` and `Log`, the tabs' labels. |
 | `ui.debugStat`, `ui.debugKv`, `ui.debugHeld`, `ui.debugStatOf` | `Stat`, `kv key`, `Held` and `Stat of`, the labels of the forms that set a stat, a kv key, a count held and an entity's stat. |
 | `ui.debugGo`, `ui.debugScene`, `ui.debugTime`, `ui.debugTurn` | `Go`, `Scene`, `Time` and `Turn`, the labels of the forms that set the location, the scene, the clock and the turn. |
-| `ui.copyPlay`, `ui.savePlay` | `Copy play` and `Save play`, the buttons over the log. |
-| `ui.copiedPlay`, `ui.copyFailed` | `Copied.` and `The browser would not copy it. Save it as a file instead.`, the line beside them after a copy. |
 | `ui.set` | `Set`, each form's button. |
 | `ui.closeScene` | `Close the scene`, the button that closes the open scene. |
 | `ui.locksOn`, `ui.noneOn` | `Locks on` and `None.`, the heading over the locks and the line while none is on. |
@@ -155,9 +153,9 @@ The heading shows the seed, with undo and redo buttons for the runner's history,
 - **Set**: a form for each command, each showing its refusal beside it. The **Go** form shows only with places, and the **Time** form only with the calendar. The kv key form sends `true`, `false` and numbers as themselves, and a number box left empty is refused with `debug/notANumber`.
 - **Why not**: the locks that are on, and every disabled action, choice and person's button on screen with its reason.
 - **State**: the whole game state, as JSON.
-- **Log**: the [command log](/docs/0.2.1/reference/runner#commandlog), one command a line, under buttons that copy the play and save it as a file. The file is a save with its log, from [`runner.exportPlay`](/docs/0.2.1/reference/runner#exportplay), for [`ifloom replay`](/docs/0.2.1/reference/cli#ifloom-replay).
+- **Log**: the [command log](/docs/0.2.1/reference/runner#commandlog), one command a line.
 
-It renders nothing in a game without the plugin. The forms' placeholders are in English and aren't words a game rewords. A game replaces it as `DebugCard` in [`components`](/docs/0.2.1/reference/react/components#components). Its parts are `debug`, `debug-header`, `debug-title`, `debug-seed`, `debug-section`, `debug-form`, `debug-label`, `debug-field`, `debug-error`, `debug-heading`, `debug-list`, `debug-state`, `debug-log`, `debug-export` and `button`.
+It renders nothing in a game without the plugin. The forms' placeholders are in English and aren't words a game rewords. A game replaces it as `DebugCard` in [`components`](/docs/0.2.1/reference/react/components#components). Its parts are `debug`, `debug-header`, `debug-title`, `debug-seed`, `debug-section`, `debug-form`, `debug-label`, `debug-field`, `debug-error`, `debug-heading`, `debug-list`, `debug-state`, `debug-log` and `button`.
 
 ### useDebug
 
@@ -167,7 +165,7 @@ Returns the debug view from the running game with the state, the log and the und
 
 The value `useDebug` returns, a [`DebugView`](#debugview) with what the debug card shows. Every field is in [`DebugControls`](/docs/0.2.1/api/plugin-debug#debugcontrols).
 
-`greyed` lists the disabled buttons on screen, from the actions, the scene's choices and the people here. `state` is the runner's state, `log` its commands, and `canUndo`, `canRedo`, `undo` and `redo` its history. `exportPlay` returns the play as the text of a save file with its log. A component sends a debug command with [`useGame`](/docs/0.2.1/reference/react/components#usegame)'s `send`, such as `send(debug.stat('coins', 50))`.
+`greyed` lists the disabled buttons on screen, from the actions, the scene's choices and the people here. `state` is the runner's state, `log` its commands, and `canUndo`, `canRedo`, `undo` and `redo` its history. A component sends a debug command with [`useGame`](/docs/0.2.1/reference/react/components#usegame)'s `send`, such as `send(debug.stat('coins', 50))`.
 
 ## Functions
 
@@ -215,7 +213,7 @@ A game rewords these by their full key in its [strings](/docs/0.2.1/reference/st
 | `debug/noPlaces` | `This game has no places.` |
 | `debug/noSuchScene` | `There is no scene called {id}.` |
 | `debug/notANumber` | `That needs a number.` |
-| `debug/badTime` | `A day is a whole number from 1, and a period one of {periods}.` |
+| `debug/badTime` | `A day is a whole number from 0, and a period one of {periods}.` |
 | `debug/noCalendar` | `This game has no calendar.` |
 | `debug/notATurn` | `A turn is a whole number from 0.` |
 

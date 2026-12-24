@@ -162,7 +162,7 @@ const warnings: Block[] = [
 export const location = (def: Omit<PlaceDef, 'body'>, text: string) => places.location({ ...def, body: [{ text }, ...warnings] })
 ```
 
-For a line that varies, put the same `{ variants: 'street.weather' }` block in each body. The room [draws](/docs/0.2.1/reference/glossary#draw) a member as the player arrives, keeps it while they stay, and draws the next when they come back or a turn ends.
+For a line that varies, put the same `{ variants: 'street.weather' }` block in each body. The room [draws](/docs/0.2.1/reference/glossary#draw) one member per location each turn and shows the same one each time the player looks in that turn.
 
 ## Say who is behind an exit
 

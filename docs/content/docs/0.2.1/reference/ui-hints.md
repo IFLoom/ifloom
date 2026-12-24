@@ -7,7 +7,7 @@ A presentation hint is a note in a `ui` field about how something looks or moves
 In the showcase: `examples/showcase/src/story/moving-day.ts`, whose opening scene fades in with `ui.transition` and holds its second line back with `ui.reveal`.
 
 ```ts
-import type { BlockUi, ChoiceUi, EntityUi, GameUi, InlineUi, InlineUiArgs, MinigameUi, SceneUi, StatUi, TextLine, Ui, UiField, UiInContent, UiTarget } from '@ifloom/engine'
+import type { BlockUi, ChoiceUi, EntityUi, GameUi, InlineUi, InlineUiArgs, SceneUi, StatUi, TextLine, Ui, UiField, UiInContent, UiTarget } from '@ifloom/engine'
 import { uiInContent } from '@ifloom/engine'
 import { entityUi } from '@ifloom/engine/plugin'
 ```
@@ -25,7 +25,6 @@ A `ui` field can go on any of these, and the view carries it to the place the ta
 | A [block](/docs/0.2.1/reference/scenes#block)'s `ui` | Shown in the `ui` of the first [beat](/docs/0.2.1/reference/prose#scenebeat) the block makes, typed by `BlockUi`. |
 | A [kind](/docs/0.2.1/reference/entities#kinddef)'s or an [entity](/docs/0.2.1/reference/entities#entitydef)'s `ui` | Shown in each entity's `ui` in the view and in a [`SpeakerView`](/docs/0.2.1/reference/view#speakerview), typed by `EntityUi`. |
 | A [stat](/docs/0.2.1/reference/stats#statdef)'s `ui` | Shown in its [`StatView`](/docs/0.2.1/reference/view#statview)'s `ui`, typed by `StatUi`. |
-| A [minigame's state](/docs/0.2.1/reference/minigames#minigamestatedef)'s `ui` | Shown in `view.minigame.ui` while the minigame is in the state, typed by `MinigameUi`. |
 | The content's `ui` | Read from the runner's game as `game.ui`, typed by `GameUi`. A pack's hints replace the content's key by key. |
 
 The view leaves `ui` out where content wrote none, so a UI checks for it before reading a hint. A block whose text makes two paragraphs makes two beats, and only the first carries the block's `ui`, so a UI knows where the block starts. A block that isn't shown takes its hints with it. An entity's hints are its kind's with its own laid over them, field by field, and a thing made in play `like` another reads that one's hints between the two.
@@ -47,7 +46,7 @@ export const river: SceneDef = {
 }
 ```
 
-## SceneUi, ChoiceUi, BlockUi, EntityUi, StatUi, MinigameUi and GameUi
+## SceneUi, ChoiceUi, BlockUi, EntityUi, StatUi and GameUi
 
 The hint interfaces, one for each place a `ui` field is written. Each is empty in the engine, and its definition is in [`SceneUi`](/docs/0.2.1/api/engine#sceneui) and the entries beside it.
 
@@ -105,7 +104,7 @@ The lines cover every prose line and every block of words written in place, so a
 
 ## UiTarget
 
-The kinds of thing a `ui` field is written on: `'scene'`, `'choice'`, `'block'`, `'stat'`, `'entity'`, `'minigame'` (a minigame's state) and `'game'`. Its definition is in [`UiTarget`](/docs/0.2.1/api/engine#uitarget).
+The kinds of thing a `ui` field is written on: `'scene'`, `'choice'`, `'block'`, `'stat'`, `'entity'` and `'game'`. Its definition is in [`UiTarget`](/docs/0.2.1/api/engine#uitarget).
 
 ## Functions
 

@@ -75,22 +75,6 @@ export const flat: Content = {
 
 The runner's `save` fails with the reason, and the runner skips an [autosave](/docs/0.2.1/reference/runner#autosaveoptions) that falls due. Loading is never refused. [`view.saving`](/docs/0.2.1/reference/view#savingview) gives `{ allowed, reason, visible }`, so a UI greys out its Save button with the reason, or hides it while an entry with `hide` holds. The [content checker](/docs/0.2.1/reference/checks) checks each `when` as it checks any condition.
 
-### checkpoints
-
-The moments in the story the runner saves at by itself, each a [`CheckpointDef`](/docs/0.2.1/api/engine#checkpointdef) with a slot of its own. A chapter's start is one, so the player can try the chapter again after losing.
-
-```ts
-import type { Content } from '@ifloom/engine'
-
-export const chapters: Content = {
-  checkpoints: [{ id: 'chapter', name: 'Start of chapter {{chapter}}', when: { scene: ['chapter.start'] } }],
-}
-```
-
-`id` is the slot the save goes in, so it's one of your own and not `'auto'`, the [autosave](/docs/0.2.1/reference/runner#autosaveoptions)'s. `name` is the save's name on a load page. The runner saves after the command that makes `when` hold, and saves over it each time `when` starts to hold again after it didn't. A [new game](/docs/0.2.1/reference/runner#newgame) saves at each checkpoint that holds in its first state.
-
-The [`load`](/docs/0.2.1/reference/commands#load) command goes back to a checkpoint from a choice, and [Let the player try again](/docs/0.2.1/how-to/end-the-game#let-the-player-try-again) uses it. Saving at one changes nothing in the state. The runner skips a checkpoint while `saveable` refuses saving, and a runner with no `saves` ignores them all. Checkpoints are merged by `id`, each declared once across the content.
-
 ## Functions
 
 ### sceneOf

@@ -6,7 +6,7 @@ These pages list every export of every entry point, with its signature and, for 
 
 | Page | Entries | Exports |
 |---|---|---|
-| [@ifloom/engine](/docs/0.3.0/api/engine) | `@ifloom/engine` | 296 |
+| [@ifloom/engine](/docs/0.3.0/api/engine) | `@ifloom/engine` | 290 |
 | [@ifloom/engine/plugin](/docs/0.3.0/api/engine-plugin) | `@ifloom/engine/plugin` | 82 |
 | [@ifloom/engine/testing](/docs/0.3.0/api/engine-testing) | `@ifloom/engine/testing` | 8 |
 | [@ifloom/react](/docs/0.3.0/api/react) | `@ifloom/react` | 145 |
@@ -22,6 +22,7 @@ These pages list every export of every entry point, with its signature and, for 
 | [@ifloom/plugin-debug](/docs/0.3.0/api/plugin-debug) | `@ifloom/plugin-debug`, `@ifloom/plugin-debug/react` | 7 |
 | [@ifloom/plugin-devices](/docs/0.3.0/api/plugin-devices) | `@ifloom/plugin-devices`, `@ifloom/plugin-devices/react` | 23 |
 | [@ifloom/plugin-feed](/docs/0.3.0/api/plugin-feed) | `@ifloom/plugin-feed`, `@ifloom/plugin-feed/react` | 16 |
+| [@ifloom/plugin-generators](/docs/0.3.0/api/plugin-generators) | `@ifloom/plugin-generators` | 10 |
 | [@ifloom/plugin-inventory](/docs/0.3.0/api/plugin-inventory) | `@ifloom/plugin-inventory`, `@ifloom/plugin-inventory/react` | 23 |
 | [@ifloom/plugin-jobs](/docs/0.3.0/api/plugin-jobs) | `@ifloom/plugin-jobs`, `@ifloom/plugin-jobs/react` | 17 |
 | [@ifloom/plugin-messages](/docs/0.3.0/api/plugin-messages) | `@ifloom/plugin-messages`, `@ifloom/plugin-messages/react` | 17 |

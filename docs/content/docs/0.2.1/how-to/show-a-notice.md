@@ -42,7 +42,7 @@ import { calendar } from '@ifloom/plugin-calendar'
 export const rent: TriggerDef = {
   id: 'rent',
   once: { per: 'turn' },
-  when: { all: [calendar.weekday(6), calendar.day({ gte: 7 })] },
+  when: { all: [calendar.weekday(6), calendar.day({ gte: 6 })] },
   effects: [
     { stat: 'coins', by: -30 },
     { notify: 'Rent paid: 30 coins', id: 'rent', tag: 'money' },

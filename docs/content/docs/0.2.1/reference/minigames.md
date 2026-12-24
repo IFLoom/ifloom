@@ -44,11 +44,10 @@ One state of a minigame, with its words, its timer, the inputs it listens for an
 
 `label` is the words the player reads while the minigame is in the state, written in place with their tokens filled. The fields that move the minigame on work in this way:
 
-- **`on`** lists what each input does. The engine takes the first entry for the input whose `when` holds, so several entries can share an input. An input with no such entry isn't live, and the engine refuses it with `That does nothing now.` An entry's `label` is the input's words on its button in this state. An entry's `blocked` refuses a live input with a reason, as a [choice's](/docs/0.2.1/reference/scenes#choice) does. The view lists the input with the reason in `disabled`, or leaves it out with `hide`.
+- **`on`** lists what each input does. The engine takes the first entry for the input whose `when` holds, so several entries can share an input. An input with no such entry isn't live, and the engine refuses it with `That does nothing now.` An entry's `label` is the input's words on its button in this state.
 - **`after`** is a timer of the state's own. Once its `ms` of ticks have passed in the state, its transition is taken. The rest of a longer tick carries on into the next state, so one tick can run out several states in a row.
 - **`always`** is taken as the state is entered, the first entry whose `when` holds, for a state that only decides where to go, such as counting rounds.
 - **`final`** ends the minigame on entering the state. The engine writes its `copy` to the game's kv store, as `{ score: 'arrows.best' }`, closes the minigame, then applies its `effects`. When no final effect opens another scene, the scene that was open shows again with its choices.
-- **`ui`** is the state's [presentation hints](/docs/0.2.1/reference/ui-hints), typed by `MinigameUi`. The view carries them as `view.minigame.ui` while the minigame is in the state.
 
 The minigame keeps its `after` timer as `elapsed`, not among the game's named [timers](/docs/0.2.1/reference/timers), and entering a state starts it from 0. One `tick` runs both kinds down. Whatever would run out first goes first, and on the same millisecond the minigame's `after` goes before a named timer. The game's timers keep running while a minigame plays, and a transition's effects can start or stop one. A tick runs the clock of the minigame that was playing when it began, so one that a transition starts counts from the next tick.
 
@@ -63,35 +62,6 @@ The draw from `to` and a `kv` effect's `random` on `of: 'minigame'` are seeded f
 ### MinigameTarget
 
 A state in a transition's `to`, by name or with a `weight`. Every form is in [`MinigameTarget`](/docs/0.2.1/api/engine#minigametarget). A weight left out is 1, so `['heads', { state: 'tails', weight: 3 }]` lands on tails three times in four.
-
-A state with a `when` can be drawn only while it holds, and the engine draws among the rest by their weights. When no state can be drawn, the transition goes to its `otherwise`, and with no `otherwise` it stays where it is. This bag of tiles gives each colour once, then ends:
-
-```ts
-import type { MinigameDef } from '@ifloom/engine'
-
-export const tiles: MinigameDef = {
-  id: 'tiles',
-  start: 'bag',
-  kv: { red: 0, blue: 0 },
-  states: {
-    bag: {
-      on: [
-        {
-          input: 'draw',
-          to: [
-            { state: 'red', when: { kv: 'red', of: 'minigame', is: 0 } },
-            { state: 'blue', when: { kv: 'blue', of: 'minigame', is: 0 } },
-          ],
-          otherwise: 'empty',
-        },
-      ],
-    },
-    red: { label: 'A red tile.', on: [{ input: 'back', go: 'bag', effects: [{ kv: 'red', of: 'minigame', by: 1 }] }] },
-    blue: { label: 'A blue tile.', on: [{ input: 'back', go: 'bag', effects: [{ kv: 'blue', of: 'minigame', by: 1 }] }] },
-    empty: { final: {} },
-  },
-}
-```
 
 ## MinigameSceneFields
 
@@ -137,7 +107,7 @@ The running minigame as [`view.minigame`](/docs/0.2.1/reference/minigames#view) 
 
 One live input in `view.minigame.inputs`, ready to render as a button. Every field is in [`MinigameInput`](/docs/0.2.1/api/engine#minigameinput).
 
-The list holds each live input once. One that `blocked` refuses has its reason in `disabled`, for a greyed-out button. Its `command` is the `minigame` command a press sends, so a UI renders it as it renders any [`RenderedChoice`](/docs/0.2.1/api/engine#renderedchoice). Its `label` comes from the first live `on` entry for it with a `label`, else from the game's `minigame.<input>` [string](/docs/0.2.1/reference/strings#buttons-and-labels). The engine has `Up`, `Down`, `Left`, `Right` and `Space` for `up`, `down`, `left`, `right` and `space`. Any other input with no string reads as its own name with a capital.
+The list holds each input that does something now, once. Its `command` is the `minigame` command a press sends, so a UI renders it as it renders any [`RenderedChoice`](/docs/0.2.1/api/engine#renderedchoice). Its `label` comes from the first live `on` entry for it with a `label`, else from the game's `minigame.<input>` [string](/docs/0.2.1/reference/strings#buttons-and-labels). The engine has `Up`, `Down`, `Left`, `Right` and `Space` for `up`, `down`, `left`, `right` and `space`. Any other input with no string reads as its own name with a capital.
 
 ## Checks
 
@@ -149,10 +119,9 @@ The [content checker](/docs/0.2.1/reference/checks) reports these problems with 
 - a final state that also has `after`, `on` or `always`, which never run
 - an input in `keys` that no state's `on` uses
 - a `to` with no states, or a weight of 0 or less
-- a `to` whose every state has a `when`, with no `otherwise`, and an `otherwise` with no `to`
 - an unknown minigame in a `minigame` effect or a scene's `minigame` field
 - a key of `of: 'minigame'` that no minigame declares, one a minigame uses but only another declares, and a `copy` of an undeclared key
-- a state's or an `on` entry's `label` written as a prose key, and anything a `when`, a `blocked` or a transition's `effects` names that the game lacks
+- a state's or an `on` entry's `label` written as a prose key, and anything a transition's `when` or `effects` names that the game lacks
 
 ## Caveats
 

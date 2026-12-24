@@ -99,7 +99,7 @@ The engine renders the blocks in order and leaves out a block whose `when` fails
 
 A `variants` block takes three more fields. `gate` puts a condition on single members by prose key, and a member whose gate fails leaves the draw. `image` names, for a member, another set of variants to draw a picture from, which shows before the member. The members are the set's keys, less any key the same scene uses as a `{ prose }` block and any key with no line, so a scene's own fixed line is never dealt as a random one.
 
-The engine draws a `variants` block from a rotation. The turn and the save's seed pick where it starts, and a count of draws, kept in the kv key `variants:<name>`, walks one step on from there. A set with a member of another weight draws by [weight](/docs/0.2.1/reference/random#weighted) instead. The engine adds the effect that moves the count on to every choice of the scene, so choosing one moves the rotation. A [room](/docs/0.2.1/reference/glossary#room)'s body has no choices, so its count moves on as the player leaves it, for a scene, a minigame or another room, or as a turn ends in it. Its words hold still until then, and coming back deals the next line. The count is per set, so two scenes that draw the same variants share one rotation.
+The engine draws a `variants` block from a rotation. The turn and the save's seed pick where it starts, and a count of draws, kept in the kv key `variants:<name>`, walks one step on from there. A set with a member of another weight draws by [weight](/docs/0.2.1/reference/random#weighted) instead. The engine adds the effect that moves the count on to every choice of the scene, so choosing one moves the rotation. The count is per set, so two scenes that draw the same variants share one rotation.
 
 `order` deals the members in the order the set lists them, with the same count, rather than from a rotation. Its value is a [`VariantOrder`](/docs/0.2.1/api/engine#variantorder). `'sequence'` deals each in turn and then stays on the last, so a first meeting gives way to the line for every visit after. `'cycle'` deals them in turn and starts again, and `'once'` deals each once and then nothing.
 
@@ -188,7 +188,7 @@ The checker also checks what each block, choice and picture names, as it checks 
 
 ## Caveats
 
-- A rotation starts somewhere new each turn, so a set can deal the same line two turns running. Give the block an `order` where that matters.
+- In a room scene, such as a location's body in the [places plugin](/docs/0.2.1/reference/plugins/places), a `variants` block has no choice to record its draw. The turn and the seed pick the member, so the room deals one line all turn and can deal the same line two turns running.
 - A `variants` block whose every member is gated out renders nothing, with no problem reported.
 - A `per: 'turn'` choice is free again once the turn ends, through a [`turn`](/docs/0.2.1/reference/effects#turn) effect or the calendar's sleep. Leaving the scene doesn't free it, and a choice that ends the turn is dated the turn it was chosen in.
 - A plugin guard's soft warning, such as the [calendar](/docs/0.2.1/reference/plugins/calendar)'s `That would run past dawn.`, leaves the choice pressable, and `choose` is refused with the warning.

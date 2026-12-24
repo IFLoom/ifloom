@@ -78,8 +78,7 @@ A plugin builds these in its `references`, a trait's `references`, an argument's
 | `{ openPanel, with }` | A [panel](/docs/0.3.0/reference/panels) opened by name. Any name passes, and each plugin is asked what its `with` names. |
 | `{ dice, key, plus, against }`, `{ amount }`, `{ ui }` | A roll that has to be well formed, an [amount](/docs/0.3.0/reference/amounts#checks) the engine has to be able to read, and [presentation hints](/docs/0.3.0/reference/ui-hints#checks) that have to be data. |
 | `{ channel, track }`, `{ sound }` | A background placement, or a sound played once, checked as [audio](/docs/0.3.0/reference/audio#checks) is. |
-| `{ pool, tags }` | A pool of files and the tags asked of it. |
-| `{ drawsFrom, numbers }` | A [pool of values](/docs/0.3.0/reference/pools), whose values must all be numbers with `numbers`. |
+| `{ pool, tags }` | A pool and the tags asked of it. |
 | `{ call, name, with }` | A call by name to a plugin's or the game's own condition, effect or command, in the [`CallTable`](/docs/0.3.0/reference/plugin-checks) `call` names. |
 | `{ entry, plugin, list, noun }` | An entry in a plugin's content, such as a location, reported as `unknown location "…"`. It isn't checked when the game lacks that plugin. |
 | `{ picture }`, `{ video }`, `{ audio }` | A file, listed in [`files`](#fileref). A URL isn't listed. |
@@ -116,7 +115,7 @@ The checker reports a problem in an entry as `<list> <id>`, against the content 
 
 Returns the problems, warnings and files of a game's content, as a [`Checked`](#checked). Every parameter is in [`checkGame`](/docs/0.3.0/api/engine#checkgame).
 
-It walks every part of the game that is data: scenes, actions, triggers, inputs, settings, stats, entities, `finished`, `carryOver`, the locks, `saveable`, `checkpoints`, `introScene`, audio, media pools, pools of values, all the prose, and every plugin's content. It looks each condition, effect and command up in one table that says what it names, so a condition is checked the same wherever it sits, and then resolves each name against the game. It never throws on bad content. A game built by hand calls it in a test:
+It walks every part of the game that is data: scenes, actions, triggers, inputs, settings, stats, entities, `finished`, `carryOver`, the locks, `saveable`, `checkpoints`, `introScene`, audio, media pools, all the prose, and every plugin's content. It looks each condition, effect and command up in one table that says what it names, so a condition is checked the same wherever it sits, and then resolves each name against the game. It never throws on bad content. A game built by hand calls it in a test:
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -172,7 +171,7 @@ The checker reports each problem at a `where` that names what the problem is in.
 | `data <plugin>` | `the game has no plugin named "<plugin>"`, for content for a plugin the game wasn't built with. |
 | `<list> <id>` | What a plugin's content names, from its [references](#reference), and what its own `check` finds. |
 | `track <id>`, `channel <id>`, `audio`, `audio default` | The game's [audio](/docs/0.3.0/reference/audio#checks). |
-| `pool <id>` | A [pool of files](/docs/0.3.0/reference/media#checks) that is empty, a file with no `src`, or a file's weight. A [pool of values](/docs/0.3.0/reference/pools#checks) with nothing to pick, or with the id of a pool of files. |
+| `pool <id>` | A [pool](/docs/0.3.0/reference/media#checks) that is empty, a file with no `src`, or a file's weight. |
 | `prose <key>` | The tracks `[[sound:id]]` and `[[voice:id]]` name, and the pools and flags in picture and video markup, in every line of prose. |
 | `version` | `version must be a whole number, 1 or more`, for the base's [`version`](/docs/0.3.0/reference/content#gamebase). |
 | `migration <n>` | `a step is keyed by the version it upgrades from, 1 to …`, for a [migration](/docs/0.3.0/upgrading/migrate-your-saves) step keyed outside 1 to `version - 1`. A game with no `version` has no room for steps, so the checker reports any step. |

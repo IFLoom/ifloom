@@ -75,10 +75,6 @@ The debug plugin's words in English, keyed by name. A game rewords any of them w
 import { DEBUG_WORDS } from '@ifloom/plugin-debug/react'
 const DEBUG_WORDS: {
   closeScene: 'Close the scene'
-  copyPlay: 'Copy play'
-  copiedPlay: 'Copied.'
-  copyFailed: 'The browser would not copy it. Save it as a file instead.'
-  savePlay: 'Save play'
   debug: 'Debug'
   debugGo: 'Go'
   debugHeld: 'Held'
@@ -104,10 +100,6 @@ const DEBUG_WORDS: {
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `closeScene` | `'Close the scene'` |  |  | The label of the button that closes the open scene. |
-| `copyPlay` | `'Copy play'` |  |  | The label of the button that copies the play, its state and command log, to the clipboard. |
-| `copiedPlay` | `'Copied.'` |  |  | The line shown once the play is copied. |
-| `copyFailed` | `'The browser would not copy it. Save it as a file instead.'` |  |  | The line shown when the browser doesn't let the page use the clipboard. |
-| `savePlay` | `'Save play'` |  |  | The label of the button that saves the play, its state and command log, as a file. |
 | `debug` | `'Debug'` |  |  | The title of the debug card. |
 | `debugGo` | `'Go'` |  |  | The label of the form that moves the player to a location, shown only with the places plugin. |
 | `debugHeld` | `'Held'` |  |  | The label of the form that sets how many of an entity the player holds. |
@@ -163,7 +155,6 @@ type DebugControls = {
   canRedo: boolean
   undo: () => void
   redo: () => void
-  exportPlay: () => string
 }
 ```
 
@@ -180,7 +171,6 @@ type DebugControls = {
 | `canRedo` | `boolean` |  |  | True when the runner has an undone state to go forward to. |
 | `undo` | `() => void` |  |  | Goes back a state, as `runner.undo()` does. |
 | `redo` | `() => void` |  |  | Goes forward a state, as `runner.redo()` does. |
-| `exportPlay` | `() => string` |  |  | Returns the play as the text of a save file with its command log, as `runner.exportPlay()` does. `ifloom replay` plays it back. |
 
 ### debugUi
 

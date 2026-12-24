@@ -10,8 +10,8 @@
  *    dependency, makes that package break for its users: a plugin that needs `@ifloom/engine` 0.2 can't go to a game
  *    on 0.1. Changesets would give it a patch; before 1.0 it needs a minor (a major from 1.0). So the dependent gets a
  *    changeset of its own saying so, `.changeset/needs-<package>.md`, until no more do.
- * 2. When the engine goes up a minor or a major, the latest docs are kept as the engine's outgoing version
- *    (`scripts/snapshot-docs.ts`), before they move on.
+ * 2. When the engine goes up a minor or a major, the outgoing version's docs are kept as its release tag has them
+ *    (`scripts/snapshot-docs.ts`).
  * 3. The root CHANGELOG.md, the changelog on the docs site, gets a section for the release, headed by the engine's
  *    version and the date: the versions it publishes, then each changeset's summary under Added, Changed, Removed or
  *    Fixed, by its first word.
@@ -105,7 +105,7 @@ if (!release.releases.some((entry) => entry.type !== 'none')) {
   process.exit(0)
 }
 
-// 2. The engine's outgoing docs, kept before a breaking release moves them on.
+// 2. The engine's outgoing docs, as its last release's tag has them, kept before a breaking release moves them on.
 const engine = release.releases.find((entry) => entry.name === '@ifloom/engine')
 if (engine && rank[engine.type] >= rank[breaking(engine.oldVersion)]) {
   console.log(`The engine goes from ${engine.oldVersion} to ${engine.newVersion}: keeping the docs as ${engine.oldVersion}.`)

@@ -195,27 +195,6 @@ Takes `by` of the thing out of the wardrobe of `at` and gives it to the first ot
 { 'wardrobe/takeOut': { entity: 'clothing:scarf' } } // wardrobe.takeOut('clothing:scarf')
 ```
 
-### wardrobe/wear
-
-Puts on the thing `entity`, taking off what was in its slot, as the [command](#commands) of the same name does for the player. Content uses it when the story changes someone's clothes, such as a uniform at the start of a shift.
-
-```ts fragment
-{ 'wardrobe/wear': { entity: 'clothing:scarf' } }
-{ 'wardrobe/wear': { entity: 'clothing:scarf', at: 'character:sam' } }
-```
-
-It runs the `onTakeOff` and `onWear` effects the command runs. It does nothing when the body doesn't own the thing, already has it on, or the thing isn't wearable.
-
-### wardrobe/takeOff
-
-Takes off what is in the slot `slot`, with its `onTakeOff` effects. It does nothing when the slot is empty.
-
-```ts fragment
-{ 'wardrobe/takeOff': { slot: 'coat' } }
-```
-
-The `wardrobe.wear` and `wardrobe.takeOff` helpers write the commands, for a choice or an action to send, so write these effects as they're shown. The commands list them as their effects, so a [lock](/docs/0.2.1/reference/locks) with `effect: 'wardrobe/takeOff'` stops the buttons that take clothes off, and a plugin's guard or price sees a change of clothes.
-
 ## Values
 
 `wardrobe/owns` is how many of a thing someone has in their wardrobe, `at` them (whoever is played if left out), so 0 or 1 for a unique thing. The [`value`](/docs/0.2.1/reference/conditions#value) condition reads it.

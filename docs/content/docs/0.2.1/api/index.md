@@ -6,19 +6,19 @@ These pages list every export of every entry point, with its signature and, for 
 
 | Page | Entries | Exports |
 |---|---|---|
-| [@ifloom/engine](/docs/0.2.1/api/engine) | `@ifloom/engine` | 290 |
+| [@ifloom/engine](/docs/0.2.1/api/engine) | `@ifloom/engine` | 285 |
 | [@ifloom/engine/plugin](/docs/0.2.1/api/engine-plugin) | `@ifloom/engine/plugin` | 82 |
 | [@ifloom/engine/testing](/docs/0.2.1/api/engine-testing) | `@ifloom/engine/testing` | 8 |
-| [@ifloom/react](/docs/0.2.1/api/react) | `@ifloom/react` | 145 |
+| [@ifloom/react](/docs/0.2.1/api/react) | `@ifloom/react` | 144 |
 | [@ifloom/react/kit](/docs/0.2.1/api/react-kit) | `@ifloom/react/kit` | 56 |
 | [@ifloom/browser](/docs/0.2.1/api/browser) | `@ifloom/browser` | 16 |
 | [@ifloom/audio](/docs/0.2.1/api/audio) | `@ifloom/audio` | 4 |
-| [@ifloom/cli](/docs/0.2.1/api/cli) | `@ifloom/cli` | 31 |
+| [@ifloom/cli](/docs/0.2.1/api/cli) | `@ifloom/cli` | 28 |
 | [@ifloom/cli/game](/docs/0.2.1/api/cli-game) | `@ifloom/cli/game` | 9 |
 | [@ifloom/cli/vite](/docs/0.2.1/api/cli-vite) | `@ifloom/cli/vite` | 2 |
 | [@ifloom/plugin-achievements](/docs/0.2.1/api/plugin-achievements) | `@ifloom/plugin-achievements`, `@ifloom/plugin-achievements/react` | 14 |
 | [@ifloom/plugin-calendar](/docs/0.2.1/api/plugin-calendar) | `@ifloom/plugin-calendar`, `@ifloom/plugin-calendar/react` | 8 |
-| [@ifloom/plugin-cast](/docs/0.2.1/api/plugin-cast) | `@ifloom/plugin-cast`, `@ifloom/plugin-cast/react` | 20 |
+| [@ifloom/plugin-cast](/docs/0.2.1/api/plugin-cast) | `@ifloom/plugin-cast`, `@ifloom/plugin-cast/react` | 19 |
 | [@ifloom/plugin-debug](/docs/0.2.1/api/plugin-debug) | `@ifloom/plugin-debug`, `@ifloom/plugin-debug/react` | 7 |
 | [@ifloom/plugin-devices](/docs/0.2.1/api/plugin-devices) | `@ifloom/plugin-devices`, `@ifloom/plugin-devices/react` | 23 |
 | [@ifloom/plugin-feed](/docs/0.2.1/api/plugin-feed) | `@ifloom/plugin-feed`, `@ifloom/plugin-feed/react` | 16 |

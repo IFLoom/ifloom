@@ -61,10 +61,6 @@ Each choice the player has chosen, keyed `scene#choice`, as a [`Times`](#times),
 
 The [`choose`](/docs/0.2.1/reference/commands#choose) command counts a choice on the turn it was chosen, before the choice's effects run, so a choice that ends the turn is dated the turn it was chosen in. Content can branch on an earlier decision without the choice setting a kv key. [`{ chose }`](/docs/0.2.1/reference/conditions#chose) reads the count, and a choice's [`once`](/docs/0.2.1/reference/actions#once) reads `last`.
 
-### dealt
-
-The scenes each [storylet](/docs/0.2.1/reference/storylets) set has drawn since it last came round, by the set's name with the latest last, such as `{ 'ava.chat': ['ava.chat.rain', 'ava.chat.dog'] }`. Only a draw with [`order: 'shuffle'`](/docs/0.2.1/reference/storylets#storyletorder) records any. A save from before the field existed loads with none.
-
 ### stats
 
 The player's value of each [stat](/docs/0.2.1/reference/stats) the game declares, as a [`Stats`](/docs/0.2.1/api/engine#stats) record keyed by [`StatKey`](/docs/0.2.1/reference/common#statkey). A new game starts each stat at its `start`, and a game that declares no stats has `{}`.

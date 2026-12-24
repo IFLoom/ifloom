@@ -32,8 +32,10 @@ export type NewGameOptions = {
   /** The folder to make the game in. `games/<name>` in the IFLoom checkout if left out, else `<name>` in the current folder. */
   into?: string
   /**
-   * The React UI theme preset the game starts with. A `react` or `next` game gets one at random if left out, and a copied
+   * The React UI theme preset the game starts with. A `react` or `next` game gets `paper` if left out, and a copied
    * example keeps its own.
+   *
+   * Another preset for an example takes out the example's own colours, which were chosen for the one it had.
    *
    * `'none'` leaves the preset out, for the React UI's plain look. The `vanilla`, `vue` and `svelte` templates have no
    * React UI and ignore it.
@@ -114,6 +116,9 @@ const BUILT = new Set(['node_modules', 'dist'])
 
 /** The templates that draw the game without the React UI, and so take no theme. */
 const NO_REACT = new Set<TemplateName>(['vanilla', 'vue', 'svelte', 'plugin'])
+
+/** An example's own colours, a `:root` rule in its `src/styles.css` with the comment above it. */
+const OWN_COLOURS = /\n(?:\/\*[^*]*\*\/\n)?:root \{[^}]*\}\n?/
 
 const VALID_NAME = /^[a-z0-9][a-z0-9._~-]*$/
 
@@ -261,12 +266,15 @@ export function newGame(options: NewGameOptions): { dir: string; files: string[]
   writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`)
   standaloneTsconfig(dir)
 
-  // The preset: the one asked for (none takes it out), a random one for a `react` game, or the example's own.
+  // The preset: the one asked for (none takes it out), else the one the template or the example has.
   const styles = join(dir, 'src/styles.css')
   let theme: ThemeName | null = null
   if (!NO_REACT.has(template) && existsSync(styles)) {
-    const css = readFileSync(styles, 'utf8')
-    const chosen = options.theme ?? (template === 'react' || template === 'next' ? THEMES[Math.floor(Math.random() * THEMES.length)] : undefined)
+    const written = readFileSync(styles, 'utf8')
+    const own = (written.match(/@ifloom\/react\/themes\/([\w-]+)\.css/)?.[1] as ThemeName | undefined) ?? null
+    const chosen = options.theme
+    // An example's colours suit the preset it came with: The Letter's cream page would leave Terminal's pale text unreadable.
+    const css = example && chosen && chosen !== own ? written.replace(OWN_COLOURS, '') : written
     if (chosen === 'none') {
       writeFileSync(styles, css.replace(/@import "@ifloom\/react\/themes\/[\w-]+\.css";\n?/, ''))
     } else if (chosen) {
@@ -277,7 +285,7 @@ export function newGame(options: NewGameOptions): { dir: string; files: string[]
       writeFileSync(styles, withTheme)
       theme = chosen
     } else {
-      theme = (css.match(/@ifloom\/react\/themes\/([\w-]+)\.css/)?.[1] as ThemeName | undefined) ?? null
+      theme = own
     }
   }
 

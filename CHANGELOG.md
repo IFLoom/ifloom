@@ -6,6 +6,14 @@ From 0.1.2, each package has its own version, and a release publishes only the p
 
 IFLoom is before 1.0, so nothing is a stable API yet: a new minor version of a package, such as 0.2.0, can change what the one before it offered.
 
+## 2026-12-24
+
+`@ifloom/cli` 0.4.1, `create-ifloom` 0.4.1, `ifloom` 0.4.1.
+
+### Changed
+
+- A new game's `AGENTS.md` sends a coding agent to the short list of docs pages first, and to the pages on scenes, a first story and testing, rather than to all the docs in one 3 MB file. (`@ifloom/cli`, `create-ifloom`)
+
 ## Engine 0.4.0 - 2026-12-24
 
 `@ifloom/audio` 0.4.0, `@ifloom/browser` 0.4.0, `@ifloom/cli` 0.4.0, `@ifloom/engine` 0.4.0, `@ifloom/plugin-achievements` 0.4.0, `@ifloom/plugin-calendar` 0.4.0, `@ifloom/plugin-cast` 0.4.0, `@ifloom/plugin-debug` 0.4.0, `@ifloom/plugin-devices` 0.4.0, `@ifloom/plugin-feed` 0.4.0, `@ifloom/plugin-inventory` 0.4.0, `@ifloom/plugin-jobs` 0.4.0, `@ifloom/plugin-messages` 0.4.0, `@ifloom/plugin-places` 0.4.0, `@ifloom/plugin-quests` 0.4.0, `@ifloom/plugin-shop` 0.4.0, `@ifloom/plugin-statuses` 0.4.0, `@ifloom/plugin-unlocks` 0.4.0, `@ifloom/plugin-wardrobe` 0.4.0, `@ifloom/react` 0.4.0, `create-ifloom` 0.4.0, `ifloom` 0.4.0.

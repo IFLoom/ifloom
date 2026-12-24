@@ -21,10 +21,11 @@ updates:
       - dependency-name: "@ifloom/*"
       - dependency-name: "create-ifloom"
       - dependency-name: "ifloom"
-      # TypeScript 7.0 has no stable compiler API, which the docs' tooling (api-docs, doc-blocks, the TSDoc style
-      # test) and the type-aware lint read. Proposed again from 7.1.
+      # TypeScript 7 has another compiler API, and vue-tsc (3.4.4) can't run on it: it loads typescript/lib/tsc, which 7
+      # doesn't export. Take this out once vue-tsc supports 7, and move the docs' tooling (scripts/api-docs.ts,
+      # docs/lib/check-blocks.ts) to the new API in the same change.
       - dependency-name: "typescript"
-        versions: [">=7.0.0 <7.1.0"]
+        versions: [">=7.0.0 <8.0.0"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]

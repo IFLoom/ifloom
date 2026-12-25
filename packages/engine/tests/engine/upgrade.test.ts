@@ -3,7 +3,7 @@ import { loadGame, type Content, type Pack } from '../../src/loader.ts'
 import { describeProblem } from '../../src/check.ts'
 import { memoryDriver } from '../../src/drivers.ts'
 import { mods, readMod } from '../../src/mods.ts'
-import { COMMAND_STEPS, PACK_STEPS, SCHEMA, commandUpgrade, upgradePack, type RawCommand, type RawPack } from '../../src/upgrade.ts'
+import { COMMAND_STEPS, PACK_STEPS, SCHEMA, upgradeCommands, upgradePack, type RawCommand, type RawPack } from '../../src/upgrade.ts'
 import type { Plugin } from '../../src/plugin.ts'
 import { withCafe } from '../fixtures/cafe.ts'
 import { unwrap } from '../fixtures/result.ts'
@@ -103,9 +103,9 @@ describe('content migrations', () => {
   })
 
   it('upgrade an old command log’s commands as replay reads them, and leave a current one alone', () => {
-    expect(unwrap(commandUpgrade([], { schema: OLD }))({ type: 'peek' })).toEqual({ type: 'look' })
-    expect(unwrap(commandUpgrade([], { schema: SCHEMA }))({ type: 'peek' })).toEqual({ type: 'peek' })
-    expect(commandUpgrade([], { schema: SCHEMA + 1 })).toEqual({ ok: false, reason: `written for schema ${SCHEMA + 1}, this engine reads ${SCHEMA}` })
+    expect(unwrap(upgradeCommands([{ type: 'peek' }], [], { schema: OLD }))).toEqual([{ type: 'look' }])
+    expect(unwrap(upgradeCommands([{ type: 'peek' }], [], { schema: SCHEMA }))).toEqual([{ type: 'peek' }])
+    expect(upgradeCommands([], [], { schema: SCHEMA + 1 })).toEqual({ ok: false, reason: `written for schema ${SCHEMA + 1}, this engine reads ${SCHEMA}` })
   })
 })
 
@@ -196,12 +196,25 @@ describe('plugin-owned migrations', () => {
   it('run only the command steps a log’s versions need', () => {
     const ring = { type: 'custom', name: 'bells/ring', with: { bell: 'chapel' } }
     // A log that records no versions is read as the oldest, so every step runs.
-    expect(unwrap(commandUpgrade([bells()]))(ring)).toEqual({ ...ring, with: { id: 'chapel' } })
-    expect(unwrap(commandUpgrade([bells()], { schema: SCHEMA, plugins: { bells: 2 } }))(ring)).toEqual(ring)
-    expect(unwrap(commandUpgrade([bells()], { schema: SCHEMA, plugins: { bells: 1 } }))(ring)).toEqual({ ...ring, with: { id: 'chapel' } })
-    expect(commandUpgrade([bells()], { schema: SCHEMA, plugins: { bells: 3 } })).toEqual({
+    expect(unwrap(upgradeCommands([ring], [bells()]))).toEqual([{ ...ring, with: { id: 'chapel' } }])
+    expect(unwrap(upgradeCommands([ring], [bells()], { schema: SCHEMA, plugins: { bells: 2 } }))).toEqual([ring])
+    expect(unwrap(upgradeCommands([ring], [bells()], { schema: SCHEMA, plugins: { bells: 1 } }))).toEqual([{ ...ring, with: { id: 'chapel' } }])
+    expect(upgradeCommands([], [bells()], { schema: SCHEMA, plugins: { bells: 3 } })).toEqual({
       ok: false,
       reason: "written for version 3 of the bells plugin's commands, this game's reads 2",
     })
+  })
+  it('refuse a pack or a log whose step throws, with the error', () => {
+    const cause = new Error('no such bell')
+    const trip = () => {
+      throw cause
+    }
+    const cracked = { ...bells(), contentMigrations: { 1: trip }, commandMigrations: { 1: trip } }
+    const failed = { ok: false, reason: "can't be upgraded: the step from version 1 failed (no such bell)", cause }
+    expect(upgradePack(written, [cracked])).toEqual(failed)
+    expect(upgradeCommands([{ type: 'wait' }], [cracked])).toEqual(failed)
+    // The game starts without the mod, and says why.
+    const { problems } = loadGame([{ name: 'town' }], { ...base, plugins: [cracked] }, { packs: [{ ...written, id: 'mod:chimes' } as never] })
+    expect(problems).toContainEqual({ pack: 'mod:chimes', where: 'pack', what: failed.reason })
   })
 })

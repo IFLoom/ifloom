@@ -10,7 +10,7 @@ import type { Game } from './game.ts'
 import { pluginContext, pluginsOf, type PluginSlice } from './plugin.ts'
 import { SAVE_VERSION, type GameState, type StartOptions } from './types.ts'
 import { hash } from './random.ts'
-import { carryChain, runChain } from './chain.ts'
+import { runChain } from './chain.ts'
 import { featureContext } from './core.ts'
 import type { StateField } from './features/feature.ts'
 import { carrySteps, featureFields, fillSteps, loadSteps, startSteps, type FeatureFill } from './features/registry.ts'
@@ -95,12 +95,14 @@ const OLDEST = 1
  */
 const STEPS: Record<number, (state: Saved, game: Game) => Saved> = {}
 
-/** The engine's steps, then each field's load default. Null when the save's version can't be read. */
-function carryEngine(data: Saved, game: Game): GameState | null {
+/** The engine's steps, then each field's load default. It fails when the save's version can't be read, or a step throws. */
+function carryEngine(data: Saved, game: Game): Result<GameState> {
   const version = typeof data.version === 'number' ? data.version : 0
-  if (!Number.isInteger(version) || version < OLDEST || version > SAVE_VERSION) return null
+  if (!Number.isInteger(version) || version < OLDEST || version > SAVE_VERSION) return fail(stringOf(game, 'saveTooOld'))
   // A version with no step only added fields, which their load defaults below fill.
-  const state = carryChain(data, { from: version, to: SAVE_VERSION, step: (at) => STEPS[at] && ((saved: Saved) => STEPS[at](saved, game)) }).value
+  const run = runChain(data, { from: version, to: SAVE_VERSION, step: (at) => STEPS[at] && ((saved: Saved) => STEPS[at](saved, game)) })
+  if (!run.ok) return fail(stringOf(game, 'saveTooOld'), run.cause)
+  const state = run.value
   let next = (state.version === SAVE_VERSION ? state : { ...state, version: SAVE_VERSION }) as Record<string, unknown>
   for (const [key, field] of Object.entries(FIELDS) as [string, Field<keyof GameState>][]) {
     if (!field.load) continue
@@ -108,16 +110,16 @@ function carryEngine(data: Saved, game: Game): GameState | null {
     if (field.keeps ? field.keeps(value) : value !== undefined && value !== null) continue
     next = { ...next, [key]: field.load() }
   }
-  return next as unknown as GameState
+  return ok(next as unknown as GameState)
 }
 
 /**
  * Every plugin's state brought up to the version the game has: a plugin added
  * since the save starts fresh, an older state is carried forward step by step.
- * The reason, when a state is newer than its plugin or has no route forward.
+ * It fails when a state is newer than its plugin, has no route forward or trips a step.
  * The state of a plugin the game no longer has is kept as it is.
  */
-function carryPlugins(state: GameState, game: Game): GameState | string {
+function carryPlugins(state: GameState, game: Game): Result<GameState> {
   let plugins = state.plugins ?? {}
   let changed = !state.plugins
   for (const plugin of pluginsOf(game)) {
@@ -130,7 +132,7 @@ function carryPlugins(state: GameState, game: Game): GameState | string {
     }
     if (slice.version === plugin.version) continue
     if (slice.version > plugin.version) {
-      return stringOf(game, 'pluginNewer', { plugin: plugin.id })
+      return fail(stringOf(game, 'pluginNewer', { plugin: plugin.id }))
     }
     // The same tools a game's step gets: the state as the engine carried it, filled from the game on request.
     const tools: MigrationTools = { game, fill: (parts) => fillDeclared(state, game, parts) }
@@ -144,11 +146,11 @@ function carryPlugins(state: GameState, game: Game): GameState | string {
         return step && ((inner: unknown) => step(inner, tools))
       },
     })
-    if (!run.ok) return stringOf(game, 'pluginUnreadable', { plugin: plugin.id })
+    if (!run.ok) return fail(stringOf(game, 'pluginUnreadable', { plugin: plugin.id }), run.cause)
     plugins = { ...plugins, [plugin.id]: { version: plugin.version, state: run.value } }
     changed = true
   }
-  return changed ? { ...state, plugins } : state
+  return ok(changed ? { ...state, plugins } : state)
 }
 
 /**
@@ -183,24 +185,25 @@ function fillDeclared(state: GameState, game: Game, parts?: readonly FillPart[])
 
 /**
  * The game's own `migrations`, from the version the save records (1 if none)
- * to `game.version`. The reason, through `say`, when the save is from a newer
- * version of the game.
+ * to `game.version`. It fails when the save is from a newer version of the
+ * game, or a step throws.
  */
-function carryGame(state: GameState, game: Game): GameState | string {
+function carryGame(state: GameState, game: Game): Result<GameState> {
   const target = game.version ?? 1
   const version = state.gameVersion ?? 1
-  if (version > target) return stringOf(game, 'gameNewer')
+  if (version > target) return fail(stringOf(game, 'gameNewer'))
   // A version with no step changed nothing the save keeps: it is carried forward as it is.
-  const next = carryChain(state, {
+  const run = runChain(state, {
     from: version,
     to: target,
     step: (at) => {
       const step = game.rules?.migrations?.[at]
       return step && ((given: GameState) => step(given, { game, fill: (parts) => fillDeclared(given, game, parts) }))
     },
-  }).value
-  if (game.version === undefined) return next
-  return next.gameVersion === game.version ? next : { ...next, gameVersion: game.version }
+  })
+  if (!run.ok) return fail(stringOf(game, 'saveTooOld'), run.cause)
+  const next = run.value
+  return ok(game.version === undefined || next.gameVersion === game.version ? next : { ...next, gameVersion: game.version })
 }
 
 /**
@@ -220,16 +223,18 @@ function fillGame(state: GameState, game: Game): GameState {
  * Returns a state from a save, a command log or a test made ready to play in this game. Returns a failed `Result`
  * with a reason the player can read when it can't be.
  *
+ * A migration that throws is such a failure, with the error as its `cause`.
+ *
  * It runs the engine's own steps and each field's load default, then the plugins' migrations, then the game's
  * migrations, and last fills in the values the game declares and the save lacks.
  */
 export function loadState(raw: unknown, game: Game): Result<GameState> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fail(stringOf(game, 'notASave'))
   const engine = carryEngine(raw as Saved, game)
-  if (!engine) return fail(stringOf(game, 'saveTooOld'))
-  const plugged = carryPlugins(engine, game)
-  if (typeof plugged === 'string') return fail(plugged)
-  const carried = carryGame(plugged, game)
-  if (typeof carried === 'string') return fail(carried)
-  return ok(fillGame(carried, game))
+  if (!engine.ok) return engine
+  const plugged = carryPlugins(engine.value, game)
+  if (!plugged.ok) return plugged
+  const carried = carryGame(plugged.value, game)
+  if (!carried.ok) return carried
+  return ok(fillGame(carried.value, game))
 }

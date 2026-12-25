@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carryChain, runChain, type Chain } from '../../src/chain.ts'
+import { runChain, type Chain } from '../../src/chain.ts'
 
 /** A step that writes down who ran it, from which version, so a test reads the order off the value. */
 const note =
@@ -44,27 +44,40 @@ describe('an upgrade chain', () => {
   })
 
   it('brings each chain beside it up to a version before its own step from there, in the order given', () => {
-    const run = carryChain([], { from: 1, to: 4, step: note('e') }, [
+    const run = runChain<string[]>([], { from: 1, to: 4, step: note('e') }, [
       { from: 1, to: 4, step: only('a', [1, 3]) },
       { from: 2, to: 4, step: note('b') },
     ])
-    expect(run.value).toEqual(['a1', 'e1', 'b2', 'e2', 'a3', 'b3', 'e3'])
+    expect(run.ok && run.value).toEqual(['a1', 'e1', 'b2', 'e2', 'a3', 'b3', 'e3'])
   })
 
   it('stops a chain beside it at its own target, and runs one that goes further after the main chain is done', () => {
-    const run = carryChain([], { from: 1, to: 3, step: note('e') }, [
+    const run = runChain<string[]>([], { from: 1, to: 3, step: note('e') }, [
       { from: 1, to: 2, step: note('a') },
       { from: 1, to: 5, step: note('b') },
     ])
-    expect(run.value).toEqual(['a1', 'b1', 'e1', 'b2', 'e2', 'b3', 'b4'])
+    expect(run.ok && run.value).toEqual(['a1', 'b1', 'e1', 'b2', 'e2', 'b3', 'b4'])
   })
 
   it('counts a chain beside it passing a version as moving, even with the main chain at its target', () => {
-    expect(carryChain(['x'], { from: 3, to: 3, step: note('e') }, [{ from: 1, to: 2, step: () => undefined }])).toEqual({ value: ['x'], moved: true })
+    expect(runChain(['x'], { from: 3, to: 3, step: note('e') }, [{ from: 1, to: 2, step: () => undefined }])).toEqual({ ok: true, value: ['x'], moved: true })
   })
 
   it('fails on a chain beside it that refuses a gap', () => {
     const beside: Chain<string[]> = { from: 1, to: 3, gap: 'refuse', step: only('a', [1]) }
     expect(runChain([], { from: 1, to: 3, gap: 'carry', step: note('e') }, [beside])).toEqual({ ok: false, chain: beside, version: 2 })
+  })
+  it('stops at a step that throws, its own or one beside it, with the error', () => {
+    const cause = new Error('no bell')
+    const trips = (at: number) => (version: number) =>
+      version === at
+        ? () => {
+            throw cause
+          }
+        : undefined
+    const main: Chain<string[]> = { from: 1, to: 4, step: trips(2) }
+    expect(runChain([], main)).toEqual({ ok: false, chain: main, version: 2, cause })
+    const beside: Chain<string[]> = { from: 1, to: 4, step: trips(3) }
+    expect(runChain([], { from: 1, to: 4, step: note('e') }, [beside])).toEqual({ ok: false, chain: beside, version: 3, cause })
   })
 })

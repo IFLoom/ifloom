@@ -44,6 +44,8 @@ export type BrokenSave = {
   slot: string
   /** The reason the save can't be read, in the words `read` would give. */
   broken: string
+  /** The error behind the reason, when a migration of the game's or a plugin's threw one. */
+  cause?: unknown
 }
 
 /** One entry of a game's saves from `list()`, a {@link SaveMeta} or a {@link BrokenSave}. Tell them apart with `'broken' in entry`. */
@@ -99,6 +101,13 @@ export interface Saves {
   readonly driver: SaveDriver
   /** Writes a state to a slot and returns the save's {@link SaveMeta}. It fails with the `notSaved` string if the driver fails. */
   write(slot: string, state: GameState, extra?: SaveExtra): Promise<Result<SaveMeta>>
+  /**
+   * Writes a state to a new slot and returns the save's {@link SaveMeta}, with the slot it chose. It fails as `write` does.
+   *
+   * The slot is one more than the highest numbered slot the driver holds as it writes, `'1'` with none. It never
+   * replaces a save, not even one that can't be read or one another tab wrote a moment ago.
+   */
+  writeNew(state: GameState, extra?: SaveExtra): Promise<Result<SaveMeta>>
   /**
    * Returns the save in a slot, carried forward and checked against this game, or null when the slot is empty.
    *
@@ -203,6 +212,16 @@ export function saves(game: Game, driver: SaveDriver): Saves {
         await driver.set(key(slot), JSON.stringify(file))
         return ok(file.meta)
       }),
+    writeNew: (state, extra = {}) =>
+      attempt('notSaved', async () => {
+        // A longer number is a name of the game's own, too big to count on from.
+        const numbers = (await driver.keys(prefix)).map((k) => k.slice(prefix.length)).filter((slot) => /^\d{1,15}$/.test(slot))
+        // A slot another tab takes between the look and the write is passed over for the next.
+        for (let number = Math.max(0, ...numbers.map(Number)) + 1; ; number += 1) {
+          const file = saveFile(game, String(number), state, extra)
+          if (await driver.add(key(file.meta.slot), JSON.stringify(file))) return ok(file.meta)
+        }
+      }),
     read: (slot) =>
       attempt('notLoaded', async () => {
         const text = await driver.get(key(slot))
@@ -216,7 +235,7 @@ export function saves(game: Game, driver: SaveDriver): Saves {
           const text = await driver.get(k)
           if (text === null) continue
           const loaded = read(text)
-          if (!loaded.ok) broken.push({ slot: k.slice(prefix.length), broken: loaded.reason })
+          if (!loaded.ok) broken.push({ slot: k.slice(prefix.length), broken: loaded.reason, ...(loaded.cause === undefined ? {} : { cause: loaded.cause }) })
           else out.push(loaded.value.meta)
         }
         return ok([...out.sort((a, b) => b.savedAt - a.savedAt), ...broken.sort((a, b) => a.slot.localeCompare(b.slot))])

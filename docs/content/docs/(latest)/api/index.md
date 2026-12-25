@@ -11,7 +11,7 @@ These pages list every export of every entry point, with its signature and, for 
 | [@ifloom/engine/testing](/docs/api/engine-testing) | `@ifloom/engine/testing` | 8 |
 | [@ifloom/react](/docs/api/react) | `@ifloom/react` | 145 |
 | [@ifloom/react/kit](/docs/api/react-kit) | `@ifloom/react/kit` | 56 |
-| [@ifloom/browser](/docs/api/browser) | `@ifloom/browser` | 16 |
+| [@ifloom/browser](/docs/api/browser) | `@ifloom/browser` | 15 |
 | [@ifloom/audio](/docs/api/audio) | `@ifloom/audio` | 4 |
 | [@ifloom/cli](/docs/api/cli) | `@ifloom/cli` | 31 |
 | [@ifloom/cli/game](/docs/api/cli-game) | `@ifloom/cli/game` | 9 |

@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { nextSlot } from '@ifloom/browser'
 import { runner, snapshot, view } from './runner.ts'
 
 // A Save button, greyed out while the game refuses saving, and a row for each save with Load and Delete.
 // The snapshot lists the saves, and the runner hands a new one after every save and delete.
 // Each save in a slot of its own, '1', '2', ..., named from view.when, such as "Day 2 · Tuesday morning · The Corner Café".
-const save = () => runner.save(nextSlot(snapshot.value.saves))
+const save = () => runner.saveNew()
 </script>
 
 <template>

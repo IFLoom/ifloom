@@ -49,6 +49,14 @@ describe.each(drivers)('the %s driver', (_name, driver) => {
     expect(await one.keys('a.')).toEqual(['a.2'])
   })
 
+  it('adds a key only when it’s empty, whoever asks first', async () => {
+    const one = driver()
+    expect(await Promise.all([one.add('a.1', 'first'), one.add('a.1', 'second')])).toEqual([true, false])
+    expect(await one.get('a.1')).toBe('first')
+    await one.remove('a.1')
+    expect(await one.add('a.1', 'third')).toBe(true)
+  })
+
   it('keeps a save the engine writes, and reads it back', async () => {
     const played = game()
     const store = saves(played, driver())

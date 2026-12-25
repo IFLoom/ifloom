@@ -10,7 +10,7 @@
 import { fail, ok, type Result } from './result.ts'
 import type { Pack } from './loader.ts'
 import type { Plugin } from './plugin.ts'
-import { carryChain, type Chain } from './chain.ts'
+import { runChain, type Chain, type ChainRun } from './chain.ts'
 
 /** The content schema this engine reads. `PACK_STEPS` upgrade a pack of an older schema, and a newer one is refused. */
 export const SCHEMA = 1
@@ -224,8 +224,16 @@ function pluginChains<T>(
   at: Record<string, number>,
   current: (plugin: Plugin) => number,
   stepOf: (plugin: Plugin, version: number) => ((value: T) => T) | undefined,
-): Omit<Chain<T>, 'gap'>[] {
+): Chain<T>[] {
   return plugins.map((plugin) => ({ from: at[plugin.id], to: current(plugin), step: (version) => stepOf(plugin, version) }))
+}
+
+/** Why a chain stopped: every chain here carries over a gap, so one of its steps threw. */
+function threw<T>(run: ChainRun<T> & { ok: false }): Result<never> {
+  return fail(
+    `can't be upgraded: the step from version ${run.version} failed (${run.cause instanceof Error ? run.cause.message : String(run.cause)})`,
+    run.cause,
+  )
 }
 
 /** The oldest schema a pack can be upgraded from: the first `PACK_STEPS` key, or `SCHEMA` with none. */
@@ -239,6 +247,8 @@ const commandVersion = (plugin: Plugin) => plugin.commandVersion ?? 1
 /**
  * Returns the pack upgraded to `SCHEMA` and to each plugin's content version. Returns a failed `Result` when the pack
  * was written for a newer engine or plugin, or for a schema older than any step.
+ *
+ * A step that throws is a failure too, with the error as its `cause`.
  *
  * Pass the game's plugins (`game.plugins`, or the base's), so each one's content is carried forward too. The engine's
  * step from each schema runs after every plugin step keyed by that schema or below. Each plugin's later steps run
@@ -269,7 +279,7 @@ export function upgradePack(pack: { schema: number; plugins?: Record<string, num
     return step ? (value: RawPack): RawPack => ({ ...step(value, toolsFor(value)), schema: value.schema }) : undefined
   }
   // A schema with no engine step changed nothing the engine reads; the pack's schema number moves on all the same.
-  const run = carryChain(
+  const run = runChain(
     pack as RawPack,
     {
       from,
@@ -279,6 +289,7 @@ export function upgradePack(pack: { schema: number; plugins?: Record<string, num
     },
     pluginChains(plugins, at, contentVersion, stepOf),
   )
+  if (!run.ok) return threw(run)
   if (!run.moved) return ok(pack as unknown as Pack)
   const out: RawPack = { ...run.value }
   if (plugins.length || pack.plugins !== undefined)
@@ -300,24 +311,31 @@ export function commandVersions(plugins: readonly Plugin[]): CommandVersions {
 }
 
 /**
- * Returns a function that upgrades a log's commands to this engine and these plugins, from the versions the log
- * records. Returns a failed `Result` when the log was written for a newer engine or plugin.
+ * Returns a log's commands upgraded to this engine and these plugins, from the versions the log records. Returns a
+ * failed `Result` when the log was written for a newer engine or plugin, or a step throws.
  *
  * A log that records no versions is read as the oldest, so every step runs. Each command goes through the engine's
  * `COMMAND_STEPS` from the log's schema and each plugin's `commandMigrations` from its version, interleaved as
  * `upgradePack` interleaves content. A command already in this shape comes back unchanged.
  */
-export function commandUpgrade(plugins: readonly Plugin[], from: Partial<CommandVersions> = {}): Result<<C>(command: C) => C> {
+export function upgradeCommands<C>(commands: readonly C[], plugins: readonly Plugin[], from: Partial<CommandVersions> = {}): Result<C[]> {
   const schema = from.schema ?? 1
   if (!Number.isInteger(schema)) return fail(`has no schema number`)
   if (schema > SCHEMA) return fail(`written for schema ${schema}, this engine reads ${SCHEMA}`)
   const versions = startingVersions(plugins, isRecord(from.plugins) ? from.plugins : {}, () => 1, commandVersion, 'commands')
   if (!versions.ok) return versions
   const stepOf = (plugin: Plugin, version: number) => plugin.commandMigrations?.[version]
-  return ok(<C>(command: C): C => {
-    if (!isRecord(command) || typeof command.type !== 'string') return command
-    // A schema with no step changed no command.
-    const chains = pluginChains(plugins, versions.value, commandVersion, stepOf)
-    return carryChain(command as RawCommand, { from: schema, to: SCHEMA, step: (version) => COMMAND_STEPS[version] }, chains).value as C
-  })
+  // A version a plugin has no step from changed no command.
+  const chains = pluginChains(plugins, versions.value, commandVersion, stepOf)
+  const out: C[] = []
+  for (const command of commands) {
+    if (!isRecord(command) || typeof command.type !== 'string') {
+      out.push(command)
+      continue
+    }
+    const run = runChain(command as RawCommand, { from: schema, to: SCHEMA, step: (version) => COMMAND_STEPS[version] }, chains)
+    if (!run.ok) return threw(run)
+    out.push(run.value as C)
+  }
+  return ok(out)
 }

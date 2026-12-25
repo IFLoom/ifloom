@@ -13,6 +13,12 @@ export type SaveDriver = {
   get: (key: string) => Promise<string | null>
   /** Stores text under a key, replacing what was there. */
   set: (key: string, value: string) => Promise<void>
+  /**
+   * Stores text under a key only if there's none there, and returns whether it did.
+   *
+   * It looks and writes in one step, so two open tabs that add the same key can't both be told it's theirs.
+   */
+  add: (key: string, value: string) => Promise<boolean>
   /** Deletes a key, and does nothing if it isn't there. */
   remove: (key: string) => Promise<void>
   /** Returns every key that starts with a prefix. */
@@ -26,6 +32,11 @@ export function memoryDriver(): SaveDriver {
     name: 'memory',
     get: async (key) => store.get(key) ?? null,
     set: async (key, value) => void store.set(key, value),
+    add: async (key, value) => {
+      if (store.has(key)) return false
+      store.set(key, value)
+      return true
+    },
     remove: async (key) => void store.delete(key),
     keys: async (prefix) => [...store.keys()].filter((key) => key.startsWith(prefix)),
   }

@@ -2,7 +2,7 @@
 title: "Write a save driver"
 description: "Keep saves your own way with a save driver, such as compressed saves in localStorage or files in a desktop app."
 ---
-Use this when the browser's storage needs handling the built-in drivers don't do. A save driver is a name and four async functions that store strings by key. The save store, the [profile](/docs/reference/profile) and the [mod store](/docs/reference/mods) all write through the driver you give them, so one driver covers everything your game keeps.
+Use this when the browser's storage needs handling the built-in drivers don't do. A save driver is a name and five async functions that store strings by key. The save store, the [profile](/docs/reference/profile) and the [mod store](/docs/reference/mods) all write through the driver you give them, so one driver covers everything your game keeps.
 
 Most games need none of their own. Choose one of these first:
 
@@ -30,6 +30,10 @@ async function pipe(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | 
 const toBase64 = (bytes: Uint8Array) => btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
 const fromBase64 = (text: string) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0))
 
+async function pack(value: string): Promise<string> {
+  return MARK + toBase64(await pipe(new TextEncoder().encode(value), new CompressionStream('gzip')))
+}
+
 export function compressed(driver: SaveDriver): SaveDriver {
   return {
     name: `${driver.name} (compressed)`,
@@ -38,9 +42,8 @@ export function compressed(driver: SaveDriver): SaveDriver {
       if (value === null || !value.startsWith(MARK)) return value
       return new TextDecoder().decode(await pipe(fromBase64(value.slice(MARK.length)), new DecompressionStream('gzip')))
     },
-    async set(key, value) {
-      await driver.set(key, MARK + toBase64(await pipe(new TextEncoder().encode(value), new CompressionStream('gzip'))))
-    },
+    set: async (key, value) => driver.set(key, await pack(value)),
+    add: async (key, value) => driver.add(key, await pack(value)),
     remove: (key) => driver.remove(key),
     keys: (prefix) => driver.keys(prefix),
   }
@@ -77,6 +80,7 @@ export function firstThatWorks(...drivers: SaveDriver[]): SaveDriver & { chosen:
     chosen,
     get: async (key) => (await chosen()).get(key),
     set: async (key, value) => (await chosen()).set(key, value),
+    add: async (key, value) => (await chosen()).add(key, value),
     remove: async (key) => (await chosen()).remove(key),
     keys: async (prefix) => (await chosen()).keys(prefix),
   }
@@ -96,9 +100,8 @@ import type { SaveDriver } from '@ifloom/engine'
 // Copies everything one game keeps (saves, profile, mods) from an old driver to a new one.
 export async function moveSaves(gameId: string, from: SaveDriver, to: SaveDriver): Promise<void> {
   for (const key of await from.keys(`${gameId}.`)) {
-    if ((await to.get(key)) !== null) continue
     const value = await from.get(key)
-    if (value !== null) await to.set(key, value)
+    if (value !== null) await to.add(key, value)
   }
 }
 ```
@@ -140,6 +143,10 @@ async function checkDriver(driver: SaveDriver) {
   await driver.set('test.save.1', '{"a":1}')
   await driver.set('test.save.1', '{"a":2}')
   assert.equal(await driver.get('test.save.1'), '{"a":2}')
+  assert.equal(await driver.add('test.save.1', '{"a":3}'), false)
+  assert.equal(await driver.get('test.save.1'), '{"a":2}')
+  assert.equal(await driver.add('test.save.2', 'z'), true)
+  await driver.remove('test.save.2')
   await driver.set('test.save.Before the fair: 3/4 *', 'x')
   await driver.set('other.save.1', 'y')
   assert.deepEqual((await driver.keys('test.save.')).sort(), ['test.save.1', 'test.save.Before the fair: 3/4 *'])
@@ -155,7 +162,7 @@ Node has no `localStorage` or IndexedDB, so test a wrapping driver over `memoryD
 
 ## Variations
 
-**Files in a desktop app.** A game wrapped with Electron or Tauri can keep saves as files the player can back up. Write the driver over Node's `fs/promises` in Electron's main process, or Tauri's `@tauri-apps/plugin-fs`. Encode each key with `encodeURIComponent` (and `*` as `%2A`, which Windows refuses) to make a file name, and decode the names back in `keys`. Answer `null` from `get` when the file is missing, and let other errors reject. In Electron, expose the four functions to the page through a preload script, and build the `SaveDriver` in the page from them. Windows and macOS treat `Quick.json` and `quick.json` as one file, so lower-case the slot names your game makes.
+**Files in a desktop app.** A game wrapped with Electron or Tauri can keep saves as files the player can back up. Write the driver over Node's `fs/promises` in Electron's main process, or Tauri's `@tauri-apps/plugin-fs`. Encode each key with `encodeURIComponent` (and `*` as `%2A`, which Windows refuses) to make a file name, and decode the names back in `keys`. Answer `null` from `get` when the file is missing, and let other errors reject. Write `add` with the `wx` flag in Node, or `createNew` in Tauri, which fail when the file is there, and answer `false` then. In Electron, expose the five functions to the page through a preload script, and build the `SaveDriver` in the page from them. Windows and macOS treat `Quick.json` and `quick.json` as one file, so lower-case the slot names your game makes.
 
 For more, see:
 

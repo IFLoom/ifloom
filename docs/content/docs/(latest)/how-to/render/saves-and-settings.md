@@ -14,7 +14,7 @@ Render the screens a player opens from a menu: saves to load, settings to change
 
 ::include[../../../../../snippets/vue/Saves.vue]{meta='tab="Vue" tab-group="framework"'}
 
-Save with `runner.save(slot)`, in a new numbered slot from [`nextSlot`](/docs/api/browser#nextslot), which skips named slots such as `auto`. Load with `runner.load(slot)`, and delete through the store with `runner.saves.remove(slot)`. Each is async and answers a [`Result`](/docs/reference/common#result) rather than throwing, so show its `reason` when it fails. The runner keeps `snapshot.saves` up to date, and a load replaces the game in play and calls your listener, so the screen renders again without code of yours.
+Save with `runner.saveNew()`, which picks a new numbered slot and never replaces a save, or over a slot the player chose with `runner.save(slot)`. Load with `runner.load(slot)`, and delete through the store with `runner.saves.remove(slot)`. Each is async and answers a [`Result`](/docs/reference/common#result) rather than throwing, so show its `reason` when it fails. The runner keeps `snapshot.saves` up to date, and a load replaces the game in play and calls your listener, so the screen renders again without code of yours.
 
 `view.saving` says whether the game allows saving now, as a [`SavingView`](/docs/api/engine#savingview). Grey Save out while `allowed` is false, with `reason` as its title, and leave it off the screen while `visible` is false. A Continue button loads the first save in the list that isn't broken, the autosave included. [Write a save driver](/docs/how-to/write-a-save-driver) keeps saves somewhere other than `localStorage`.
 
@@ -47,5 +47,5 @@ The backlog stays empty unless the runner has it on, with `browserRunner(game, {
 For more on what these sections render, see:
 
 - [Saves](/docs/reference/saves), [Settings](/docs/reference/settings), [The profile](/docs/reference/profile) and [The runner](/docs/reference/runner).
-- [Browser helpers](/docs/api/browser), for `browserRunner` and `nextSlot`.
+- [Browser helpers](/docs/api/browser), for `browserRunner`.
 - [Add a settings page](/docs/how-to/add-a-settings-page) and [Write a save driver](/docs/how-to/write-a-save-driver).

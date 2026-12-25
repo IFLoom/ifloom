@@ -1,5 +1,4 @@
 import type { RunnerSnapshot } from '@ifloom/engine'
-import { nextSlot } from '@ifloom/browser'
 // runner and add, as in the vanilla template's src/main.ts.
 import { add, runner } from './runner.ts'
 
@@ -11,7 +10,7 @@ export function drawSaves(parent: HTMLElement, { view, saves }: RunnerSnapshot):
     save.disabled = !allowed
     if (reason) save.title = reason
     // Each save in a slot of its own, '1', '2', ..., named from view.when, such as "Day 2 · Tuesday morning · The Corner Café".
-    save.onclick = () => void runner.save(nextSlot(saves))
+    save.onclick = () => void runner.saveNew()
   }
   // The snapshot lists the saves, and the runner hands a new one after every save and delete.
   const list = add(parent, 'ul', '', 'slots')

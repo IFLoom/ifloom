@@ -4,7 +4,7 @@ description: "Every export of @ifloom/browser, the browser helpers for any UI: i
 ---
 Generated from the source of `@ifloom/browser` and its TSDoc by `npm run api-docs`. Each export links to the page that explains it, where one does.
 
-- Functions: [`browserRunner`](#browserrunner), [`dialogOpen`](#dialogopen), [`ignoredKey`](#ignoredkey), [`indexedDbDriver`](#indexeddbdriver), [`localStorageDriver`](#localstoragedriver), [`minigameInput`](#minigameinput), [`nextSlot`](#nextslot), [`numberedChoices`](#numberedchoices), [`startClock`](#startclock), [`startKeys`](#startkeys), [`startMinigameKeys`](#startminigamekeys), [`startRevealSkip`](#startrevealskip)
+- Functions: [`browserRunner`](#browserrunner), [`dialogOpen`](#dialogopen), [`ignoredKey`](#ignoredkey), [`indexedDbDriver`](#indexeddbdriver), [`localStorageDriver`](#localstoragedriver), [`minigameInput`](#minigameinput), [`numberedChoices`](#numberedchoices), [`startClock`](#startclock), [`startKeys`](#startkeys), [`startMinigameKeys`](#startminigamekeys), [`startRevealSkip`](#startrevealskip)
 - Types: [`ClockOptions`](#clockoptions), [`IndexedDbLike`](#indexeddblike), [`KeysOptions`](#keysoptions), [`StorageLike`](#storagelike)
 
 ## browserRunner
@@ -157,23 +157,6 @@ function minigameInput(minigame: MinigameView, key: string): string | undefined
 ```
 
 Uses: [`MinigameView`](/docs/api/engine#minigameview).
-
-## nextSlot
-
-Function. Explained in [Browser helpers](/docs/reference/browser#nextslot).
-
-Returns the slot for a new save, one more than the highest numbered slot in a `saves.list()` listing, as a string.
-It returns `'1'` when there's none.
-
-It skips slots with other names, such as `'auto'`. A save that can't be read still counts, so a new save never
-writes over it.
-
-```ts shape
-import { nextSlot } from '@ifloom/browser'
-function nextSlot(listing: readonly SaveListing[]): string
-```
-
-Uses: [`SaveListing`](/docs/api/engine#savelisting).
 
 ## numberedChoices
 

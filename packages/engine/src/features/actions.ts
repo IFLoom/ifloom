@@ -5,6 +5,7 @@
  * cost, effects or `once` is run by the `action` command, by its id.
  */
 import { reasonOf, stringOf } from '../strings.ts'
+import { bothOf } from './phrases.ts'
 import type { ActionDef, Blocked, Game, Once, Reason } from '../game.ts'
 import type { Command, Condition, Effect, GameState } from '../types.ts'
 import { commandOf } from '../calls.ts'
@@ -257,8 +258,8 @@ export const actions = defineFeature<ActionsShape>({
  */
 export function actionReferences(action: ActionDef): Reference[] {
   return [
-    { words: action.label, field: 'label' },
-    ...(action.labels ?? []).flatMap((entry) => [{ words: entry.label, field: 'label' }, { when: entry.when }]),
+    { words: action.label, field: 'label', shownWhen: action.when },
+    ...(action.labels ?? []).flatMap((entry) => [{ words: entry.label, field: 'label', shownWhen: bothOf(action.when, entry.when) }, { when: entry.when }]),
     { when: action.when },
     ...(action.blocked ?? []).flatMap((entry): Reference[] => [{ when: entry.when }, { reason: entry.reason }]),
     { reason: action.once?.reason },

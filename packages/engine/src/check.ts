@@ -331,7 +331,11 @@ export function checkContent(game: Game, probes: readonly Probe[], packOf: (sour
       const have = game.data?.[ref.plugin]?.[ref.list] ?? []
       return have.some((entry) => entry.id === ref.entry) ? [] : [`unknown ${ref.noun} "${ref.entry}"`]
     }
-    if ('words' in ref) return oldWords(ref.words, ref.field, ref.oldKey)
+    if ('words' in ref) {
+      // A block's words are prose too, whose tokens its markup is read for.
+      const filled = ref.words !== undefined && ref.field !== 'block' ? [{ tokens: ref.words, shownWhen: ref.shownWhen }] : []
+      return [...oldWords(ref.words, ref.field, ref.oldKey), ...resolve(filled, where)]
+    }
     if ('outdated' in ref) return [ref.outdated]
     if ('problem' in ref) return [ref.problem]
     if ('prose' in ref) {

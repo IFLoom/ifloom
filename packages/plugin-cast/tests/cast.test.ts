@@ -424,3 +424,18 @@ describe('the cast', () => {
     ])
   })
 })
+
+describe('the words of a person', () => {
+  it('have their tokens checked: a full name and a talk label', () => {
+    const { problems } = loadGame(
+      [
+        {
+          entities: [cast.person({ id: 'ava', name: 'Ava', fullName: 'Ava {{family.nam}}', talk: [{ scene: 'ava.hi', label: 'Ask about {{family.nam}}' }] })],
+          scenes: [{ id: 'ava.hi', body: [], choices: [] }],
+        },
+      ],
+      { id: 'demo', title: 'Demo', plugins: [cast()] },
+    )
+    expect(problems.filter((problem) => problem.what.includes('{{family.nam}} names no phrase'))).toHaveLength(2)
+  })
+})

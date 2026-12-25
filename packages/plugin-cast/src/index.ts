@@ -480,6 +480,11 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
             (option.blocked ?? []).flatMap((entry): Reference[] => [{ when: bindCurrent(entry.when, ref) }, { reason: entry.reason }]),
           ),
         },
+        ...(data?.fullName !== undefined ? [{ tokens: data.fullName }] : []),
+        {
+          within: 'talk',
+          refs: options.flatMap((option) => (option.label === undefined ? [] : [{ tokens: option.label, shownWhen: option.when }])),
+        },
         { within: 'call', refs: data?.call?.scene ? [{ scene: data.call.scene, as: 'open' as const }] : [] },
         ...(data?.storyline !== undefined ? [{ storyline: data.storyline }] : []),
         ...(data?.portrait !== undefined ? [{ picture: data.portrait }] : []),

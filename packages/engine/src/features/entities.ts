@@ -459,6 +459,10 @@ function kindWords(game: Game, walk: WordWalk) {
   }
 }
 
+/** An entity's name and description, whose tokens the view fills. One a `create` draws from a pool is no words yet. */
+const filledReferences = (made: { name?: unknown; description?: unknown } | undefined): Reference[] =>
+  [made?.name, made?.description].flatMap((tokens) => (typeof tokens === 'string' ? [{ tokens }] : []))
+
 /** The entities feature, which keeps the changes play makes to entities and creates, removes and counts them. */
 export const entities = defineFeature<EntitiesShape>({
   name: 'entities',
@@ -506,6 +510,7 @@ export const entities = defineFeature<EntitiesShape>({
             : []),
           ...Object.keys(effect.with?.traits ?? {}).map((trait) => ({ trait })),
           ...drawnReferences(effect.with),
+          ...filledReferences(effect.with),
           ...(effect.by !== undefined ? [{ amount: effect.by }] : []),
           ...(typeof effect.by === 'number' && !(Number.isInteger(effect.by) && effect.by >= 1) ? [{ problem: 'by must be a whole number, 1 or more' }] : []),
           ...(effect.by !== undefined && effect.with?.id !== undefined
@@ -584,6 +589,7 @@ export const entities = defineFeature<EntitiesShape>({
         ...Object.keys(entity.stats ?? {}).map((stat) => ({ stat, starts: entity.of })),
         { when: bindCurrent(entity.visible, `${entity.of}:${entity.id}`) },
         ...(entity.image !== undefined ? [{ picture: entity.image }] : []),
+        ...filledReferences(entity),
         { ui: entity.ui, on: 'entity', id: `${entity.of}:${entity.id}` },
       ])
     }

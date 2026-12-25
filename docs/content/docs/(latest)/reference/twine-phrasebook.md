@@ -479,10 +479,11 @@ Today's cake is _cake.
 <<if random(1, 4) is 1>>A cat is asleep on the window seat.<</if>>
 ```
 
-IFLoom has no runtime randomness. The engine works every draw out from the save's seed and a name, so the same save on the same turn always draws the same. The jobs of `either()` fit three tools:
+IFLoom has no runtime randomness. The engine works every draw out from the save's seed and a name, so the same save and the same commands always draw the same. The jobs of `either()` fit these tools:
 
 - **A line that varies** is a set of variants. Each time the block shows, it draws a member, and it rotates so the player doesn't read the same line twice running.
 - **A scene that may happen** is a [storylet](/docs/reference/storylets), a scene drawn from a set by weight among those whose `when` holds.
+- **A number to keep**, `<<set $catch to random(1, 6)>>`, is the effect `{ kv: 'catch', random: [1, 6] }`, a new draw each time it runs.
 - **A value worked out in code** uses [`drawOne`, `draw`, `chance` or `weighted`](/docs/reference/random), with the seed, the turn and a name for the draw.
 
 This storylet and the effect that draws from its set give the café a window seat:

@@ -95,16 +95,17 @@ describe('stat modifiers', () => {
     expect(statValue(wearing(both), both, 'wits')).toBe(15)
   })
 
-  it('let a cost check the changed value, and pay from the kept one', () => {
-    const g = game([{ stat: 'intelligence', add: 4 }])
-    expect(whyNot(begin(g), g, { type: 'action', id: 'crossword' })).toBeTruthy()
-    const on = wearing(g)
-    expect(whyNot(on, g, { type: 'action', id: 'crossword' })).toBeUndefined()
-    const done = apply(on, g, { type: 'action', id: 'crossword' })
-    expect(done.reason).toBeUndefined()
-    // 5 kept, less 8, held at 0: the glasses' 4 is still added on top.
-    expect(done.state.stats.intelligence).toBe(0)
-    expect(statValue(done.state, g, 'intelligence')).toBe(4)
+  it('never pay a cost: a boost isn’t there to take, and a drain leaves less to spend', () => {
+    // 5 kept, and the crossword costs 8: the glasses' 4 can't be taken.
+    const boosted = game([{ stat: 'intelligence', add: 4 }])
+    expect(statValue(wearing(boosted), boosted, 'intelligence')).toBe(9)
+    expect(whyNot(wearing(boosted), boosted, { type: 'action', id: 'crossword' })).toBeTruthy()
+    const clever = (g: Game) => ({ ...wearing(g), stats: { ...wearing(g).stats, intelligence: 9 } })
+    const done = apply(clever(boosted), boosted, { type: 'action', id: 'crossword' })
+    expect(done.state.stats.intelligence).toBe(1)
+    // 9 kept, but it reads 6.
+    const drained = game([{ stat: 'intelligence', add: -3 }])
+    expect(whyNot(clever(drained), drained, { type: 'action', id: 'crossword' })).toBeTruthy()
   })
 
   it('leave entities’ stats alone', () => {

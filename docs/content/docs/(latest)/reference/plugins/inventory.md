@@ -89,7 +89,7 @@ The data of the `inventory/at` trait, where a thing starts: one holder for one o
 
 The data of the `inventory/usable` trait, which makes a thing usable. Every field is in [`Usable`](/docs/api/plugin-inventory#usable).
 
-`label` is the use button's label. `effects` are any [effects](/docs/reference/effects), a plugin's included, and they read the state as it was before one was spent, as an action's effects read it before its cost. With `keep: true`, using the thing spends none, for a book read again or a torch switched on.
+`label` is the use button's label. `effects` are any [effects](/docs/reference/effects), a plugin's included, and they read the state as it was before one was spent. With `keep: true`, using the thing spends none, for a book read again or a torch switched on.
 
 `inventory.usable(label, effects, { keep })` writes the trait, to spread into `traits` beside other plugins' traits. As a [trait](/docs/reference/glossary#trait), it goes on a kind as a default, on an entity, or in content's [`traits`](/docs/reference/content#traits) table, where a mod can change what a thing does. A thing made in play `like` a usable one is usable too.
 

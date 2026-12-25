@@ -125,7 +125,13 @@ export const locks = defineFeature<LocksShape>({
   check: (game, tools) => {
     ;(game.locks ?? []).forEach((lock, index) => {
       const id = lock.id ?? String(index)
-      tools.check({ list: 'lock', id }, `lock ${id}`, [{ when: lock.when }])
+      const targets = (list: readonly LockTarget[] = []) => list.map((name) => ({ named: 'command', name }) as const)
+      tools.check({ list: 'lock', id }, `lock ${id}`, [
+        { when: lock.when },
+        { within: 'deny', refs: targets(lock.deny) },
+        { within: 'except', refs: targets(lock.except) },
+        ...(lock.effect === undefined ? [] : [{ within: 'effect', refs: [{ named: 'effect', name: lock.effect } as const] }]),
+      ])
     })
   },
 })

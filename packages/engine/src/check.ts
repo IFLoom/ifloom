@@ -7,17 +7,26 @@
 import { amountProblems, amountReferences } from './amount.ts'
 import { commandOf, customCall, customValue, hasCustomEffect, customCondition, shortFormProblem, type CommandRef, type EffectRef } from './custom.ts'
 import type { Game } from './game.ts'
-import { argReferences, callShape } from './pluginCalls.ts'
-import { absentPartner, missingCall, pluginOf, pluginCommand, pluginName, pluginsOf, type CallTable, type Plugin } from './plugin.ts'
+import { argReferences, callShape, proseArgs } from './pluginCalls.ts'
+import { absentPartner, missingCall, pluginOf, pluginCommand, pluginEffect, pluginMacro, pluginName, pluginsOf, type CallTable, type Plugin } from './plugin.ts'
 import { commandReferences, conditionReferences, effectReferences, type Reference } from './references.ts'
 import { wordClashes } from './words.ts'
 import { artSrc } from './sceneBody.ts'
 import { stringOf } from './strings.ts'
 import { carryChecks, featureChecks, markupChecks, probeChecks, resolverSteps, type FeatureList } from './features/registry.ts'
+import { phraseArgProblems, phraseNamed } from './features/phrases.ts'
 import type { FeatureCheckTools, ResolveTools } from './features/feature.ts'
-import { COMMAND_TYPES, conditionKeys, effectKeys, featureContext } from './core.ts'
+import { COMMAND_TYPES, conditionKeys, EFFECT_KEYS, effectKeys, featureContext } from './core.ts'
 import type { Condition, GameState } from './types.ts'
 import type { UiTarget } from './features/ui.ts'
+
+/** Each table of calls: how the checker finds one by name, and what a problem calls it. */
+const CALLS: Record<CallTable, { noun: Parameters<typeof missingCall>[1]; has: (game: Game, name: string) => boolean }> = {
+  conditions: { noun: 'condition', has: (game, name) => Boolean(customCondition(game, name)) },
+  effects: { noun: 'effect', has: hasCustomEffect },
+  commands: { noun: 'command', has: (game, name) => Boolean(pluginCommand(game, name)) },
+  values: { noun: 'value', has: (game, name) => Boolean(customValue(game, name)) },
+}
 
 /** A fault the content checker finds in a game's content, with the pack it came from and the place in it. */
 export type Problem = {
@@ -245,20 +254,43 @@ export function checkContent(game: Game, probes: readonly Probe[], packOf: (sour
     return markupChecks.flatMap((check) => check(game, text, where, resolveTools, shownWhen))
   }
 
-  const call = (table: CallTable, name: string, args: Record<string, unknown>, where: string): string[] => {
-    const known =
-      table === 'conditions' ? Boolean(customCondition(game, name)) : table === 'commands' ? Boolean(pluginCommand(game, name)) : hasCustomEffect(game, name)
-    if (!known) {
-      // A cooperating partner the game doesn't have: content may name it, and it is simply not there.
-      if (absentPartner(game, name)) return []
-      return [missingCall(game, table === 'conditions' ? 'condition' : table === 'commands' ? 'command' : 'effect', name)]
-    }
+  /** Whether the game has a call by this name: none if it does, or if it's a cooperating partner's the game doesn't have, which content may name. */
+  const unknownCall = (table: CallTable, name: string): string[] => {
+    const { has, noun } = CALLS[table]
+    return has(game, name) || absentPartner(game, name) ? [] : [missingCall(game, noun, name)]
+  }
+
+  const call = (table: CallTable, name: string, args: Record<string, unknown>, where: string, prose = false): string[] => {
+    const unknown = unknownCall(table, name)
+    if (unknown.length) return unknown
+    const phrase = table === 'values' ? phraseNamed(game, name) : undefined
+    if (phrase !== undefined) return phraseArgProblems(game, phrase, Object.keys(args))
     const parts = pluginName(name)
     const plugin = parts && pluginOf(game, parts.plugin)
     if (!plugin || !parts) return []
     // What its declaration says of the arguments and what they name, then any rule of the plugin's own.
     const shape = callShape(plugin.calls, table, parts.name)
-    return resolve([...(shape ? argReferences(shape, args, game, name) : []), ...(plugin.references?.calls?.(table, parts.name, args, game) ?? [])], where)
+    const given = shape && prose ? proseArgs(shape, args) : args
+    return resolve([...(shape ? argReferences(shape, given, game, name) : []), ...(plugin.references?.calls?.(table, parts.name, given, game) ?? [])], where)
+  }
+
+  /** A command or an effect a lock names, which it would otherwise never stop. */
+  const named = (what: 'command' | 'effect', name: string): string[] => {
+    if (what === 'command' && name === '*') return []
+    if (!name.includes('/')) {
+      const known: readonly string[] = what === 'command' ? COMMAND_TYPES : EFFECT_KEYS
+      if (!known.includes(name)) return [what === 'command' ? `unknown command type "${name}"` : `no effect has the key "${name}"`]
+      return name === 'cases' && what === 'effect' ? ['a cases effect is read as the effects of the case that holds, so name one of those'] : []
+    }
+    if (what === 'command' && name.endsWith('/*')) {
+      const plugin = name.slice(0, -2)
+      return pluginOf(game, plugin) || absentPartner(game, name) ? [] : [plugin === 'game' ? 'the game has no rules' : `the game has no plugin "${plugin}"`]
+    }
+    const unknown = unknownCall(what === 'command' ? 'commands' : 'effects', name)
+    if (unknown.length) return unknown
+    return what === 'effect' && pluginMacro(game, name) && !pluginEffect(game, name)
+      ? [`"${name}" is a macro, read as the effects it stands for, so name one of those`]
+      : []
   }
 
   /**
@@ -292,12 +324,18 @@ export function checkContent(game: Game, probes: readonly Probe[], packOf: (sour
     if ('command' in ref) return ref.command ? [...typeProblem(ref.command), ...resolve(commandReferences(ref.command), where)] : []
     if ('markup' in ref) return markup(ref.markup, where, ref.shownWhen)
     if ('call' in ref) return call(ref.call, ref.name, ref.with ?? {}, where)
+    if ('value' in ref) return call('values', ref.value, ref.with ?? {}, where, ref.prose)
+    if ('named' in ref) return named(ref.named, ref.name)
     if ('entry' in ref) {
       if (!pluginOf(game, ref.plugin)) return []
       const have = game.data?.[ref.plugin]?.[ref.list] ?? []
       return have.some((entry) => entry.id === ref.entry) ? [] : [`unknown ${ref.noun} "${ref.entry}"`]
     }
-    if ('words' in ref) return oldWords(ref.words, ref.field, ref.oldKey)
+    if ('words' in ref) {
+      // A block's words are prose too, whose tokens its markup is read for.
+      const filled = ref.words !== undefined && ref.field !== 'block' ? [{ tokens: ref.words, shownWhen: ref.shownWhen }] : []
+      return [...oldWords(ref.words, ref.field, ref.oldKey), ...resolve(filled, where)]
+    }
     if ('outdated' in ref) return [ref.outdated]
     if ('problem' in ref) return [ref.problem]
     if ('prose' in ref) {
@@ -309,7 +347,6 @@ export function checkContent(game: Game, probes: readonly Probe[], packOf: (sour
       for (const key of members) proseNamed.add(key)
       return members.length ? [] : [`variants "${ref.variants}" has no lines`]
     }
-    if ('value' in ref) return customValue(game, ref.value) ? [] : [missingCall(game, 'value', ref.value)]
     if ('reason' in ref) {
       const key = typeof ref.reason === 'object' && ref.reason !== null ? ref.reason.string : undefined
       return key === undefined || stringOf(game, key) !== key ? [] : [`no string named "${key}"`]

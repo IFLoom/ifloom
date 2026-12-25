@@ -1,4 +1,6 @@
+import { NOTHING_RUNNING, type During } from './during.ts'
 import type { Game } from './game.ts'
+import type { ActionCost } from './features/actions.ts'
 import type { Command, Effect, GameState } from './types.ts'
 import { buildEffects, customContext, type CustomContext, type EffectRef } from './custom.ts'
 import type { QueryAnswer, QueryArgs, QueryRegistry } from './calls.ts'
@@ -22,7 +24,7 @@ import { stringOf } from './strings.ts'
 export type PluginArgs = Record<string, unknown>
 
 /** The name of a plugin's table of calls, `conditions`, `effects` or `commands`. */
-export type CallTable = 'conditions' | 'effects' | 'commands'
+export type CallTable = 'conditions' | 'effects' | 'commands' | 'values'
 
 /**
  * The context every plugin function gets besides the game state. It adds the plugin's own state, typed, to the
@@ -79,10 +81,10 @@ export type PluginContext<S> = CustomContext & {
 }
 
 /**
- * Settings for `pluginContext` besides the state. `picks` collects a view's pool picks, `ending` makes a `turn` effect
- * do nothing while a turn is ending, and `profile` is the plugin's profile namespace.
+ * Settings for `pluginContext` besides the state. `picks` collects a view's pool picks, `during` is what is already
+ * running, which its `apply` passes on, and `profile` is the plugin's profile namespace.
  */
-export type ContextOptions = { picks?: Record<string, string>; ending?: boolean; profile?: unknown; before?: GameState }
+export type ContextOptions = { picks?: Record<string, string>; during?: During; profile?: unknown; before?: GameState }
 
 /**
  * The context `onTurn` and `onTurnDone` get, the game's and every plugin's, with `before` added. Its `apply` ends no
@@ -90,6 +92,15 @@ export type ContextOptions = { picks?: Record<string, string>; ending?: boolean;
  */
 export type TurnContext<S = any> = PluginContext<S> & {
   /** The state as the turn ended, before the counter moved on and `resets` were put back. */
+  before: GameState
+}
+
+/** The context a command's `run` gets, the game's and every plugin's, with `before` added. */
+export type RunContext<S = any> = PluginContext<S> & {
+  /**
+   * The state the command was allowed in, before its cost was taken. Look up there what `whyNot` found, such as a good
+   * sold only while the player has 5 coins.
+   */
   before: GameState
 }
 
@@ -268,6 +279,8 @@ export type Plugin<S = any, V = unknown> = {
    *
    * Return `before` to undo the change, `after` to keep it, or `after` with more changes. The hooks run in order, the
    * game's first, each seeing what the one before returned.
+   *
+   * A hook isn't asked about the changes it makes itself with `context.apply`, though another's hook is.
    */
   onStat?: (before: GameState, after: GameState, stat: string, by: number, context: PluginContext<S>) => GameState
   /**
@@ -507,17 +520,20 @@ export type PluginCommand<S = any, A = PluginArgs> = {
   ignoresLocks?: boolean
   /** Returns the reason the command can't run now, in the player's words, or undefined if it can. */
   whyNot?: (state: GameState, args: A, context: PluginContext<S>) => string | undefined
-  /** Returns the state after the command. The engine calls it only when `whyNot` gave no reason. */
-  run: (state: GameState, args: A, context: PluginContext<S>) => GameState
-  /** Returns the effects running the command would apply, for guards, prices and locks to see. None if left out. */
+  /**
+   * Returns the state after the command. The engine calls it only when `whyNot` gave no reason and the player can pay
+   * its `cost`, which `state` has had taken already. `context.before` is the state before that.
+   */
+  run: (state: GameState, args: A, context: RunContext<S>) => GameState
+  /** Returns the effects running the command would apply, without its `cost`, for guards, prices and locks to see. None if left out. */
   effectsOf?: (state: GameState, args: A, context: PluginContext<S>) => Effect[]
   /**
-   * Returns the stats the command spends, by id, for its button's price, as an action's `cost.stats` gives them, such as
-   * `{ coins: 4 }`. None if left out.
+   * Returns what the command costs, as an action's `cost`, such as `{ stats: { coins: 4 } }`. None if left out.
    *
-   * Only the price shows it. `run` does the spending, and `whyNot` refuses when there isn't enough.
+   * The engine does the rest. It shows the cost as the button's price, refuses the command when the player can't pay,
+   * and takes it before `run`, together with the cost of the choice or action that sent the command.
    */
-  spends?: (state: GameState, args: A, context: PluginContext<S>) => Record<string, number> | undefined
+  cost?: (state: GameState, args: A, context: PluginContext<S>) => ActionCost | undefined
 }
 
 /** The state a save keeps for one plugin, with the version of its shape. */
@@ -556,7 +572,7 @@ export function pluginContext<S>(plugin: Plugin<S>, state: GameState, game: Game
     slice: readSlice(plugin, state, game),
     get: (on = state) => readSlice(plugin, on, game),
     set: (next, on = state) => writeSlice(plugin, on, next),
-    apply: (effects, on = state) => runEffects(on, game, buildEffects(game, effects), options.ending ?? false),
+    apply: (effects, on = state) => runEffects(on, game, buildEffects(game, effects), options.during),
     beats: (blocks, id) => styledBeats(blockBeats(state, game, blocks, id, options.picks)),
   }
   if (options.picks) context.picks = options.picks
@@ -592,16 +608,16 @@ export function absentPartner(game: Game | undefined, name: string): boolean {
   return (game?.plugins ?? []).some((plugin) => plugin.cooperates?.includes(parts.plugin))
 }
 
-type CallTables = 'conditions' | 'effects' | 'macros' | 'commands'
+type CallTables = 'conditions' | 'effects' | 'macros' | 'commands' | 'values'
 
 /** Each declared call in a table, implemented, handed its arguments as the declaration reads them. */
-type Implemented<S, C, T extends 'conditions' | 'effects', R> = {
+type Implemented<S, C, T extends 'conditions' | 'effects' | 'values', R> = {
   [K in keyof CallArgs<C, T>]: (state: GameState, args: CallArgs<C, T>[K], context: PluginContext<S>) => R
 }
 
 /**
- * The plugin `definePlugin` takes. When it declares its `calls`, its conditions, effects, macros and commands must be
- * exactly the declared ones, each given its arguments typed.
+ * The plugin `definePlugin` takes. When it declares its `calls`, its conditions, effects, macros, commands and values
+ * must be exactly the declared ones, each given its arguments typed.
  *
  * A declared effect is implemented in `effects` or `macros`.
  */
@@ -616,16 +632,17 @@ type TypedCalls<S, V, C extends AnyCalls> = [C] extends [never]
       effects?: Partial<Implemented<S, C, 'effects', GameState>>
       macros?: { [K in keyof CallArgs<C, 'effects'>]?: Macro<S, CallArgs<C, 'effects'>[K]> }
       commands?: { [K in keyof CallArgs<C, 'commands'>]: PluginCommand<S, CallArgs<C, 'commands'>[K]> }
+      values?: Implemented<S, C, 'values', string | number>
     }
 
 /**
- * The game's rules `defineRules` takes. When they declare their `calls`, their conditions, effects, macros and
- * commands must be exactly the declared ones, each given its arguments typed.
+ * The game's rules `defineRules` takes. When they declare their `calls`, their conditions, effects, macros,
+ * commands and values must be exactly the declared ones, each given its arguments typed.
  */
 export type RulesDef<S, C extends AnyCalls> = Omit<GameRules<S>, CallTables | 'calls'> & TypedCalls<S, unknown, C>
 
 /**
- * Returns the game's rules as written, with each condition, effect, macro and command handed its arguments as the
+ * Returns the game's rules as written, with each condition, effect, macro, command and value handed its arguments as the
  * rules' `calls` declare them.
  *
  * It throws when a declared call has no implementation or an implemented one has no declaration.
@@ -665,6 +682,7 @@ function matchCalls(plugin: Plugin) {
     ['conditions', Object.keys(plugin.conditions ?? {})],
     ['effects', [...Object.keys(plugin.effects ?? {}), ...Object.keys(plugin.macros ?? {})]],
     ['commands', Object.keys(plugin.commands ?? {})],
+    ['values', Object.keys(plugin.values ?? {})],
   ]
   for (const [table, implemented] of pairs) {
     const have = new Set(implemented)
@@ -747,7 +765,7 @@ export function pluginName(name: string): { plugin: string; name: string } | und
   return { plugin: name.slice(0, at), name: name.slice(at + 1) }
 }
 
-function member<K extends CallTable | 'macros' | 'values' | 'queries'>(
+function member<K extends CallTable | 'macros' | 'queries'>(
   game: Game | undefined,
   full: string,
   which: K,
@@ -768,13 +786,13 @@ export function pluginCondition(game: Game | undefined, name: string) {
   return (state: GameState, args: PluginArgs = {}) => found.fn(state, argsFor(found.plugin, 'conditions', own, args), pluginContext(found.plugin, state, game))
 }
 
-/** A plugin's effect by full name, ready to apply. `ending` while a turn is ending. */
-export function pluginEffect(game: Game | undefined, name: string, ending = false) {
+/** A plugin's effect by full name, ready to apply, told what is already running. */
+export function pluginEffect(game: Game | undefined, name: string, during?: During) {
   const found = member(game, name, 'effects')
   if (!found || !game) return undefined
   const own = pluginName(name)!.name
   return (state: GameState, args: PluginArgs) =>
-    found.fn(state, argsFor(found.plugin, 'effects', own, args), pluginContext(found.plugin, state, game, { ending }))
+    found.fn(state, argsFor(found.plugin, 'effects', own, args), pluginContext(found.plugin, state, game, { during }))
 }
 
 /** A macro by full name, the game's (`game/payRent`) or a plugin's, ready to work out the effects it stands for. */
@@ -802,8 +820,8 @@ export function pluginCommand(game: Game | undefined, name: string) {
     ignoresLocks: Boolean(fn.ignoresLocks),
     whyNot: (state: GameState, args: PluginArgs) => fn.whyNot?.(state, read(args), pluginContext(plugin, state, game)) ?? unfit(args),
     effectsOf: (state: GameState, args: PluginArgs) => fn.effectsOf?.(state, read(args), pluginContext(plugin, state, game)) ?? [],
-    spends: (state: GameState, args: PluginArgs) => fn.spends?.(state, read(args), pluginContext(plugin, state, game)),
-    run: (state: GameState, args: PluginArgs) => fn.run(state, read(args), pluginContext(plugin, state, game)),
+    cost: (state: GameState, args: PluginArgs) => fn.cost?.(state, read(args), pluginContext(plugin, state, game)),
+    run: (state: GameState, args: PluginArgs, before: GameState) => fn.run(state, read(args), pluginContext(plugin, state, game, { before }) as RunContext),
   }
 }
 
@@ -811,32 +829,37 @@ export function pluginCommand(game: Game | undefined, name: string) {
 export function pluginValue(game: Game | undefined, name: string) {
   const found = member(game, name, 'values')
   if (!found || !game) return undefined
-  return (state: GameState, args: PluginArgs = {}) => found.fn(state, args, pluginContext(found.plugin, state, game))
+  const own = pluginName(name)!.name
+  return (state: GameState, args: PluginArgs = {}) => found.fn(state, argsFor(found.plugin, 'values', own, args), pluginContext(found.plugin, state, game))
 }
 
 /** Every `onTurn` hook, the game's then each plugin's, as a turn ends: `before` is the state the turn ended on, and an effect they apply can end no turn. */
-export function runTurnHooks(game: Game, state: GameState, before: GameState = state): GameState {
+export function runTurnHooks(game: Game, state: GameState, before: GameState = state, during: During = NOTHING_RUNNING): GameState {
   let next = state
+  const inside = { ...during, ending: true }
   for (const plugin of pluginsOf(game)) {
-    if (plugin.onTurn) next = plugin.onTurn(next, pluginContext(plugin, next, game, { ending: true, before }) as TurnContext)
+    if (plugin.onTurn) next = plugin.onTurn(next, pluginContext(plugin, next, game, { during: inside, before }) as TurnContext)
   }
   return next
 }
 
 /** Every `onTurnDone` hook, the game's then each plugin's, once the turn's `onTurn` hooks have all run. */
-export function runTurnDoneHooks(game: Game, state: GameState, before: GameState = state): GameState {
+export function runTurnDoneHooks(game: Game, state: GameState, before: GameState = state, during: During = NOTHING_RUNNING): GameState {
   let next = state
+  const inside = { ...during, ending: true }
   for (const plugin of pluginsOf(game)) {
-    if (plugin.onTurnDone) next = plugin.onTurnDone(next, pluginContext(plugin, next, game, { ending: true, before }) as TurnContext)
+    if (plugin.onTurnDone) next = plugin.onTurnDone(next, pluginContext(plugin, next, game, { during: inside, before }) as TurnContext)
   }
   return next
 }
 
-/** Every `onStat` hook, the game's then each plugin's, on a stat the player just had changed: each gets what the one before returned. */
-export function runStatHooks(game: Game, before: GameState, after: GameState, stat: string, by: number): GameState {
+/** Every `onStat` hook, the game's then each plugin's, on a stat the player just had changed: each gets what the one before returned. A hook already running isn't asked about what it changes. */
+export function runStatHooks(game: Game, before: GameState, after: GameState, stat: string, by: number, during: During = NOTHING_RUNNING): GameState {
   let next = after
   for (const plugin of pluginsOf(game)) {
-    if (plugin.onStat) next = plugin.onStat(before, next, stat, by, pluginContext(plugin, next, game))
+    if (!plugin.onStat || during.statHooks.includes(plugin.id)) continue
+    const inside = { ...during, statHooks: [...during.statHooks, plugin.id] }
+    next = plugin.onStat(before, next, stat, by, pluginContext(plugin, next, game, { during: inside }))
   }
   return next
 }

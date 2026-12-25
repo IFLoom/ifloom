@@ -171,7 +171,7 @@ describe('phrases and bare tokens', () => {
     ])
     expect(problems.map((problem) => problem.what)).toEqual([
       "{{outfit.verdit}} names no phrase, no value in rules.values and no kv key the content starts or sets; is the phrase's name right?",
-      '{{messages/nothing}} names no value "messages/nothing"',
+      'no plugin value named "messages/nothing"',
       '{{v:game/price}} is written {{price}} now: a bare name is the game\'s own, and a plugin\'s has its id and a "/"',
       '{{v:messages/unread channel=texts}} is written {{messages/unread channel=texts}} now: a bare name is the game\'s own, and a plugin\'s has its id and a "/"',
     ])
@@ -323,5 +323,88 @@ describe('phrases with arguments', () => {
       ]),
     )
     expect(problems.map((problem) => problem.what).join('\n')).not.toMatch(/\$5/)
+  })
+})
+
+describe('tokens in words other than prose', () => {
+  const wrong = '{{outfit.verdit}}'
+  const said = (token: string) => `${token} names no phrase, no value in rules.values and no kv key the content starts or sets; is the phrase's name right?`
+  const base = { id: 'demo', title: 'Demo' }
+
+  it('are checked wherever the view fills them', () => {
+    const { problems } = loadGame(
+      [
+        {
+          phrases: { outfit: { verdict: 'smart' } },
+          kinds: [{ id: 'clothing', label: 'Clothes' }],
+          entities: [
+            { of: 'clothing', id: 'coat', name: `Coat ${wrong}` },
+            { of: 'clothing', id: 'hat', name: 'Hat', description: `So ${wrong}` },
+          ],
+          stats: [{ id: 'charm', label: 'Charm', start: 0, levels: { at: [1], notice: `Now ${wrong}` } }],
+          checkpoints: [{ id: 'door', name: `Door ${wrong}`, when: { kv: 'door' } }],
+          actions: [
+            { id: 'label', label: `Look ${wrong}` },
+            { id: 'labels', label: 'Look', labels: [{ when: { kv: 'x' }, label: `Look ${wrong}` }] },
+            { id: 'notice', label: 'Go', effects: [{ notify: `You look ${wrong}` }] },
+            { id: 'line', label: 'Go', effects: [{ notify: 'A note', text: `You look ${wrong}` }] },
+            { id: 'made', label: 'Go', effects: [{ create: 'clothing', with: { name: `Scarf ${wrong}` } }] },
+          ],
+          scenes: [{ id: 'hall', body: [{ text: `You look ${wrong}.` }], choices: [{ id: 'go', label: `Go ${wrong}` }] }],
+        },
+      ],
+      base,
+    )
+    expect(
+      problems
+        .filter((problem) => problem.what.includes(said(wrong)))
+        .map((problem) => problem.where)
+        .sort(),
+    ).toEqual(
+      [
+        'action label',
+        'action labels',
+        'action line',
+        'action made',
+        'action notice',
+        'checkpoint door',
+        'entity clothing:coat',
+        'entity clothing:hat',
+        'scene hall',
+        'scene hall',
+        'stat charm',
+      ].sort(),
+    )
+    expect(problems.every((problem) => problem.what.includes(said(wrong)))).toBe(true)
+  })
+
+  it('warn when they may be unset, unless the button shows only once they are', () => {
+    const { game, problems } = loadGame(
+      [
+        {
+          actions: [
+            { id: 'bare', label: 'Greet {{friend}}' },
+            { id: 'fallback', label: 'Greet {{friend|them}}' },
+            { id: 'guarded', label: 'Greet {{friend}}', when: { kv: 'friend' } },
+            { id: 'guardedLabel', label: 'Greet', labels: [{ when: { kv: 'friend' }, label: 'Greet {{friend}}' }] },
+            { id: 'guardedAbove', label: 'Greet', when: { kv: 'friend' }, labels: [{ when: { kv: 'late' }, label: 'Greet {{friend}}' }] },
+          ],
+          scenes: [
+            {
+              id: 'hall',
+              body: [],
+              choices: [
+                { id: 'open', label: 'Ask {{friend}}' },
+                { id: 'known', label: 'Ask {{friend}}', when: { kv: 'friend' } },
+              ],
+            },
+          ],
+        },
+      ],
+      base,
+    )
+    expect(problems).toEqual([])
+    expect(checkGame(game).warnings.map((warning) => warning.where)).toEqual(expect.arrayContaining(['action bare', 'scene hall']))
+    expect(checkGame(game).warnings).toHaveLength(2)
   })
 })

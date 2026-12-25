@@ -23,7 +23,7 @@ const phone = definePlugin<{ open: boolean }>({
     open: {
       whyNot: (state) => (state.kv.flat ? 'The battery is flat.' : undefined),
       run: (_state, _args, { slice, set }) => set({ ...slice, open: true }),
-      spends: () => ({ coins: 1 }),
+      cost: () => ({ stats: { coins: 1 } }),
     },
   },
 })

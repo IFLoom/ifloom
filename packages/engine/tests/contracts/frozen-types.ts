@@ -715,7 +715,9 @@ export type FrozenReference =
    * before schema 25. `oldKey` is where a choice with no label read its
    * words then, reported when the game's prose has it.
    */
-  | { words: string | undefined; field: string; oldKey?: string }
+  | { words: string | undefined; field: string; oldKey?: string; shownWhen?: Condition }
+  /** Words whose tokens are filled, and no other markup. */
+  | { tokens: string; shownWhen?: Condition }
   /** Something content writes the way an older schema did, with how to write it now. */
   | { outdated: string }
   /** Something a plugin's own rule finds wrong, as it reads: `{ problem: 'count must be a whole number, 1 or more' }`. */
@@ -723,7 +725,7 @@ export type FrozenReference =
   /** A variants list that needs lines. */
   | { variants: string }
   /** A custom value. */
-  | { value: string }
+  | { value: string; with?: PluginArgs; prose?: boolean }
   /** An `Amount`, which must be well formed, with what it reads looked inside: a stat, a kv key's owner, a value, a count. */
   | { amount: unknown }
   /** A panel an effect opens, by name, with what it is opened with: asked of the plugins' `references.panels`. */
@@ -742,6 +744,7 @@ export type FrozenReference =
   | { drawsFrom: string; numbers?: boolean }
   /** A call to a plugin's condition, effect or command by name, or the game's own (`game/…`). */
   | { call: CallTable; name: string; with?: PluginArgs }
+  | { named: 'command' | 'effect'; name: string }
   /**
    * An entry in a plugin's content, such as a quest: `{ entry: 'bread',
    * plugin: 'quests', list: 'quests', noun: 'quest' }`. Not checked when

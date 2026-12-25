@@ -311,3 +311,32 @@ describe('the jobs panel', () => {
     ])
   })
 })
+
+describe('what names the jobs plugin', () => {
+  it('is checked: a lock on it, and a rank asked for with a wrong argument', () => {
+    const { problems } = loadGame(
+      [
+        {
+          locks: [
+            { when: { kv: 'ill' }, deny: ['jbs/*'], reason: 'You need to rest.' },
+            { when: { kv: 'ill' }, deny: ['*'], effect: 'trun', reason: 'Not yet.' },
+          ],
+          data: { jobs: { jobs: [cafe] } },
+          scenes: [
+            {
+              id: 'cafe',
+              body: [{ text: 'You run the place, {{jobs/rank job=cafe}}.', when: { value: 'jobs/rank', with: { jbo: 'cafe' }, is: 'Manager' } }],
+              choices: [],
+            },
+          ],
+        },
+      ],
+      { id: 'demo', title: 'Demo', plugins: [jobs()] },
+    )
+    const said = problems.map((problem) => `${problem.where}: ${problem.what}`).join('\n')
+    expect(said).toContain('lock 0: deny: the game has no plugin "jbs"')
+    expect(said).toContain('lock 1: effect: no effect has the key "trun"')
+    expect(said).toContain('"jobs/rank" takes no "jbo"; it takes "job"')
+    expect(said).toContain('"jobs/rank" needs "job"')
+  })
+})

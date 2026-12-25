@@ -5,7 +5,7 @@
  * their parts, the `cases` effect, which picks among others, and the custom calls that are the plugins' seam (a custom
  * condition, effect and command), plus the `start` command. Every other kind
  * is a feature's. The shared code (`holds`, `explain`, `applyEffect`, `run`,
- * `whyNotIn`, `effectsIn`, the reference resolver) looks a kind up in `TABLES`
+ * `refusalIn`, `ownEffectsIn`, the reference resolver) looks a kind up in `TABLES`
  * and names no feature.
  *
  * Also the `FeatureContext` the core lends features: its helpers, built the
@@ -19,7 +19,8 @@ import { actionOf } from './action.ts'
 import { defaultRuntime, renderScene } from './scene.ts'
 import { fillTokens } from './prose.ts'
 import { amountOf } from './amount.ts'
-import { ownedCount, receiversOf, receiveThing, releaseThing } from './receivers.ts'
+import type { During } from './during.ts'
+import { ownedCount, receiveIn, receiversOf, receiveThing, releaseIn, releaseThing } from './receivers.ts'
 import {
   missingCall,
   pluginAudio,
@@ -32,7 +33,7 @@ import {
   runTurnHooks,
 } from './plugin.ts'
 import { runEffects, runIn } from './reduce.ts'
-import { effectsIn, effectsOf, whyNotIn } from './availability.ts'
+import { billIn, effectsOf, ownEffectsIn, refusalIn } from './availability.ts'
 import { draw, weighted } from './random.ts'
 import type { Reference } from './references.ts'
 import { type CommandContext, type EffectContext, type FeatureContext, type Rendering } from './features/feature.ts'
@@ -69,15 +70,25 @@ export function featureContext(): FeatureContext {
   })
 }
 
-let effectContexts: [EffectContext, EffectContext] | undefined
+const effectContexts = new WeakMap<During, EffectContext>()
 
-/** Returns the context an effect applies with. `ending` is true while a turn is ending. */
-export function effectContext(ending: boolean): EffectContext {
-  effectContexts ??= [
-    { ...featureContext(), ending: false },
-    { ...featureContext(), ending: true },
-  ]
-  return effectContexts[ending ? 1 : 0]
+/** Returns the context an effect applies with. What is already running goes on to everything the effect sets off. */
+export function effectContext(during: During): EffectContext {
+  let cx = effectContexts.get(during)
+  if (!cx) {
+    cx = {
+      ...featureContext(),
+      during,
+      runEffects: (state, game, effects) => runEffects(state, game, effects, during),
+      turnHooks: (state, game, before) => runTurnHooks(game, state, before, during),
+      turnDoneHooks: (state, game, before) => runTurnDoneHooks(game, state, before, during),
+      statHooks: (before, after, stat, by, game) => runStatHooks(game, before, after, stat, by, during),
+      receive: (state, game, ref, count, to, via) => receiveIn(state, game, { ref, count, to, via }, during),
+      release: (state, game, ref, count, from, via) => releaseIn(state, game, { ref, count, from, via }, during),
+    }
+    effectContexts.set(during, cx)
+  }
+  return cx
 }
 
 /** Returns the context a command is checked and run with, which renders the open scene once. */
@@ -85,8 +96,9 @@ export function commandContext(rendered: Rendering): CommandContext {
   return {
     ...featureContext(),
     rendered,
-    whyNotCommand: (state, game, command) => whyNotIn(rendered, state, game, command),
-    effectsOfCommand: (state, game, command) => effectsIn(rendered, state, game, command),
+    whyNotCommand: (state, game, command) => refusalIn(rendered, state, game, command),
+    billOf: (state, game, command) => billIn(rendered, state, game, command),
+    effectsOfCommand: (state, game, command) => ownEffectsIn(rendered, state, game, command),
     runCommand: (state, game, command) => runIn(rendered, state, game, command),
   }
 }
@@ -141,7 +153,7 @@ let customDepth = 0
 /** The core's one effect, which picks among others by their conditions. A call by name is `callEffect`. */
 const effects: { [K in keyof CoreEffects]: EffectEntry<CoreEffects[K]> } = {
   cases: {
-    apply: (state, effect, game, cx) => cx.runEffects(state, game, cx.buildEffects(game, caseThatHolds(state, game, effect.cases)?.effects ?? []), cx.ending),
+    apply: (state, effect, game, cx) => cx.runEffects(state, game, cx.buildEffects(game, caseThatHolds(state, game, effect.cases)?.effects ?? [])),
     references: (effect) => {
       const open = effect.cases.findIndex((entry) => entry.when === undefined)
       return [
@@ -162,14 +174,14 @@ const callEffect: EffectEntry<Effect> = {
   apply: (state, effect, game, cx) => {
     const call = customCall(effect)
     if (!call) return state
-    const fromPlugin = pluginEffect(game, call.custom, cx.ending)
+    const fromPlugin = pluginEffect(game, call.custom, cx.during)
     if (fromPlugin) return fromPlugin(state, call.with ?? {})
     // A plugin the game no longer has does nothing, as an unknown effect of the game's does.
     const fn = pluginMacro(game, call.custom)
     if (!fn || customDepth >= 10) return state
     customDepth += 1
     try {
-      return cx.runEffects(state, game, buildEffects(game, fn(state, call.with ?? {})), cx.ending)
+      return cx.runEffects(state, game, buildEffects(game, fn(state, call.with ?? {})))
     } finally {
       customDepth -= 1
     }
@@ -245,10 +257,9 @@ const commands: { [K in keyof CoreCommands]: CommandEntry<CoreCommands[K]> } = {
       if (!fn) return stringOf(game, 'noSuchAction')
       return fn.whyNot(state, command.with ?? {})
     },
-    run: (state, command, game) => pluginCommand(game, command.name)!.run(state, command.with ?? {}),
+    run: (state, command, game, cx) => pluginCommand(game, command.name)!.run(state, command.with ?? {}, cx.rendered.state),
     effectsOf: (state, command, game) => pluginCommand(game, command.name)?.effectsOf(state, command.with ?? {}) ?? [],
-    // What a plugin's command says it spends, for its button's price: a shop's price, say.
-    spends: (command, game, state) => pluginCommand(game, command.name)?.spends(state, command.with ?? {}),
+    cost: (state, command, game) => pluginCommand(game, command.name)?.cost(state, command.with ?? {}),
     // A plugin command that says it ignores locks: a debugger's.
     ignoresLocks: (command, game) => Boolean(pluginCommand(game, command.name)?.ignoresLocks),
     references: (command) => [{ call: 'commands', name: command.name, with: command.with }],

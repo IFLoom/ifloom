@@ -159,6 +159,10 @@ const CALLS = defineCalls(ID, {
     /** Hand one of the thing `id` to `to`, someone who can hold things. */
     give: { id: arg.entity(), to: arg.someone() },
   },
+  values: {
+    /** How many of the thing `entity` a holder (`at`, `'you'` if left out) holds. */
+    count: { entity: arg.entity(), at: arg.someone().optional(YOU) },
+  },
 })
 const USABLE = 'inventory/usable'
 
@@ -179,7 +183,7 @@ const usableTrait: TraitDef<'inventory/usable'> = {
     ...(typeof data?.label === 'string' && data.label.trim() !== '' ? [] : ['a usable thing needs a label for its button']),
     ...(Array.isArray(data?.effects) ? [] : ['a usable thing needs its effects, a list']),
   ],
-  references: (data) => [{ effects: data?.effects }],
+  references: (data) => [...(typeof data?.label === 'string' ? [{ tokens: data.label }] : []), { effects: data?.effects }],
 }
 
 /** Where a thing starts: `'you'` is no one yet, a thing can't hold itself, and counts are whole numbers above 0. */
@@ -365,7 +369,7 @@ function inventoryPlugin(options: InventoryOptions = {}): DefinedPlugin<Inventor
     },
     values: {
       /** `{{inventory/count entity=food:apple}}`: how many of a thing someone holds, `at` them (`'you'` if left out). */
-      count: (state, args, { game }) => heldCount(state, game, String(args.entity ?? ''), typeof args.at === 'string' ? args.at : YOU),
+      count: (state, { entity, at }, { game }) => heldCount(state, game, entity, at),
     },
     commands: {
       /** `{ 'inventory/use': { id } }`: use one of the thing `id`, by its `inventory/usable` trait. */
@@ -375,7 +379,7 @@ function inventoryPlugin(options: InventoryOptions = {}): DefinedPlugin<Inventor
           if (held) return held
           return usableOf(state, game, ref) ? undefined : stringOf(game, 'inventory/doesNothing', { thing: nameOf(state, game, ref) })
         },
-        // Its effects read the state as it was before one was spent, as an action's do before its cost.
+        // Its effects read the state as it was before one was spent.
         effectsOf: (state, { id }, { game }) => useEffects(state, game, id),
         run: (state, { id }, { game, apply }) => apply(useEffects(state, game, id), state),
       },

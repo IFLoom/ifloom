@@ -206,7 +206,7 @@ export const kv = defineFeature<KvShape>({
         const read = cx.customValue(game, condition.value)?.(state, condition.with ?? {})
         return `value ${condition.value} is ${read === undefined ? 'not declared' : JSON.stringify(read)}; wants ${wants(condition)}`
       },
-      references: (condition) => [{ value: condition.value }],
+      references: (condition) => [{ value: condition.value, with: condition.with }],
     },
   },
   effects: {

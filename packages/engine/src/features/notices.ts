@@ -67,7 +67,11 @@ export const notices = defineFeature<NoticesShape>({
         const { notify: title, ...notice } = effect
         return notify(state, { ...notice, title })
       },
-      references: (effect) => [{ words: effect.text, field: 'notice text' }, ...(effect.image !== undefined ? [{ picture: effect.image }] : [])],
+      references: (effect) => [
+        { tokens: effect.notify },
+        { words: effect.text, field: 'notice text' },
+        ...(effect.image !== undefined ? [{ picture: effect.image }] : []),
+      ],
     },
   },
   commands: {

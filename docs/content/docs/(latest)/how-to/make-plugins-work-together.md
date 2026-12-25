@@ -21,7 +21,7 @@ export const loyalty = definePlugin<Card>({
 })
 ```
 
-Content written for your plugin may then name a partner's conditions, effects and commands even in a game without it. The content checker leaves them alone there, and in play the condition is false, the effect does nothing and the command is refused. A partner nobody lists is reported:
+Content written for your plugin may then name a partner's conditions, effects, commands and values even in a game without it. The content checker leaves them alone there, and in play the condition is false, the effect does nothing and the command is refused. A partner nobody lists is reported:
 
 ```text
 content · action coffee · no plugin condition named "calendar/weekend"; the game has no plugin "calendar"

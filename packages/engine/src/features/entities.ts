@@ -303,7 +303,7 @@ function createdOne(state: GameState, effect: EntitiesShape['effects']['create']
   const made = (from: GameState, id: string) => {
     const ref = `${kind}:${id}` as EntityRef
     const next = writeEntity(from, ref, createdRecord({ ...drawnFields(effect.with ?? {}, ref, from, game, cx), like: effect.like as EntityRef | undefined }))
-    return effect.effects ? cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref)), cx.ending) : next
+    return effect.effects ? cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref))) : next
   }
   // A given id is used as it is, unless it is taken, or a whole number that would sort first.
   const id = effect.with?.id
@@ -460,6 +460,10 @@ function kindWords(game: Game, walk: WordWalk) {
   }
 }
 
+/** An entity's name and description, whose tokens the view fills. One a `create` draws from a pool is no words yet. */
+const filledReferences = (made: { name?: unknown; description?: unknown } | undefined): Reference[] =>
+  [made?.name, made?.description].flatMap((tokens) => (typeof tokens === 'string' ? [{ tokens }] : []))
+
 /** The entities feature, which keeps the changes play makes to entities and creates, removes and counts them. */
 export const entities = defineFeature<EntitiesShape>({
   name: 'entities',
@@ -507,6 +511,7 @@ export const entities = defineFeature<EntitiesShape>({
             : []),
           ...Object.keys(effect.with?.traits ?? {}).map((trait) => ({ trait })),
           ...drawnReferences(effect.with),
+          ...filledReferences(effect.with),
           ...(effect.by !== undefined ? [{ amount: effect.by }] : []),
           ...(typeof effect.by === 'number' && !(Number.isInteger(effect.by) && effect.by >= 1) ? [{ problem: 'by must be a whole number, 1 or more' }] : []),
           ...(effect.by !== undefined && effect.with?.id !== undefined
@@ -534,7 +539,7 @@ export const entities = defineFeature<EntitiesShape>({
         for (const ref of selected(state, game, { ...select, where: undefined }, cx)) {
           if (!hasEntity(next, game, ref)) continue
           if (select.where && !cx.holds(next, game, bindCurrent(select.where, ref))) continue
-          next = cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref)), cx.ending)
+          next = cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref)))
         }
         return next
       },
@@ -585,6 +590,7 @@ export const entities = defineFeature<EntitiesShape>({
         ...Object.keys(entity.stats ?? {}).map((stat) => ({ stat, starts: entity.of })),
         { when: bindCurrent(entity.visible, `${entity.of}:${entity.id}`) },
         ...(entity.image !== undefined ? [{ picture: entity.image }] : []),
+        ...filledReferences(entity),
         { ui: entity.ui, on: 'entity', id: `${entity.of}:${entity.id}` },
       ])
     }

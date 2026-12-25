@@ -57,7 +57,7 @@ A game in plain JavaScript leaves out the types and the registries, and still ge
 
 ### defineRules
 
-Returns the game's rules as written, with each condition, effect, macro and command given its arguments as the rules' `calls` declare them. Its signature is in [`defineRules`](/docs/api/engine-plugin#definerules), and what it takes in [`RulesDef`](/docs/api/engine-plugin#rulesdef). It throws when a declared call has no implementation, or an implemented one has no declaration. Name the calls' type, `defineRules<State, typeof CALLS>`, with the game's state type first (`null` without one).
+Returns the game's rules as written, with each condition, effect, macro, command and value given its arguments as the rules' `calls` declare them. Its signature is in [`defineRules`](/docs/api/engine-plugin#definerules), and what it takes in [`RulesDef`](/docs/api/engine-plugin#rulesdef). It throws when a declared call has no implementation, or an implemented one has no declaration. Name the calls' type, `defineRules<State, typeof CALLS>`, with the game's state type first (`null` without one).
 
 ## CustomContext
 
@@ -150,6 +150,8 @@ export const rules: GameRules<Diary> = {
 ## values
 
 The game's own values, each a function that returns a number or a word. Prose prints one as `{{breadPrice}}`, with arguments after the name as `key=value`, such as `{{messages/unread channel=texts}}`. Anywhere else a value is a [`ValueRef`](#valueref), such as a stat's `max`, an app's badge or an achievement's progress.
+
+[Declared](#typed-calls) in the rules' `calls`, a value gets its arguments typed, and the content checker reports a wrong one wherever the value is asked, in prose, a condition or an amount.
 
 An unknown name in prose stays on screen as `{{breadPrice}}`. An unknown name in a stat's `max` reads as 100, and the checker reports it.
 

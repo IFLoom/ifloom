@@ -36,6 +36,7 @@ export type {
   Refusal,
   RoomScene,
   StatModifier,
+  RunContext,
   TurnContext,
 } from './plugin.ts'
 export { definePlugin, defineRules } from './plugin.ts'
@@ -61,6 +62,7 @@ export type {
   ListSpec,
   PluginCalls,
   PluginData,
+  ValueWriter,
   WrittenAs,
 } from './pluginCalls.ts'
 export { arg, defineCalls, defineData, list } from './pluginCalls.ts'

@@ -13,23 +13,23 @@ import { pluginActions, pluginCommand, pluginPrices, pluginScene, pluginsWatch, 
 import { defaultRuntime, renderScene } from './scene.ts'
 import { blockBeats } from './beats.ts'
 import { lineSpeakers, speakerOf, type SpeakerView } from './speakers.ts'
-import { effectsIn, rendering, warningIn, whyNotIn, type Rendering } from './availability.ts'
+import { billIn, effectsIn, ownEffectsIn, rendering, warningIn, whyNotIn, type Rendering } from './availability.ts'
 import { formatStat, namesItself, statOf } from './features/stats.ts'
 import { cappedBy } from './range.ts'
 import { holds } from './condition.ts'
 import { lockIn, lockedOut } from './locks.ts'
 import { sceneOf, type ActionDef, type Blocked, type Game, type SceneMedia } from './game.ts'
 import { actionOf } from './action.ts'
-import { costEffects, runsAsAction } from './features/actions.ts'
+import { runsAsAction } from './features/actions.ts'
 import { artSrc, beatsOfParts, inlineMarkup, mediaType, parseBeats, videoView, type BodyPart, type InlineSpan, type SceneBeat } from './sceneBody.ts'
 import { mediaMarkup, poolPick, resolveMedia, type HotspotView, type PictureDef, type PictureLayerView, type PictureView } from './features/media.ts'
 import { audioTracks, audioView, type AudioView } from './features/audio.ts'
 import { minigameOf } from './features/minigames.ts'
 import { withUi, type ChoiceUi, type SceneUi, type Ui } from './features/ui.ts'
-import { commandEntry, featureContext } from './core.ts'
+import { featureContext } from './core.ts'
 import type { Command, Effect, GameState } from './types.ts'
 import type { OpenPanel } from './features/panels.ts'
-import { commandOf, previewEffects } from './custom.ts'
+import { commandOf } from './custom.ts'
 
 /**
  * The cost of a choice or action, shown on its button before the player presses it. It lists costs only, since a payout
@@ -428,12 +428,7 @@ function actionButton(state: GameState, game: Game, action: Action, rendered: Re
   const choice: RenderedChoice = {
     id: action.id,
     label: action.label,
-    price: priced(
-      state,
-      game,
-      { stats: commandEntry(action.command)?.spends?.(action.command, game, state, featureContext()) },
-      { command: action.command, effects: (watched && effects) || [] },
-    ),
+    price: priced(state, game, billIn(rendered, state, game, action.command), { command: action.command, effects: (watched && effects) || [] }),
     disabled: blockedReason(state, game, action.blocked) ?? whyNotIn(rendered, state, game, action.command, effects),
     ...(action.tags ? { tags: action.tags } : {}),
     ...(action.irreversible !== undefined ? { irreversible: action.irreversible } : {}),
@@ -471,7 +466,7 @@ export function priceView(game: Game, stats: Readonly<Record<string, number>>, n
 }
 
 /**
- * A scene choice spends through its effects: any spendable
+ * A scene choice also spends through its effects, on top of its bill: any spendable
  * stat down, by the amount it reads now. Listed in the order the game declared its stats.
  */
 function priceOfEffects(state: GameState, game: Game, { command, effects }: Asked, spends: Record<string, number> = {}): Price | undefined {
@@ -526,18 +521,13 @@ function renderDialogue(state: GameState, game: Game, drawing: Drawing): Dialogu
     .filter((choice) => choice.visible !== false)
     .map((choice) => {
       const command = { type: 'choose', id: choice.id } as const
-      // A choice that also sends a command applies what that command would, after its own effects' price.
-      // The game's own custom effects among them are worked out against this state, for the price and the guards.
-      const sends = choice.command && commandOf(choice.command)
-      const paid = [...previewEffects(state, game, choice.effects), ...(sends ? effectsIn(drawing.rendered, state, game, sends) : [])]
-      // What its cost spends is priced as an action's is, and seen by the guards as the stat effects it applies.
-      const effects = [...costEffects(choice.cost), ...paid]
-      const spends = { ...(sends ? commandEntry(sends)?.spends?.(sends, game, state, featureContext()) : undefined) }
-      for (const [stat, amount] of Object.entries(choice.cost?.stats ?? {})) spends[stat] = (spends[stat] ?? 0) + amount
+      // Its own effects and those of the command it sends, then the bill for both, which the guards see as effects too.
+      const own = ownEffectsIn(drawing.rendered, state, game, command)
+      const effects = effectsIn(drawing.rendered, state, game, command)
       return {
         id: choice.id,
         label: choice.label,
-        price: priceOfEffects(state, game, { command, effects: paid }, spends),
+        price: priceOfEffects(state, game, { command, effects: own }, billIn(drawing.rendered, state, game, command).stats),
         // The choice's own reason first; then a lock or a plugin's guard, as the reducer will ask.
         disabled: choice.disabled ?? whyNotIn(drawing.rendered, state, game, command, effects),
         tags: choice.tags,

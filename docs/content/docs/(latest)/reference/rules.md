@@ -57,7 +57,7 @@ The game's own state holds what isn't a stat, a kv key or an entity, such as a h
 
 The game's own commands by name, each a [`PluginCommand`](/docs/reference/plugin-api#plugincommand) as a plugin's is. A choice or an action sends one as `{ 'game/nap': true }`, and the runner's log keeps it as `{ type: 'custom', name: 'game/nap' }`.
 
-`run` returns the next state, and `whyNot` returns the refusal in the player's words, or `undefined`. `effectsOf` lists the effects it would apply, for guards, prices and [locks](/docs/reference/locks), and `spends` lists the stats it spends, for its button's price. `ignoresLocks` runs it through any lock, for tools outside the story. The engine calls `run` and `whyNot` more than once for one command, so both must be pure.
+`run` returns the next state, and `whyNot` returns the refusal in the player's words, or `undefined`. `effectsOf` lists the effects it would apply, for guards, prices and [locks](/docs/reference/locks), and [`cost`](/docs/reference/plugin-api#cost) says what it costs, which the engine shows, checks and takes. `ignoresLocks` runs it through any lock, for tools outside the story. The engine calls `run` and `whyNot` more than once for one command, so both must be pure.
 
 ```ts
 import type { ActionDef, GameRules } from '@ifloom/engine'
@@ -122,6 +122,8 @@ export const rules: GameRules = {
 A hook that runs after every [`stat`](/docs/reference/effects#stat) effect on one of the player's stats, with the state before and after it. It returns `before` to veto the change, `after` to let it stand, or `after` with changes of its own made through `context.apply`. Each plugin's `onStat` runs after it, on what it returned.
 
 `after` is already held to the stat's range. With `by`, its `by` is the effect's own, even when the range cut it short, and with `to` it's the change the effect made. It isn't called for an entity's stat or when an action's `cost` is paid. Without it, the change stands.
+
+The hook isn't asked about the changes it makes itself through `context.apply`, so "a bonus coin whenever coins go up" gives one coin and stops. A plugin's `onStat` does see them, and the game's sees a plugin's.
 
 ```ts
 import type { GameRules } from '@ifloom/engine'

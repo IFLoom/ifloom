@@ -1,5 +1,53 @@
 # @ifloom/engine
 
+## 0.5.0
+
+### Minor Changes
+
+- [#103](https://github.com/IFLoom/ifloom/pull/103) [`9038b68`](https://github.com/IFLoom/ifloom/commit/9038b68ae612f1045cb5e2227d78b49f16ee7238) Thanks [@ianleckey](https://github.com/ianleckey)! - Changed: a plugin's or a game's own command says what it costs in `cost`, which returns `{ stats: { coins: 4 } }`, and the engine shows it, refuses the command when the player can't pay, and takes it. It replaces `spends`, which only labelled the button: rename it, and take the check out of `whyNot` and the payment out of `run` and `effectsOf`. `run` gets the state with the cost taken, and `context.before` is the state before.
+
+- [#107](https://github.com/IFLoom/ifloom/pull/107) [`d68ac12`](https://github.com/IFLoom/ifloom/commit/d68ac12854c205d639c66a4a0ecdcae5b571b142) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a mod with a mistake in it no longer stops the game from starting. `loadGame` leaves it out whole, with a problem that says where the mistake is, such as `left out, because scenes[garden].body needs a list`.
+
+  Added: a mod is checked as the player adds it, so they're told straight away what's wrong. Pass `game.plugins` to `add` or `readMod` to check what belongs to plugins too, as the React UI does. A plugin's `shapes` can describe its data lists and traits as well as its state.
+
+  Changed: `game.packs` lists only the packs that loaded, without any that were left out.
+
+- [#106](https://github.com/IFLoom/ifloom/pull/106) [`b3742d0`](https://github.com/IFLoom/ifloom/commit/b3742d08801b3bf2941304f378b0228888f8d551) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a damaged save no longer loads and then crashes the game. Loading checks that every part of the engine's and the first-party plugins' state is there and of the right kind, and answers `That save is damaged, so it cannot be loaded.` The saves menu lists it beside the good ones, with a button to export its file.
+
+  Added: `shapes` on a plugin, the shape of its saved state, so your own plugin's saves are checked too.
+
+  Changed: a state that couldn't be loaded again, such as one with `NaN` in a stat, is refused as it's saved. `onSaveError` hears where the fault is.
+
+- [#110](https://github.com/IFLoom/ifloom/pull/110) [`9d9f4af`](https://github.com/IFLoom/ifloom/commit/9d9f4af42592f14e4ce2b763332bc067d33e0429) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: the content checker reports a name in a lock's `deny`, `except` or `effect` that matches nothing, such as `'jbs/*'` for `'jobs/*'`. Before, the lock never stopped anything and nothing said why. It also reports a value asked with the wrong arguments, in a condition, an amount or a `{{token}}`. `defineCalls` takes `values` for that, each with its arguments. A plugin or rules that pass `calls` must now declare their values too: `values: { stamps: { card: arg.string() } }`, or `{}` for a value that takes none.
+
+- [#103](https://github.com/IFLoom/ifloom/pull/103) [`9038b68`](https://github.com/IFLoom/ifloom/commit/9038b68ae612f1045cb5e2227d78b49f16ee7238) Thanks [@ianleckey](https://github.com/ianleckey)! - Changed: a choice or an action that also sends a command with a cost, such as `shop.buy`, has one bill: its own cost and the command's. The button shows the total, the player needs all of it, and it's taken before anything runs. A scene's choice no longer shows a shop's price twice, and a player with 10 coins can't take a 5-coin bus to an 8-coin bun.
+
+  A cost now takes only what is there to take: what the player has, down to the stat's `min`. A boost from `statModifiers`, such as a status that adds 10 energy, no longer helps to pay for anything. A stat with a `min` below 0 can be spent down to it.
+
+- [#105](https://github.com/IFLoom/ifloom/pull/105) [`9f159c3`](https://github.com/IFLoom/ifloom/commit/9f159c3017cc7ffd2b096fa4a000dd58dd650c62) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a new save never replaces another. `runner.saveNew(name)` picks the slot as it writes, so a save list that couldn't be read, or a second tab with the game open, no longer costs the player a save. The React UI's save menu uses it.
+
+  Fixed: a save that one of your migrations, or a plugin's, throws on is listed as one that can't be read, beside the good ones. Before, it emptied the whole list. `onSaveError` hears the error, and so does `cause` on the save's entry. A mod whose upgrade throws is left out and reported, and the game starts without it.
+
+  Changed: a save driver of your own needs `add(key, value)`, which writes only if the key is empty and answers whether it did. [Write a save driver](https://ifloom.dev/docs/how-to/write-a-save-driver) shows how.
+
+  Removed: `nextSlot` from `@ifloom/browser`. Call `runner.saveNew()` in place of `runner.save(nextSlot(saves))`.
+
+### Patch Changes
+
+- [#111](https://github.com/IFLoom/ifloom/pull/111) [`e62c8ec`](https://github.com/IFLoom/ifloom/commit/e62c8ece473824fec92fabda062e4435e491bbb2) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: an `onStat` hook that changes a stat with `context.apply` no longer runs itself again without end. It isn't asked about the changes it makes itself, so "a bonus coin whenever coins go up" gives one bonus coin. A `turn` effect applied by an `onStat` hook while a turn is ending now does nothing, as it does in `onTurn`.
+
+- [#102](https://github.com/IFLoom/ifloom/pull/102) [`b553c11`](https://github.com/IFLoom/ifloom/commit/b553c114beced7e7c71f35e8523814075fcc621f) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a flowing scene no longer gets stuck when a choice hides the decision it was made at, or the section around it. It shows what the choice brings and reads on. It also no longer goes back to an earlier decision whose `when` starts to hold later. Saves need no change.
+
+- [#104](https://github.com/IFLoom/ifloom/pull/104) [`23841f9`](https://github.com/IFLoom/ifloom/commit/23841f94b8e0c19bff00788035a0f8f0c059e7ac) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: an error in a plugin's view, or in a condition the runner asks after a command, no longer leaves the game half moved on. The error is still thrown, and the state, the log and undo stay as they were. `load` answers a save the game can't show with a reason, and play goes on.
+
+  Fixed: a listener that sends a command, or throws, no longer upsets the others. Every `runner.subscribe` listener gets every snapshot in order, so a UI that keeps the one it's handed no longer shows an older state.
+
+- [#108](https://github.com/IFLoom/ifloom/pull/108) [`a592acb`](https://github.com/IFLoom/ifloom/commit/a592acb4d0a049c1aae95b0851abd0cc91abdebe) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `ifloom shapes` writes a plugin's `shapes` from its TypeScript types, so saves and mods are checked against your own plugin's state, data lists and traits too. A plugin made from the template runs it before each build.
+
+- [#113](https://github.com/IFLoom/ifloom/pull/113) [`8c3cd39`](https://github.com/IFLoom/ifloom/commit/8c3cd39096fc00ee736831a2455666280130f3a4) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: the content checker reads the `{{tokens}}` in the label of a choice, an action, a reply or a minigame, an entity's name and description, a notice and a checkpoint's name, as it does in prose. A misspelt one there printed nothing, and nothing said why. It also warns there about a token that may be unset and has no words to show instead. A plugin has the same check for its own fields with the new reference `{ tokens: words }`.
+
+- [#109](https://github.com/IFLoom/ifloom/pull/109) [`adb06f0`](https://github.com/IFLoom/ifloom/commit/adb06f0d8421d4b1cbebacb4044be65998fbdd88) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: `withTrait` no longer slows down with the square of the number of entities, so a game with thousands of them asks who has a trait in under a millisecond.
+
 ## 0.4.0
 
 ### Minor Changes

@@ -285,6 +285,22 @@ The [`GameMenu`](/docs/reference/react/components#gamemenu) and the dialogs it o
 | `region-key-entry` | One of them. |
 | `region-swatch` | Their colour. |
 | `region-hint` | The line asking for a choice, while none is made. |
+| `stat-chart` | A [`StatChart`](/docs/reference/react/components#statchart). |
+| `stat-chart-key` | The list of its lines, with what each did. |
+| `stat-chart-line` | One of them. Carries `data-stat`. |
+| `stat-chart-swatch` | Its colour, there and in the tip. |
+| `stat-chart-change` | How far it has moved. |
+| `stat-chart-scale` | The numbers up the side. |
+| `stat-chart-plot` | The box the lines are in, which takes the focus. Set its height here. |
+| `stat-chart-span` | How far back it goes, and now, under the lines. |
+| `stat-chart-tip` | The values of the turn the pointer or the keys are on. |
+| `stat-chart-marks` | The list of what happened when. |
+| `stat-chart-table` | The table in place of the lines. |
+| `link-board` | A [`LinkBoard`](/docs/reference/react/components#linkboard), with its card and list. |
+| `link-board-view` | The box the cards are in, with its `aspect-ratio`. |
+| `link-board-card` | One entity on it, a button. Carries `data-entity`. |
+| `link-board-list` | The links in words. |
+| `link-board-hint` | The line asking for a choice, while none is made. |
 | `inputs` | The inputs on offer: in a scene, between its words and its choices, or outside one from `InputFields`. |
 | `input` | One input. Carries `data-input`. |
 | `input-label` | Its label. |

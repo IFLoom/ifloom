@@ -12,6 +12,7 @@
  * - `ui.hue` on an entity or a kind: the colour of their spoken lines.
  *   A map and a board tell them apart by it too.
  * - `ui.region` on an entity: its outline on a `RegionMap`.
+ * - `ui.at` on an entity: where its card is on a `LinkBoard`.
  * - `ui.dice` on a block: the roll under that key is drawn here, as dice that
  *   tumble and settle before the block comes in.
  * - `ui.timer` on a block: the timer by that id counts down here, after the
@@ -123,6 +124,8 @@ declare module '@ifloom/engine' {
     hue?: number
     /** The entity's outline on a `RegionMap`, such as `'M10 10 L40 12 L38 45 Z'`. */
     region?: Region
+    /** The middle of the entity's card on a `LinkBoard`, across and down in percent, such as `[20, 35]`. */
+    at?: readonly [number, number]
   }
   interface InlineUi {
     /**
@@ -275,6 +278,9 @@ function statRange(game: Game, id: string | undefined): number | undefined {
   return typeof max === 'number' && typeof min === 'number' ? max - min : undefined
 }
 
+/** A point on a map or a board: across and down, each from 0 to 100. */
+const isPoint = (value: unknown) => Array.isArray(value) && value.length === 2 && value.every((at) => typeof at === 'number' && at >= 0 && at <= 100)
+
 /** The hints the React UI reads, each declared once. */
 export const UI_HINTS: readonly UiHint[] = [
   { name: 'transition', on: ['scene', 'choice', 'game'], check: checkTransition },
@@ -344,12 +350,11 @@ export const UI_HINTS: readonly UiHint[] = [
       const out: string[] = []
       if (typeof spec.path !== 'string' || !/^\s*M[\d\s,.eE+\-MLHVCSQTAZ]*$/i.test(spec.path))
         out.push('ui.region is an SVG path in a box 100 by 100, such as "M10 10 L40 12 L38 45 Z", or { path, label }')
-      const label = spec.label
-      if (label !== undefined && !(Array.isArray(label) && label.length === 2 && label.every((at) => typeof at === 'number' && at >= 0 && at <= 100)))
-        out.push('ui.region label is a point [across, down], each from 0 to 100')
+      if (spec.label !== undefined && !isPoint(spec.label)) out.push('ui.region label is a point [across, down], each from 0 to 100')
       return out
     },
   },
+  { name: 'at', on: ['entity'], check: (at) => (isPoint(at) ? undefined : 'ui.at is a point [across, down], each from 0 to 100') },
   {
     name: 'transitionNames',
     on: ['game'],

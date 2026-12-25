@@ -22,6 +22,8 @@ import type { Notice, Notices } from './notices.tsx'
 import type { Picture } from './picture.tsx'
 import type { EntityCard, EntityTable } from './entities.tsx'
 import type { RegionMap } from './map.tsx'
+import type { StatChart } from './chart.tsx'
+import type { LinkBoard } from './board.tsx'
 import type { InputField, InputFields } from './inputs.tsx'
 import type { Backlog } from './backlog.tsx'
 import type { SavesMenu } from './saves.tsx'
@@ -221,6 +223,24 @@ export const PART_KEYS = [
   'region-key-entry',
   'region-swatch',
   'region-hint',
+  // A chart of stats
+  'stat-chart',
+  'stat-chart-key',
+  'stat-chart-line',
+  'stat-chart-swatch',
+  'stat-chart-change',
+  'stat-chart-scale',
+  'stat-chart-plot',
+  'stat-chart-span',
+  'stat-chart-tip',
+  'stat-chart-marks',
+  'stat-chart-table',
+  // A board of linked entities
+  'link-board',
+  'link-board-view',
+  'link-board-card',
+  'link-board-list',
+  'link-board-hint',
   'inputs',
   'input',
   'input-label',
@@ -389,6 +409,10 @@ export interface OverridableComponents {
   EntityCard: Override<PropsOf<typeof EntityCard>>
   /** The replacement for `RegionMap`. */
   RegionMap: Override<PropsOf<typeof RegionMap>>
+  /** The replacement for `StatChart`. */
+  StatChart: Override<PropsOf<typeof StatChart>>
+  /** The replacement for `LinkBoard`. */
+  LinkBoard: Override<PropsOf<typeof LinkBoard>>
   /** The replacement for `InputFields`. */
   InputFields: Override<PropsOf<typeof InputFields>>
   /** The replacement for `InputField`. */

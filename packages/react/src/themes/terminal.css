@@ -22,6 +22,14 @@
   --shadow-card: none;
   --background: oklch(0.16 0.01 150);
   --foreground: oklch(0.86 0.13 150);
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
   --card: oklch(0.19 0.012 150);
   --card-foreground: oklch(0.86 0.13 150);
   --popover: oklch(0.19 0.012 150);

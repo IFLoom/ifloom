@@ -78,6 +78,7 @@ The colours are shadcn/ui's, with three of the UI's own at the end:
 | `--speech` | A character's spoken line. |
 | `--player-speech` | The player's spoken line. |
 | `--price` | A price on a button. |
+| `--chart-1` to `--chart-8` | The lines of a [`StatChart`](/docs/reference/react/components#statchart), in order. |
 
 Each colour and token is a Tailwind class too, so `text-speech`, `bg-primary`, `font-heading` and `shadow-card` work in your own components.
 

@@ -221,7 +221,7 @@ The keys never fire while the player types in a field, holds Ctrl, Alt, Meta or 
 
 Each replacement renders everywhere the UI renders that component, with the same props plus `Default`, the built-in one. These are the names:
 
-- **Layout**: `Game`, `Sidebar`, `Story`, `Overlay`, `Section`, `When`, `Title`, `Clock`, `StatList`, `RoomActions`, `EntityTable`, `EntityCard`, `RegionMap` and `Icon`.
+- **Layout**: `Game`, `Sidebar`, `Story`, `Overlay`, `Section`, `When`, `Title`, `Clock`, `StatList`, `RoomActions`, `EntityTable`, `EntityCard`, `RegionMap`, `StatChart`, `LinkBoard` and `Icon`.
 - **Scene**: `Scene`, `Beat`, `SceneHeader`, `BeatGroup`, `Fold`, `InlineAction`, `Tip`, `ChoiceList`, `ChoiceButton`, `PriceTag`, `InputFields`, `InputField`, `Picture`, `Video`, `LayeredPicture`, `Hotspot` and `MediaViewer`.
 - **Around the story**: `Notices`, `Notice`, `NoticeStrip`, `MinigameCard`, `DiceRoll`, `DiceOverlay`, `Countdown`, `Timers`, `Changes`, `ChangeItem` and `PanelHost`.
 - **Menu and pages**: `GameMenu`, `SavesMenu`, `Backlog`, `ModManager`, `TitlePage`, `SettingsPage`, `LoadPage`, `CreditsPage` and `GatePage`.
@@ -642,6 +642,35 @@ stats: [
 
 Parts: `stats`, `stat` (with `data-stat`), `stat-label`, `stat-value`, `stat-level`, `stat-progress`, `stat-bar`, `stat-pips` (with `--pips-per-row`) and `stat-pip` (with `data-filled`).
 
+### StatChart
+
+`StatChart` renders the past of the player's stats, an entity's or a link's as lines on one scale. Each stat keeps its past with [`history`](/docs/reference/stats#history), and one without is left out. Its props are in [`StatChartProps`](/docs/api/react#statchartprops).
+
+```tsx
+import { StatChart } from '@ifloom/react'
+
+export const till = <StatChart stats={['coins']} marks={[{ turn: 6, label: 'The new menu' }]} />
+export const shares = (
+  <StatChart
+    stats={[
+      { stat: 'share', of: 'street:high', toward: 'shop:baker', label: 'Baker' },
+      { stat: 'share', of: 'street:high', toward: 'shop:grocer', label: 'Grocer' },
+    ]}
+    range={[0, 100]}
+  />
+)
+```
+
+Over the lines, each is named with its value now and how far it has moved, such as "Coins £180 up £80 from 3 turns ago". A [`ChartLine`](/docs/api/react#chartline) is a stat's id, or an object that says whose stat it is. It's read from the view, so a stat or an entity the player can't see is left out.
+
+All the lines share one scale, written as the first one's `format` writes it, so chart stats of one sort together and give the rest a chart of their own. The scale is round numbers around the lines, which needn't start at 0. `range` sets it. Eight lines is the most, in the theme's `--chart-1` to `--chart-8`, whose order keeps neighbours apart for colour-blind players.
+
+A [`ChartMark`](/docs/api/react#chartmark) is a note at the turn something happened, at the value that turn ended on. It's a diamond along the bottom and a line of words under the chart.
+
+The pointer reads out the values of any turn, as do the left and right arrow keys once the chart has the focus. A button swaps the lines for a table. It renders nothing until a stat has a past. The words are `ui.chartNow`, `ui.chartLast`, `ui.chartAgo`, `ui.chartUp`, `ui.chartDown`, `ui.chartSame`, `ui.showNumbers` and `ui.showChart`.
+
+Parts: `stat-chart`, `stat-chart-key`, `stat-chart-line` (with `data-stat`), `stat-chart-swatch`, `stat-chart-change`, `stat-chart-scale`, `stat-chart-plot`, `stat-chart-span`, `stat-chart-tip`, `stat-chart-marks`, `stat-chart-table` and `button`.
+
 ### EntityTable
 
 `EntityTable` renders a table for each [kind](/docs/reference/entities#kinddef) in [`view.entities`](/docs/reference/view#entitiesview-and-entityview), headed with its `plural`. Its props are in [`EntityTable`](/docs/api/react#entitytable).
@@ -693,6 +722,24 @@ The outlines and the `background` picture stretch to the map's `aspect`, square 
 Each region is a button in the tab order, whose name says what the colour does, such as "Mill Lane: contested, Grocer 52%, Baker 45%". A change of colour fades, unless the player asks for less motion. The words are `ui.zoomIn`, `ui.zoomOut`, `ui.showList`, `ui.showMap`, `ui.regionHint`, `ui.regionNobody` and `ui.regionContested`.
 
 Parts: `region-map` (with `data-kind`), `region-map-tools`, `region-map-view`, `region` (with `data-region`, and `data-holder` for whoever has the most), `region-hatch`, `region-outline` (around the one chosen, and the one in focus with `data-focused`), `region-label`, `region-key`, `region-key-entry`, `region-swatch`, `region-hint` and `button`. A stylesheet reads `--ifloom-region-share`, from 0 to 1, and `--ifloom-region-hue` on each region.
+
+### LinkBoard
+
+`LinkBoard` renders the entities of some listed kinds as cards, with a line between each two that are [linked](/docs/reference/links). Choosing a card picks out its lines and shows its [`EntityCard`](#entitycard) under the board. Its props are in [`LinkBoardProps`](/docs/api/react#linkboardprops).
+
+```tsx
+import { LinkBoard } from '@ifloom/react'
+
+export const cooks = <LinkBoard kinds={['staff', 'dish']} links={['cooks']} stat="practice" />
+```
+
+`links` limits it to those sorts of link, which each need a `label`, since the view lists only those. `stat` is a stat on the links, and a line goes from thin at its `min` to thick at its `max`.
+
+A card is the entity's picture and name, at its [`at`](/docs/reference/react/hints#at) hint, else round a circle with the others that have none. Cards never move by themselves. Past a dozen or so in the circle, give each an `at`, or limit the kinds. The board's shape is `aspect`, `4/3` if left out.
+
+Under the board is every link in words, with its stats, for a screen reader and for the numbers. The card chosen is the UI's own, never in the save. It renders nothing when none of the kinds has entities. The words are `ui.boardHint`.
+
+Parts: `link-board`, `link-board-view`, `link-board-card` (with `data-entity`), `link-board-list` and `link-board-hint`. Each line has `data-link`, and while a card is chosen `data-on`, `true` or `false`.
 
 ## Inputs
 

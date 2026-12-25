@@ -6,8 +6,8 @@ Generated from the source of `@ifloom/react` and its TSDoc by `npm run api-docs`
 
 - Components: [`DefaultLayout`](#defaultlayout), [`GameProvider`](#gameprovider), [`GameShell`](#gameshell), [`InlineImage`](#inlineimage), [`InlineMail`](#inlinemail), [`InlineModal`](#inlinemodal), [`InlineMono`](#inlinemono), [`InlineProp`](#inlineprop), [`InlineTrigger`](#inlinetrigger), [`KeepPicturesOn`](#keeppictureson), [`Plugins`](#plugins), [`StatGauge`](#statgauge), [`UiProvider`](#uiprovider), [`WithPages`](#withpages)
 - Functions: [`assetUrl`](#asseturl), [`checkUiHints`](#checkuihints), [`mountGame`](#mountgame), [`poweredByIFLoom`](#poweredbyifloom), [`TextSize`](#textsize), [`useAudio`](#useaudio), [`useBacklog`](#usebacklog), [`useClock`](#useclock), [`useGame`](#usegame), [`useHolds`](#useholds), [`useMinigame`](#useminigame), [`useMods`](#usemods), [`useMotion`](#usemotion), [`usePage`](#usepage), [`usePart`](#usepart), [`usePicturesShown`](#usepicturesshown), [`usePluginUis`](#usepluginuis), [`useProfile`](#useprofile), [`useReducedMotion`](#usereducedmotion), [`useSaves`](#usesaves), [`useScene`](#usescene), [`useSetting`](#usesetting), [`useTimer`](#usetimer), [`useTimers`](#usetimers), [`useWords`](#usewords)
-- Constants: [`Backlog`](#backlog), [`Beat`](#beat), [`BeatGroup`](#beatgroup), [`ChangeItem`](#changeitem), [`Changes`](#changes), [`ChoiceButton`](#choicebutton), [`ChoiceList`](#choicelist), [`Clock`](#clock), [`Countdown`](#countdown), [`CreditsPage`](#creditspage), [`DiceOverlay`](#diceoverlay), [`DiceRoll`](#diceroll), [`EntityCard`](#entitycard), [`EntityTable`](#entitytable), [`Fold`](#fold), [`Game`](#game), [`GameMenu`](#gamemenu), [`GatePage`](#gatepage), [`Hotspot`](#hotspot), [`InlineAction`](#inlineaction), [`InputField`](#inputfield), [`InputFields`](#inputfields), [`LayeredPicture`](#layeredpicture), [`LoadPage`](#loadpage), [`MediaViewer`](#mediaviewer), [`MinigameCard`](#minigamecard), [`ModManager`](#modmanager), [`Notice`](#notice), [`Notices`](#notices), [`NoticeStrip`](#noticestrip), [`Overlay`](#overlay), [`PanelHost`](#panelhost), [`Picture`](#picture), [`PriceTag`](#pricetag), [`RegionMap`](#regionmap), [`RoomActions`](#roomactions), [`SavesMenu`](#savesmenu), [`Scene`](#scene), [`SceneHeader`](#sceneheader), [`Section`](#section), [`SettingsPage`](#settingspage), [`Sidebar`](#sidebar), [`SplashPage`](#splashpage), [`StatList`](#statlist), [`Story`](#story), [`TEXT_SIZES`](#text_sizes), [`Timers`](#timers), [`Tip`](#tip), [`Title`](#title), [`TitlePage`](#titlepage), [`TRANSITIONS`](#transitions), [`Video`](#video), [`When`](#when)
-- Types: [`BehaviourOptions`](#behaviouroptions), [`CheckUiOptions`](#checkuioptions), [`Classes`](#classes), [`ClockState`](#clockstate), [`Components`](#components), [`CountdownProps`](#countdownprops), [`DiceRollProps`](#dicerollprops), [`GameContextValue`](#gamecontextvalue), [`GameProps`](#gameprops), [`GameProviderProps`](#gameproviderprops), [`GameShellProps`](#gameshellprops), [`GateOptions`](#gateoptions), [`InlineComponent`](#inlinecomponent), [`InlineComponents`](#inlinecomponents), [`InlineProps`](#inlineprops), [`KeyOptions`](#keyoptions), [`MediaViewerProps`](#mediaviewerprops), [`MinigameControls`](#minigamecontrols), [`ModsOption`](#modsoption), [`ModsState`](#modsstate), [`MountOptions`](#mountoptions), [`NoticesProps`](#noticesprops), [`OverridableComponents`](#overridablecomponents), [`Page`](#page), [`PageDef`](#pagedef), [`PagesOptions`](#pagesoptions), [`PageState`](#pagestate), [`PanelComponent`](#panelcomponent), [`PartKey`](#partkey), [`PartNames`](#partnames), [`PluginSectionComponent`](#pluginsectioncomponent), [`PluginSpot`](#pluginspot), [`Region`](#region), [`RegionMapProps`](#regionmapprops), [`Reveal`](#reveal), [`RevealBeat`](#revealbeat), [`RevealGroup`](#revealgroup), [`RevealPoint`](#revealpoint), [`SavesState`](#savesstate), [`Say`](#say), [`SceneRolls`](#scenerolls), [`SceneTiming`](#scenetiming), [`ScreenTransition`](#screentransition), [`SectionProps`](#sectionprops), [`SidebarProps`](#sidebarprops), [`SplashCard`](#splashcard), [`SplashOptions`](#splashoptions), [`StatDisplay`](#statdisplay), [`StoryProps`](#storyprops), [`StyleOptions`](#styleoptions), [`Transition`](#transition), [`TransitionName`](#transitionname), [`UiOptions`](#uioptions), [`UiStringKey`](#uistringkey), [`VideoProps`](#videoprops), [`ViewerMedia`](#viewermedia), [`Words`](#words)
+- Constants: [`Backlog`](#backlog), [`Beat`](#beat), [`BeatGroup`](#beatgroup), [`ChangeItem`](#changeitem), [`Changes`](#changes), [`ChoiceButton`](#choicebutton), [`ChoiceList`](#choicelist), [`Clock`](#clock), [`Countdown`](#countdown), [`CreditsPage`](#creditspage), [`DiceOverlay`](#diceoverlay), [`DiceRoll`](#diceroll), [`EntityCard`](#entitycard), [`EntityTable`](#entitytable), [`Fold`](#fold), [`Game`](#game), [`GameMenu`](#gamemenu), [`GatePage`](#gatepage), [`Hotspot`](#hotspot), [`InlineAction`](#inlineaction), [`InputField`](#inputfield), [`InputFields`](#inputfields), [`LayeredPicture`](#layeredpicture), [`LinkBoard`](#linkboard), [`LoadPage`](#loadpage), [`MediaViewer`](#mediaviewer), [`MinigameCard`](#minigamecard), [`ModManager`](#modmanager), [`Notice`](#notice), [`Notices`](#notices), [`NoticeStrip`](#noticestrip), [`Overlay`](#overlay), [`PanelHost`](#panelhost), [`Picture`](#picture), [`PriceTag`](#pricetag), [`RegionMap`](#regionmap), [`RoomActions`](#roomactions), [`SavesMenu`](#savesmenu), [`Scene`](#scene), [`SceneHeader`](#sceneheader), [`Section`](#section), [`SettingsPage`](#settingspage), [`Sidebar`](#sidebar), [`SplashPage`](#splashpage), [`StatChart`](#statchart), [`StatList`](#statlist), [`Story`](#story), [`TEXT_SIZES`](#text_sizes), [`Timers`](#timers), [`Tip`](#tip), [`Title`](#title), [`TitlePage`](#titlepage), [`TRANSITIONS`](#transitions), [`Video`](#video), [`When`](#when)
+- Types: [`BehaviourOptions`](#behaviouroptions), [`ChartLine`](#chartline), [`ChartMark`](#chartmark), [`CheckUiOptions`](#checkuioptions), [`Classes`](#classes), [`ClockState`](#clockstate), [`Components`](#components), [`CountdownProps`](#countdownprops), [`DiceRollProps`](#dicerollprops), [`GameContextValue`](#gamecontextvalue), [`GameProps`](#gameprops), [`GameProviderProps`](#gameproviderprops), [`GameShellProps`](#gameshellprops), [`GateOptions`](#gateoptions), [`InlineComponent`](#inlinecomponent), [`InlineComponents`](#inlinecomponents), [`InlineProps`](#inlineprops), [`KeyOptions`](#keyoptions), [`LinkBoardProps`](#linkboardprops), [`MediaViewerProps`](#mediaviewerprops), [`MinigameControls`](#minigamecontrols), [`ModsOption`](#modsoption), [`ModsState`](#modsstate), [`MountOptions`](#mountoptions), [`NoticesProps`](#noticesprops), [`OverridableComponents`](#overridablecomponents), [`Page`](#page), [`PageDef`](#pagedef), [`PagesOptions`](#pagesoptions), [`PageState`](#pagestate), [`PanelComponent`](#panelcomponent), [`PartKey`](#partkey), [`PartNames`](#partnames), [`PluginSectionComponent`](#pluginsectioncomponent), [`PluginSpot`](#pluginspot), [`Region`](#region), [`RegionMapProps`](#regionmapprops), [`Reveal`](#reveal), [`RevealBeat`](#revealbeat), [`RevealGroup`](#revealgroup), [`RevealPoint`](#revealpoint), [`SavesState`](#savesstate), [`Say`](#say), [`SceneRolls`](#scenerolls), [`SceneTiming`](#scenetiming), [`ScreenTransition`](#screentransition), [`SectionProps`](#sectionprops), [`SidebarProps`](#sidebarprops), [`SplashCard`](#splashcard), [`SplashOptions`](#splashoptions), [`StatChartProps`](#statchartprops), [`StatDisplay`](#statdisplay), [`StoryProps`](#storyprops), [`StyleOptions`](#styleoptions), [`Transition`](#transition), [`TransitionName`](#transitionname), [`UiOptions`](#uioptions), [`UiStringKey`](#uistringkey), [`VideoProps`](#videoprops), [`ViewerMedia`](#viewermedia), [`Words`](#words)
 
 ## assetUrl
 
@@ -127,6 +127,39 @@ after `<Scene />`.
 import { Changes } from '@ifloom/react'
 const Changes: ComponentType<{ className?: string; }>
 ```
+
+## ChartLine
+
+Type.
+
+A line on a `StatChart`, one of the player's stats by its id, or an object that says whose stat it is.
+
+`of` is an entity, and with `toward` the stat is the one on its link to that other entity. `label` names the line, and
+it's the stat's own label if left out.
+
+```ts shape
+import type { ChartLine } from '@ifloom/react'
+type ChartLine = string | { stat: string; of?: string; toward?: string; label?: string }
+```
+
+## ChartMark
+
+Type.
+
+A note under a `StatChart` at the turn something happened, counting turns as `view.turn` does.
+
+```ts shape
+import type { ChartMark } from '@ifloom/react'
+type ChartMark = {
+  turn: number
+  label: string
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `turn` | `number` |  |  | The turn it happened in, from 0 for the first. |
+| `label` | `string` |  |  | The words for it, such as `'The new menu'`. |
 
 ## checkUiHints
 
@@ -412,6 +445,22 @@ type Classes = {
   'region-key-entry'?: string | ((defaults: string) => string)
   'region-swatch'?: string | ((defaults: string) => string)
   'region-hint'?: string | ((defaults: string) => string)
+  'stat-chart'?: string | ((defaults: string) => string)
+  'stat-chart-key'?: string | ((defaults: string) => string)
+  'stat-chart-line'?: string | ((defaults: string) => string)
+  'stat-chart-swatch'?: string | ((defaults: string) => string)
+  'stat-chart-change'?: string | ((defaults: string) => string)
+  'stat-chart-scale'?: string | ((defaults: string) => string)
+  'stat-chart-plot'?: string | ((defaults: string) => string)
+  'stat-chart-span'?: string | ((defaults: string) => string)
+  'stat-chart-tip'?: string | ((defaults: string) => string)
+  'stat-chart-marks'?: string | ((defaults: string) => string)
+  'stat-chart-table'?: string | ((defaults: string) => string)
+  'link-board'?: string | ((defaults: string) => string)
+  'link-board-view'?: string | ((defaults: string) => string)
+  'link-board-card'?: string | ((defaults: string) => string)
+  'link-board-list'?: string | ((defaults: string) => string)
+  'link-board-hint'?: string | ((defaults: string) => string)
   'input-label'?: string | ((defaults: string) => string)
   'input-field'?: string | ((defaults: string) => string)
   'input-options'?: string | ((defaults: string) => string)
@@ -680,6 +729,8 @@ type Components = {
   EntityTable?: Override<{ kinds?: string[]; className?: string; }> | undefined
   EntityCard?: Override<{ entity: EntityView; className?: string; }> | undefined
   RegionMap?: Override<RegionMapProps> | undefined
+  StatChart?: Override<StatChartProps> | undefined
+  LinkBoard?: Override<LinkBoardProps> | undefined
   InputFields?: Override<{ className?: string; }> | undefined
   InputField?: Override<{ input: InputView; }> | undefined
   Picture?: Override<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { 'data-part'?: string; }> | undefined
@@ -740,6 +791,8 @@ Plugins add fields of their own to it, which their pages list.
 | `EntityTable` | [`Override`](/docs/api/react-kit#override)`<{ kinds?: string[]; className?: string; }> \| undefined` | yes |  | The replacement for `EntityTable`. |
 | `EntityCard` | [`Override`](/docs/api/react-kit#override)`<{ entity:` [`EntityView`](/docs/api/engine#entityview)`; className?: string; }> \| undefined` | yes |  | The replacement for `EntityCard`. |
 | `RegionMap` | [`Override`](/docs/api/react-kit#override)`<`[`RegionMapProps`](#regionmapprops)`> \| undefined` | yes |  | The replacement for `RegionMap`. |
+| `StatChart` | [`Override`](/docs/api/react-kit#override)`<`[`StatChartProps`](#statchartprops)`> \| undefined` | yes |  | The replacement for `StatChart`. |
+| `LinkBoard` | [`Override`](/docs/api/react-kit#override)`<`[`LinkBoardProps`](#linkboardprops)`> \| undefined` | yes |  | The replacement for `LinkBoard`. |
 | `InputFields` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }> \| undefined` | yes |  | The replacement for `InputFields`. |
 | `InputField` | [`Override`](/docs/api/react-kit#override)`<{ input:` [`InputView`](/docs/api/engine#inputview)`; }> \| undefined` | yes |  | The replacement for `InputField`. |
 | `Picture` | [`Override`](/docs/api/react-kit#override)`<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { '…` | yes |  | The replacement for `Picture`. |
@@ -1424,6 +1477,48 @@ const LayeredPicture: ComponentType<{ picture: PictureView; className?: string; 
 
 Uses: [`PictureView`](/docs/api/engine#pictureview).
 
+## LinkBoard
+
+Const. Explained in [Components](/docs/reference/react/components#linkboard).
+
+Renders entities as cards on a board with a line between each two that are linked, and the same links in words under
+it. Choosing a card picks out its lines and shows its `EntityCard`.
+
+A card sits at its `ui.at`, else round a circle, and never moves by itself. What the player has chosen isn't in the
+save.
+
+```ts shape
+import { LinkBoard } from '@ifloom/react'
+const LinkBoard: ComponentType<LinkBoardProps>
+```
+
+Uses: [`LinkBoardProps`](#linkboardprops).
+
+## LinkBoardProps
+
+Type.
+
+The props of `LinkBoard`.
+
+```ts shape
+import type { LinkBoardProps } from '@ifloom/react'
+type LinkBoardProps = {
+  kinds: readonly string[]
+  links?: readonly string[]
+  stat?: string
+  aspect?: string
+  className?: string
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `kinds` | `readonly string[]` |  |  | The listed kinds whose entities are on the board, by id. |
+| `links` | `readonly string[]` | yes |  | The sorts of link shown as lines, by id. Every labelled one if left out. |
+| `stat` | `string` | yes |  | The stat on the links that makes a line thicker the higher it is. Every line is the same if left out. |
+| `aspect` | `string` | yes |  | The board's shape, as CSS writes an aspect ratio. `'4/3'` if left out. |
+| `className` | `string` | yes |  | Classes added to the `link-board` part. |
+
 ## LoadPage
 
 Const. Explained in [Components](/docs/reference/react/components#loadpage).
@@ -1777,6 +1872,8 @@ type OverridableComponents = {
   EntityTable: Override<{ kinds?: string[]; className?: string; }>
   EntityCard: Override<{ entity: EntityView; className?: string; }>
   RegionMap: Override<RegionMapProps>
+  StatChart: Override<StatChartProps>
+  LinkBoard: Override<LinkBoardProps>
   InputFields: Override<{ className?: string; }>
   InputField: Override<{ input: InputView; }>
   Picture: Override<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { 'data-part'?: string; }>
@@ -1837,6 +1934,8 @@ Plugins add fields of their own to it, which their pages list.
 | `EntityTable` | [`Override`](/docs/api/react-kit#override)`<{ kinds?: string[]; className?: string; }>` |  |  | The replacement for `EntityTable`. |
 | `EntityCard` | [`Override`](/docs/api/react-kit#override)`<{ entity:` [`EntityView`](/docs/api/engine#entityview)`; className?: string; }>` |  |  | The replacement for `EntityCard`. |
 | `RegionMap` | [`Override`](/docs/api/react-kit#override)`<`[`RegionMapProps`](#regionmapprops)`>` |  |  | The replacement for `RegionMap`. |
+| `StatChart` | [`Override`](/docs/api/react-kit#override)`<`[`StatChartProps`](#statchartprops)`>` |  |  | The replacement for `StatChart`. |
+| `LinkBoard` | [`Override`](/docs/api/react-kit#override)`<`[`LinkBoardProps`](#linkboardprops)`>` |  |  | The replacement for `LinkBoard`. |
 | `InputFields` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }>` |  |  | The replacement for `InputFields`. |
 | `InputField` | [`Override`](/docs/api/react-kit#override)`<{ input:` [`InputView`](/docs/api/engine#inputview)`; }>` |  |  | The replacement for `InputField`. |
 | `Picture` | [`Override`](/docs/api/react-kit#override)`<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { '…` |  |  | The replacement for `Picture`. |
@@ -2148,6 +2247,22 @@ type PartKey =
   | 'region-key-entry'
   | 'region-swatch'
   | 'region-hint'
+  | 'stat-chart'
+  | 'stat-chart-key'
+  | 'stat-chart-line'
+  | 'stat-chart-swatch'
+  | 'stat-chart-change'
+  | 'stat-chart-scale'
+  | 'stat-chart-plot'
+  | 'stat-chart-span'
+  | 'stat-chart-tip'
+  | 'stat-chart-marks'
+  | 'stat-chart-table'
+  | 'link-board'
+  | 'link-board-view'
+  | 'link-board-card'
+  | 'link-board-list'
+  | 'link-board-hint'
   | 'input-label'
   | 'input-field'
   | 'input-options'
@@ -2832,6 +2947,45 @@ import { SplashPage } from '@ifloom/react'
 const SplashPage: ComponentType<{ className?: string; }>
 ```
 
+## StatChart
+
+Const. Explained in [Components](/docs/reference/react/components#statchart).
+
+Renders stats' past values as lines on one scale, each named with its value now and how far it has moved.
+
+The pointer or the arrow keys read out any turn, and a button swaps the lines for a table. Each stat keeps its past with
+`history` in content. It renders nothing until there's a past to show.
+
+```ts shape
+import { StatChart } from '@ifloom/react'
+const StatChart: ComponentType<StatChartProps>
+```
+
+Uses: [`StatChartProps`](#statchartprops).
+
+## StatChartProps
+
+Type.
+
+The props of `StatChart`.
+
+```ts shape
+import type { StatChartProps } from '@ifloom/react'
+type StatChartProps = {
+  stats: readonly ChartLine[]
+  marks?: readonly ChartMark[]
+  range?: readonly [ number, number ]
+  className?: string
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `stats` | `readonly` [`ChartLine[]`](#chartline) |  |  | The lines, eight at most, on one scale. Each stat needs a `history`, and one without is left out. |
+| `marks` | `readonly` [`ChartMark[]`](#chartmark) | yes |  | Notes on what happened when, marked along the bottom and listed under the chart. Those before the chart starts are left out. |
+| `range` | `readonly [ number, number ]` | yes |  | The lowest and highest numbers on the scale. Round numbers around the lines if left out. |
+| `className` | `string` | yes |  | Classes added to the `stat-chart` part. |
+
 ## StatDisplay
 
 Type. Explained in [Presentation hints](/docs/reference/react/hints#statdisplay).
@@ -3178,6 +3332,15 @@ type UiStringKey =
   | 'regionHint'
   | 'regionNobody'
   | 'regionContested'
+  | 'chartNow'
+  | 'chartLast'
+  | 'chartAgo'
+  | 'chartUp'
+  | 'chartDown'
+  | 'chartSame'
+  | 'showNumbers'
+  | 'showChart'
+  | 'boardHint'
 ```
 
 ## useAudio

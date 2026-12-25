@@ -8,7 +8,6 @@ import { entitiesOf, statValue, type EffectRef, type Game, type GameRules, type 
 declare module '@ifloom/engine' {
   interface EffectRegistry {
     'game/takings': true
-    'game/wages': true
   }
 }
 
@@ -30,7 +29,6 @@ export const rules: GameRules = {
       )
       return [{ stat: 'coins', by: Math.round((covers * perCover) / 10) }]
     },
-    wages: (state, _args, { game }): EffectRef[] => [{ stat: 'coins', by: -total(state, game, 'staff', 'wage') }],
   },
   values: {
     payroll: (state, _args, { game }) => total(state, game, 'staff', 'wage'),

@@ -6,7 +6,9 @@
 import {
   anyOf,
   CURRENT,
+  AS_NAME,
   bindCurrent,
+  bindEntity,
   createdRecord,
   dropRecord,
   entitiesOf,
@@ -35,7 +37,7 @@ import {
 import type { EffectRef } from '../custom.ts'
 import type { Reference } from '../references.ts'
 import type { Game } from '../game.ts'
-import type { Amount, Condition, KvValue, GameState, Range } from '../types.ts'
+import type { Amount, Condition, KvValue, GameState, Range, Totals } from '../types.ts'
 import { withUi, type EntityUi, type Ui } from './ui.ts'
 import { byId, defineFeature, type EffectContext, type FeatureCheckTools, type FeatureContext, type PackMerge } from './feature.ts'
 import type { WordShape, WordWalk } from '../words.ts'
@@ -83,7 +85,7 @@ export type EntitiesView = {
 }
 
 /**
- * A selection of entities that a `count` or an `each` reads. Every entity in the game when it sets nothing.
+ * A selection of entities that a `count`, an `each` or a total reads. Every entity in the game when it sets nothing.
  *
  * It narrows to those `of` a kind, those with a tag or a trait, and those `where` holds for, with `'$'` as each one.
  * Things someone has are `where: { owned: '$' }`.
@@ -97,6 +99,14 @@ export type Select = {
   trait?: string
   /** The condition each entity must meet, with `'$'` as that entity. */
   where?: Condition
+  /**
+   * The name to reach each entity by from inside a nested selection, where `'$'` is someone else. `as: 'cook'` makes
+   * `'$cook'` stand for the entity wherever `'$'` can.
+   *
+   * In words the player reads, `$cook` is the entity's name (`'$cook is worn out.'`), and inside a token it's the
+   * reference (`{{kv:mood of=$cook}}`).
+   */
+  as?: string
 }
 
 /**
@@ -239,15 +249,31 @@ export type EntitiesShape = {
   }
 }
 
+/**
+ * Content bound to one of a selection's entities: `'$'`, and the `$name` the selection's `as` gives. The words of an
+ * entity that isn't there, `kind:*` in the checker, are its reference.
+ */
+export function boundTo<T>(value: T, select: Select, ref: EntityRef, state: GameState | undefined, game: Game, cx: FeatureContext | undefined): T {
+  if (select.as === undefined) return bindEntity(value, ref)
+  const written = state && entityText(state, game, ref, 'name')
+  return bindEntity(value, ref, { as: select.as, words: written === undefined ? (parseRef(ref)?.id ?? ref) : cx!.fillTokens(state!, game, written) })
+}
+
+/** Content bound to any one of a selection's entities, for the checker. With no kind to name, `'$'` stays, and so stands for the name too. */
+function boundToAny<T>(value: T, select: Select): T {
+  const ref = select.of !== undefined ? anyOf(select.of) : (CURRENT as EntityRef)
+  return bindEntity(value, ref, select.as === undefined ? undefined : { as: select.as, words: select.as })
+}
+
 /** The entities a selection picks, in the game's order of its entities. */
-function selected(state: GameState, game: Game, select: Select, cx: FeatureContext): EntityRef[] {
+export function selected(state: GameState, game: Game, select: Select, cx: FeatureContext): EntityRef[] {
   const refs = select.of !== undefined ? entitiesOf(state, game, select.of) : everyEntity(state, game)
   return refs.filter(
     (ref) =>
       (select.of === undefined || parseRef(ref)?.kind === select.of) &&
       (select.tag === undefined || (game !== undefined && entityTags(state, game, ref).includes(select.tag))) &&
       (select.trait === undefined || traitOf(state, game, ref, select.trait) !== undefined) &&
-      (select.where === undefined || cx.holds(state, game, bindCurrent(select.where, ref))),
+      (select.where === undefined || cx.holds(state, game, boundTo(select.where, select, ref, state, game, cx))),
   )
 }
 
@@ -283,8 +309,57 @@ export function selectReferences(select: Select): Reference[] {
   return [
     ...(select.of !== undefined ? [{ kind: select.of }] : []),
     ...(select.trait !== undefined ? [{ trait: select.trait }] : []),
-    { when: select.of !== undefined ? bindCurrent(select.where, anyOf(select.of)) : select.where },
+    ...(select.as !== undefined && !(typeof select.as === 'string' && AS_NAME.test(select.as))
+      ? [{ problem: `as: ${JSON.stringify(select.as)} is not a name: use letters, digits and _, starting with a letter` }]
+      : []),
+    { when: boundToAny(select.where, select) },
   ]
+}
+
+/** The keys that say what a total works out over its selection. */
+export const TOTALS = ['total', 'average', 'highest', 'lowest'] as const
+
+/** A total's selection, a kind or a `Select`. */
+const overSelect = (over: string | Select): Select => (typeof over === 'string' ? { of: over } : over)
+
+/** Returns a total worked out over its selection, with `read` reading an amount. It's 0 with no entity to read. */
+export function totalling(state: GameState, amount: Totals, game: Game, cx: FeatureContext, read: (amount: Amount) => number): number {
+  const select = overSelect(amount.over)
+  const key = TOTALS.find((name) => name in amount)
+  if (!key) return 0
+  const of = (value: Amount, ref: EntityRef) => read(boundTo(value, select, ref, state, game, cx))
+  const refs = selected(state, game, select, cx)
+  const values = refs.map((ref) => of((amount as Record<string, Amount>)[key]!, ref))
+  if (!values.length) return 0
+  if (key === 'highest') return values.reduce((a, b) => Math.max(a, b))
+  if (key === 'lowest') return values.reduce((a, b) => Math.min(a, b))
+  if (key === 'total') return values.reduce((a, b) => a + b, 0)
+  const weight = (amount as { weight?: Amount }).weight
+  // A weight below 0 counts as none, so an average stays between the values it's of.
+  const weights = refs.map((ref) => (weight === undefined ? 1 : Math.max(0, of(weight, ref))))
+  const all = weights.reduce((a, b) => a + b, 0)
+  return all > 0 ? values.reduce((sum, value, i) => sum + value * weights[i]!, 0) / all : 0
+}
+
+/** Returns what's wrong with the shape of a total. */
+export function totalProblems(amount: Record<string, unknown>): string[] {
+  const keys = TOTALS.filter((name) => name in amount)
+  const name = keys[0]
+  if (!name) return ['an amount with over says what to work out: total, average, highest or lowest']
+  if (keys.length > 1) return [`an amount works out one thing over a selection, not ${keys.join(' and ')}`]
+  if (typeof amount.over !== 'string' && !isSelect(amount.over)) return [`an amount { ${name} } needs over, a kind or a selection`]
+  return amount.weight !== undefined && name !== 'average' ? [`only an average takes a weight, not { ${name} }`] : []
+}
+
+const isSelect = (value: unknown): value is Select => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** Returns the references a total makes: its selection's, and its amounts' with `'$'` as any entity of the kind. */
+export function totalReferences(amount: Totals): Reference[] {
+  if (totalProblems(amount).length) return []
+  const select = overSelect(amount.over)
+  const key = TOTALS.find((name) => name in amount)!
+  const inside = [(amount as Record<string, Amount>)[key]!, (amount as { weight?: Amount }).weight]
+  return [...selectReferences(select), ...inside.flatMap((one) => (one === undefined ? [] : [{ amount: boundToAny(one, select) }]))]
 }
 
 /** What an `each` runs over, in words: its kind, as it always was, or its selection. */
@@ -538,19 +613,17 @@ export const entities = defineFeature<EntitiesShape>({
         const select = eachSelect(effect)
         for (const ref of selected(state, game, { ...select, where: undefined }, cx)) {
           if (!hasEntity(next, game, ref)) continue
-          if (select.where && !cx.holds(next, game, bindCurrent(select.where, ref))) continue
-          next = cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref)))
+          if (select.where && !cx.holds(next, game, boundTo(select.where, select, ref, next, game, cx))) continue
+          next = cx.runEffects(next, game, cx.buildEffects(game, boundTo(effect.effects, select, ref, next, game, cx)))
         }
         return next
       },
       references: (effect) => {
         // Inside, `'$'` is one of the kind it runs over; left as `'$'` when it runs over more than one kind.
         const select = eachSelect(effect)
-        const bind = <T extends Condition | readonly EffectRef[] | undefined>(value: T): T =>
-          select.of !== undefined ? bindCurrent(value, anyOf(select.of)) : value
         return [
           ...selectReferences({ ...select, where: undefined }),
-          { within: `in each ${eachLabel(select)}`, refs: [{ when: bind(select.where) }, { effects: bind(effect.effects) }] },
+          { within: `in each ${eachLabel(select)}`, refs: [{ when: boundToAny(select.where, select) }, { effects: boundToAny(effect.effects, select) }] },
         ]
       },
     },

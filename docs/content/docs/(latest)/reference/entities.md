@@ -139,17 +139,38 @@ export const errand: Content = {
 
 ## Select
 
-Which entities a `count` condition or an `each` effect looks at, narrowed by kind, tag, trait and condition. Every field is in [`Select`](/docs/api/engine#select).
+Which entities a `count` condition, an `each` effect or a [total](/docs/reference/amounts#totals) looks at, narrowed by kind, tag, trait and condition. Every field is in [`Select`](/docs/api/engine#select).
 
 Each field narrows the set. `tag` matches the kind's tags or the entity's own, and `where` is a condition asked with `'$'` as each entity, so `where: { owned: '$' }` picks the things someone has. With no field, it's every entity in the game. The entities come in the game's order, declared ones as your content lists them, then those created in play. `count` counts distinct things, so 2 apples and a scarf are 2 things. How many of each someone has is [`owned`](/docs/reference/conditions#owned), or a receiver's own value, such as `inventory/count`.
 
-`'$'` is the entity being looked at inside an `each` effect's `where` and `effects` and a `count` condition's `where`. The view binds it in the same way for a kind's `listed` and `flags`, an entity's `visible` and the `visible` of a stat declared `of` a kind. Anywhere else `'$'` names nothing, so an effect with it does nothing and a condition with it fails. A nested `each` or `count` binds its own `'$'`, and there is no way to name the outer one. [`bindCurrent`](#bindcurrent) lists the fields where the engine replaces it.
+`'$'` is the entity being looked at inside an `each` effect's `where` and `effects` and a `count` condition's `where`. The view binds it in the same way for a kind's `listed` and `flags`, an entity's `visible` and the `visible` of a stat declared `of` a kind. Anywhere else `'$'` names nothing, so an effect with it does nothing and a condition with it fails. A nested `each`, `count` or total binds its own `'$'`, so give the outer one a [name](#as). [`bindCurrent`](#bindcurrent) lists the fields where the engine replaces it.
 
 ```ts fragment
 { count: { tag: 'fruit', where: { owned: '$' } }, gte: 3 }
 { count: { of: 'food', where: { owned: '$', of: 'character:ava' } }, lt: 4 }
 { each: 'staff', where: { stat: 'morale', of: '$', lt: 20 }, effects: [{ remove: '$' }] }
 ```
+
+### as
+
+A selection's `as` names each entity, so what's nested inside can still reach it. With `as: 'cook'`, `'$cook'` goes wherever `'$'` can, and stands for that entity in nested selections too:
+
+```ts
+import type { Effect } from '@ifloom/engine'
+
+/** Each cook lifts the quality of the dishes they can manage, and says so. */
+export const service: Effect = {
+  each: { of: 'staff', as: 'cook' },
+  effects: [
+    { each: { of: 'dish', where: { stat: 'difficulty', of: '$', lte: { stat: 'skill', of: '$cook' } } }, effects: [{ stat: 'quality', by: 1, of: '$' }] },
+    { notify: '$cook is pleased with the evening.' },
+  ],
+}
+```
+
+In words the player reads, `$cook` is the entity's name. Inside a [token](/docs/reference/prose#tokens) it's the reference, as in `{{kv:mood of=$cook}}`. That's how a [phrase](/docs/reference/phrases)'s arguments work too. A plain `'$'` is never replaced in words, so a price in dollars is safe.
+
+A name is letters, digits and `_`, starting with a letter. When a nested selection takes the same name, the name is the nested one's. The [content checker](/docs/reference/checks) reports a `'$cook'` with no selection around it that gives the name.
 
 ## TraitRegistry and TraitData
 
@@ -341,7 +362,7 @@ export const when = bindCurrent({ stat: 'morale', of: '$', gte: 75 }, anyOf('sta
 
 Returns a copy of a condition or of effects with every `'$'` set to an entity. Every parameter is in [`bindCurrent`](/docs/api/engine-plugin#bindcurrent).
 
-It replaces `'$'` where it's the value of an `of`, `entity` or `like` key, the target of a `remove`, `you`, `receive`, `release` or `owned`, or a `receive`'s `to` or a `release`'s `from`, at any depth. It also replaces every `'$'` in a call's arguments and in what a `create` is made `with`, so `{ 'game/payBonus': { of: '$' } }` is called with `args.of` set to each entity in turn. A `'$'` under any other key, such as a kv condition's `is`, stays as it is. A nested `each`'s `effects`, a nested `count`'s `where` and a nested `create`'s `effects` keep their own `'$'`, so pass what's inside them, not the `each`, `count` or `create` itself.
+It replaces `'$'` where it's the value of an `of`, `entity` or `like` key, the target of a `remove`, `you`, `receive`, `release` or `owned`, or a `receive`'s `to` or a `release`'s `from`, at any depth. It also replaces every `'$'` in a call's arguments and in what a `create` is made `with`, so `{ 'game/payBonus': { of: '$' } }` is called with `args.of` set to each entity in turn. A `'$'` under any other key, such as a kv condition's `is`, stays as it is. A nested `each`'s `effects` and `where`, a nested `count`'s `where`, a nested total's amounts and a nested `create`'s `effects` keep their own `'$'`, so pass what's inside them, not the `each`, `count` or `create` itself.
 
 ```ts given
 import { holds } from '@ifloom/engine'

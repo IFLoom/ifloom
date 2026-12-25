@@ -235,8 +235,8 @@ type Asked = {
 
 Function. Explained in [Entities](/docs/reference/entities#bindcurrent).
 
-Returns a condition or effects with `ref` in place of each `'$'`. A nested `each`'s effects and a nested `count`'s
-`where` keep their own `'$'`.
+Returns a condition or effects with `ref` in place of each `'$'`. What's inside a nested `each`, `count`, `create` or
+total keeps its own `'$'`.
 
 It replaces `'$'` in every `of`, `entity` and `like`, in a `remove`, `you`, `receive`, `release` or `owned`'s
 target, in a `receive`'s `to` and a `release`'s `from`, and anywhere in a call's arguments or a `create`'s `with`

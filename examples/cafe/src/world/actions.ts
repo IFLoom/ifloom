@@ -10,7 +10,8 @@ export const actions: Content = {
       label: 'Count the till and end the week',
       effects: [
         { 'game/takings': true },
-        { 'game/wages': true },
+        // Everyone's wages, added up.
+        { stat: 'coins', by: { scale: { total: { stat: 'wage', of: '$' }, over: 'staff' }, by: -1 } },
         // A week's work wears everyone down a little.
         { each: 'staff', effects: [{ stat: 'morale', by: -8, of: '$' }] },
         // Anyone at the end of their tether hands in their apron.

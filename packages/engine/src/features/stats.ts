@@ -5,19 +5,22 @@
  */
 import { stringOf } from '../strings.ts'
 import type { Game } from '../game.ts'
-import { entityOf, entityStat, hasEntity, ofKind, ownerOf, statOwnerProblem, writeEntity } from '../entities.ts'
+import { anyOf, bindEntity, entityOf, entityStat, hasEntity, ofKind, ownerOf, statOwnerProblem, writeEntity } from '../entities.ts'
 import { notify } from '../notices.ts'
-import type { Amount, Condition, GameState, Range, StatKey, Stats } from '../types.ts'
+import type { Amount, AmountSource, Condition, GameState, Range, StatKey, Stats } from '../types.ts'
 import type { StatModifier } from '../plugin.ts'
 import { byId, defineFeature, listWords, type FeatureContext } from './feature.ts'
 import { withUi, type StatUi, type Ui } from './ui.ts'
 import { cappedBy, inRange, wanted } from '../range.ts'
 
 /**
- * A formula a derived stat declares in its `derive`, to work the stat out from other stats. A number is itself, and a
- * string is another stat's value.
+ * A formula a derived stat declares in its `derive`, to work the stat out each time it's read.
  *
- * For a stat with `of`, a string names the same entity's stat.
+ * A number is itself, and a string is another stat of the same owner's, the player's or the same entity's.
+ *
+ * It reads anything else as an `Amount` does: someone else's stat with `{ stat, of }`, a kv key, a value, a count, or a
+ * total over entities, such as `{ total: { stat: 'wage', of: '$' }, over: 'staff' }`. In an entity's formula, `'$'`
+ * outside a selection is that entity.
  *
  * The other forms combine formulas:
  *
@@ -28,6 +31,7 @@ import { cappedBy, inRange, wanted } from '../range.ts'
 export type Formula =
   | number
   | string
+  | AmountSource
   | { sum: Formula[] }
   | { product: Formula[] }
   | { min: Formula[] }
@@ -221,23 +225,24 @@ export function startingStats(game: Game): Stats {
   return Object.fromEntries((game.stats ?? []).filter((stat) => !stat.of && stat.derive === undefined).map((stat) => [stat.id, stat.start ?? 0]))
 }
 
-/** Formulas deeper than this are a cycle the loader would have reported; they read as 0. */
-const DEPTH = 64
-
-function evaluate(formula: Formula, read: (id: string, depth: number) => number, depth: number): number {
+/**
+ * A formula worked out, with `own` reading the same owner's stat by id and `amount` anything a formula doesn't have
+ * itself: another owner's stat, a kv key, a value, a count or a total.
+ */
+function evaluate(formula: Formula, own: (id: string) => number, amount: (amount: Amount) => number): number {
   if (typeof formula === 'number') return formula
-  if (typeof formula === 'string') return read(formula, depth + 1)
-  const all = (list: Formula[]) => list.map((entry) => evaluate(entry, read, depth))
+  if (typeof formula === 'string') return own(formula)
+  const all = (list: Formula[]) => list.map((entry) => evaluate(entry, own, amount))
   if ('sum' in formula) return all(formula.sum).reduce((a, b) => a + b, 0)
   if ('product' in formula) return all(formula.product).reduce((a, b) => a * b, 1)
-  if ('min' in formula && Array.isArray(formula.min)) return formula.min.length ? Math.min(...all(formula.min)) : 0
-  if ('max' in formula && Array.isArray(formula.max)) return formula.max.length ? Math.max(...all(formula.max)) : 0
-  if ('scale' in formula) return evaluate(formula.scale, read, depth) * formula.by
+  if ('scale' in formula) return evaluate(formula.scale, own, amount) * formula.by
   if ('clamp' in formula) {
-    const value = evaluate(formula.clamp, read, depth)
+    const value = evaluate(formula.clamp, own, amount)
     return Math.max(formula.min ?? -Infinity, Math.min(formula.max ?? Infinity, value))
   }
-  return 0
+  if ('min' in formula && Array.isArray(formula.min)) return formula.min.length ? Math.min(...all(formula.min)) : 0
+  if ('max' in formula && Array.isArray(formula.max)) return formula.max.length ? Math.max(...all(formula.max)) : 0
+  return amount(formula)
 }
 
 /**
@@ -256,16 +261,27 @@ export function statValue(state: GameState, game: Game, id: string, whose: strin
   const kept = (key: string) => (of === undefined ? state.stats[key] : entityStat(state, game, of, key))
   // The plugins' modifiers change what the player's stats read, never what is kept.
   const modifiers = of === undefined ? cx.statModifiers(state, game) : []
-  const read = (key: string, depth: number): number => {
+  const read = (key: string): number => {
     const def = statOf(game, key)
     let value: number
     if (def?.derive === undefined) value = kept(key) ?? def?.start ?? 0
-    else if (depth > DEPTH) return 0
-    else value = clampStat(state, game, key, evaluate(def.derive, read, depth), cx)
+    else {
+      // A stat that comes back to itself reads 0 there, whoever's it is by then: going round each owner in turn could
+      // take for ever. The checker reports it.
+      value = clampStat(
+        state,
+        game,
+        key,
+        once(`derive ${key}`, 0, () => evaluate(def.derive!, read, amount)),
+        cx,
+      )
+    }
     if (modifiers.length) value = modified(state, game, key, value, modifiers, cx)
     return rounded(state, game, key, def, value, cx)
   }
-  return read(id, 0)
+  // In an entity's formula, `'$'` outside a selection is that entity.
+  const amount = (part: Amount): number => cx.amount(state, game, of === undefined ? part : bindEntity(part, of))
+  return read(id)
 }
 
 /** Returns what the save keeps for one of the player's stats, or its `start`, before any modifier or rounding. */
@@ -351,7 +367,7 @@ export function statLevel(
   return { level, name, next, progress }
 }
 
-/** Returns the ids of the stats a formula reads. */
+/** Returns the ids of the stats a formula reads by id alone, which are the same owner's. */
 export function formulaStats(formula: Formula): string[] {
   if (typeof formula === 'number') return []
   if (typeof formula === 'string') return [formula]
@@ -370,6 +386,9 @@ const ROUNDS: Record<StatRound, true> = { none: true, floor: true, round: true, 
 /** A value from content in a problem, as it's written. */
 const written = (value: unknown): string => JSON.stringify(value) ?? String(value)
 
+/** The keys of the amounts a formula takes that it has no form of its own for. */
+const AMOUNT_KEYS = ['stat', 'kv', 'value', 'count', 'over', 'total', 'average', 'highest', 'lowest'] as const
+
 /** What's wrong with the shape of a formula, wherever it's nested. Content without types can write anything here. */
 function formulaProblems(formula: unknown): string[] {
   if (typeof formula === 'number' && Number.isFinite(formula)) return []
@@ -382,12 +401,34 @@ function formulaProblems(formula: unknown): string[] {
       return [...formulaProblems(has.clamp), ...ends.map((end) => `derive has a { clamp } whose ${end} isn't a number`)]
     }
     for (const list of ['sum', 'product', 'min', 'max']) if (Array.isArray(has[list])) return has[list].flatMap(formulaProblems)
-    if ('stat' in has)
-      return [`derive names a stat by its id alone, "${String(has.stat)}", and reads only stats with the same owner; this one is ${written(formula)}`]
+    // The rest is an amount, whose own shape and names the checker reads.
+    if (AMOUNT_KEYS.some((key) => key in has)) return []
   }
   return [
-    `derive is made of numbers, stat ids, { sum }, { product }, { min } and { max } of a list, { scale, by } and { clamp, min, max }; this one has ${written(formula)}`,
+    `derive is made of amounts and { sum }, { product }, { min } and { max } of a list, { scale, by } and { clamp, min, max }; this one has ${written(formula)}`,
   ]
+}
+
+/** Returns the parts of a formula that are amounts of another kind: someone else's stat, a kv key, a value, a count or a total. */
+function formulaAmounts(formula: Formula): Amount[] {
+  if (typeof formula !== 'object' || formula === null) return []
+  const has = formula as Record<string, unknown>
+  if ('scale' in has) return formulaAmounts(has.scale as Formula)
+  if ('clamp' in has) return formulaAmounts(has.clamp as Formula)
+  for (const list of ['sum', 'product', 'min', 'max']) if (Array.isArray(has[list])) return (has[list] as Formula[]).flatMap(formulaAmounts)
+  return AMOUNT_KEYS.some((key) => key in has) ? [formula as Amount] : []
+}
+
+/** Returns the ids of the stats an amount reads, whoever's they are. A stat read by a condition or a value inside isn't among them. */
+function amountStats(amount: unknown): string[] {
+  if (typeof amount === 'string') return [amount]
+  if (typeof amount !== 'object' || amount === null) return []
+  const has = amount as Record<string, unknown>
+  if (typeof has.stat === 'string') return [has.stat]
+  if ('kv' in has || 'value' in has || 'count' in has) return []
+  return ['sum', 'product', 'min', 'max', 'scale', 'clamp', 'total', 'average', 'highest', 'lowest', 'weight'].flatMap((key) =>
+    Array.isArray(has[key]) ? has[key].flatMap(amountStats) : amountStats(has[key]),
+  )
 }
 
 /**
@@ -452,14 +493,25 @@ export function statProblems(game: Game): { where: string; what: string }[] {
       }
       return
     }
-    for (const next of formulaStats(def.derive)) visit(next, [...path, id])
+    for (const next of new Set([...formulaStats(def.derive), ...formulaAmounts(def.derive).flatMap(amountStats)])) visit(next, [...path, id])
   }
   for (const stat of stats) visit(stat.id, [])
   return out
 }
 
-/** The bounds being worked out now, by `stat id`: a bound that reads its own stat back reads its default instead of going round. */
+/** The bounds and derived stats being worked out now, so one that reads itself back stops instead of going round. */
 const working = new Set<string>()
+
+/** What `work` returns, or `fallback` when `key` is already being worked out further up. */
+function once(key: string, fallback: number, work: () => number): number {
+  if (working.has(key)) return fallback
+  working.add(key)
+  try {
+    return work()
+  } finally {
+    working.delete(key)
+  }
+}
 
 /** A stat's bound worked out: as written for a number, else its `Amount` read now, with `fallback` while it is already being read. */
 function bound(state: GameState, game: Game, id: string, which: 'min' | 'max', fallback: number, cx: FeatureContext): number {
@@ -469,14 +521,10 @@ function bound(state: GameState, game: Game, id: string, which: 'min' | 'max', f
   // A value nobody declares, as from a plugin the game no longer has, leaves the default.
   if (typeof amount === 'object' && 'value' in amount && !cx.customValue(game, amount.value)) return fallback
   const key = `${which} ${id}`
-  if (working.has(key)) return fallback
-  working.add(key)
-  try {
+  return once(key, fallback, () => {
     const value = cx.amount(state, game, amount)
     return Number.isFinite(value) ? value : fallback
-  } finally {
-    working.delete(key)
-  }
+  })
 }
 
 /** Returns a stat's highest value now, its `max` worked out when it's an `Amount`. 100 when the stat sets none. */
@@ -701,6 +749,12 @@ export const stats = defineFeature<StatsShape>({
       tools.check(source, where, [
         ...(stat.min !== undefined ? [{ amount: stat.min }] : []),
         ...(stat.max !== undefined ? [{ amount: stat.max }] : []),
+        ...(stat.derive !== undefined
+          ? formulaAmounts(stat.derive).map((amount) => ({
+              within: 'derive',
+              refs: [{ amount: stat.of === undefined ? amount : bindEntity(amount, anyOf(stat.of)) }],
+            }))
+          : []),
         { when: stat.visible },
         ...(stat.levels?.notice !== undefined ? [{ tokens: stat.levels.notice }] : []),
         { ui: stat.ui, on: 'stat', id: stat.id },

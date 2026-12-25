@@ -104,4 +104,4 @@ With every weight a whole number, the draw is `hash(parts) % total`, walking the
 - A UI that leaves the seed out gives every new game the same draws, since they all share the game's id.
 - `Math.random` in content or in the game's code breaks undo, replays and tests, since a state no longer gives one screen.
 - The order of a list matters to `weighted` and `drawOne`, so the same parts and weights in another order can draw another entry.
-- The same parts give the same entry, so code that draws twice in one turn puts a count in the parts, as the engine does for storylets and variants.
+- The same parts give the same entry, so code that draws twice in one turn puts a count in the parts, as the engine does for storylets, variants and a kv key's `random`.

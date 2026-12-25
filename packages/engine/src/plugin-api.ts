@@ -36,6 +36,7 @@ export type {
   Refusal,
   RoomScene,
   StatModifier,
+  RunContext,
   TurnContext,
 } from './plugin.ts'
 export { definePlugin, defineRules } from './plugin.ts'

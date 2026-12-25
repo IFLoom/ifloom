@@ -375,7 +375,7 @@ function inventoryPlugin(options: InventoryOptions = {}): DefinedPlugin<Inventor
           if (held) return held
           return usableOf(state, game, ref) ? undefined : stringOf(game, 'inventory/doesNothing', { thing: nameOf(state, game, ref) })
         },
-        // Its effects read the state as it was before one was spent, as an action's do before its cost.
+        // Its effects read the state as it was before one was spent.
         effectsOf: (state, { id }, { game }) => useEffects(state, game, id),
         run: (state, { id }, { game, apply }) => apply(useEffects(state, game, id), state),
       },

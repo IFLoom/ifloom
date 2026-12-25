@@ -1,4 +1,5 @@
 import type { Game } from './game.ts'
+import type { ActionCost } from './features/actions.ts'
 import type { Command, Effect, GameState } from './types.ts'
 import { buildEffects, customContext, type CustomContext, type EffectRef } from './custom.ts'
 import type { QueryAnswer, QueryArgs, QueryRegistry } from './calls.ts'
@@ -90,6 +91,15 @@ export type ContextOptions = { picks?: Record<string, string>; ending?: boolean;
  */
 export type TurnContext<S = any> = PluginContext<S> & {
   /** The state as the turn ended, before the counter moved on and `resets` were put back. */
+  before: GameState
+}
+
+/** The context a command's `run` gets, the game's and every plugin's, with `before` added. */
+export type RunContext<S = any> = PluginContext<S> & {
+  /**
+   * The state the command was allowed in, before its cost was taken. Look up there what `whyNot` found, such as a good
+   * sold only while the player has 5 coins.
+   */
   before: GameState
 }
 
@@ -505,17 +515,20 @@ export type PluginCommand<S = any, A = PluginArgs> = {
   ignoresLocks?: boolean
   /** Returns the reason the command can't run now, in the player's words, or undefined if it can. */
   whyNot?: (state: GameState, args: A, context: PluginContext<S>) => string | undefined
-  /** Returns the state after the command. The engine calls it only when `whyNot` gave no reason. */
-  run: (state: GameState, args: A, context: PluginContext<S>) => GameState
-  /** Returns the effects running the command would apply, for guards, prices and locks to see. None if left out. */
+  /**
+   * Returns the state after the command. The engine calls it only when `whyNot` gave no reason and the player can pay
+   * its `cost`, which `state` has had taken already. `context.before` is the state before that.
+   */
+  run: (state: GameState, args: A, context: RunContext<S>) => GameState
+  /** Returns the effects running the command would apply, without its `cost`, for guards, prices and locks to see. None if left out. */
   effectsOf?: (state: GameState, args: A, context: PluginContext<S>) => Effect[]
   /**
-   * Returns the stats the command spends, by id, for its button's price, as an action's `cost.stats` gives them, such as
-   * `{ coins: 4 }`. None if left out.
+   * Returns what the command costs, as an action's `cost`, such as `{ stats: { coins: 4 } }`. None if left out.
    *
-   * Only the price shows it. `run` does the spending, and `whyNot` refuses when there isn't enough.
+   * The engine does the rest. It shows the cost as the button's price, refuses the command when the player can't pay,
+   * and takes it before `run`, together with the cost of the choice or action that sent the command.
    */
-  spends?: (state: GameState, args: A, context: PluginContext<S>) => Record<string, number> | undefined
+  cost?: (state: GameState, args: A, context: PluginContext<S>) => ActionCost | undefined
 }
 
 /** The state a save keeps for one plugin, with the version of its shape. */
@@ -800,8 +813,8 @@ export function pluginCommand(game: Game | undefined, name: string) {
     ignoresLocks: Boolean(fn.ignoresLocks),
     whyNot: (state: GameState, args: PluginArgs) => fn.whyNot?.(state, read(args), pluginContext(plugin, state, game)) ?? unfit(args),
     effectsOf: (state: GameState, args: PluginArgs) => fn.effectsOf?.(state, read(args), pluginContext(plugin, state, game)) ?? [],
-    spends: (state: GameState, args: PluginArgs) => fn.spends?.(state, read(args), pluginContext(plugin, state, game)),
-    run: (state: GameState, args: PluginArgs) => fn.run(state, read(args), pluginContext(plugin, state, game)),
+    cost: (state: GameState, args: PluginArgs) => fn.cost?.(state, read(args), pluginContext(plugin, state, game)),
+    run: (state: GameState, args: PluginArgs, before: GameState) => fn.run(state, read(args), pluginContext(plugin, state, game, { before }) as RunContext),
   }
 }
 

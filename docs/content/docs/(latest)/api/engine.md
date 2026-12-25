@@ -64,9 +64,9 @@ type ActionDef = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -530,9 +530,9 @@ type ButtonDef = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -801,9 +801,9 @@ type Choice = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. The choice's limit of once a game or once a turn. See `Once`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -1565,8 +1565,8 @@ Function. Explained in [Actions](/docs/reference/actions#effectsof).
 Returns the effects a command would apply, worked out before it runs. Plugins' guards and prices, and locks on an
 effect, read them.
 
-An action gives its cost as stat effects, then its effects. A choice gives its effects, and a plugin command gives
-its `effectsOf`. Any other command gives none.
+The whole cost comes first, as stat effects, with the cost of a command it sends. Then an action or a choice gives its
+own effects and the sent command's, and a plugin command gives its `effectsOf`. Any other command gives none.
 
 ```ts shape
 import { effectsOf, type Game } from '@ifloom/engine'
@@ -1999,9 +1999,9 @@ type FlowChoice = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. The choice's limit of once a game or once a turn. See `Once`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -6390,7 +6390,7 @@ The reducer refuses a command with this reason, and the view greys out its butto
 and the rule behind it can't disagree, and every refusal is a sentence the player can read.
 
 The engine checks in the order the player would notice: the core's refusals such as a lock first, then the plugins'
-guards, then the command's own needs.
+guards, then the command's own needs, then its cost.
 
 ```ts shape
 import { whyNot, type Game } from '@ifloom/engine'

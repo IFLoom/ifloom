@@ -1,5 +1,5 @@
 import { stringOf } from './strings.ts'
-import { rendering, warningIn, whyNotIn, type Rendering } from './availability.ts'
+import { billIn, rendering, warningIn, whyNotIn, type Rendering } from './availability.ts'
 import type { Game } from './game.ts'
 import type { Command, Effect, GameState } from './types.ts'
 import { screen } from './screen.ts'
@@ -8,6 +8,7 @@ import { defaultRuntime, renderScene } from './scene.ts'
 import { everyBlock } from './features/flows.ts'
 import { buildEffects, commandOf, type CommandRef, type EffectRef } from './custom.ts'
 import { startingState } from './intake.ts'
+import { payCost } from './features/actions.ts'
 import { LoadCheckpoint, StartOver, commandContext, commandEntry, effectContext, effectEntry, featureContext } from './core.ts'
 import { draw } from './random.ts'
 import { afterSteps, screenSteps } from './features/registry.ts'
@@ -144,11 +145,13 @@ function run(current: GameState, game: Game, command: Command): GameState {
   if (why) refuse(why)
   const warning = warningIn(rendered, current, game, command)
   if (warning) refuse(warning)
-  return runIn(rendered, current, game, command)
+  // The whole bill, its own cost and the command's it sends, is taken once, before anything runs.
+  const paid = payCost(current, game, billIn(rendered, current, game, command), featureContext())
+  return runIn(rendered, paid, game, command)
 }
 
 /**
- * Returns the state after a command already allowed, run by its entry. A choice runs the command it sends this way.
+ * Returns the state after a command already allowed and paid for, run by its entry. A choice runs the command it sends this way.
  * Internal.
  */
 export function runIn(rendered: Rendering, current: GameState, game: Game, command: Command): GameState {

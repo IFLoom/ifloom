@@ -15,7 +15,7 @@ import { actionReferences } from '@ifloom/engine/plugin'
 
 The fields a scene's [`Choice`](/docs/reference/scenes#choice) and an [`ActionDef`](#actiondef) share, so the two are written and read the same way. Every field is in [`ButtonDef`](/docs/api/engine#buttondef).
 
-When the player chooses a choice or does an action, the engine runs its `command`, then pays its `cost`, then applies its `effects`. A `label` and its `labels` are words in place, with tokens filled in, and the first entry of `labels` whose `when` holds wins over `label`. `tags` reach the [`RenderedChoice`](/docs/reference/view#renderedchoice) for a UI to style or filter by, and the engine gives them no meaning. `irreversible` is a warning the UI shows, and `ui` holds [presentation hints](/docs/reference/ui-hints).
+When the player chooses a choice or does an action, the engine takes its `cost`, then runs its `command`, then applies its `effects`. A `label` and its `labels` are words in place, with tokens filled in, and the first entry of `labels` whose `when` holds wins over `label`. `tags` reach the [`RenderedChoice`](/docs/reference/view#renderedchoice) for a UI to style or filter by, and the engine gives them no meaning. `irreversible` is a warning the UI shows, and `ui` holds [presentation hints](/docs/reference/ui-hints).
 
 ## ActionDef
 
@@ -27,10 +27,10 @@ While no scene is open, each action with a `label` is a button in the room. An a
 |---|---|
 | `id` | The action's id, unique among the game's actions. The view passes it on as the `RenderedChoice`'s `id`, and `[[act:id]]` in a room's prose names it. |
 | `when` | The condition the action is offered and done under. Without it, the action is always there. |
-| `command` | A [`CommandRef`](/docs/reference/custom#commandref) the action sends before its cost and effects, any command but `choose` and never the action itself. |
+| `command` | A [`CommandRef`](/docs/reference/custom#commandref) the action sends before its effects, any command but `choose` and never the action itself. |
 | `once` | How often the action can be done, a [`Once`](#once), counted in [`state.chosen`](/docs/reference/state#chosen) under its id. |
 
-Doing an action sends one command, which is the one the runner's log keeps. An action with only a `command` sends that command, so a lock on the command stops it. An action with a cost, effects or `once` sends [`{ type: 'action', id }`](/docs/reference/commands#action), which runs its `command` first.
+Doing an action sends one command, which is the one the runner's log keeps. An action with only a `command` sends that command, so a lock on the command stops it. An action with a cost, effects or `once` sends [`{ type: 'action', id }`](/docs/reference/commands#action), which takes the cost, runs its `command` and then applies its effects.
 
 A plugin's action is named with the plugin's id in front, such as `{ type: 'action', id: 'places/coffee' }`. The engine asks that plugin for it, through its `action` provider or else the actions it offers in this state, so the café's coffee can be bought only while the café's actions are offered.
 
@@ -48,13 +48,17 @@ export const coffee: ActionDef = {
 }
 ```
 
-A macro of the game's own in `effects` sees the state before the cost was paid. The [content checker](/docs/reference/checks) checks what an action names, and doesn't look inside the game's code.
+A macro of the game's own in `effects` sees the state after the cost was taken. The [content checker](/docs/reference/checks) checks what an action names, and doesn't look inside the game's code.
 
 ## ActionCost
 
 The [stats](/docs/reference/stats) an action spends, by id, with the words for a player who has too little. Every field is in [`ActionCost`](/docs/api/engine#actioncost).
 
-The engine refuses the action when the player has less of any stat in `stats` than it costs. The refusal is the entry in `reasons` for that stat, or else the stat's [`lackingLine`](/docs/reference/stats#lackingline). The view shows the cost on the button before it's pressed, as its [`Price`](/docs/reference/view#price), listing the stats in the order `stats` gives them.
+When the action or choice sends a `command` that costs something too, such as [`shop.buy`](/docs/reference/plugins/shop#shopbuy), the two costs are one bill. The button shows the total, the engine refuses it when the player can't pay the total, and takes it all at once, before the command and the effects.
+
+The engine refuses the action when any stat can't give what it costs. What a stat can give is its kept value, down to its `min`: with a `min` of 10, 15 coins pay for 5. A plugin's [modifier](/docs/reference/plugin-api#statmodifiers) can lower what there is to spend and never raise it, so a boost to energy doesn't pay for anything. The refusal is the entry in `reasons` for that stat, or else the stat's [`lackingLine`](/docs/reference/stats#lackingline). The view shows the cost on the button before it's pressed, as its [`Price`](/docs/reference/view#price), listing the stats in the order `stats` gives them.
+
+Taking a cost isn't a `stat` effect, so the [`onStat`](/docs/reference/rules#onstat) hooks don't run for it.
 
 A negative amount pays the player, so `{ coins: -5 }` adds 5 coins. It isn't checked against what the player has and isn't shown in the price, and [`effectsOf`](#effectsof) lists it as `{ stat: 'coins', by: 5 }`. An amount of 0 does nothing.
 
@@ -149,8 +153,8 @@ For an action, the engine tests in this order and refuses with the first that fa
 3. A lock stops `{ type: 'action', id }`: the lock's `reason`.
 4. An entry of `blocked` holds: its `reason`.
 5. Its `once` is spent: `once.reason`, or `Already done.`
-6. A stat in `cost.stats`, in the order written, is short: `cost.reasons[id]`, or the stat's `lackingLine`.
-7. Its `command` would be refused: that command's reason.
+6. Its `command` would be refused: that command's reason.
+7. A stat can't give what the action and its `command` cost together: `cost.reasons[id]`, or the stat's `lackingLine` with the total.
 
 The engine's own lines come from the [strings table](/docs/reference/strings) (`finishFirst`, `notOnOffer`, `done` and `notEnough`), so a game can reword them.
 
@@ -169,9 +173,9 @@ Plugins' guards and prices, and [locks with `effect`](/docs/reference/locks#lock
 
 | Kind | Meaning |
 |---|---|
-| `action` | The effects its `command` would apply, then a `stat` effect of minus the amount for each stat in `cost.stats`, then its `effects`. |
-| `choose` | The effects of that choice in the open scene, as it renders now. |
-| `custom` | The plugin command's own `effectsOf`, or none when it has none. |
+| `action` | A `stat` effect of minus the amount for each stat it costs, its `command`'s cost included, then the effects its `command` would apply, then its `effects`. |
+| `choose` | Its cost in the same way, then the effects of that choice in the open scene, as it renders now, then its `command`'s. |
+| `custom` | Its cost in the same way, then the plugin command's own `effectsOf`. |
 | Any other | None, so `scene` gives none, and an unknown action or choice gives none. |
 
 ```ts given

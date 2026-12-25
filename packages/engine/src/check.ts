@@ -29,13 +29,21 @@ const READ_APART: readonly string[] = ['all', 'any', 'not', 'when', 'where', 'ca
  */
 function strayNames(node: unknown): string[] {
   const names = new Set<string>()
-  const walk = (value: unknown): void => {
-    if (typeof value === 'string' && /^\$[A-Za-z][A-Za-z0-9_]*$/.test(value)) names.add(value)
-    else if (Array.isArray(value)) value.forEach(walk)
+  const isName = (value: string) => /^\$[A-Za-z][A-Za-z0-9_]*$/.test(value)
+  /** `whole` reads every part and the keys too, as a `create`'s `links` name entities in both. */
+  const walk = (value: unknown, whole = false): void => {
+    if (typeof value === 'string') {
+      if (isName(value)) names.add(value)
+    } else if (Array.isArray(value)) value.forEach((child) => walk(child, whole))
     else if (value !== null && typeof value === 'object') {
-      // An amount inside is read on its own too.
-      for (const [key, child] of Object.entries(value))
-        if (!READ_APART.includes(key) && (key === 'with' || key.includes('/') || typeof child === 'string')) walk(child)
+      for (const [key, child] of Object.entries(value)) {
+        if (whole && isName(key)) names.add(key)
+        if (whole || key === 'links' || key === 'linked') walk(child, true)
+        // What a selection is linked to. What it asks of each entity is read on its own.
+        else if (['each', 'count', 'over'].includes(key) && typeof child === 'object') walk({ linked: (child as { linked?: unknown } | null)?.linked })
+        // An amount inside is read on its own too.
+        else if (!READ_APART.includes(key) && (key === 'with' || key.includes('/') || typeof child === 'string')) walk(child)
+      }
     }
   }
   walk(node)

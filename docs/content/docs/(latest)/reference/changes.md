@@ -14,11 +14,11 @@ import type { Change, ChangesDef, ChangeView } from '@ifloom/engine'
 
 The stats whose changes the view lists, the `changes` key of content and packs. Every field is in [`ChangesDef`](/docs/api/engine#changesdef).
 
-`stats` lists stat ids. An entity stat's id, one declared with [`of`](/docs/reference/stats#of), covers that stat on every entity, so `friendship` tracks Ava's and Sam's alike. Every content file's and pack's lists are added together, so a mod can track a stat it adds without repeating yours. With no stat named anywhere, `view.changes` is always empty.
+`stats` lists stat ids. An entity stat's id, one declared with [`of`](/docs/reference/stats#of), covers that stat on every entity, and a [link](/docs/reference/links)'s stat on every link, so `friendship` tracks Ava's and Sam's alike. Every content file's and pack's lists are added together, so a mod can track a stat it adds without repeating yours. With no stat named anywhere, `view.changes` is always empty.
 
 The engine lists the changes in this way:
 
-- The player's stats come first, in the order the game declares them, then each entity's, for every entity with stats in the save before or after the command.
+- The player's stats come first, in the order the game declares them, then each entity's, for every entity with stats in the save before or after the command, then each link's. A link the command made or parted isn't listed.
 - A stat whose [`visible`](/docs/reference/stats#statdef) condition doesn't hold after the command is left out, so the list never gives away a hidden number.
 - A stat with `listed: false` is still listed here, for a UI that renders that stat its own way.
 - The comparison runs after the triggers and plugins' hooks, so what they moved in the same command counts.

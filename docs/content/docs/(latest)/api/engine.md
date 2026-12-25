@@ -4,9 +4,9 @@ description: "Every export of @ifloom/engine, the main entry for writing and run
 ---
 Generated from the source of `@ifloom/engine` and its TSDoc by `npm run api-docs`. Each export links to the page that explains it, where one does.
 
-- Functions: [`actionOf`](#actionof), [`amountOf`](#amountof), [`apply`](#apply), [`applyEffects`](#applyeffects), [`artSrc`](#artsrc), [`audioSrc`](#audiosrc), [`buildEffects`](#buildeffects), [`callOf`](#callof), [`cases`](#cases), [`chance`](#chance), [`checkGame`](#checkgame), [`choice`](#choice-1), [`clampStat`](#clampstat), [`commandOf`](#commandof), [`createRunner`](#createrunner), [`creditsOf`](#creditsof), [`decide`](#decide), [`declaredTrait`](#declaredtrait), [`declaredWithTrait`](#declaredwithtrait), [`describeProblem`](#describeproblem), [`dismiss`](#dismiss), [`draw`](#draw), [`drawOne`](#drawone), [`effectsOf`](#effectsof), [`entitiesOf`](#entitiesof), [`entityDescription`](#entitydescription), [`entityImage`](#entityimage), [`entityKv`](#entitykv), [`entityName`](#entityname), [`entityOf`](#entityof), [`entityTags`](#entitytags), [`explain`](#explain), [`explainText`](#explaintext), [`fillTokens`](#filltokens), [`fold`](#fold), [`hash`](#hash), [`holds`](#holds), [`image`](#image), [`inlineChoices`](#inlinechoices), [`inlineMarkup`](#inlinemarkup), [`inRange`](#inrange), [`isUnique`](#isunique), [`jump`](#jump), [`lackingLine`](#lackingline), [`loadGame`](#loadgame), [`loadState`](#loadstate), [`mediaType`](#mediatype), [`memoryDriver`](#memorydriver), [`minigame`](#minigame), [`mods`](#mods-1), [`need`](#need), [`notify`](#notify), [`ownedCount`](#ownedcount), [`panel`](#panel), [`parseRef`](#parseref), [`pluginQuery`](#pluginquery), [`point`](#point), [`profile`](#profile-1), [`proseBeats`](#prosebeats), [`protagonist`](#protagonist), [`reasonOf`](#reasonof), [`receiversOf`](#receiversof), [`receiveThing`](#receivething), [`releaseThing`](#releasething), [`replay`](#replay), [`resolveYou`](#resolveyou), [`saves`](#saves-1), [`say`](#say), [`sceneOf`](#sceneof), [`scenesOf`](#scenesof), [`screen`](#screen-1), [`startingState`](#startingstate), [`statLevel`](#statlevel), [`statOf`](#statof), [`statValue`](#statvalue), [`storylineOpen`](#storylineopen), [`stringOf`](#stringof), [`text`](#text), [`traitOf`](#traitof), [`translatableFields`](#translatablefields), [`uiInContent`](#uiincontent-1), [`upgradePack`](#upgradepack), [`view`](#view-1), [`weighted`](#weighted), [`when`](#when), [`whyNot`](#whynot), [`withTrait`](#withtrait), [`writeEntity`](#writeentity)
+- Functions: [`actionOf`](#actionof), [`amountOf`](#amountof), [`apply`](#apply), [`applyEffects`](#applyeffects), [`artSrc`](#artsrc), [`audioSrc`](#audiosrc), [`buildEffects`](#buildeffects), [`callOf`](#callof), [`cases`](#cases), [`chance`](#chance), [`checkGame`](#checkgame), [`choice`](#choice-1), [`clampStat`](#clampstat), [`commandOf`](#commandof), [`createRunner`](#createrunner), [`creditsOf`](#creditsof), [`decide`](#decide), [`declaredTrait`](#declaredtrait), [`declaredWithTrait`](#declaredwithtrait), [`describeProblem`](#describeproblem), [`dismiss`](#dismiss), [`draw`](#draw), [`drawOne`](#drawone), [`effectsOf`](#effectsof), [`entitiesOf`](#entitiesof), [`entityDescription`](#entitydescription), [`entityImage`](#entityimage), [`entityKv`](#entitykv), [`entityName`](#entityname), [`entityOf`](#entityof), [`entityTags`](#entitytags), [`explain`](#explain), [`explainText`](#explaintext), [`fillTokens`](#filltokens), [`fold`](#fold), [`hash`](#hash), [`holds`](#holds), [`image`](#image), [`inlineChoices`](#inlinechoices), [`inlineMarkup`](#inlinemarkup), [`inRange`](#inrange), [`isUnique`](#isunique), [`jump`](#jump), [`lackingLine`](#lackingline), [`linkedTo`](#linkedto), [`linkOf`](#linkof), [`loadGame`](#loadgame), [`loadState`](#loadstate), [`mediaType`](#mediatype), [`memoryDriver`](#memorydriver), [`minigame`](#minigame), [`mods`](#mods-1), [`need`](#need), [`notify`](#notify), [`ownedCount`](#ownedcount), [`panel`](#panel), [`parseRef`](#parseref), [`pluginQuery`](#pluginquery), [`point`](#point), [`profile`](#profile-1), [`proseBeats`](#prosebeats), [`protagonist`](#protagonist), [`reasonOf`](#reasonof), [`receiversOf`](#receiversof), [`receiveThing`](#receivething), [`releaseThing`](#releasething), [`replay`](#replay), [`resolveYou`](#resolveyou), [`saves`](#saves-1), [`say`](#say), [`sceneOf`](#sceneof), [`scenesOf`](#scenesof), [`screen`](#screen-1), [`startingState`](#startingstate), [`statLevel`](#statlevel), [`statOf`](#statof), [`statValue`](#statvalue), [`storylineOpen`](#storylineopen), [`stringOf`](#stringof), [`text`](#text), [`traitOf`](#traitof), [`translatableFields`](#translatablefields), [`uiInContent`](#uiincontent-1), [`upgradePack`](#upgradepack), [`view`](#view-1), [`weighted`](#weighted), [`when`](#when), [`whyNot`](#whynot), [`withTrait`](#withtrait), [`writeEntity`](#writeentity)
 - Constants: [`PLAYER`](#player), [`SAVE_VERSION`](#save_version), [`SCHEMA`](#schema), [`STRINGS`](#strings), [`YOU`](#you)
-- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`AmountSource`](#amountsource), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`CheckpointDef`](#checkpointdef), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`DrawnSelect`](#drawnselect), [`DrawnValue`](#drawnvalue), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectCase`](#effectcase), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileDraw`](#filedraw), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`JoinDraw`](#joindraw), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameUi`](#minigameui), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolDraw`](#pooldraw), [`PoolEntry`](#poolentry), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`RandomDraw`](#randomdraw), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`ReplayStep`](#replaystep), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StoryletOrder`](#storyletorder), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`Totals`](#totals), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
+- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`AmountSource`](#amountsource), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`CheckpointDef`](#checkpointdef), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`DrawnSelect`](#drawnselect), [`DrawnValue`](#drawnvalue), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectCase`](#effectcase), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityLinks`](#entitylinks), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileDraw`](#filedraw), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`JoinDraw`](#joindraw), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`LinkDef`](#linkdef), [`LinkedView`](#linkedview), [`LinkState`](#linkstate), [`LinksView`](#linksview), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameUi`](#minigameui), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolDraw`](#pooldraw), [`PoolEntry`](#poolentry), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`RandomDraw`](#randomdraw), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`ReplayStep`](#replaystep), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StoryletOrder`](#storyletorder), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`Totals`](#totals), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
 
 ## ActionCost
 
@@ -141,9 +141,11 @@ Type. Explained in [Amounts](/docs/reference/amounts#amountsource).
 A number an amount or a stat's formula reads from the game. It's a stat with `{ stat, of? }`, a kv key's number, a
 value by name, a count of entities or a total over them.
 
+A link's stat has the other end in `toward`.
+
 ```ts shape
 import type { AmountSource } from '@ifloom/engine'
-type AmountSource = { stat: StatKey; of?: string } | { kv: string; of?: string } | ValueRef | { count: string | Select; where?: Condition } | Totals
+type AmountSource = { stat: StatKey; of?: string; toward?: string } | { kv: string; of?: string } | ValueRef | { count: string | Select; where?: Condition } | Totals
 ```
 
 Uses: [`StatKey`](#statkey), [`ValueRef`](#valueref), [`Select`](#select), [`Condition`](#condition), [`Totals`](#totals).
@@ -638,6 +640,7 @@ import type { Change } from '@ifloom/engine'
 type Change = {
   stat: string
   of?: EntityRef
+  toward?: EntityRef
   from: number
   to: number
   by: number
@@ -650,6 +653,7 @@ type Change = {
 |---|---|---|---|---|
 | `stat` | `string` |  |  | The stat's id. |
 | `of` | [`EntityRef`](#entityref) | yes |  | The entity the stat is kept on. Left out for the player's stat. |
+| `toward` | [`EntityRef`](#entityref) | yes |  | The entity at the other end, for a stat kept on a link. |
 | `from` | `number` |  |  | The stat's value before the command. |
 | `to` | `number` |  |  | The stat's value after the command. |
 | `by` | `number` |  |  | The amount the stat moved, `to - from`, above 0 when it went up. |
@@ -660,7 +664,7 @@ type Change = {
 
 Type. Explained in [Changes](/docs/reference/changes#changesdef).
 
-The stats the game declares in `changes` for `view.changes` to track, by id. An entity stat's id covers that stat on every entity.
+The stats the game declares in `changes` for `view.changes` to track, by id. An entity stat's id covers that stat on every entity, and a link's on every link.
 
 ```ts shape
 import type { ChangesDef } from '@ifloom/engine'
@@ -684,6 +688,7 @@ import type { ChangeView } from '@ifloom/engine'
 type ChangeView = {
   stat: string
   of?: EntityRef
+  toward?: EntityRef
   from: number
   to: number
   by: number
@@ -697,12 +702,13 @@ type ChangeView = {
 |---|---|---|---|---|
 | `stat` | `string` |  |  | The stat's id. |
 | `of` | [`EntityRef`](#entityref) | yes |  | The entity the stat is kept on. Left out for the player's stat. |
+| `toward` | [`EntityRef`](#entityref) | yes |  | The entity at the other end, for a stat kept on a link. |
 | `from` | `number` |  |  | The stat's value before the command. |
 | `to` | `number` |  |  | The stat's value after the command. |
 | `by` | `number` |  |  | The amount the stat moved, `to - from`, above 0 when it went up. |
 | `label` | `string` |  |  | The stat's `label`. |
 | `text` | `string` |  |  | The change in the stat's `format`, signed, such as `'+30 coins'` or `'-£5'`. |
-| `name` | `string` | yes |  | The words to show after `text`, so the change says what moved. Left out when the stat's format already says it (`+30 coins`). It's the entity's name for an entity's stat (`+4 Ava`), else the stat's `label` when `text` has no words in it (`+1 Charm`, `+20% Mood`). |
+| `name` | `string` | yes |  | The words to show after `text`, so the change says what moved. Left out when the stat's format already says it (`+30 coins`). It's the entity's name for an entity's stat (`+4 Ava`), both names for a link's (`+4 Ava · Ben`), else the stat's `label` when `text` has no words in it (`+1 Charm`, `+20% Mood`). |
 
 ## ChannelDef
 
@@ -1006,13 +1012,14 @@ type Condition =
   | { not: Condition; }
   | { count: string | Select; where?: Condition; } & Range
   | { entity: string; }
+  | { link: string; of: string; toward: string; }
   | { owned: string; of?: string; via?: string; } & Range
   | { turn: Range; }
   | { value: string; with?: PluginArgs; is?: KvValue | readonly KvValue[]; } & Range
   | { storyline: string; open?: boolean; }
   | { setting: string; is?: KvValue; } & Range
-  | { stat: string; of?: string; } & Range
-  | { level: string; of?: string; } & Range
+  | { stat: string; of?: string; toward?: string; } & Range
+  | { level: string; of?: string; toward?: string; } & Range
   | { chose: string; } & Range
   | { seen: string; } & Range
   | { since: string; last?: boolean; } & Range
@@ -1085,6 +1092,7 @@ type Content = {
   kinds?: KindDef[]
   entities?: EntityDef[]
   traits?: TraitTable
+  links?: LinkDef[]
   player?: PlayerDef | undefined
   kv?: Record<string, KvValue>
   resets?: Record<string, KvValue>
@@ -1124,6 +1132,7 @@ type Content = {
 | `kinds` | [`KindDef[]`](#kinddef) | yes |  | The pack's kinds. A later pack's kind replaces an earlier one with the same id. |
 | `entities` | [`EntityDef[]`](#entitydef) | yes |  | The pack's entities at the start. A later pack's entity replaces an earlier one with the same kind and id. |
 | `traits` | [`TraitTable`](#traittable) | yes |  | The pack's traits, by trait id and then entity, over what each entity declares itself, such as `{ 'laundry/washable': { 'clothing:scarf': { temp: 30 } } }`. A later pack's row replaces an earlier one's. |
+| `links` | [`LinkDef[]`](#linkdef) | yes |  | The pack's sorts of link. A later pack's link replaces an earlier one with the same id. |
 | `player` | `PlayerDef \| undefined` | yes |  | The pack's player. It replaces the content's `player` whole. |
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The pack's starting kv store, by key. A later pack's value replaces an earlier one's. |
 | `resets` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The pack's keys reset each turn, by key. A later pack's value replaces an earlier one's. |
@@ -1170,6 +1179,7 @@ type CreatedEntity = {
   traits?: Traits | undefined
   stats?: Record<string, number | PoolDraw | RandomDraw>
   kv?: Record<string, DrawnValue>
+  links?: EntityLinks
 }
 ```
 
@@ -1183,6 +1193,7 @@ type CreatedEntity = {
 | `traits` | `Traits \| undefined` | yes |  | The entity's trait data, by trait id, over its `like` entity's or its kind's. |
 | `stats` | `Record<string, number \|` [`PoolDraw`](#pooldraw) `\|` [`RandomDraw`](#randomdraw)`>` | yes |  | The entity's starting stats, over its `like` entity's, each a number, a pool of numbers or a range. |
 | `kv` | `Record<string,` [`DrawnValue`](#drawnvalue)`>` | yes |  | The entity's starting kv keys, over its `like` entity's, each fixed or drawn. |
+| `links` | [`EntityLinks`](#entitylinks) | yes |  | The entity's links to others, by the link's id. It takes none from its `like` entity. See `EntityLinks`. |
 
 ## CreateFields
 
@@ -1465,6 +1476,7 @@ type DrawnSelect = {
   of?: string
   tag?: string
   trait?: string
+  linked?: { link: string; of: string } | { link: string; toward: string }
   where?: Condition
   as?: string
   highest?: Amount
@@ -1480,6 +1492,7 @@ type DrawnSelect = {
 | `of` | `string` | yes |  | The kind the entities are of. |
 | `tag` | `string` | yes |  | The tag the entities have, their kind's or their own. |
 | `trait` | `string` | yes |  | The id of a trait the entities carry. |
+| `linked` | `{ link: string; of: string } \| { link: string; toward: string }` | yes |  | The link the entities are at the end of. `{ link: 'cooks', of: 'staff:ana' }` is what Ana is linked to, and `{ link: 'cooks', toward: 'dish:soup' }` who is linked to the soup. A `'$'` here is the entity of the selection around this one. |
 | `where` | [`Condition`](#condition) | yes |  | The condition each entity must meet, with `'$'` as that entity. |
 | `as` | `string` | yes |  | The name to reach each entity by from inside a nested selection, where `'$'` is someone else. `as: 'cook'` makes `'$cook'` stand for the entity wherever `'$'` can. In words the player reads, `$cook` is the entity's name (`'$cook is worn out.'`), and inside a token it's the reference (`{{kv:mood of=$cook}}`). |
 | `highest` | [`Amount`](#amount) | yes |  | The amount that puts the entities in order, the highest first, with `'$'` as each one. Entities that tie keep the game's order. Give this or `lowest`. |
@@ -1528,9 +1541,10 @@ type Effect =
   | { kv: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string; }
   | { kv: string; random: [Amount, Amount]; of?: string; }
   | { audio: string; to?: string | null; }
+  | { link: string; of: string; toward: string; to: boolean; }
   | { turn: true | { by: number; }; }
-  | { stat: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string; }
-  | { stat: string; to: Amount; of?: string; }
+  | { stat: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string; toward?: string; }
+  | { stat: string; to: Amount; of?: string; toward?: string; }
   | { scene: string | { from: string; order?: StoryletOrder; otherwise?: string; } | null; }
   | { timer: string; to?: number | null; }
   | { timer: string; by: number; }
@@ -1687,6 +1701,7 @@ type EntityDef = {
   visible?: Condition
   stats?: Record<string, number>
   kv?: Record<string, KvValue>
+  links?: EntityLinks
   traits?: Traits | undefined
   ui?: Ui<EntityUi>
 }
@@ -1703,6 +1718,7 @@ type EntityDef = {
 | `visible` | [`Condition`](#condition) | yes |  | The entity's visibility condition, asked with `'$'` as it, which narrows its kind's `listed`. Always visible if left out. |
 | `stats` | `Record<string, number>` | yes |  | The entity's starting stats, where they differ from each stat's `start`. |
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The entity's starting kv keys. |
+| `links` | [`EntityLinks`](#entitylinks) | yes |  | The entity's starting links to others, by the link's id, such as `{ cooks: ['soup', 'toast'] }`. See `EntityLinks`. |
 | `traits` | `Traits \| undefined` | yes |  | The entity's traits, by trait id, such as `{ 'laundry/washable': { temp: 30 } }`. They go over its kind's and under a content `traits` row for the entity, and an object merges with its kind's field by field. |
 | `ui` | [`Ui`](#ui)`<`[`EntityUi`](#entityui)`>` | yes |  | The entity's ui hints, laid over its kind's field by field and carried to the view. See `EntityUi`. |
 
@@ -1745,6 +1761,21 @@ function entityKv(state: GameState, game: Game, ref: string): Record<string, KvV
 ```
 
 Uses: [`GameState`](#gamestate), [`Game`](#game), [`KvValue`](#kvvalue).
+
+## EntityLinks
+
+Type. Explained in [Links](/docs/reference/links#entitylinks).
+
+The links an entity starts with, by the link's id.
+
+Each is the id of the entity at the other end, a list of ids, or the starting stats of each link by that id, as in `{ cooks: ['soup'], knows: { ben: { trust: 60 } } }`.
+
+```ts shape
+import type { EntityLinks } from '@ifloom/engine'
+type EntityLinks = {
+  [key: string]: string | readonly string[] | Readonly<Record<string, Readonly<Record<string, number>>>>
+}
+```
 
 ## entityName
 
@@ -1871,6 +1902,7 @@ type EntityView = {
   flags: Record<string, boolean>
   stats: StatView[]
   kv: Record<string, KvValue>
+  links: LinksView[]
   actions: RenderedChoice[]
   ui?: Ui<EntityUi>
 }
@@ -1887,6 +1919,7 @@ type EntityView = {
 | `flags` | `Record<string, boolean>` |  |  | The answer to each of the kind's `flags` for this entity, by name. Empty when the kind declares none. |
 | `stats` | [`StatView[]`](#statview) |  |  | The kind's listed stats the player can see on this entity, in the order the game declares them. |
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` |  |  | The entity's kv store as it reads now, its declared keys with play's changes over them. |
+| `links` | [`LinksView[]`](#linksview) |  |  | The entity's links to others, for each sort of link from its kind that has a `label`, in the order the game declares them. |
 | `actions` | [`RenderedChoice[]`](#renderedchoice) |  |  | The actions on this entity, from those with an `each` that covers it, ready to render. Empty while a scene is open or a lock stops everything. |
 | `ui` | [`Ui`](#ui)`<`[`EntityUi`](#entityui)`>` | yes |  | The entity's ui hints (a `EntityUi`), its own over its kind's, kept as written. Left out if it has none. |
 
@@ -2162,6 +2195,7 @@ type Game = {
   kinds?: KindDef[]
   entities?: EntityDef[]
   traits?: TraitTable
+  links?: LinkDef[]
   player?: PlayerDef | undefined
   kv?: Record<string, KvValue>
   resets?: Record<string, KvValue>
@@ -2205,6 +2239,7 @@ type Game = {
 | `kinds` | [`KindDef[]`](#kinddef) | yes |  | The game's kinds, the sorts of entity it keeps, each with its own stats. |
 | `entities` | [`EntityDef[]`](#entitydef) | yes |  | The game's entities at the start. Play can create more. |
 | `traits` | [`TraitTable`](#traittable) | yes |  | The game's traits, by trait id and then entity. In content given to `loadGame` they're rows over what entities declare. On the game `loadGame` returns, they're every entity's traits, worked out. Read them with `declaredTrait`. |
+| `links` | [`LinkDef[]`](#linkdef) | yes |  | The game's sorts of link between entities. |
 | `player` | `PlayerDef \| undefined` | yes |  | The game's player, such as their picture beside their own spoken lines. |
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The kv store a new game starts with, such as the stretch it opens in, `{ phase: 'arrival' }`. |
 | `resets` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The keys the engine puts back at the start of each turn, with the value each goes back to. Use them to count something once a turn. |
@@ -2402,6 +2437,7 @@ type GameState = {
   entities: Record<string, Record<string, EntityState>>
   created: Record<string, number>
   removed: string[]
+  links: Record<string, Record<string, Record<string, LinkState | null>>>
   you: EntityRef | null
   turn: number
   kv: Record<string, KvValue>
@@ -2435,6 +2471,7 @@ type GameState = {
 | `entities` | `Record<string, Record<string,` [`EntityState`](#entitystate)`>>` |  |  | The changes play has made to the game's entities, by kind and id, such as `entities.staff.ana`. A declared entity has no record until something changes it. An entity created in play has a record from the start. |
 | `created` | `Record<string, number>` |  |  | The number of entities of each kind created in play, for the next one's id. |
 | `removed` | `string[]` |  |  | The references of declared entities removed in play. A `create` with the same id brings one back. |
+| `links` | `Record<string, Record<string, Record<string,` [`LinkState`](#linkstate) `\| null>>>` |  |  | The links play made, changed or parted, by the link's id, then the entity it's from, then the one it's to. Null is a link of content's that play parted. A two-way link is kept once, under whichever reference sorts first. The rest are read from content. |
 | `you` | [`EntityRef`](#entityref) `\| null` |  |  | The protagonist the player is playing, which `'you'` names. Null while the player plays themselves. |
 | `turn` | `number` |  |  | The number of turns that have passed, the engine's one clock. It starts at 0. The game decides how long a turn is (a day, an hour, a week or a chapter). The engine dates `seen`, `fired` and notices in turns. |
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` |  |  | The player's kv store, keys with a true/false, number or text value. |
@@ -2943,6 +2980,125 @@ function lackingLine(game: Game, id: string, amount: number): string
 ```
 
 Uses: [`Game`](#game).
+
+## LinkDef
+
+Type. Explained in [Links](/docs/reference/links#linkdef).
+
+A sort of link the game declares in `links`, from an entity of one kind to one of another or the same kind.
+
+A stat whose `of` is the link's id is kept on each link of the sort.
+
+`{ id: 'cooks', from: 'staff', to: 'dish', label: 'Cooks' }` links each of the staff to the dishes they can cook.
+
+```ts shape
+import type { LinkDef } from '@ifloom/engine'
+type LinkDef = {
+  id: string
+  from: string
+  to: string
+  both?: boolean
+  label?: string
+  listed?: boolean | Condition
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `id` | `string` |  |  | The link's id. Links and kinds share one set of ids, since a stat's `of` names either. |
+| `from` | `string` |  |  | The kind of the entity a link goes from, its near end. |
+| `to` | `string` |  |  | The kind of the entity a link goes to, its far end. |
+| `both` | `boolean` | yes |  | The link's two-way mark, true when it's one link seen from either end, such as two streets that meet. Its stats are then shared, and `from` and `to` are the same kind. |
+| `label` | `string` | yes |  | The heading over an entity's links of this sort, such as "Cooks". With no label the view leaves them out. |
+| `listed` | `boolean \|` [`Condition`](#condition) | yes |  | The link's listing rule for the view, `true`, `false` or a condition asked of each link. True if left out. In the condition `'$'` is the entity looked at and `'$toward'` the one at the other end. |
+
+## linkedTo
+
+Function. Explained in [Links](/docs/reference/links#linkedto).
+
+Returns the entities linked to one by a sort of link, by the link's id. Empty for a link the game doesn't declare.
+
+They're those `ref` links to, or with `'toward'` as `side` those that link to `ref`, and the same either way for a
+two-way link. Content's come first, then those play made.
+
+```ts shape
+import { linkedTo, type Game } from '@ifloom/engine'
+function linkedTo(state: GameState, game: Game, id: string, ref: string, side?: 'of' | 'toward'): EntityRef[]
+```
+
+Uses: [`GameState`](#gamestate), [`Game`](#game), [`EntityRef`](#entityref).
+
+## LinkedView
+
+Type. Explained in [Links](/docs/reference/links#linksview-and-linkedview).
+
+The entity at the other end of a link as the player sees it, in a `LinksView`'s `entries`.
+
+```ts shape
+import type { LinkedView } from '@ifloom/engine'
+type LinkedView = {
+  ref: string
+  name: string
+  stats: StatView[]
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `ref` | `string` |  |  | The entity's reference, such as `'dish:soup'`. |
+| `name` | `string` |  |  | The entity's name, with its prose tokens filled in. |
+| `stats` | [`StatView[]`](#statview) |  |  | The link's listed stats the player can see, in the order the game declares them. |
+
+## linkOf
+
+Function. Explained in [Links](/docs/reference/links#linkof).
+
+Returns the link the game declares with this id. Undefined when there's none.
+
+```ts shape
+import { linkOf, type Game } from '@ifloom/engine'
+function linkOf(game: Pick<Game, 'links'> | undefined, id: string | undefined): LinkDef | undefined
+```
+
+Uses: [`Game`](#game), [`LinkDef`](#linkdef).
+
+## LinkState
+
+Type. Explained in [Links](/docs/reference/links#linkstate).
+
+The state a save keeps for one link play made or changed.
+
+```ts shape
+import type { LinkState } from '@ifloom/engine'
+type LinkState = {
+  stats?: Stats
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `stats` | [`Stats`](#stats) | yes |  | The link's stats changed in play, by id. The engine reads the others from content, then from the stat's `start`. |
+
+## LinksView
+
+Type. Explained in [Links](/docs/reference/links#linksview-and-linkedview).
+
+An entity's links of one sort as the player sees them, in an `EntityView`'s `links`.
+
+```ts shape
+import type { LinksView } from '@ifloom/engine'
+type LinksView = {
+  id: string
+  label: string
+  entries: LinkedView[]
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `id` | `string` |  |  | The link's id, such as `'cooks'`. |
+| `label` | `string` |  |  | The link's label, for a heading. |
+| `entries` | [`LinkedView[]`](#linkedview) |  |  | The entities at the other end that the player can see, content's links first and then those made in play. |
 
 ## Loaded
 
@@ -3577,6 +3733,7 @@ type Pack = {
   kinds?: KindDef[]
   entities?: EntityDef[]
   traits?: TraitTable
+  links?: LinkDef[]
   player?: PlayerDef | undefined
   kv?: Record<string, KvValue>
   resets?: Record<string, KvValue>
@@ -3619,6 +3776,7 @@ type Pack = {
 | `kinds` | [`KindDef[]`](#kinddef) | yes |  | The pack's kinds. A later pack's kind replaces an earlier one with the same id. |
 | `entities` | [`EntityDef[]`](#entitydef) | yes |  | The pack's entities at the start. A later pack's entity replaces an earlier one with the same kind and id. |
 | `traits` | [`TraitTable`](#traittable) | yes |  | The pack's traits, by trait id and then entity, over what each entity declares itself, such as `{ 'laundry/washable': { 'clothing:scarf': { temp: 30 } } }`. A later pack's row replaces an earlier one's. |
+| `links` | [`LinkDef[]`](#linkdef) | yes |  | The pack's sorts of link. A later pack's link replaces an earlier one with the same id. |
 | `player` | `PlayerDef \| undefined` | yes |  | The pack's player. It replaces the content's `player` whole. |
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The pack's starting kv store, by key. A later pack's value replaces an earlier one's. |
 | `resets` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The pack's keys reset each turn, by key. A later pack's value replaces an earlier one's. |
@@ -5168,6 +5326,7 @@ type Select = {
   of?: string
   tag?: string
   trait?: string
+  linked?: { link: string; of: string } | { link: string; toward: string }
   where?: Condition
   as?: string
   highest?: Amount
@@ -5181,6 +5340,7 @@ type Select = {
 | `of` | `string` | yes |  | The kind the entities are of. |
 | `tag` | `string` | yes |  | The tag the entities have, their kind's or their own. |
 | `trait` | `string` | yes |  | The id of a trait the entities carry. |
+| `linked` | `{ link: string; of: string } \| { link: string; toward: string }` | yes |  | The link the entities are at the end of. `{ link: 'cooks', of: 'staff:ana' }` is what Ana is linked to, and `{ link: 'cooks', toward: 'dish:soup' }` who is linked to the soup. A `'$'` here is the entity of the selection around this one. |
 | `where` | [`Condition`](#condition) | yes |  | The condition each entity must meet, with `'$'` as that entity. |
 | `as` | `string` | yes |  | The name to reach each entity by from inside a nested selection, where `'$'` is someone else. `as: 'cook'` makes `'$cook'` stand for the entity wherever `'$'` can. In words the player reads, `$cook` is the entity's name (`'$cook is worn out.'`), and inside a token it's the reference (`{{kv:mood of=$cook}}`). |
 | `highest` | [`Amount`](#amount) | yes |  | The amount that puts the entities in order, the highest first, with `'$'` as each one. Entities that tie keep the game's order. Give this or `lowest`. |
@@ -5349,7 +5509,7 @@ type StatDef = {
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `id` | `string` |  |  | The stat's id. |
-| `of` | `string` | yes |  | The kind of entity the stat is kept on, such as `'staff'` for every member of staff. The player's stat if left out. |
+| `of` | `string` | yes |  | The kind of entity the stat is kept on, such as `'staff'` for every member of staff. The player's stat if left out. It can name a link instead, such as `'knows'`, and the stat is then kept on each link of that sort. |
 | `label` | `string` |  |  | The stat's label, such as "Charisma" or "Money". |
 | `start` | `number` | yes |  | The stat's value in a new game. 0 if left out. |
 | `min` | [`Amount`](#amount) | yes |  | The stat's lowest value. 0 if left out, and an `Amount`, so a floor can move with the game (`{ stat: 'debtLimit' }`). |
@@ -5383,11 +5543,11 @@ Returns the level a stat with `levels` has reached, with the value the next leve
 towards it. Returns undefined for a stat with no levels.
 
 `next` is null at the top level. `progress` runs from 0 at this level's start to 1 at the next one's, and is 1 at
-the top.
+the top. A link's stat takes the other end as `toward`.
 
 ```ts shape
 import { statLevel, type Game } from '@ifloom/engine'
-function statLevel(state: GameState, game: Game, id: string, of?: string): { level: number; next: number | null; progress: number } | undefined
+function statLevel(state: GameState, game: Game, id: string, of?: string, toward?: string): { level: number; next: number | null; progress: number } | undefined
 ```
 
 Uses: [`GameState`](#gamestate), [`Game`](#game).
@@ -5477,9 +5637,11 @@ Returns a stat's value, the player's or, with `of`, an entity's (`'staff:ana'`).
 A derived stat is worked out from its formula and held to its range. A kept stat the save doesn't have yet reads as
 its `start`.
 
+A link's stat takes the other end as `toward`, and reads 0 between two that aren't linked.
+
 ```ts shape
 import { statValue, type Game } from '@ifloom/engine'
-function statValue(state: GameState, game: Game, id: string, of?: string): number
+function statValue(state: GameState, game: Game, id: string, of?: string, toward?: string): number
 ```
 
 Uses: [`GameState`](#gamestate), [`Game`](#game).

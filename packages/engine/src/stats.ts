@@ -15,9 +15,11 @@ export { formatStat, lackingLine, levelAt, startingStats, statOf } from './featu
  *
  * A derived stat is worked out from its formula and held to its range. A kept stat the save doesn't have yet reads as
  * its `start`.
+ *
+ * A link's stat takes the other end as `toward`, and reads 0 between two that aren't linked.
  */
-export function statValue(state: GameState, game: Game, id: string, of?: string): number {
-  return stats.statValue(state, game, id, of, featureContext())
+export function statValue(state: GameState, game: Game, id: string, of?: string, toward?: string): number {
+  return stats.statValue(state, game, id, of, featureContext(), toward)
 }
 
 /**
@@ -25,10 +27,16 @@ export function statValue(state: GameState, game: Game, id: string, of?: string)
  * towards it. Returns undefined for a stat with no levels.
  *
  * `next` is null at the top level. `progress` runs from 0 at this level's start to 1 at the next one's, and is 1 at
- * the top.
+ * the top. A link's stat takes the other end as `toward`.
  */
-export function statLevel(state: GameState, game: Game, id: string, of?: string): { level: number; next: number | null; progress: number } | undefined {
-  return stats.statLevel(state, game, id, of, featureContext())
+export function statLevel(
+  state: GameState,
+  game: Game,
+  id: string,
+  of?: string,
+  toward?: string,
+): { level: number; next: number | null; progress: number } | undefined {
+  return stats.statLevel(state, game, id, of, featureContext(), toward)
 }
 
 /** Returns the highest value a stat can reach now. The engine works out its declared `max` when that is an amount. */

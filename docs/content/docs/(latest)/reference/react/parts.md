@@ -267,6 +267,8 @@ The [`GameMenu`](/docs/reference/react/components#gamemenu) and the dialogs it o
 | `entity-row` | One entity's row. Carries `data-entity`. |
 | `entity-name` | The entity's name, with its picture and description inside. |
 | `entity-image` | Its picture, when it has one. |
+| `entity-links` | One sort of its [links](/docs/reference/links), such as who it knows, when it has any. Carries `data-link`. |
+| `entity-link-stat` | The stats of one link, in brackets after the name. |
 | `entity-actions` | Its actions, when it has any. |
 | `entity-desc` | Its description, when it has one. |
 | `entity-value` | One of its stats. |

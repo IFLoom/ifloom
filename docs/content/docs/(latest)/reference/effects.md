@@ -64,6 +64,8 @@ After a change to one of the player's stats, [`onStat`](/docs/reference/rules#on
 
 With `of`, the effect changes an [entity](/docs/reference/entities)'s stat. `of` is an [`EntityRef`](/docs/reference/common#entityref) such as `'staff:ana'`, or `'$'` inside an [`each`](#each). It does nothing when the entity isn't there. `onStat` isn't called for it, and a negative `by` on it is never part of a button's [price](/docs/reference/view#price).
 
+A [link](/docs/reference/links#read-and-change)'s stat has the other end in `toward`, as in `{ stat: 'trust', of: 'staff:ana', toward: 'staff:ben', by: 5 }`. The effect does nothing between two that aren't linked.
+
 `upTo` stops a rise by `by` at that value, and `downTo` stops a fall. A stat already past the bound stays where it is, and each bound holds only a change in its own direction. Both are [amounts](/docs/reference/amounts#amount). They suit a gain that only counts up to a point, so each source of a stat has its own ceiling, and `onStat` sees the change the effect made. A button's price counts only what a spendable stat's fall to `downTo` takes:
 
 ```ts fragment
@@ -163,6 +165,17 @@ Takes an [entity](/docs/reference/entities) out of the game, with what the save 
 ```
 
 A declared entity is also recorded in [`state.removed`](/docs/reference/state#removed), which keeps it gone in this save and when it loads again. An entity made in play has no record left once removed. A receiver forgets a removed entity, so nobody owns it any more. When it was the [protagonist](/docs/reference/glossary#you) being played, `'you'` is the player again.
+
+### link
+
+[Links](/docs/reference/links) one entity to another with `to: true`, or parts them with `to: false`. `of` is the end the link goes from and `toward` the other.
+
+```ts fragment
+{ link: 'cooks', of: 'staff:ana', toward: 'dish:soup', to: true }
+{ link: 'knows', of: '$', toward: 'staff:ben', to: false }
+```
+
+A new link's stats read their `start`. The effect does nothing when the two are already as it asks, when either isn't in the game, is the wrong kind for the link, or is the other one.
 
 ### each
 

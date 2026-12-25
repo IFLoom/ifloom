@@ -93,6 +93,7 @@ The Corner Café, in `examples/cafe`, is a management game where a turn is a wee
 | Key | Meaning |
 |---|---|
 | [Kinds and entity stats](/docs/reference/entities#kinddef) | `src/world/staff.ts` declares the unique kind `staff` with skill, morale and wage, and `src/world/menu.ts` the kind `dish` with price and quality. |
+| [Links](/docs/reference/links) | `src/world/staff.ts` declares who cooks what, with weeks of practice on each. `src/world/actions.ts` adds a week to each and lets a practised cook teach the soup, and `src/rules.ts` sells only what someone can cook. |
 | [Entities made in play](/docs/reference/effects#create) | `src/story/hiring.ts` hires Dev or Fen with `create`, each with their own stats. |
 | [`each` and `remove`](/docs/reference/effects#each) | `src/world/actions.ts` tires every member of staff at the end of a week, and removes those whose morale runs out. |
 | [Actions](/docs/reference/actions) | `src/world/actions.ts` declares the week's buttons, with costs and `blocked` reasons, and ends the turn from one of them. |

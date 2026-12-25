@@ -12,6 +12,7 @@ import type { GameState } from '../types.ts'
 import { actions, type ActionsShape } from './actions.ts'
 import { audio, type AudioShape } from './audio.ts'
 import { entities, type EntitiesShape } from './entities.ts'
+import { links, type LinksShape } from './links.ts'
 import { receivers, type ReceiversShape } from './receivers.ts'
 import { inputs, type InputsShape } from './inputs.ts'
 import { locks, type LocksShape } from './locks.ts'
@@ -42,6 +43,7 @@ import { credits, type CreditsShape } from './credits.ts'
 /** Every core feature's shape. A new feature's goes here, and its value in `FEATURES`. */
 type Shapes =
   | EntitiesShape
+  | LinksShape
   | PlayerShape
   | ReceiversShape
   | TurnsShape
@@ -82,6 +84,7 @@ type Shapes =
  *   on end in the same command.
  * - Settings come before audio, which requires them.
  * - Stats come before entities, so a loaded save's entities are filled after their stats.
+ * - Links come after entities, which they join.
  * - Panels run after the plugins' hooks, so a turn or scene a hook moves on closes the panel the command found open.
  * - The player, receivers, pools, saving, ui, phrases and credits can go anywhere, since they only apply, render, merge or
  *   check. Receivers sit beside entities, whose things they hand to the plugins.
@@ -109,6 +112,7 @@ export const FEATURES = [
   ui,
   panels,
   entities,
+  links,
   player,
   receivers,
   locks,

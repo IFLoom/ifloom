@@ -22,6 +22,7 @@ import {
   everyEntity,
   hasEntity,
   ofKind,
+  ownerOf,
   parseRef,
   resolveTraits,
   traitDef,
@@ -40,6 +41,7 @@ import type { Game } from '../game.ts'
 import type { RenderedChoice } from '../rendered.ts'
 import type { Amount, Condition, KvValue, GameState, Range, Totals } from '../types.ts'
 import { withUi, type EntityUi, type Ui } from './ui.ts'
+import { bindLink, dropLinks, givenEnds, givenProblems, linkedTo, linkOf, setLinked, writeLinkStats, type EntityLinks, type LinkDef } from '../links.ts'
 import { countDraw } from './kv.ts'
 import { byId, defineFeature, type EffectContext, type FeatureCheckTools, type FeatureContext, type PackMerge } from './feature.ts'
 import type { WordShape, WordWalk } from '../words.ts'
@@ -68,6 +70,8 @@ export type EntityView = {
   stats: StatView[]
   /** The entity's kv store as it reads now, its declared keys with play's changes over them. */
   kv: Record<string, KvValue>
+  /** The entity's links to others, for each sort of link from its kind that has a `label`, in the order the game declares them. */
+  links: LinksView[]
   /**
    * The actions on this entity, from those with an `each` that covers it, ready to render. Empty while a scene is open
    * or a lock stops everything.
@@ -75,6 +79,26 @@ export type EntityView = {
   actions: RenderedChoice[]
   /** The entity's ui hints (a {@link EntityUi}), its own over its kind's, kept as written. Left out if it has none. */
   ui?: Ui<EntityUi>
+}
+
+/** An entity's links of one sort as the player sees them, in an {@link EntityView}'s `links`. */
+export type LinksView = {
+  /** The link's id, such as `'cooks'`. */
+  id: string
+  /** The link's label, for a heading. */
+  label: string
+  /** The entities at the other end that the player can see, content's links first and then those made in play. */
+  entries: LinkedView[]
+}
+
+/** The entity at the other end of a link as the player sees it, in a {@link LinksView}'s `entries`. */
+export type LinkedView = {
+  /** The entity's reference, such as `'dish:soup'`. */
+  ref: string
+  /** The entity's name, with its prose tokens filled in. */
+  name: string
+  /** The link's listed stats the player can see, in the order the game declares them. */
+  stats: StatView[]
 }
 
 /** A listed kind as the player sees it, in `view.entities`, with its listed entities. */
@@ -104,6 +128,13 @@ export type Select = {
   tag?: string
   /** The id of a trait the entities carry. */
   trait?: string
+  /**
+   * The link the entities are at the end of. `{ link: 'cooks', of: 'staff:ana' }` is what Ana is linked to, and
+   * `{ link: 'cooks', toward: 'dish:soup' }` who is linked to the soup.
+   *
+   * A `'$'` here is the entity of the selection around this one.
+   */
+  linked?: { link: string; of: string } | { link: string; toward: string }
   /** The condition each entity must meet, with `'$'` as that entity. */
   where?: Condition
   /**
@@ -163,6 +194,8 @@ export type CreatedEntity = {
   stats?: Record<string, number | PoolDraw | RandomDraw>
   /** The entity's starting kv keys, over its `like` entity's, each fixed or drawn. */
   kv?: Record<string, DrawnValue>
+  /** The entity's links to others, by the link's id. It takes none from its `like` entity. See `EntityLinks`. */
+  links?: EntityLinks
 }
 
 /** The fields a `create` effect takes besides its kind. */
@@ -280,6 +313,8 @@ export type EntitiesShape = {
     like: { like: string; of?: string }
     /** A reference to a trait by id. */
     trait: { trait: string }
+    /** A reference to the links a `create` gives an entity of a kind. */
+    links: { links: EntityLinks; starts?: string }
   }
 }
 
@@ -313,8 +348,10 @@ export function selects(state: GameState, game: Game, select: Select, ref: Entit
 
 /** Those of `refs` a selection covers, in its order and no more than it takes. */
 function selectedOf(refs: readonly EntityRef[], state: GameState, game: Game, select: Select, cx: FeatureContext): EntityRef[] {
+  const joined = select.linked && new Set(linkedEnds(state, game, select.linked))
   const fits = refs.filter(
     (ref) =>
+      (joined === undefined || joined.has(ref)) &&
       (select.of === undefined || parseRef(ref)?.kind === select.of) &&
       (select.tag === undefined || (game !== undefined && entityTags(state, game, ref).includes(select.tag))) &&
       (select.trait === undefined || traitOf(state, game, ref, select.trait) !== undefined) &&
@@ -331,6 +368,22 @@ function selectedOf(refs: readonly EntityRef[], state: GameState, game: Game, se
           .sort((a, b) => a.value - b.value)
           .map((entry) => entry.ref)
   return select.take === undefined ? ordered : ordered.slice(0, wholeOf(cx.amount(state, game, select.take)))
+}
+
+/** The entities at the end of a selection's link. None for a link the game lacks. */
+function linkedEnds(state: GameState, game: Game, linked: NonNullable<Select['linked']>): EntityRef[] {
+  const side = 'of' in linked ? 'of' : 'toward'
+  const ref = ownerOf(state, (linked as Record<string, string>)[side])
+  return ref === undefined ? [] : linkedTo(state, game, linked.link, ref, side)
+}
+
+/** The reference a selection's link makes, with any of its kind as the end it picks. */
+function linkedReferences(select: Select): Reference[] {
+  if (!select.linked) return []
+  const { link, of, toward } = select.linked as { link: string; of?: string; toward?: string }
+  if ((of === undefined) === (toward === undefined)) return [{ problem: 'linked names one end of the link, of or toward' }]
+  const picked = select.of === undefined ? undefined : anyOf(select.of)
+  return [{ link, of: of ?? picked, toward: toward ?? picked }]
 }
 
 /** A number of entities, a whole one and never below 0. */
@@ -374,6 +427,7 @@ function described(select: Select): string {
     select.of ?? 'entities',
     select.tag !== undefined ? `tagged ${select.tag}` : '',
     select.trait !== undefined ? `with ${select.trait}` : '',
+    select.linked !== undefined ? `linked by ${select.linked.link}` : '',
     select.where !== undefined ? 'where it holds' : '',
     select.take !== undefined ? `(at most ${JSON.stringify(select.take)})` : '',
   ]
@@ -389,6 +443,7 @@ export function selectReferences(select: DrawnSelect, draws = false): Reference[
   return [
     ...(select.of !== undefined ? [{ kind: select.of }] : []),
     ...(select.trait !== undefined ? [{ trait: select.trait }] : []),
+    ...linkedReferences(select),
     ...(select.as !== undefined && !(typeof select.as === 'string' && AS_NAME.test(select.as))
       ? [{ problem: `as: ${JSON.stringify(select.as)} is not a name: use letters, digits and _, starting with a letter` }]
       : []),
@@ -449,7 +504,7 @@ export function totalReferences(amount: Totals): Reference[] {
 
 /** What an `each` runs over, in words: its kind, as it always was, or its selection. */
 function eachLabel(effect: Select): string {
-  const only = effect.tag === undefined && effect.trait === undefined
+  const only = effect.tag === undefined && effect.trait === undefined && effect.linked === undefined
   return only && effect.of !== undefined ? effect.of : described({ ...effect, where: undefined })
 }
 
@@ -458,11 +513,26 @@ function createdKind(effect: EntitiesShape['effects']['create']): string | undef
   return typeof effect.create === 'string' ? effect.create : undefined
 }
 
+/** The state with a new entity linked as its `links` say. */
+function withLinks(state: GameState, game: Game, ref: EntityRef, given: EntityLinks | undefined): GameState {
+  let next = state
+  for (const [id, ends] of Object.entries(given ?? {})) {
+    const link = linkOf(game, id)
+    if (!link) continue
+    for (const [far, stats] of givenEnds(link, ends)) {
+      next = setLinked(next, game, link, ref, far, true)
+      if (Object.keys(stats).length) next = writeLinkStats(next, game, link, ref, far, { ...stats })
+    }
+  }
+  return next
+}
+
 /** The state with one entity made as a `create` says, and its own effects run with `'$'` as it. */
 function createdOne(state: GameState, effect: EntitiesShape['effects']['create'], kind: string, game: Game, cx: EffectContext): GameState {
   const made = (from: GameState, id: string) => {
     const ref = `${kind}:${id}` as EntityRef
-    const next = writeEntity(from, ref, createdRecord({ ...drawnFields(effect.with ?? {}, ref, from, game, cx), like: effect.like as EntityRef | undefined }))
+    const alone = writeEntity(from, ref, createdRecord({ ...drawnFields(effect.with ?? {}, ref, from, game, cx), like: effect.like as EntityRef | undefined }))
+    const next = withLinks(alone, game, ref, effect.with?.links)
     return effect.effects ? cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref))) : next
   }
   // A given id is used as it is, unless it is taken, or a whole number that would sort first.
@@ -671,6 +741,7 @@ export const entities = defineFeature<EntitiesShape>({
             : []),
           ...Object.keys(effect.with?.traits ?? {}).map((trait) => ({ trait })),
           ...drawnReferences(effect.with),
+          ...(effect.with?.links !== undefined ? [{ links: effect.with.links, starts: kind }] : []),
           ...filledReferences(effect.with),
           ...(effect.by !== undefined ? [{ amount: effect.by }] : []),
           ...(typeof effect.by === 'number' && !(Number.isInteger(effect.by) && effect.by >= 1) ? [{ problem: 'by must be a whole number, 1 or more' }] : []),
@@ -685,7 +756,7 @@ export const entities = defineFeature<EntitiesShape>({
         const ref = effect.remove
         if (!hasEntity(state, game, ref)) return state
         // A protagonist removed is played no more. What plugins keep about it is theirs to forget.
-        const gone = dropRecord(state.you === ref ? { ...state, you: null } : state, ref)
+        const gone = dropLinks(dropRecord(state.you === ref ? { ...state, you: null } : state, ref), ref)
         // A declared one stays gone: nothing in the save says it was ever there otherwise.
         return entityDef(game, ref) && !(gone.removed ?? []).includes(ref) ? { ...gone, removed: [...(gone.removed ?? []), ref] } : gone
       },
@@ -798,6 +869,7 @@ export const entities = defineFeature<EntitiesShape>({
         if (parts.id !== '*' && !entityDef(game, ref.like)) return [`unknown entity "${ref.like}" to be like: name one the game declares`]
         return []
       },
+      links: (ref) => givenProblems(game, ref.starts, undefined, ref.links),
       trait: (ref) => {
         const at = ref.trait.indexOf('/')
         if (at <= 0) return []
@@ -819,9 +891,8 @@ export const entities = defineFeature<EntitiesShape>({
       .map((kind) => {
         const stats = (game.stats ?? []).filter((stat) => stat.of === kind.id && stat.listed !== false)
         const holdsFor = (when: Condition | undefined, ref: EntityRef) => cx.holds(state, game, bindCurrent(when, ref))
-        const listed = (ref: EntityRef) => (typeof kind.listed === 'object' ? holdsFor(kind.listed, ref) : true)
         const entries = entitiesOf(state, game, kind.id)
-          .filter((ref) => listed(ref) && holdsFor(entityDef(game, ref)?.visible, ref))
+          .filter((ref) => isShown(state, game, kind, ref, cx))
           .map((ref): EntityView => {
             const id = parseRef(ref)!.id
             const description = entityText(state, game, ref, 'description')
@@ -836,6 +907,7 @@ export const entities = defineFeature<EntitiesShape>({
               flags: Object.fromEntries(Object.entries(kind.flags ?? {}).map(([name, when]) => [name, holdsFor(when, ref)])),
               stats: stats.filter((stat) => holdsFor(stat.visible, ref)).map((stat) => statView(state, game, stat, ref, cx)),
               kv: entityKv(state, game, ref),
+              links: linksView(state, game, ref, cx),
               actions: shown.entityActions[ref] ?? [],
               ...withUi(entityUi(state, game, ref)),
             }
@@ -844,6 +916,43 @@ export const entities = defineFeature<EntitiesShape>({
       }),
   }),
 })
+
+/** Whether the view lists an entity: its kind's `listed`, narrowed by its own `visible`. */
+function isShown(state: GameState, game: Game, kind: KindDef | undefined, ref: EntityRef, cx: FeatureContext): boolean {
+  if (!kind || kind.listed === false) return false
+  const holdsFor = (when: Condition | undefined) => cx.holds(state, game, bindCurrent(when, ref))
+  return (typeof kind.listed !== 'object' || holdsFor(kind.listed)) && holdsFor(entityDef(game, ref)?.visible)
+}
+
+/** An entity's links for the view: each labelled sort from its kind, with the ends the player can see. */
+function linksView(state: GameState, game: Game, ref: EntityRef, cx: FeatureContext): LinksView[] {
+  const kind = parseRef(ref)?.kind
+  const shows = (link: LinkDef, far: EntityRef) =>
+    (typeof link.listed !== 'object' || cx.holds(state, game, bindLink(link.listed, ref, far))) &&
+    isShown(
+      state,
+      game,
+      game.kinds?.find((entry) => entry.id === link.to),
+      far,
+      cx,
+    )
+  return (game.links ?? [])
+    .filter((link) => link.from === kind && link.label !== undefined && link.listed !== false)
+    .map((link) => {
+      const stats = (game.stats ?? []).filter((stat) => stat.of === link.id && stat.listed !== false)
+      return {
+        id: link.id,
+        label: link.label!,
+        entries: linkedTo(state, game, link.id, ref)
+          .filter((far) => shows(link, far))
+          .map((far) => ({
+            ref: far,
+            name: cx.fillTokens(state, game, entityText(state, game, far, 'name') ?? parseRef(far)!.id),
+            stats: stats.filter((stat) => cx.holds(state, game, bindLink(stat.visible, ref, far))).map((stat) => statView(state, game, stat, ref, cx, far)),
+          })),
+      }
+    })
+}
 
 /**
  * What is wrong with the game's traits: a plugin's trait id not its own, a

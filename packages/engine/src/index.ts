@@ -119,6 +119,8 @@ export {
   withTrait,
   writeEntity,
 } from './entities.ts'
+export type { EntityLinks, LinkDef, LinkState } from './links.ts'
+export { linkedTo, linkOf } from './links.ts'
 export type { CreatedEntity, CreateFields, DrawnSelect, Select } from './features/entities.ts'
 export type { DrawnValue, FileDraw, JoinDraw, PoolDraw, PoolEntry, RandomDraw } from './features/pools.ts'
 export { ownedCount, receiversOf, receiveThing, releaseThing } from './receivers.ts'
@@ -197,5 +199,5 @@ export type { Price, RenderedChoice } from './rendered.ts'
 export type { Screen, ScreenChoice, ScreenScene, ViewOptions } from './screen.ts'
 export { inlineChoices } from './screen.ts'
 export { screen } from './screen.ts'
-export type { StatView, View, EntitiesView, EntityView, InputView, NoticeView, NoticesView, SettingView } from './view.ts'
+export type { StatView, View, EntitiesView, EntityView, LinkedView, LinksView, InputView, NoticeView, NoticesView, SettingView } from './view.ts'
 export { view } from './view.ts'

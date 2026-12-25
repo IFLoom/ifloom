@@ -58,6 +58,30 @@ describe('EntityTable', () => {
     expect(screen.queryByText('The Café', { selector: 'h3' })).toBeNull()
   })
 
+  it('says who each entity is linked to under its name, with the stats on the link', () => {
+    const { game, problems } = loadGame(
+      [
+        {
+          name: 'cafe',
+          kinds: [{ id: 'staff', label: 'Staff' }],
+          links: [{ id: 'knows', from: 'staff', to: 'staff', both: true, label: 'Knows' }],
+          stats: [{ id: 'trust', label: 'Trust', of: 'knows', start: 50, format: '{n}%' }],
+          entities: [
+            { id: 'ana', of: 'staff', name: 'Ana', links: { knows: ['ben', 'cleo'] } },
+            { id: 'ben', of: 'staff', name: 'Ben' },
+            { id: 'cleo', of: 'staff', name: 'Cleo' },
+            { id: 'dev', of: 'staff', name: 'Dev' },
+          ],
+        },
+      ],
+      { id: 'cafe', title: 'The Café' },
+    )
+    expect(problems).toEqual([])
+    render(<GameShell runner={createRunner(game, startingState(game))} layout={storyOf(<EntityTable />)} />)
+    const links = (id: string) => document.querySelector(`[data-entity="staff:${id}"] [data-part="entity-links"]`)?.textContent
+    expect([links('ana'), links('ben'), links('dev')]).toEqual(['Knows: Ben (trust 50%), Cleo (trust 50%)', 'Knows: Ana (trust 50%)', undefined])
+  })
+
   it('puts the actions on each entity in its row, and does the one pressed', () => {
     const { game } = loadGame(
       [

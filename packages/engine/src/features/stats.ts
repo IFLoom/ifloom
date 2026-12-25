@@ -5,7 +5,8 @@
  */
 import { stringOf } from '../strings.ts'
 import type { Game } from '../game.ts'
-import { anyOf, bindEntity, entityOf, entityStat, hasEntity, ofKind, ownerOf, statOwnerProblem, writeEntity } from '../entities.ts'
+import { anyOf, bindEntity, entityOf, entityStat, hasEntity, ofKind, ownerOf, statOwnerProblem, writeEntity, type EntityRef } from '../entities.ts'
+import { bindLink, endProblems, endsOf, isLinked, linkOf, linkStat, writeLinkStats, type LinkDef } from '../links.ts'
 import { notify } from '../notices.ts'
 import type { Amount, AmountSource, Condition, GameState, Range, StatKey, Stats } from '../types.ts'
 import type { StatModifier } from '../plugin.ts'
@@ -74,7 +75,11 @@ export type StatLevels = {
 export type StatDef = {
   /** The stat's id. */
   id: string
-  /** The kind of entity the stat is kept on, such as `'staff'` for every member of staff. The player's stat if left out. */
+  /**
+   * The kind of entity the stat is kept on, such as `'staff'` for every member of staff. The player's stat if left out.
+   *
+   * It can name a link instead, such as `'knows'`, and the stat is then kept on each link of that sort.
+   */
   of?: string
   /** The stat's label, such as "Charisma" or "Money". */
   label: string
@@ -167,15 +172,18 @@ export type StatsShape = {
     stats: Stats
   }
   conditions: {
-    /** A condition on a stat's value, the player's, or with `of` an entity's (`'staff:ana'`, or `'$'` in an `each` or `where`). */
-    stat: { stat: StatKey; of?: string } & Range
+    /**
+     * A condition on a stat's value, the player's, or with `of` an entity's (`'staff:ana'`, or `'$'` in an `each` or
+     * `where`). A link's stat has the other end in `toward`, and never holds between two that aren't linked.
+     */
+    stat: { stat: StatKey; of?: string; toward?: string } & Range
     /**
      * A condition on the level a stat with `levels` is at, the player's or with `of` an entity's. With no range it
      * holds at level 1 or more, and `{ level: 'baking', gte: 2 }` asks for 2.
      *
-     * A stat with no levels is always at level 0.
+     * A stat with no levels is always at level 0. A link's stat has the other end in `toward`.
      */
-    level: { level: StatKey; of?: string } & Range
+    level: { level: StatKey; of?: string; toward?: string } & Range
   }
   effects: {
     /**
@@ -185,8 +193,13 @@ export type StatsShape = {
      * `by` and `to` are each an `Amount`, worked out as the effect applies, as in
      * `{ stat: 'coins', by: { stat: 'wage', of: '$' } }`. `upTo` stops a rise at that value and `downTo` a fall, as in
      * `{ stat: 'nerve', by: 2, upTo: 8 }`, and neither moves a stat already past it back.
+     *
+     * A link's stat has the other end in `toward`, as in
+     * `{ stat: 'trust', of: 'staff:ana', toward: 'staff:ben', by: 5 }`. It does nothing between two that aren't linked.
      */
-    stat: { stat: StatKey; by: Amount; upTo?: Amount; downTo?: Amount; of?: string } | { stat: StatKey; to: Amount; of?: string }
+    stat:
+      | { stat: StatKey; by: Amount; upTo?: Amount; downTo?: Amount; of?: string; toward?: string }
+      | { stat: StatKey; to: Amount; of?: string; toward?: string }
   }
   game: {
     /** The game's stats. The engine has none of its own. */
@@ -207,11 +220,11 @@ export type StatsShape = {
   references: {
     /**
      * A reference to a stat, on the player or with `of` on an entity (`'staff:ana'`, or `'staff:*'` for any of a
-     * kind). `writes` marks an effect that changes it.
+     * kind), and for a link's stat `toward` the other. `writes` marks an effect that changes it.
      *
      * With `starts`, it's a stat an entity of that kind is given a starting value for.
      */
-    stat: { stat: string; of?: string; writes?: boolean } | { stat: string; starts: string }
+    stat: { stat: string; of?: string; toward?: string; writes?: boolean } | { stat: string; starts: string }
   }
 }
 
@@ -247,14 +260,16 @@ function evaluate(formula: Formula, own: (id: string) => number, amount: (amount
 
 /**
  * Returns a stat's value as play reads it, the player's or with `whose` an entity's (`'staff:ana'`). An entity that
- * isn't there reads 0.
+ * isn't there reads 0, and so does a link's stat between two that aren't linked, `whose` and `toward`.
  *
  * @remarks
  * A derived stat is worked out from its formula and held to its range, and a kept stat the save doesn't have yet
  * reads its `start`. Then the plugins' modifiers apply to the player's stats, then the stat's `round`, then its range
  * again.
  */
-export function statValue(state: GameState, game: Game, id: string, whose: string | undefined, cx: FeatureContext): number {
+export function statValue(state: GameState, game: Game, id: string, whose: string | undefined, cx: FeatureContext, toward?: string): number {
+  const link = linkOf(game, statOf(game, id)?.of)
+  if (link) return linkValue(state, game, link, id, endsOf(state, whose, toward), cx)
   const of = ownerOf(state, whose)
   if (of !== undefined && !hasEntity(state, game, of)) return 0
   // An entity's kept stat reads what play left, then its declaration, then the stat's start.
@@ -265,23 +280,54 @@ export function statValue(state: GameState, game: Game, id: string, whose: strin
     const def = statOf(game, key)
     let value: number
     if (def?.derive === undefined) value = kept(key) ?? def?.start ?? 0
-    else {
-      // A stat that comes back to itself reads 0 there, whoever's it is by then: going round each owner in turn could
-      // take for ever. The checker reports it.
-      value = clampStat(
-        state,
-        game,
-        key,
-        once(`derive ${key}`, 0, () => evaluate(def.derive!, read, amount)),
-        cx,
-      )
-    }
+    else value = derived(state, game, key, def.derive, read, amount, cx)
     if (modifiers.length) value = modified(state, game, key, value, modifiers, cx)
     return rounded(state, game, key, def, value, cx)
   }
   // In an entity's formula, `'$'` outside a selection is that entity.
   const amount = (part: Amount): number => cx.amount(state, game, of === undefined ? part : bindEntity(part, of))
   return read(id)
+}
+
+/**
+ * A derived stat worked out, held to its range. One that comes back to itself reads 0 there, whoever's it is by then:
+ * going round each owner in turn could take for ever. The checker reports it.
+ */
+function derived(
+  state: GameState,
+  game: Game,
+  key: string,
+  formula: Formula,
+  read: (id: string) => number,
+  amount: (amount: Amount) => number,
+  cx: FeatureContext,
+): number {
+  const value = once(`derive ${key}`, 0, () => evaluate(formula, read, amount))
+  return clampStat(state, game, key, value, cx)
+}
+
+/** A link's stat as play reads it. In a derived one, `'$'` and `'$toward'` are the link's ends. */
+function linkValue(state: GameState, game: Game, link: LinkDef, id: string, ends: [EntityRef, EntityRef] | undefined, cx: FeatureContext): number {
+  if (!ends || !isLinked(state, game, link, ...ends)) return 0
+  const amount = (part: Amount): number => cx.amount(state, game, bindLink(part, ...ends))
+  const read = (key: string): number => {
+    const def = statOf(game, key)
+    const value =
+      def?.derive === undefined ? (linkStat(state, game, link, ...ends, key) ?? def?.start ?? 0) : derived(state, game, key, def.derive, read, amount, cx)
+    return rounded(state, game, key, def, value, cx)
+  }
+  return read(id)
+}
+
+/** Whether what a stat is asked of is there: an entity in the game, or for a link's stat two that are linked. */
+function isThere(state: GameState, game: Game, id: string, whose: string | undefined, toward: string | undefined): boolean {
+  const link = game && linkOf(game, statOf(game, id)?.of)
+  if (link) {
+    const ends = endsOf(state, whose, toward)
+    return ends !== undefined && isLinked(state, game, link, ...ends)
+  }
+  const of = ownerOf(state, whose)
+  return of === undefined || hasEntity(state, game, of)
 }
 
 /** Returns what the save keeps for one of the player's stats, or its `start`, before any modifier or rounding. */
@@ -353,11 +399,12 @@ export function statLevel(
   id: string,
   of: string | undefined,
   cx: FeatureContext,
+  toward?: string,
 ): { level: number; name: string | null; next: number | null; progress: number } | undefined {
   const def = statOf(game, id)
   if (!def?.levels) return undefined
   const at = def.levels.at
-  const value = statValue(state, game, id, of, cx)
+  const value = statValue(state, game, id, of, cx, toward)
   const level = levelAt(value, at)
   const name = def.levels.names?.[level] ?? null
   const next = level < at.length ? at[level] : null
@@ -573,10 +620,10 @@ function counted(words: StatWords, n: number): string {
   return text.replaceAll('{n}', String(n))
 }
 
-/** Returns a stat as the player sees it, the player's or with `of` an entity's. */
-export function statView(state: GameState, game: Game, stat: StatDef, of: string | undefined, cx: FeatureContext): StatView {
-  const value = statValue(state, game, stat.id, of, cx)
-  const level = stat.levels?.hidden ? undefined : statLevel(state, game, stat.id, of, cx)
+/** Returns a stat as the player sees it, the player's or with `of` an entity's, and with `toward` the link's between the two. */
+export function statView(state: GameState, game: Game, stat: StatDef, of: string | undefined, cx: FeatureContext, toward?: string): StatView {
+  const value = statValue(state, game, stat.id, of, cx, toward)
+  const level = stat.levels?.hidden ? undefined : statLevel(state, game, stat.id, of, cx, toward)
   return {
     key: stat.id,
     label: stat.label,
@@ -612,10 +659,25 @@ function levelUps(before: GameState, after: GameState, game: Game, cx: FeatureCo
 }
 
 /** What a `stat` effect leaves: held to the stat's range, on the player or an entity. */
-function writeStat(state: GameState, game: Game, key: StatKey, of: string | undefined, to: (was: number) => number, cx: FeatureContext): GameState {
+function writeStat(
+  state: GameState,
+  game: Game,
+  key: StatKey,
+  of: string | undefined,
+  to: (was: number) => number,
+  cx: FeatureContext,
+  toward?: string,
+): GameState {
   // Written with `of` already made real: `'you'` and `'player'` are read by `ownerOf` first.
   // A derived stat is worked out, never written: the loader reports the effect.
   if (statOf(game, key)?.derive !== undefined) return state
+  const link = linkOf(game, statOf(game, key)?.of)
+  if (link) {
+    const ends = endsOf(state, of, toward)
+    if (!ends || !isLinked(state, game, link, ...ends)) return state
+    const was = linkStat(state, game, link, ...ends, key) ?? statOf(game, key)?.start ?? 0
+    return writeLinkStats(state, game, link, ...ends, { [key]: clampStat(state, game, key, to(was), cx) })
+  }
   if (of !== undefined) {
     const entity = entityOf(state, game, of)
     if (!entity) return state
@@ -637,33 +699,35 @@ export const stats = defineFeature<StatsShape>({
     stat: {
       holds: (state, condition, game, cx) => {
         const of = ownerOf(state, condition.of)
-        // An entity that is not there fails every range, `lt` included.
-        if (of !== undefined && !hasEntity(state, game, of)) return false
+        // An entity that is not there fails every range, `lt` included, and so do two that aren't linked.
+        if (!isThere(state, game, condition.stat, condition.of, condition.toward)) return false
         if (!game) return inRange(state.stats[condition.stat] ?? 0, condition)
-        return inRange(statValue(state, game, condition.stat, of, cx), condition)
+        return inRange(statValue(state, game, condition.stat, of, cx, condition.toward), condition)
       },
       explain: (state, condition, game, cx) => {
         const of = ownerOf(state, condition.of)
-        const read = (whose?: string) => (game ? statValue(state, game, condition.stat, whose, cx) : (state.stats[condition.stat] ?? 0))
+        const read = (whose?: string) => (game ? statValue(state, game, condition.stat, whose, cx, condition.toward) : (state.stats[condition.stat] ?? 0))
         if (of === undefined) return `stat ${condition.stat} is ${read()}; wants ${wanted(condition)}`
         if (!hasEntity(state, game, of)) return `${of} is not in the game`
-        return `${of} stat ${condition.stat} is ${read(of)}; wants ${wanted(condition)}`
+        if (!isThere(state, game, condition.stat, of, condition.toward)) return `${of} is not linked to ${condition.toward ?? 'anyone'}`
+        const between = condition.toward === undefined ? '' : ` toward ${condition.toward}`
+        return `${of} stat ${condition.stat}${between} is ${read(of)}; wants ${wanted(condition)}`
       },
-      references: (condition) => [{ stat: condition.stat, of: condition.of }, ...ofKind(condition.of)],
+      references: (condition) => [{ stat: condition.stat, of: condition.of, toward: condition.toward }, ...ofKind(condition.of)],
     },
     level: {
       holds: (state, condition, game, cx) => {
         const of = ownerOf(state, condition.of)
-        if (of !== undefined && !hasEntity(state, game, of)) return false
-        return inRange(game ? (statLevel(state, game, condition.level, of, cx)?.level ?? 0) : 0, condition)
+        if (!isThere(state, game, condition.level, condition.of, condition.toward)) return false
+        return inRange(game ? (statLevel(state, game, condition.level, of, cx, condition.toward)?.level ?? 0) : 0, condition)
       },
       explain: (state, condition, game, cx) => {
         const of = ownerOf(state, condition.of)
         if (of !== undefined && !hasEntity(state, game, of)) return `${of} is not in the game`
-        const level = game ? (statLevel(state, game, condition.level, of, cx)?.level ?? 0) : 0
+        const level = game ? (statLevel(state, game, condition.level, of, cx, condition.toward)?.level ?? 0) : 0
         return `${of === undefined ? '' : `${of} `}stat ${condition.level} is at level ${level}; wants ${wanted(condition)}`
       },
-      references: (condition) => [{ stat: condition.level, of: condition.of }, ...ofKind(condition.of)],
+      references: (condition) => [{ stat: condition.level, of: condition.of, toward: condition.toward }, ...ofKind(condition.of)],
     },
   },
   effects: {
@@ -676,13 +740,13 @@ export const stats = defineFeature<StatsShape>({
         const downTo = !set && effect.downTo !== undefined ? cx.amount(state, game, effect.downTo) : undefined
         // The change `by` makes, held short of `upTo` or `downTo` when the effect has one.
         let by = amount
-        const after = writeStat(state, game, effect.stat, of, (was) => (set ? amount : was + (by = cappedBy(was, amount, upTo, downTo))), cx)
+        const after = writeStat(state, game, effect.stat, of, (was) => (set ? amount : was + (by = cappedBy(was, amount, upTo, downTo))), cx, effect.toward)
         if (after === state || of !== undefined) return after
         const delta = set ? after.stats[effect.stat] - (state.stats[effect.stat] ?? 0) : by
         return cx.statHooks(state, after, effect.stat, delta, game)
       },
       references: (effect) => [
-        { stat: effect.stat, of: effect.of, writes: true },
+        { stat: effect.stat, of: effect.of, toward: effect.toward, writes: true },
         ...ofKind(effect.of),
         ...('to' in effect ? [{ amount: effect.to }] : [effect.by, effect.upTo, effect.downTo].flatMap((amount) => (amount === undefined ? [] : [{ amount }]))),
       ],
@@ -745,17 +809,21 @@ export const stats = defineFeature<StatsShape>({
     for (const stat of game.stats ?? []) {
       const source = { list: 'stat', id: stat.id }
       const where = `stat ${stat.id}`
-      if (stat.of !== undefined && !kindIds.has(stat.of)) tools.problem(source, where, `belongs to unknown kind "${stat.of}"`)
+      const link = linkOf(game, stat.of)
+      // A formula and a `visible` are asked of each owner: any entity of the kind, or any link's two ends.
+      const ofAny = <T>(value: T): T =>
+        link ? bindLink(value, anyOf(link.from), anyOf(link.to)) : stat.of === undefined ? value : bindEntity(value, anyOf(stat.of))
+      if (stat.of !== undefined && !link && !kindIds.has(stat.of)) tools.problem(source, where, `belongs to unknown kind "${stat.of}"`)
       tools.check(source, where, [
         ...(stat.min !== undefined ? [{ amount: stat.min }] : []),
         ...(stat.max !== undefined ? [{ amount: stat.max }] : []),
         ...(stat.derive !== undefined
           ? formulaAmounts(stat.derive).map((amount) => ({
               within: 'derive',
-              refs: [{ amount: stat.of === undefined ? amount : bindEntity(amount, anyOf(stat.of)) }],
+              refs: [{ amount: ofAny(amount) }],
             }))
           : []),
-        { when: stat.visible },
+        { when: ofAny(stat.visible) },
         ...(stat.levels?.notice !== undefined ? [{ tokens: stat.levels.notice }] : []),
         { ui: stat.ui, on: 'stat', id: stat.id },
       ])
@@ -774,8 +842,14 @@ export const stats = defineFeature<StatsShape>({
         }
         if (!def) return [`unknown stat "${ref.stat}"`]
         const out: string[] = []
-        const owner = statOwnerProblem(def.of, ref.stat, ref.of)
-        if (owner) out.push(owner)
+        const link = linkOf(game, def.of)
+        if (!link) {
+          const owner = statOwnerProblem(def.of, ref.stat, ref.of)
+          if (owner) out.push(owner)
+          if (ref.toward !== undefined) out.push(`stat "${ref.stat}" isn't on a link, so it takes no toward`)
+        } else if (ref.of === undefined || ref.toward === undefined)
+          out.push(`stat "${ref.stat}" is on the link ${link.id}: name both ends, with of and toward`)
+        else out.push(...endProblems(link, ref.of, ref.toward))
         if (ref.writes && def.derive !== undefined) out.push(`stat "${ref.stat}" is derived: it is worked out, never written`)
         return out
       },

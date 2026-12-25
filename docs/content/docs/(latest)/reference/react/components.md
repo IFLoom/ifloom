@@ -646,7 +646,7 @@ Parts: `stats`, `stat` (with `data-stat`), `stat-label`, `stat-value`, `stat-lev
 
 `EntityTable` renders a table for each [kind](/docs/reference/entities#kinddef) in [`view.entities`](/docs/reference/view#entitiesview-and-entityview), headed with its `plural`. Its props are in [`EntityTable`](/docs/api/react#entitytable).
 
-Each row is one entity: its picture, name and description, then its stats. The columns are every stat any row shows, and a row without one has a blank cell. `kinds` limits it to those kinds. It renders nothing when none has entities. The default layout leaves it out, and the café's layout puts it in the story.
+Each row is one entity: its picture, name, description and [links](/docs/reference/links), then its stats. The columns are every stat any row shows, and a row without one has a blank cell. `kinds` limits it to those kinds. It renders nothing when none has entities. The default layout leaves it out, and the café's layout puts it in the story.
 
 ```tsx
 import { EntityTable } from '@ifloom/react'
@@ -654,7 +654,7 @@ import { EntityTable } from '@ifloom/react'
 <EntityTable kinds={['dish']} className="border-t pt-4" />
 ```
 
-Parts: `entities` (with `data-kind`), `entity-heading`, `entity-table`, `entity-columns`, `entity-column`, `entity-row` (with `data-entity`), `entity-name`, `entity-image`, `entity-desc`, `entity-actions` and `entity-value`.
+Parts: `entities` (with `data-kind`), `entity-heading`, `entity-table`, `entity-columns`, `entity-column`, `entity-row` (with `data-entity`), `entity-name`, `entity-image`, `entity-desc`, `entity-links` (with `data-link`), `entity-link-stat`, `entity-actions` and `entity-value`.
 
 ## Inputs
 

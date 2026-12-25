@@ -92,8 +92,15 @@ export type Totals =
 /**
  * A number an amount or a stat's formula reads from the game. It's a stat with `{ stat, of? }`, a kv key's number, a
  * value by name, a count of entities or a total over them.
+ *
+ * A link's stat has the other end in `toward`.
  */
-export type AmountSource = { stat: StatKey; of?: string } | { kv: string; of?: string } | ValueRef | { count: string | Select; where?: Condition } | Totals
+export type AmountSource =
+  | { stat: StatKey; of?: string; toward?: string }
+  | { kv: string; of?: string }
+  | ValueRef
+  | { count: string | Select; where?: Condition }
+  | Totals
 
 /**
  * A number content names that the engine works out when it reads it. Read one with `amountOf`.

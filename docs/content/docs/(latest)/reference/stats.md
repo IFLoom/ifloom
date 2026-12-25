@@ -57,6 +57,8 @@ The other fields work on an entity's stat as follows:
 - **`listed: false`** keeps the stat out of every entity's `stats` in the view.
 - **`spendable`** does nothing, because an action's `cost` spends only the player's stats.
 
+`of` can name a [link](/docs/reference/links) instead, for a number about two entities, such as how much one trusts another. Then each link of that sort has the stat, and content reads and changes it with `of` as one end and `toward` as the other.
+
 ```ts
 import type { StatDef } from '@ifloom/engine'
 
@@ -214,7 +216,7 @@ lackingLine(game, 'charm', 5) // 'Not enough charm.'
 
 Returns a stat's value as conditions and the view read it, the player's or, with `of`, an entity's. Every parameter is in [`statValue`](/docs/api/engine#statvalue).
 
-A kept stat the save doesn't have yet reads as the entity's declared value or the stat's `start`. A derived stat is worked out from its formula. The player's stats read with each plugin's modifiers applied, so the value can differ from `state.stats`. [`StatRound`](#statround) gives the full order. An entity that isn't in the game reads 0.
+A kept stat the save doesn't have yet reads as the entity's declared value or the stat's `start`. A derived stat is worked out from its formula. The player's stats read with each plugin's modifiers applied, so the value can differ from `state.stats`. [`StatRound`](#statround) gives the full order. An entity that isn't in the game reads 0. A [link](/docs/reference/links)'s stat takes the other end as the last argument, and reads 0 between two that aren't linked.
 
 ```ts given
 import { statValue } from '@ifloom/engine'

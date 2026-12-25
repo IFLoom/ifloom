@@ -254,7 +254,7 @@ Function. Explained in [Entities](/docs/reference/entities#bindcurrent).
 Returns a condition or effects with `ref` in place of each `'$'`. What's inside a nested `each`, `count`, `create` or
 total keeps its own `'$'`.
 
-It replaces `'$'` in every `of`, `entity` and `like`, in a `remove`, `you`, `receive`, `release` or `owned`'s
+It replaces `'$'` in every `of`, `toward`, `entity` and `like`, in a `remove`, `you`, `receive`, `release` or `owned`'s
 target, in a `receive`'s `to` and a `release`'s `from`, and anywhere in a call's arguments or a `create`'s `with`
 (`{ 'cast/met': { character: '$' } }`).
 
@@ -1507,14 +1507,16 @@ The type is built from the core's kinds and each feature's (`references` in its 
 import type { Reference } from '@ifloom/engine/plugin'
 type Reference =
   | { effects: readonly Effect[] | undefined; }
+  | { links: EntityLinks; starts?: string; }
   | { audio: string; }
   | { media: SceneMedia; }
   | { ui: unknown; on: UiTarget; id?: string; }
   | { entity: string; carrying?: string; }
+  | { link: string; of?: string; toward?: string; }
   | { value: string; with?: PluginArgs; prose?: boolean; }
   | { storyline: string; }
   | { setting: string; is?: KvValue; }
-  | { stat: string; of?: string; writes?: boolean; }
+  | { stat: string; of?: string; toward?: string; writes?: boolean; }
   | { stat: string; starts: string; }
   | { scene: string; as?: 'open' | 'go' | 'gate'; }
   | { timer: string; to?: unknown; by?: unknown; }
@@ -1561,7 +1563,7 @@ type Reference =
   | { tokens: string; shownWhen?: Condition; }
 ```
 
-Uses: [`Effect`](/docs/api/engine#effect), [`SceneMedia`](/docs/api/engine#scenemedia), [`UiTarget`](/docs/api/engine#uitarget), [`PluginArgs`](#pluginargs), [`KvValue`](/docs/api/engine#kvvalue), [`Block`](/docs/api/engine#block), [`Condition`](/docs/api/engine#condition), [`CallTable`](#calltable), [`CommandRef`](/docs/api/engine#commandref), [`PictureDef`](/docs/api/engine#picturedef).
+Uses: [`Effect`](/docs/api/engine#effect), [`EntityLinks`](/docs/api/engine#entitylinks), [`SceneMedia`](/docs/api/engine#scenemedia), [`UiTarget`](/docs/api/engine#uitarget), [`PluginArgs`](#pluginargs), [`KvValue`](/docs/api/engine#kvvalue), [`Block`](/docs/api/engine#block), [`Condition`](/docs/api/engine#condition), [`CallTable`](#calltable), [`CommandRef`](/docs/api/engine#commandref), [`PictureDef`](/docs/api/engine#picturedef).
 
 ## Refusal
 

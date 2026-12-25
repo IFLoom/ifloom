@@ -14,6 +14,11 @@ export const actions: Content = {
         { stat: 'coins', by: { scale: { total: { stat: 'wage', of: '$' }, over: 'staff' }, by: -1 } },
         // A week's work wears everyone down a little.
         { each: 'staff', effects: [{ stat: 'morale', by: -8, of: '$' }] },
+        // And everyone gets another week's practice at each dish they cook.
+        {
+          each: { of: 'staff', as: 'cook' },
+          effects: [{ each: { of: 'dish', linked: { link: 'cooks', of: '$cook' } }, effects: [{ stat: 'practice', by: 1, of: '$cook', toward: '$' }] }],
+        },
         // Anyone at the end of their tether hands in their apron.
         { each: 'staff', where: { stat: 'morale', of: '$', lt: 20 }, effects: [{ remove: '$' }] },
         { turn: true },
@@ -38,6 +43,27 @@ export const actions: Content = {
         { stat: 'wage', by: 2, of: '$' },
         { stat: 'morale', by: 25, of: '$' },
         { notify: '$one counts it twice, and grins.', tag: 'staff' },
+      ],
+    },
+    {
+      // On whoever can't cook the soup yet, while there's someone practised enough to show them.
+      id: 'teach-soup',
+      each: { of: 'staff', as: 'one' },
+      label: 'Teach the soup',
+      cost: { stats: { coins: 15 } },
+      blocked: [
+        { when: { link: 'cooks', of: '$', toward: 'dish:soup' }, reason: '$one can cook it already.', hide: true },
+        {
+          when: {
+            count: { of: 'staff', linked: { link: 'cooks', toward: 'dish:soup' }, where: { stat: 'practice', of: '$', toward: 'dish:soup', gte: 4 } },
+            lt: 1,
+          },
+          reason: 'Nobody knows it well enough to teach.',
+        },
+      ],
+      effects: [
+        { link: 'cooks', of: '$', toward: 'dish:soup', to: true },
+        { notify: '$one can cook the soup now.', tag: 'staff' },
       ],
     },
     {

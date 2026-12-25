@@ -28,10 +28,10 @@ const finite = (value: unknown): number => (typeof value === 'number' && Number.
 /** Returns an amount worked out with the core's helpers in `cx`. An amount that doesn't read as a finite number gives 0. */
 export function amountIn(state: GameState, game: Game, amount: Amount, cx: FeatureContext): number {
   if (typeof amount === 'number') return finite(amount)
-  const stat = (id: string, of?: string) => (game ? statValue(state, game, id, of, cx) : finite(state.stats[id]))
+  const stat = (id: string, of?: string, toward?: string) => (game ? statValue(state, game, id, of, cx, toward) : finite(state.stats[id]))
   if (typeof amount === 'string') return stat(amount)
   if (!isRecord(amount)) return 0
-  if ('stat' in amount) return stat(amount.stat, amount.of)
+  if ('stat' in amount) return stat(amount.stat, amount.of, amount.toward)
   if ('kv' in amount) return finite(kvValue(state, game, amount.kv, amount.of))
   if ('value' in amount) {
     const read = cx.customValue(game, amount.value)?.(state, amount.with ?? {})
@@ -132,7 +132,7 @@ export function amountReferences(amount: unknown): Reference[] {
   if (typeof amount === 'string') return amount ? [{ stat: amount }] : []
   if (!isRecord(amount)) return []
   const of = typeof amount.of === 'string' ? amount.of : undefined
-  if (typeof amount.stat === 'string') return [{ stat: amount.stat, of }, ...ofKind(of)]
+  if (typeof amount.stat === 'string') return [{ stat: amount.stat, of, toward: typeof amount.toward === 'string' ? amount.toward : undefined }, ...ofKind(of)]
   if (typeof amount.kv === 'string') return ownerReferences(of, amount.kv)
   if (typeof amount.value === 'string') return [{ value: amount.value, with: isRecord(amount.with) ? amount.with : undefined }]
   if (isTotal(amount)) return totalReferences(amount as Totals)

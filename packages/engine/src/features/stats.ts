@@ -13,7 +13,7 @@ import type { StatModifier } from '../plugin.ts'
 import { byId, defineFeature, listWords, type FeatureContext } from './feature.ts'
 import { withUi, type StatUi, type Ui } from './ui.ts'
 import { cappedBy, inRange, wanted } from '../range.ts'
-import { sharesOf, shareTotal, wholeShares, writeShare } from '../shares.ts'
+import { sharesOf, shareTotal, writeShare } from '../shares.ts'
 
 /**
  * A formula a derived stat declares in its `derive`, to work the stat out each time it's read.
@@ -324,8 +324,7 @@ function linkValue(state: GameState, game: Game, link: LinkDef, id: string, ends
     const def = statOf(game, key)
     const total = shareTotal(game, def)
     if (total !== undefined) {
-      const shares = sharesOf(state, game, link, ends[0], key, total)
-      return ((def?.round ?? 'none') === 'none' ? shares : wholeShares(shares, total)).get(ends[1]) ?? 0
+      return sharesOf(state, game, link, ends[0], key, total, (def?.round ?? 'none') !== 'none').get(ends[1]) ?? 0
     }
     const value =
       def?.derive === undefined ? (linkStat(state, game, link, ...ends, key) ?? def?.start ?? 0) : derived(state, game, key, def.derive, read, amount, cx)

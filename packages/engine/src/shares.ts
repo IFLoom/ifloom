@@ -22,8 +22,36 @@ function scaled(kept: readonly number[], total: number): number[] {
   return kept.map((share) => (sum > 0 ? (share / sum) * total : total / kept.length))
 }
 
-/** Returns an entity's shares of one stat, by the entity at the other end, unrounded. They add up to the total. */
-export function sharesOf(state: GameState, game: Game, link: LinkDef, of: EntityRef, stat: string, total: number): Map<EntityRef, number> {
+/** The shares worked out for a state, by game. A state never changes in place, so one entity's are worked out once for it. */
+const known = new WeakMap<Game, WeakMap<GameState, Map<string, ReadonlyMap<EntityRef, number>>>>()
+
+/**
+ * Returns an entity's shares of one stat, by the entity at the other end. They add up to the total, and with `whole`
+ * they're the whole numbers a stat with a `round` reads.
+ */
+export function sharesOf(
+  state: GameState,
+  game: Game,
+  link: LinkDef,
+  of: EntityRef,
+  stat: string,
+  total: number,
+  whole = false,
+): ReadonlyMap<EntityRef, number> {
+  let states = known.get(game)
+  if (!states) known.set(game, (states = new WeakMap()))
+  let found = states.get(state)
+  if (!found) states.set(state, (found = new Map()))
+  const key = `${stat} ${of}${whole ? ' whole' : ''}`
+  const have = found.get(key)
+  if (have) return have
+  const shares = whole ? wholeShares(sharesOf(state, game, link, of, stat, total), total) : split(state, game, link, of, stat, total)
+  found.set(key, shares)
+  return shares
+}
+
+/** An entity's shares worked out, unrounded. */
+function split(state: GameState, game: Game, link: LinkDef, of: EntityRef, stat: string, total: number): Map<EntityRef, number> {
   const ends = linkedTo(state, game, link.id, of)
   const shares = scaled(
     ends.map((end) => Math.max(0, linkStat(state, game, link, of, end, stat) ?? 0)),
@@ -39,7 +67,7 @@ const NEAR = 1e-9
  * Returns shares as whole numbers that still add up to the total. Each is rounded down, and what's left goes one each to
  * those that lost most, the first of them on a tie, so three equal shares of 100 are 34, 33 and 33.
  */
-export function wholeShares(shares: ReadonlyMap<EntityRef, number>, total: number): Map<EntityRef, number> {
+function wholeShares(shares: ReadonlyMap<EntityRef, number>, total: number): Map<EntityRef, number> {
   const entries = [...shares].map(([end, share]) => ({ end, whole: Math.floor(share + NEAR), share }))
   const lost = [...entries].sort((a, b) => {
     const by = b.share - b.whole - (a.share - a.whole)

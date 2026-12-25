@@ -44,8 +44,8 @@ export type TurnsShape = {
  * @remarks
  * The engine adds one to `turn`, puts back the game's `resets`, then runs every `onTurn` hook and then every
  * `onTurnDone` hook, the game's first in each. So an `onTurnDone` hook sees what the `onTurn` hooks did (the
- * calendar's new day, say). The hooks run with `ending` set, so a `turn` effect inside them does nothing, since
- * it would end the turn again without stopping.
+ * calendar's new day, say). A `turn` effect inside the hooks does nothing, since it would end the turn again without
+ * stopping.
  */
 export function endTurn(state: GameState, game: Game, cx: FeatureContext, before: GameState = state): GameState {
   const begun = { ...state, turn: state.turn + 1, kv: { ...state.kv, ...game.resets } }
@@ -72,7 +72,7 @@ export const turns = defineFeature<TurnsShape>({
   effects: {
     turn: {
       apply: (state, effect, game, cx) => {
-        if (cx.ending) return state
+        if (cx.during.ending) return state
         let next = state
         const times = effect.turn === true ? 1 : effect.turn.by
         for (let n = 0; n < times; n += 1) next = endTurn(next, game, cx)

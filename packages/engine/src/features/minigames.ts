@@ -256,7 +256,7 @@ function enter(state: GameState, game: Game, target: string, cx: FeatureContext,
   if (entered.final) {
     const copied = Object.entries(entered.final.copy ?? {}).map(([key, into]) => [into, running.kv[key] ?? 0])
     const closed: GameState = { ...next, minigame: null, kv: { ...next.kv, ...Object.fromEntries(copied) } }
-    return cx.runEffects(closed, game, cx.buildEffects(game, entered.final.effects ?? []), false)
+    return cx.runEffects(closed, game, cx.buildEffects(game, entered.final.effects ?? []))
   }
   const moving = entered.always?.find((entry) => cx.holds(next, game, entry.when))
   if (!moving || depth >= MOST_STEPS) return next
@@ -269,7 +269,7 @@ function take(state: GameState, game: Game, transition: MinigameTransition, from
   const play = plays(state, running.id)
   // Drawn before the effects, so they can't change the draw.
   const drawn = transition.go ?? (transition.to?.length ? (drawTarget(state, game, transition.to, cx) ?? transition.otherwise) : undefined)
-  const done = cx.runEffects(state, game, cx.buildEffects(game, transition.effects ?? []), false)
+  const done = cx.runEffects(state, game, cx.buildEffects(game, transition.effects ?? []))
   // The effects ended the minigame, or started one again: nothing more to do here.
   if (!samePlay(done, running.id, play)) return done
   const next: GameState = { ...done, minigame: { ...done.minigame!, steps: done.minigame!.steps + 1 } }

@@ -142,7 +142,7 @@ function runOut(state: GameState, game: Game, id: string, cx: FeatureContext): G
   const { [id]: _done, ...rest } = state.timers
   const stopped: GameState = { ...state, timers: rest }
   const effects = timerOf(game, id)?.effects ?? []
-  return effects.length ? cx.runEffects(stopped, game, cx.buildEffects(game, effects), false) : stopped
+  return effects.length ? cx.runEffects(stopped, game, cx.buildEffects(game, effects)) : stopped
 }
 
 /**

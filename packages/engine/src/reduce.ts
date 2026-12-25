@@ -1,3 +1,4 @@
+import { NOTHING_RUNNING, type During } from './during.ts'
 import { stringOf } from './strings.ts'
 import { billIn, rendering, warningIn, whyNotIn, type Rendering } from './availability.ts'
 import type { Game } from './game.ts'
@@ -167,23 +168,23 @@ export function runIn(rendered: Rendering, current: GameState, game: Game, comma
  * A plugin's `context.apply` runs effects the same way.
  */
 export function applyEffects(state: GameState, game: Game, effects: readonly EffectRef[]): GameState {
-  return runEffects(state, game, buildEffects(game, effects), false)
+  return runEffects(state, game, buildEffects(game, effects))
 }
 
 /**
- * Returns the state after a list of effects, as `applyEffects` does, told whether a turn is ending. While one is, a
- * `turn` effect does nothing, and a plugin's context passes the flag on.
+ * Returns the state after a list of effects, as `applyEffects` does, told what is already running: a turn ending, or an
+ * `onStat` hook. An effect's context and a plugin's pass it on.
  */
-export function runEffects(state: GameState, game: Game, effects: readonly Effect[], ending: boolean): GameState {
+export function runEffects(state: GameState, game: Game, effects: readonly Effect[], during: During = NOTHING_RUNNING): GameState {
   let next = state
   for (const effect of effects) {
-    next = applyEffect(next, game, effect, ending)
+    next = applyEffect(next, game, effect, during)
   }
   return next
 }
 
 /** One effect, by its kind's entry. A kind the engine doesn't have does nothing; the content checker reports it. */
-function applyEffect(state: GameState, game: Game, effect: Effect, ending: boolean): GameState {
+function applyEffect(state: GameState, game: Game, effect: Effect, during: During): GameState {
   const entry = effectEntry(effect)
-  return entry ? entry.apply(state, effect, game, effectContext(ending)) : state
+  return entry ? entry.apply(state, effect, game, effectContext(during)) : state
 }

@@ -21,6 +21,7 @@ import type { EffectRef } from '../custom.ts'
 import type { ActionDef, CarryOver, Game } from '../game.ts'
 import type { SceneDef, RenderedScene } from '../scene.ts'
 import type { StatModifier } from '../plugin.ts'
+import type { During } from '../during.ts'
 import type { Profile } from '../profile.ts'
 import type { Reference } from '../references.ts'
 import type { EntityRef } from '../entities.ts'
@@ -31,8 +32,8 @@ import type { WordPart, WordWalk } from '../words.ts'
 export type FeatureContext = {
   /** Returns true when a condition holds, as `holds` does. */
   holds: (state: GameState, game: Game, condition: Condition | undefined) => boolean
-  /** Applies effects and returns the next state. While `ending` is true, a `turn` effect does nothing. */
-  runEffects: (state: GameState, game: Game, effects: readonly Effect[], ending: boolean) => GameState
+  /** Applies effects and returns the next state. */
+  runEffects: (state: GameState, game: Game, effects: readonly Effect[]) => GameState
   /** Runs every `onTurn` hook, the game's then each plugin's, as a turn ends. `before` is the state the turn ended on. */
   turnHooks: (state: GameState, game: Game, before: GameState) => GameState
   /** Runs every `onTurnDone` hook, the game's then each plugin's, once the `onTurn` hooks have run. */
@@ -73,8 +74,11 @@ export type FeatureContext = {
   owned: (state: GameState, game: Game, ref: EntityRef, of?: string, via?: string) => number
 }
 
-/** A feature's context while effects apply. `ending` is true while a turn is ending. */
-export type EffectContext = FeatureContext & { ending: boolean }
+/**
+ * A feature's context while effects apply. Each helper that runs effects, hooks or a receiver passes on what is already
+ * running, which is in `during`.
+ */
+export type EffectContext = FeatureContext & { during: During }
 
 /**
  * The open scene, rendered at most once however many questions one state is asked. `scene()` renders it the first

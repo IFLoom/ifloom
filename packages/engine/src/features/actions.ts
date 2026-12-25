@@ -237,6 +237,10 @@ export const actions = defineFeature<ActionsShape>({
   },
 })
 
+/** The condition one of a button's `labels` shows under: the button's own and the label's. */
+export const bothOf = (button: Condition | undefined, label: Condition | undefined): Condition | undefined =>
+  button && label ? { all: [button, label] } : (button ?? label)
+
 /**
  * Returns the references an action makes, for the content checker. They cover its words, conditions, effects, command
  * and hints.
@@ -245,8 +249,8 @@ export const actions = defineFeature<ActionsShape>({
  */
 export function actionReferences(action: ActionDef): Reference[] {
   return [
-    { words: action.label, field: 'label' },
-    ...(action.labels ?? []).flatMap((entry) => [{ words: entry.label, field: 'label' }, { when: entry.when }]),
+    { words: action.label, field: 'label', shownWhen: action.when },
+    ...(action.labels ?? []).flatMap((entry) => [{ words: entry.label, field: 'label', shownWhen: bothOf(action.when, entry.when) }, { when: entry.when }]),
     { when: action.when },
     ...(action.blocked ?? []).flatMap((entry): Reference[] => [{ when: entry.when }, { reason: entry.reason }]),
     { reason: action.once?.reason },

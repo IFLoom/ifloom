@@ -13,7 +13,7 @@ import { commandOf } from '../calls.ts'
 import { byId, defineFeature, lastWins, once, together, type FeatureContext, type PackMerge, type ResolveTools } from './feature.ts'
 import type { WordWalk } from '../words.ts'
 import { inRange, wanted } from '../range.ts'
-import { costEffects, costRefusal, payCost } from './actions.ts'
+import { bothOf, costEffects, costRefusal, payCost } from './actions.ts'
 import { everyBlock, flowBlockReferences, jumpOf, sceneChoices, stepped, withoutJump } from './flows.ts'
 
 /**
@@ -224,8 +224,8 @@ export function blockReferences(blocks: readonly Block[] | undefined): Reference
 function choiceReferences(choice: Choice, oldKey?: string): Reference[] {
   const out: Reference[] = []
   if (choice.command) out.push({ command: choice.command })
-  out.push({ words: choice.label, field: 'label', ...(choice.label === undefined && oldKey !== undefined ? { oldKey } : {}) })
-  for (const entry of choice.labels ?? []) out.push({ words: entry.label, field: 'label' }, { when: entry.when })
+  out.push({ words: choice.label, field: 'label', shownWhen: choice.when, ...(choice.label === undefined && oldKey !== undefined ? { oldKey } : {}) })
+  for (const entry of choice.labels ?? []) out.push({ words: entry.label, field: 'label', shownWhen: bothOf(choice.when, entry.when) }, { when: entry.when })
   out.push({ when: choice.when })
   for (const entry of choice.blocked ?? []) out.push({ when: entry.when }, { reason: entry.reason })
   out.push({ reason: choice.once?.reason })

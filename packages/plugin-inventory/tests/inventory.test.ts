@@ -327,3 +327,18 @@ describe('the inventory with the shop and the wardrobe', () => {
     }
   })
 })
+
+describe('the label of a usable thing', () => {
+  it('has its tokens checked', () => {
+    const { problems } = loadGame(
+      [
+        {
+          kinds: [{ id: 'food', label: 'Food' }],
+          entities: [{ of: 'food', id: 'apple', name: 'Apple', traits: { ...inventory.usable('Eat it {{mood.wrod}}', []) } }],
+        },
+      ],
+      { id: 'demo', title: 'Demo', plugins: [inventory()] },
+    )
+    expect(problems.map((problem) => problem.what).join()).toContain('{{mood.wrod}} names no phrase')
+  })
+})

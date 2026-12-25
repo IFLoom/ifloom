@@ -30,8 +30,9 @@ type CoreReferences = {
    * reports them when they are a prose key the game has, as content wrote them before schema 25.
    *
    * `oldKey` is the prose key a choice with no label read its words from then, reported when the game's prose has it.
+   * `shownWhen` is the condition the words show under, if any, for the tokens in them.
    */
-  words: { words: string | undefined; field: string; oldKey?: string }
+  words: { words: string | undefined; field: string; oldKey?: string; shownWhen?: Condition }
   /** Content written the way an older schema wrote it, with the way to write it now. */
   outdated: { outdated: string }
   /** A problem a plugin's own rule finds, in the words the report shows, such as `{ problem: 'count must be a whole number, 1 or more' }`. */

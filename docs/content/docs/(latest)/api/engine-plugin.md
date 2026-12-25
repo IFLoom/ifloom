@@ -1485,7 +1485,7 @@ type Reference =
   | { timer: string; to?: unknown; by?: unknown; }
   | { blocks: readonly Block[] | undefined; }
   | { prose: string; }
-  | { words: string | undefined; field: string; oldKey?: string; }
+  | { words: string | undefined; field: string; oldKey?: string; shownWhen?: Condition; }
   | { outdated: string; }
   | { problem: string; }
   | { variants: string; }
@@ -1523,9 +1523,10 @@ type Reference =
   | { openPanel: string; with?: PluginArgs; }
   | { checkpoint: string; }
   | { dice: unknown; key?: unknown; }
+  | { tokens: string; shownWhen?: Condition; }
 ```
 
-Uses: [`Effect`](/docs/api/engine#effect), [`SceneMedia`](/docs/api/engine#scenemedia), [`UiTarget`](/docs/api/engine#uitarget), [`PluginArgs`](#pluginargs), [`KvValue`](/docs/api/engine#kvvalue), [`Block`](/docs/api/engine#block), [`CallTable`](#calltable), [`Condition`](/docs/api/engine#condition), [`CommandRef`](/docs/api/engine#commandref), [`PictureDef`](/docs/api/engine#picturedef).
+Uses: [`Effect`](/docs/api/engine#effect), [`SceneMedia`](/docs/api/engine#scenemedia), [`UiTarget`](/docs/api/engine#uitarget), [`PluginArgs`](#pluginargs), [`KvValue`](/docs/api/engine#kvvalue), [`Block`](/docs/api/engine#block), [`Condition`](/docs/api/engine#condition), [`CallTable`](#calltable), [`CommandRef`](/docs/api/engine#commandref), [`PictureDef`](/docs/api/engine#picturedef).
 
 ## Refusal
 

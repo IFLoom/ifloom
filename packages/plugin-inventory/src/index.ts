@@ -182,7 +182,7 @@ const usableTrait: TraitDef<'inventory/usable'> = {
     ...(typeof data?.label === 'string' && data.label.trim() !== '' ? [] : ['a usable thing needs a label for its button']),
     ...(Array.isArray(data?.effects) ? [] : ['a usable thing needs its effects, a list']),
   ],
-  references: (data) => [{ effects: data?.effects }],
+  references: (data) => [...(typeof data?.label === 'string' ? [{ tokens: data.label }] : []), { effects: data?.effects }],
 }
 
 /** Where a thing starts: `'you'` is no one yet, a thing can't hold itself, and counts are whole numbers above 0. */

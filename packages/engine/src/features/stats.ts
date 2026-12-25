@@ -649,6 +649,7 @@ export const stats = defineFeature<StatsShape>({
         ...(stat.min !== undefined ? [{ amount: stat.min }] : []),
         ...(stat.max !== undefined ? [{ amount: stat.max }] : []),
         { when: stat.visible },
+        ...(stat.levels?.notice !== undefined ? [{ tokens: stat.levels.notice }] : []),
         { ui: stat.ui, on: 'stat', id: stat.id },
       ])
     }

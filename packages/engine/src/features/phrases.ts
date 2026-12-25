@@ -70,6 +70,13 @@ export type PhrasesShape = {
     phrases?: Phrases
   }
   lists: 'phrase'
+  references: {
+    /**
+     * Words that fill tokens but no other markup, such as a name or a notice, whose tokens the checker reads. `shownWhen`
+     * is the condition they show under, if any.
+     */
+    tokens: { tokens: string; shownWhen?: Condition }
+  }
 }
 
 /**
@@ -381,5 +388,6 @@ export const phrases = defineFeature<PhrasesShape>({
       })
     }
   },
+  resolve: (game, tools) => ({ tokens: (ref, where) => tokenProblems(game, ref.tokens, where, tools, ref.shownWhen) }),
   markup: (game, text, where, tools, shownWhen) => tokenProblems(game, text, where, tools, shownWhen),
 })

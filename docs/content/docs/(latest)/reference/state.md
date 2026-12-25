@@ -150,7 +150,7 @@ The [panel](/docs/reference/panels) open over the story, as an [`OpenPanel`](/do
 
 ### draws
 
-How many times the current turn has drawn each [kv](#kv) key with [`random`](/docs/reference/effects#kv), as `{ turn, counts }`, so a key drawn again in the turn draws a new number. `counts` starts again with the first draw of each turn. A save from before this field loads with no draws counted.
+How many times the current turn has made each draw, as `{ turn, counts }`: a [kv](#kv) key's [`random`](/docs/reference/effects#kv), or an `each` that [draws](/docs/reference/entities#drawnselect). So the same draw made again in the turn is a new one. `counts` starts again with the first draw of each turn. A save from before this field loads with no draws counted.
 
 ### rolls
 

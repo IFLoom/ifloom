@@ -28,6 +28,24 @@ export const actions: Content = {
       effects: [{ each: 'staff', effects: [{ stat: 'morale', by: 15, of: '$' }] }],
     },
     {
+      id: 'afternoon',
+      label: 'Send whoever’s most tired home early',
+      ui: { group: 'staff' },
+      cost: { stats: { coins: 10 } },
+      blocked: [{ when: { not: { count: 'staff' } }, reason: 'There is nobody to send.' }],
+      once: { per: 'turn', reason: 'Someone has gone home already this week.' },
+      // One person: the lowest morale first, and only the first of them.
+      effects: [
+        {
+          each: { of: 'staff', lowest: { stat: 'morale', of: '$' }, take: 1, as: 'one' },
+          effects: [
+            { stat: 'morale', by: 20, of: '$one' },
+            { notify: '$one takes the afternoon off.', tag: 'staff' },
+          ],
+        },
+      ],
+    },
+    {
       id: 'soup',
       label: 'Better ingredients for the soup',
       ui: { group: 'kitchen' },

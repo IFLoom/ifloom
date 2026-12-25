@@ -515,6 +515,9 @@ const OWN_PARTS: Record<string, readonly string[]> = {
   over: ['total', 'average', 'highest', 'lowest', 'weight'],
 }
 
+/** The parts of a selection that are asked of each entity, with a `'$'` of their own. */
+const ASKED_OF_EACH: readonly string[] = ['where', 'highest', 'lowest', 'weight']
+
 /** The keys that hold a selection, a kind or a `Select`, whose `where` is asked with a `'$'` of its own. */
 const SELECTIONS: readonly string[] = ['each', 'count', 'over']
 
@@ -595,7 +598,7 @@ export function bindEntity<T>(value: T, ref: EntityRef, named?: NamedEntity): T 
         // What a selection narrows by is bound, and what it asks of each entity is its own.
         out[name] = Object.fromEntries(
           Object.entries(child).map(([part, inside]) => {
-            const each = part === 'where'
+            const each = ASKED_OF_EACH.includes(part)
             return [part, part === 'as' ? inside : walk(inside, part, inArgs && !each, namesOne(child, part), current && !each, byName && !(each && takes))]
           }),
         )

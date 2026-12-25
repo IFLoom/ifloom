@@ -151,6 +151,33 @@ Each field narrows the set. `tag` matches the kind's tags or the entity's own, a
 { each: 'staff', where: { stat: 'morale', of: '$', lt: 20 }, effects: [{ remove: '$' }] }
 ```
 
+### Order and number
+
+`highest` and `lowest` put the entities in order by an [amount](/docs/reference/amounts#amount), worked out with `'$'` as each one, and `take` keeps that many from the front. So `lowest` with `take: 1` is the one with the least. Entities that tie stay in the game's order, and `take` with neither keeps the first ones in it.
+
+```ts fragment
+{ each: { of: 'staff', lowest: { stat: 'morale', of: '$' }, take: 1 }, effects: [{ stat: 'morale', of: '$', by: 20 }] }
+{ total: { stat: 'price', of: '$' }, over: { of: 'dish', highest: { stat: 'price', of: '$' }, take: 3 } }
+```
+
+### DrawnSelect
+
+The selection an [`each`](/docs/reference/effects#each) takes, which can also draw some of the entities at random. Every field is in [`DrawnSelect`](/docs/api/engine#drawnselect).
+
+`draw` is how many to draw, none of them twice, and `weight` is how likely each one is, 1 if left out. The draw comes after the rest of the selection, so `lowest` with `take: 3` and `draw: 1` is one of the bottom three. It's seeded by the save, as every [draw](/docs/reference/random) is, so going back a step and choosing again reaches the same entities. The same draw made twice in a turn is a new one.
+
+```ts
+import type { Effect } from '@ifloom/engine'
+
+/** Two of the staff catch the cold going round, the tired ones more often. */
+export const cold: Effect = {
+  each: { of: 'staff', draw: 2, weight: { sum: [100, { scale: { stat: 'morale', of: '$' }, by: -1 }] }, as: 'one' },
+  effects: [{ stat: 'morale', of: '$one', by: -15 }, { notify: '$one has a cold.' }],
+}
+```
+
+A condition or an amount can't draw, because it's read many times and has to answer the same each time. The [content checker](/docs/reference/checks) reports a `draw` in one.
+
 ### as
 
 A selection's `as` names each entity, so what's nested inside can still reach it. With `as: 'cook'`, `'$cook'` goes wherever `'$'` can, and stands for that entity in nested selections too:

@@ -122,6 +122,7 @@ import type {
   InputView,
   KindDef,
   Select,
+  DrawnSelect,
   CreatedEntity,
   PoolEntry,
   TraitTable,
@@ -304,7 +305,7 @@ export type FrozenGameState = {
   flow: FlowState | null
   /** The panel open over the story, or null. */
   panel: OpenPanel | null
-  /** How many times this turn has drawn each key with `random`. */
+  /** How many times this turn has made each draw. */
   draws: { turn: number; counts: Record<string, number> }
   /** The rolls made: how many, the last command's, and the latest under each key. */
   rolls: RollsState
@@ -362,7 +363,7 @@ export type FrozenEffect =
   /** Take an entity out of the game. */
   | { remove: string }
   /** The same effects for every entity of a kind, or of a selection, where `where` holds, with `'$'` as each. */
-  | { each: string | Select; where?: FrozenCondition; effects: EffectRef[] }
+  | { each: string | DrawnSelect; where?: FrozenCondition; effects: EffectRef[] }
   /** Give someone a thing, through the plugins that keep things (ADR 0016). */
   | { receive: string; by?: Amount; to?: string; via?: string }
   /** Take a thing back from someone, through the plugins that keep things. */

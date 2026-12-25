@@ -217,6 +217,7 @@ describe('ifloom new', () => {
       'package.json',
       'src/index.ts',
       'src/react/index.tsx',
+      'src/shapes.ts',
       'tests/contracts.test.ts',
       'tests/rainy-day.test.ts',
       'tests/react.test.tsx',
@@ -234,7 +235,13 @@ describe('ifloom new', () => {
         './react': { types: './dist/react/index.d.ts', default: './dist/react/index.js' },
       },
       files: ['dist'],
-      scripts: { build: 'tsdown', test: 'vitest run', typecheck: 'tsc --noEmit', prepublishOnly: 'npm run build' },
+      scripts: {
+        build: 'ifloom shapes && tsdown',
+        test: 'vitest run',
+        shapes: 'ifloom shapes',
+        typecheck: 'ifloom shapes --check && tsc --noEmit',
+        prepublishOnly: 'npm run build',
+      },
       // The engine is the game's: a caret peer, and a dev dependency for the plugin's own tests. React and its UI are optional peers.
       peerDependencies: { '@ifloom/engine': rangeOf('@ifloom/engine'), '@ifloom/react': rangeOf('@ifloom/react'), react: '^19.0.0' },
       peerDependenciesMeta: { '@ifloom/react': { optional: true }, react: { optional: true } },
@@ -245,6 +252,7 @@ describe('ifloom new', () => {
     expect(Object.keys(pkg.devDependencies)).toEqual([
       '@ifloom/audio',
       '@ifloom/browser',
+      '@ifloom/cli',
       '@ifloom/engine',
       '@ifloom/react',
       '@types/node',

@@ -61,7 +61,8 @@ It puts the entries in the side column. A game can draw them itself instead, fro
 npm install
 npm test            # vitest: the plugin's test, its React UI's, and its contract test
 npm run typecheck   # tsc --noEmit
-npm run build       # dist/, what npm publish packs
+npm run shapes      # src/shapes.ts, made from the types: what a save and a mod are checked against
+npm run build       # dist/, what npm publish packs, after the shapes
 ```
 
 [Writing a plugin](https://ifloom.dev/docs/reference/plugin-api) explains every part a plugin can have: hooks, guards, prices, the view, migrations, the profile and checks.

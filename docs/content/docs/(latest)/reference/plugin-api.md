@@ -91,14 +91,14 @@ The state must be plain JSON, because the save keeps it.
 
 ### shapes
 
-The shapes of what the plugin reads from outside the code, as a [`ShapeTable`](/docs/api/engine-plugin#shapetable): its state in a save, and its data and traits in a [pack](/docs/reference/content#pack). A save that doesn't fit is refused, and a mod that doesn't is left out, each with a reason that says where. Each first-party plugin has them, made from its types. A plugin without `shapes` works the same, and its own parts go unchecked.
+The shapes of what the plugin reads from outside the code, as a [`ShapeTable`](/docs/api/engine-plugin#shapetable): its state in a save, and its data and traits in a [pack](/docs/reference/content#pack). A save that doesn't fit is refused, and a mod that doesn't is left out, each with a reason that says where. [`ifloom shapes`](/docs/reference/cli#ifloom-shapes) writes them from the plugin's types, as it does in a plugin made from the template. A plugin without `shapes` works the same, and its own parts go unchecked.
 
 | Field | Meaning |
 |---|---|
 | `state` | The [`Shape`](/docs/api/engine-plugin#shape) of the state, checked once its migrations have run. |
 | `data` | The shape of one entry of each data list, by list name. |
 | `traits` | The shape of each trait's data, by trait id. |
-| `types` | Shapes to use in more than one place, by name, as `{ type: 'Card' }`. The engine's own types have names too, such as `Condition`, `Effect` and `Block`. |
+| `types` | Shapes to use in more than one place, by name, as `{ type: 'Card' }`. The engine's own types have names too, such as `Condition`, `Effect` and `Block`, which [`ENGINE_SHAPES`](/docs/api/engine-plugin#engine_shapes) holds. |
 
 A field in `has` must be there, one in `may` can be left out, and `each` is the shape of every other key.
 

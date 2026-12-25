@@ -21,6 +21,9 @@
  *                            every scene in every probe state, compared with the last run
  *   ifloom words [module] [--out words.en.json]
  *                            every field a player reads, for a translation's words table; --out writes it as JSON
+ *   ifloom shapes [entry] [--check]
+ *                            in a plugin's folder: src/shapes.ts, made from its types, which the engine checks saves
+ *                            and mods against; --check only says whether it's up to date
  *   ifloom unlock-hash <unlock> [module]
  *                            the hash of an unlock's code, from IFLOOM_UNLOCK_<UNLOCK> or piped in,
  *                            to put in the unlock; the code itself is never printed
@@ -46,6 +49,7 @@ import { GameModuleError, checkFiles, gameFrom, gameModule } from './check.ts'
 import { checkUnlocks, codesFrom, leaks, linesOf, lockedFiles, packsOf, unlocksModule } from './unlocks.ts'
 import { explorer, metricsText, playtest } from './playtest.ts'
 import { replayFile } from './replay.ts'
+import { ShapesError, isWritten, pluginShapes } from './shapes.ts'
 import { snapshot } from './snapshot.ts'
 import { wordsJson, wordsText } from './words.ts'
 import { configLoader, sourcePlugin } from './source.ts'
@@ -53,7 +57,8 @@ import { TEMPLATES, THEMES, inCheckout, newGame, type TemplateName, type ThemeNa
 
 const [command = 'help', ...rest] = process.argv.slice(2)
 /** The first argument that is neither a flag nor a flag's value. */
-const positional = () => rest.find((arg, at) => !arg.startsWith('--') && !(at > 0 && rest[at - 1].startsWith('--') && rest[at - 1] !== '--update'))
+const positional = () =>
+  rest.find((arg, at) => !arg.startsWith('--') && !(at > 0 && rest[at - 1].startsWith('--') && rest[at - 1] !== '--update' && rest[at - 1] !== '--check'))
 const flag = (name: string) => {
   const at = rest.indexOf(`--${name}`)
   return at >= 0 ? rest[at + 1] : undefined
@@ -296,6 +301,20 @@ function create(name: string | undefined, template: string | undefined, theme: s
   }
 }
 
+/** Write a plugin's shape table beside its entry, or with `check` only say whether it's up to date. */
+function shapes(entry = 'src/index.ts', check: boolean): number {
+  const { path, text, covers, wired } = pluginShapes(entry)
+  const current = isWritten(path, text)
+  if (check && !current) {
+    console.error(`${path} is not what the plugin's types say now. Run ifloom shapes, and if the state changed, raise its version and add a migration.`)
+    return 1
+  }
+  if (!current) writeFileSync(path, text)
+  console.log(`${path} ${current ? 'is up to date' : 'written'}: ${covers.join(', ')}.`)
+  if (!wired) console.log(`Give it to the plugin: import { SHAPES } from './shapes.ts', and shapes: SHAPES in definePlugin.`)
+  return 0
+}
+
 async function main(): Promise<number> {
   switch (command) {
     case 'dev': {
@@ -352,6 +371,8 @@ async function main(): Promise<number> {
       return snap(positional())
     case 'words':
       return words(positional())
+    case 'shapes':
+      return shapes(positional(), rest.includes('--check'))
     case 'new':
       return create(positional(), flag('template'), flag('theme'))
     case 'unlock-hash': {
@@ -360,7 +381,7 @@ async function main(): Promise<number> {
     }
     default:
       console.log(
-        `ifloom new <name> [--template ${TEMPLATES.join('|')}] [--theme ${THEMES.join('|')}|none] | dev [--port n] [--host [address]] [--open] | build [--out dir] [--inline-assets] | check [module] | playtest [module] [--turns n] [--out file] | replay <file> [module] [--screens n] | snapshot [module] [--out file] [--update] | words [module] [--out file] | unlock-hash <unlock> [module]`,
+        `ifloom new <name> [--template ${TEMPLATES.join('|')}] [--theme ${THEMES.join('|')}|none] | dev [--port n] [--host [address]] [--open] | build [--out dir] [--inline-assets] | check [module] | playtest [module] [--turns n] [--out file] | replay <file> [module] [--screens n] | snapshot [module] [--out file] [--update] | words [module] [--out file] | shapes [entry] [--check] | unlock-hash <unlock> [module]`,
       )
       return command === 'help' ? 0 : 1
   }
@@ -370,7 +391,7 @@ try {
   process.exitCode = await main()
 } catch (error) {
   // A module that isn't a game module says how to write one; anything else is a bug worth its stack.
-  if (!(error instanceof GameModuleError)) throw error
+  if (!(error instanceof GameModuleError || error instanceof ShapesError)) throw error
   console.error(error.message)
   process.exitCode = 1
 }

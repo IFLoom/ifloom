@@ -142,7 +142,7 @@ export const loyalty = definePlugin<Card, unknown, typeof CALLS>({
 })
 ```
 
-The state gained a field, so `version` went up and `migrations` carries a version 1 save forward. `query('places/here')` asks the [places plugin](/docs/reference/plugins/places) where the player is without importing it, and answers `undefined` in a game without it. A button sends the command as `{ 'loyalty/redeem': true }`. Its view greys the button out with the same `whyNot` line, and a game rewords it with `strings: { 'loyalty/notFull': 'Five stamps first.' }`.
+The state gained a field, so `version` went up and `migrations` carries a version 1 save forward. In a package made from the template, run `npm run shapes` after changing the state's type, so saves are checked against the new one. `query('places/here')` asks the [places plugin](/docs/reference/plugins/places) where the player is without importing it, and answers `undefined` in a game without it. A button sends the command as `{ 'loyalty/redeem': true }`. Its view greys the button out with the same `whyNot` line, and a game rewords it with `strings: { 'loyalty/notFull': 'Five stamps first.' }`.
 
 Give the factory helpers that write each call, named after it, with the declaration's writers (`CALLS.effects.stamp({})`). See [`CallWriter`](/docs/reference/plugin-calls#callwriter).
 

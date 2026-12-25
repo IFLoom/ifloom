@@ -23,9 +23,10 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsdown",
+    "build": "ifloom shapes && tsdown",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "shapes": "ifloom shapes",
+    "typecheck": "ifloom shapes --check && tsc --noEmit",
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
@@ -52,6 +53,7 @@
   "devDependencies": {
     "@ifloom/audio": "^0.4.0",
     "@ifloom/browser": "^0.4.0",
+    "@ifloom/cli": "^0.4.1",
     "@ifloom/engine": "^0.4.0",
     "@ifloom/react": "^0.4.0",
     "@types/node": "^26.6.4",

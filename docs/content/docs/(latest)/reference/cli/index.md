@@ -296,6 +296,26 @@ action.wait.label: "Wait a while"  (action wait)
 
 A block with no `id` is keyed by a hash of its words, so the list must come from the game's own words. When `build` loads packs of its own, the command names them on stderr, since a translation among them puts its words in the list. [Translate your game](/docs/how-to/translate-your-game) turns the file into a translation.
 
+## ifloom shapes
+
+`ifloom shapes` writes a plugin's [`shapes`](/docs/reference/plugin-api#shapes) from its TypeScript types, in `shapes.ts` beside its entry. It runs in a plugin's folder, not a game's.
+
+```sh
+ifloom shapes [entry] [--check]
+```
+
+The entry is `src/index.ts` unless you name another. The command reads three things from it and the files of the plugin it imports:
+
+- the state, the first type given to `definePlugin<State, View>`;
+- each data list, from the type given to `list<Entry>()` in [`defineData`](/docs/reference/plugin-calls);
+- each trait declared in `TraitRegistry`.
+
+It prints what the file covers, so a list or a trait you expected and don't see has no type the command could find. A type of the engine's, such as `Condition`, is only named, since the engine brings its shape.
+
+With `--check` it writes nothing, and exits with `1` when the file isn't what the types say now. A plugin made with `ifloom new --template plugin` runs it before each build and checks it with `npm run typecheck`. Leave the file out of your formatter, or the check finds it changed.
+
+It uses the plugin's own `typescript`, version 5 or 6, and exits with `1` when there's none, or when a type can't be written as data, such as a function in the state.
+
 ## ifloom unlock-hash
 
 `ifloom unlock-hash` prints the hash of an unlock's code for the unlock's `hash`, and never prints the code.

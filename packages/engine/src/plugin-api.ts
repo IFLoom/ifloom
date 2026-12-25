@@ -41,6 +41,7 @@ export type {
 } from './plugin.ts'
 export { definePlugin, defineRules } from './plugin.ts'
 export type { Shape, ShapeTable } from './fits.ts'
+export { SHAPES as ENGINE_SHAPES } from './shapes.ts'
 export type { RulesDef } from './plugin.ts'
 
 // A plugin's calls, data lists and trait kinds, declared once

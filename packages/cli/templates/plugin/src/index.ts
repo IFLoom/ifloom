@@ -22,6 +22,7 @@ import {
   type EffectsOf,
   type PluginProblem,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 const ID = '__id__'
 
@@ -31,7 +32,7 @@ export type __Pascal__Entry = {
   label: string
 }
 
-/** What the plugin keeps in a save. Bump `version` and add a migration when this changes shape. */
+/** What the plugin keeps in a save. When this changes shape, bump `version`, add a migration and run `npm run shapes`. */
 export type __Pascal__State = {
   /** Entries marked, with the turn each was marked on. */
   marked: Record<string, number>
@@ -108,6 +109,8 @@ function __camel__Plugin(): DefinedPlugin<__Pascal__State, __Pascal__View> {
   return definePlugin<__Pascal__State, __Pascal__View, typeof CALLS>({
     id: ID,
     version: 1,
+    // What a save and a mod are checked against, made from the types above by `ifloom shapes`.
+    shapes: SHAPES,
     calls: CALLS,
     data: DATA,
     start: () => ({ marked: {} }),

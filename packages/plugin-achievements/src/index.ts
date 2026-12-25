@@ -132,6 +132,10 @@ const CALLS = defineCalls(ID, {
     /** Earn it now, if it isn't earned. */
     grant: { achievement: arg.entry(DATA.achievements) },
   },
+  values: {
+    /** How many this save has earned. */
+    earned: {},
+  },
 })
 
 /**

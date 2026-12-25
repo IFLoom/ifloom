@@ -22,7 +22,7 @@ import { stringOf } from './strings.ts'
 export type PluginArgs = Record<string, unknown>
 
 /** The name of a plugin's table of calls, `conditions`, `effects` or `commands`. */
-export type CallTable = 'conditions' | 'effects' | 'commands'
+export type CallTable = 'conditions' | 'effects' | 'commands' | 'values'
 
 /**
  * The context every plugin function gets besides the game state. It adds the plugin's own state, typed, to the
@@ -597,16 +597,16 @@ export function absentPartner(game: Game | undefined, name: string): boolean {
   return (game?.plugins ?? []).some((plugin) => plugin.cooperates?.includes(parts.plugin))
 }
 
-type CallTables = 'conditions' | 'effects' | 'macros' | 'commands'
+type CallTables = 'conditions' | 'effects' | 'macros' | 'commands' | 'values'
 
 /** Each declared call in a table, implemented, handed its arguments as the declaration reads them. */
-type Implemented<S, C, T extends 'conditions' | 'effects', R> = {
+type Implemented<S, C, T extends 'conditions' | 'effects' | 'values', R> = {
   [K in keyof CallArgs<C, T>]: (state: GameState, args: CallArgs<C, T>[K], context: PluginContext<S>) => R
 }
 
 /**
- * The plugin `definePlugin` takes. When it declares its `calls`, its conditions, effects, macros and commands must be
- * exactly the declared ones, each given its arguments typed.
+ * The plugin `definePlugin` takes. When it declares its `calls`, its conditions, effects, macros, commands and values
+ * must be exactly the declared ones, each given its arguments typed.
  *
  * A declared effect is implemented in `effects` or `macros`.
  */
@@ -621,16 +621,17 @@ type TypedCalls<S, V, C extends AnyCalls> = [C] extends [never]
       effects?: Partial<Implemented<S, C, 'effects', GameState>>
       macros?: { [K in keyof CallArgs<C, 'effects'>]?: Macro<S, CallArgs<C, 'effects'>[K]> }
       commands?: { [K in keyof CallArgs<C, 'commands'>]: PluginCommand<S, CallArgs<C, 'commands'>[K]> }
+      values?: Implemented<S, C, 'values', string | number>
     }
 
 /**
- * The game's rules `defineRules` takes. When they declare their `calls`, their conditions, effects, macros and
- * commands must be exactly the declared ones, each given its arguments typed.
+ * The game's rules `defineRules` takes. When they declare their `calls`, their conditions, effects, macros,
+ * commands and values must be exactly the declared ones, each given its arguments typed.
  */
 export type RulesDef<S, C extends AnyCalls> = Omit<GameRules<S>, CallTables | 'calls'> & TypedCalls<S, unknown, C>
 
 /**
- * Returns the game's rules as written, with each condition, effect, macro and command handed its arguments as the
+ * Returns the game's rules as written, with each condition, effect, macro, command and value handed its arguments as the
  * rules' `calls` declare them.
  *
  * It throws when a declared call has no implementation or an implemented one has no declaration.
@@ -670,6 +671,7 @@ function matchCalls(plugin: Plugin) {
     ['conditions', Object.keys(plugin.conditions ?? {})],
     ['effects', [...Object.keys(plugin.effects ?? {}), ...Object.keys(plugin.macros ?? {})]],
     ['commands', Object.keys(plugin.commands ?? {})],
+    ['values', Object.keys(plugin.values ?? {})],
   ]
   for (const [table, implemented] of pairs) {
     const have = new Set(implemented)
@@ -752,7 +754,7 @@ export function pluginName(name: string): { plugin: string; name: string } | und
   return { plugin: name.slice(0, at), name: name.slice(at + 1) }
 }
 
-function member<K extends CallTable | 'macros' | 'values' | 'queries'>(
+function member<K extends CallTable | 'macros' | 'queries'>(
   game: Game | undefined,
   full: string,
   which: K,
@@ -816,7 +818,8 @@ export function pluginCommand(game: Game | undefined, name: string) {
 export function pluginValue(game: Game | undefined, name: string) {
   const found = member(game, name, 'values')
   if (!found || !game) return undefined
-  return (state: GameState, args: PluginArgs = {}) => found.fn(state, args, pluginContext(found.plugin, state, game))
+  const own = pluginName(name)!.name
+  return (state: GameState, args: PluginArgs = {}) => found.fn(state, argsFor(found.plugin, 'values', own, args), pluginContext(found.plugin, state, game))
 }
 
 /** Every `onTurn` hook, the game's then each plugin's, as a turn ends: `before` is the state the turn ended on, and an effect they apply can end no turn. */

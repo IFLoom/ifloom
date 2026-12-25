@@ -2999,6 +2999,7 @@ type UiStringKey =
   | 'changes'
   | 'chose'
   | 'close'
+  | 'unread'
   | 'remove'
   | 'newGame'
   | 'load'
@@ -3056,7 +3057,6 @@ type UiStringKey =
   | 'diceDismiss'
   | 'noticesMore'
   | 'noticesFewer'
-  | 'unread'
 ```
 
 ## useAudio

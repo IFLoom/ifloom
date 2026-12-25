@@ -171,7 +171,7 @@ describe('phrases and bare tokens', () => {
     ])
     expect(problems.map((problem) => problem.what)).toEqual([
       "{{outfit.verdit}} names no phrase, no value in rules.values and no kv key the content starts or sets; is the phrase's name right?",
-      '{{messages/nothing}} names no value "messages/nothing"',
+      'no plugin value named "messages/nothing"',
       '{{v:game/price}} is written {{price}} now: a bare name is the game\'s own, and a plugin\'s has its id and a "/"',
       '{{v:messages/unread channel=texts}} is written {{messages/unread channel=texts}} now: a bare name is the game\'s own, and a plugin\'s has its id and a "/"',
     ])

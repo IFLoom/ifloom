@@ -39,7 +39,7 @@ The engine declares no plugin's answers. A plugin declares its own, and a game t
 
 The ids of plugins this one works with when the game has them. Its type is the `cooperates` field of [`Plugin`](/docs/api/engine-plugin#plugin).
 
-Content written for the plugin may then name those plugins' conditions, effects and commands, in full or in the short form, in a game without them. The [content checker](/docs/reference/checks#checks) doesn't report them there, and in play the condition is false, the effect does nothing and the command is refused. A value in prose from an absent partner stays on screen as written.
+Content written for the plugin may then name those plugins' conditions, effects, commands and values, in full or in the short form, in a game without them. The [content checker](/docs/reference/checks#checks) doesn't report them there, and in play the condition is false, the effect does nothing and the command is refused. A value in prose from an absent partner stays on screen as written.
 
 ```ts
 import { definePlugin } from '@ifloom/engine/plugin'
@@ -110,4 +110,4 @@ const bedtime = pluginQuery(game, 'calendar/bedtime')?.(state) ?? false
 ## Caveats
 
 - `query` and `pluginQuery` answer `undefined` when the game lacks the plugin or the query, so every asker writes a fallback.
-- `cooperates` lets content name a partner's conditions, effects and commands, but not its queries, which content can't call.
+- `cooperates` lets content name a partner's conditions, effects, commands and values, but not its queries, which content can't call.

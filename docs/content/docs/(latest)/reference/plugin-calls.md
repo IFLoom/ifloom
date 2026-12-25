@@ -2,7 +2,7 @@
 title: "Declaring a plugin's calls"
 description: "The defineCalls and defineData functions declare a plugin's calls and data lists once, and type every call content makes to it."
 ---
-A plugin declares each of its conditions, effects and commands once with [`defineCalls`](#definecalls), with what each takes, and each list of its `data` once with [`defineData`](#definedata-and-list). The engine builds the rest from those declarations: the arguments each function gets, typed, the registry entries content is type-checked against, a writer for each call, the words a translation reaches, and what the [content checker](/docs/reference/checks) reports. [Plugin API](/docs/reference/plugin-api) covers the plugin these go in, and [Write a plugin](/docs/how-to/write-a-plugin) declares a plugin's calls step by step.
+A plugin declares each of its conditions, effects, commands and values once with [`defineCalls`](#definecalls), with what each takes, and each list of its `data` once with [`defineData`](#definedata-and-list). The engine builds the rest from those declarations: the arguments each function gets, typed, the registry entries content is type-checked against, a writer for each call, the words a translation reaches, and what the [content checker](/docs/reference/checks) reports. [Plugin API](/docs/reference/plugin-api) covers the plugin these go in, and [Write a plugin](/docs/how-to/write-a-plugin) declares a plugin's calls step by step.
 
 None of the examples writes a plugin of its own. Each first-party plugin declares its calls in its main entry, such as `packages/plugin-quests/src/index.ts`.
 
@@ -11,11 +11,11 @@ import type { CommandCall, CommandRegistry, ConditionCall, ConditionRegistry, Ef
 import {
   arg, defineCalls, defineData, list,
   type AnyCalls, type Arg, type ArgIn, type ArgOut, type ArgShape, type ArgsIn, type ArgsOut, type CallArgs, type CallIn, type CallShapes,
-  type CallWriter, type CommandsOf, type ConditionsOf, type DataList, type EffectsOf, type ListSpec, type PluginCalls, type PluginData, type WrittenAs,
+  type CallWriter, type CommandsOf, type ConditionsOf, type DataList, type EffectsOf, type ListSpec, type PluginCalls, type PluginData, type ValueWriter, type WrittenAs,
 } from '@ifloom/engine/plugin'
 ```
 
-This declaration gives the loyalty card a condition, an effect and a command, each naming a card from the plugin's `cards` list:
+This declaration gives the loyalty card a condition, an effect, a command and a value, each naming a card from the plugin's `cards` list:
 
 ```ts
 import { arg, defineCalls, defineData, list } from '@ifloom/engine/plugin'
@@ -33,6 +33,9 @@ export const CALLS = defineCalls('loyalty', {
   },
   commands: {
     redeem: { id: arg.entry(DATA.cards) },
+  },
+  values: {
+    count: { card: arg.entry(DATA.cards).optional('cafe') },
   },
 })
 ```
@@ -59,6 +62,7 @@ export const loyalty = definePlugin<{ stamps: Record<string, number> }, unknown,
     stamp: (_state, { card }, { slice, set }) => set({ stamps: { ...slice.stamps, [card]: (slice.stamps[card] ?? 0) + 1 } }),
   },
   commands: { redeem: { run: (state) => state } },
+  values: { count: (_state, { card }, { slice }) => slice.stamps[card] ?? 0 },
 })
 ```
 
@@ -82,11 +86,23 @@ const stamps = effects.filter((effect) => callOf(effect)?.name === CALLS.effects
 const full = CALLS.conditions.stamps({ card: 'cafe', gte: 5 })
 ```
 
+## ValueWriter
+
+One value's writer, such as `CALLS.values.count`, which returns a [`ValueRef`](/docs/reference/custom#valueref) from its arguments. Its type is in [`ValueWriter`](/docs/api/engine-plugin#valuewriter).
+
+`CALLS.values.count({ card: 'cafe' })` returns `{ value: 'loyalty/count', with: { card: 'cafe' } }`, for a badge, a condition or any [amount](/docs/reference/amounts#amount). It has `call`, `args` and `read` as a [`CallWriter`](#callwriter) does. Prose asks the same value as `{{loyalty/count card=cafe}}`, and the checker reads the token's arguments by the same declaration.
+
+```ts given
+import { CALLS } from './calls.ts'
+
+const badge = CALLS.values.count({ card: 'cafe' })
+```
+
 ## CallShapes and ArgShape
 
 `ArgShape` is what one call takes, its [arguments](#arg) by name, and `CallShapes` is what [`defineCalls`](#definecalls) is given, an `ArgShape` per call by table. Their types are in [`CallShapes`](/docs/api/engine-plugin#callshapes) and [`ArgShape`](/docs/api/engine-plugin#argshape).
 
-`{}` is a call that takes no arguments, which content writes as `true`. The tables are `conditions`, `effects` and `commands`. A plugin's values and queries aren't declared here: a value gets [`PluginArgs`](/docs/reference/plugin-api#pluginargs), and a query's answer is typed in [`QueryRegistry`](#conditionregistry-effectregistry-commandregistry-queryregistry-and-viewregistry).
+`{}` is a call that takes no arguments, which content writes as `true`. The tables are `conditions`, `effects`, `commands` and `values`. A plugin's queries aren't declared here: a query's answer is typed in [`QueryRegistry`](#conditionregistry-effectregistry-commandregistry-queryregistry-and-viewregistry).
 
 ```ts fragment
 { conditions: { full: {} }, effects: { stamp: { card: arg.string() } } }

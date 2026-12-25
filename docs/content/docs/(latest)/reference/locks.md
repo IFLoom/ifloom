@@ -75,6 +75,20 @@ import { lockedOut } from '@ifloom/engine/plugin'
 lockedOut(state, game) // true on moving day
 ```
 
+## Checks
+
+The content checker reads each lock's `when` as any condition, and reports a name in `deny`, `except` or `effect` that could never match:
+
+| Problem | Cause |
+|---|---|
+| `deny: unknown command type "chose"` | The name isn't a command of the engine's. A plugin's has its id and a `/` in front. |
+| `deny: no plugin command named "places/og"` | The plugin has no such command. `no game command named "…"` is the same for the game's own. |
+| `deny: the game has no plugin "jbs"` | A whole plugin, `'jbs/*'`, isn't in the game. |
+| `effect: no effect has the key "trun"` | The name isn't an effect of the engine's. A plugin's is reported as `no plugin effect named "…"`. |
+| `effect: "game/payRent" is a macro, read as the effects it stands for, so name one of those` | A lock sees what a [macro](/docs/reference/custom#macros) or a `cases` effect applies, never the macro or the `cases` itself. |
+
+A plugin that one of the game's plugins [cooperates](/docs/reference/plugin-queries#cooperates) with can be named in a game without it.
+
 ## Caveats
 
 - A lock never stops `start`, the [`setting`](/docs/reference/commands#setting) command, or a plugin command that sets `ignoresLocks`, such as the [debug plugin](/docs/reference/plugins/debug)'s.

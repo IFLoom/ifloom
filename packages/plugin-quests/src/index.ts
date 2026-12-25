@@ -135,6 +135,10 @@ const CALLS = defineCalls(ID, {
     /** Mark the quest `id` seen; with none, all of them. */
     seen: { id: arg.entry(DATA.quests).optional() },
   },
+  values: {
+    /** Quests with news. */
+    updates: {},
+  },
 })
 
 /**

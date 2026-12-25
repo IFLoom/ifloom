@@ -92,6 +92,10 @@ const CALLS = defineCalls(ID, {
     /** Use the cheat `id`. */
     cheat: { id: arg.entry(DATA.cheats) },
   },
+  values: {
+    /** Times this save has used a cheat, or the cheat `cheat`. */
+    cheated: { cheat: arg.entry(DATA.cheats).optional() },
+  },
 })
 
 /** Where the page keeps the encrypted content `ifloom build` puts in it. */
@@ -580,7 +584,7 @@ function unlocksPlugin(): DefinedPlugin<UnlocksState, UnlocksView> {
     },
     values: {
       /** `{{unlocks/cheated}}`: how many times this save has used a cheat; with `cheat`, that one. */
-      cheated: (_state, args, { slice }) => timesUsed(slice, typeof args.cheat === 'string' ? args.cheat : undefined),
+      cheated: (_state, { cheat }, { slice }) => timesUsed(slice, cheat),
     },
     commands: {
       /**

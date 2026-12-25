@@ -89,6 +89,33 @@ export const nightOwl = calendar({ curfew: { not: { kv: 'nightOwl' } } })
 
 With `curfew: false` it never binds. An intro whose scenes carry the clock through the night uses a curfew that doesn't hold during the intro, such as `{ not: { kv: 'phase', is: 'arrival' } }`.
 
+### Cut an activity short at bedtime
+
+The curfew refuses an activity that would run too late. To let the player do it anyway and go to bed when the day runs out, give it [`cases`](/docs/reference/effects#cases). The first passes the full time while there's room, and the last runs `calendar.wake()`, which the curfew never refuses:
+
+```ts
+import type { ActionDef } from '@ifloom/engine'
+import { calendar } from '@ifloom/plugin-calendar'
+
+/** The day a condition is read on. */
+const today = { value: 'calendar/day' }
+
+export const paint: ActionDef = {
+  id: 'paint',
+  label: 'Paint the fence',
+  effects: [
+    {
+      cases: [
+        { when: calendar.before(today, 'evening'), effects: [{ kv: 'fence', by: 3 }, calendar.pass(3)] },
+        { effects: [{ kv: 'fence', by: 1 }, { notify: 'It gets too dark to paint.' }, calendar.wake()] },
+      ],
+    },
+  ],
+}
+```
+
+Three periods fit in the default day before evening. From evening on, the player paints a little and wakes the next morning, and the button's note says `until tomorrow morning`.
+
 ## Read the time in content
 
 Use the calendar's [conditions](/docs/reference/plugins/calendar#conditions) anywhere a condition goes. They're how a location sets its opening hours and a character keeps a schedule:
@@ -104,7 +131,30 @@ export const lines: Block[] = [
 ]
 ```
 
-Weekdays count from `0`, Monday in a seven-day week. Days count from `1`, as the header does, so `calendar.day({ gte: 7 })` holds from Day 7. To print the time, write `{{calendar/day}}`, `{{calendar/weekday}}` or `{{calendar/period}}` in a line: `Day {{calendar/day}}, a {{calendar/weekday}} {{calendar/period}}.` reads `Day 1, a Monday morning.` on a new game.
+Weekdays count from `0`, Monday in a seven-day week. Days count from `1`, as the header does, so `calendar.day({ gte: 7 })` holds from Day 7.
+
+### Hold for a stretch of the day
+
+`calendar.period('evening', 'night')` names each period, which is enough for a day of a few. For a day of many, such as one every half hour, give the first and the last with `calendar.after` and `calendar.before`, and today as the day:
+
+```ts
+import type { Condition } from '@ifloom/engine'
+import { calendar } from '@ifloom/plugin-calendar'
+
+const today = { value: 'calendar/day' }
+
+/** From the afternoon until night begins, on any day. */
+export const open: Condition = { all: [calendar.after(today, 'afternoon'), calendar.before(today, 'night')] }
+
+/** From night, past the end of the day, until the next afternoon. */
+export const shut: Condition = { any: [calendar.after(today, 'night'), calendar.before(today, 'afternoon')] }
+```
+
+`after` includes the period it names and `before` doesn't. A stretch that runs past the end of the day uses `any` in place of `all`.
+
+### Print the time
+
+To print the time, write `{{calendar/day}}`, `{{calendar/weekday}}` or `{{calendar/period}}` in a line: `Day {{calendar/day}}, a {{calendar/weekday}} {{calendar/period}}.` reads `Day 1, a Monday morning.` on a new game.
 
 ## Check it worked
 

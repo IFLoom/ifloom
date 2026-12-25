@@ -1,6 +1,7 @@
 // Made from the types by `npm run shapes`. Don't edit it.
 import type { ShapeTable } from './fits.ts'
 
+/** The engine's shapes, of a save, a pack and each type a plugin's shapes can name, such as `Condition`. */
 export const SHAPES: ShapeTable = {
   state: {"has":{"version":{"is":1},"seed":"number","plugins":{"each":{"type":"PluginSlice"}},"entities":{"each":{"each":{"type":"EntityState"}}},"created":{"each":"number"},"removed":{"list":"string"},"you":{"oneOf":["null","string"]},"turn":"number","kv":{"each":{"type":"KvValue"}},"storylines":{"each":{"type":"StorylineState"}},"notices":{"list":{"type":"Notice"}},"fired":{"each":"number"},"settings":{"each":{"type":"KvValue"}},"stats":{"type":"Stats"},"sceneId":{"oneOf":["null","string"]},"seen":{"each":{"type":"Times"}},"chosen":{"each":{"type":"Times"}},"dealt":{"each":{"list":"string"}},"minigame":{"oneOf":["null",{"type":"MinigameState"}]},"flow":{"oneOf":["null",{"type":"FlowState"}]},"timers":{"each":{"type":"RunningTimer"}},"audio":{"type":"AudioState"},"media":{"type":"MediaState"},"panel":{"oneOf":["null",{"type":"OpenPanel"}]},"rolls":{"type":"RollsState"},"changes":{"list":{"type":"Change"}}},"may":{"gameVersion":"number"}},
   types: {

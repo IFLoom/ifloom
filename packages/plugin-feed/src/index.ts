@@ -223,6 +223,10 @@ const CALLS = defineCalls(ID, {
     /** The player has looked at the feed `id`; leave `id` out for all. */
     seen: { id: arg.entry(DATA.feeds).optional() },
   },
+  values: {
+    /** Posts the player hasn't looked at, in every feed or in one. */
+    unread: { feed: arg.entry(DATA.feeds).optional() },
+  },
 })
 
 /** Returns the game's posts, `data.feed.posts` from its content and packs, in declared order. */
@@ -341,9 +345,9 @@ function feedPlugin(): DefinedPlugin<FeedState, FeedsView> {
        * `{ feed }`. `{{feed/unread feed=social}}`, or a
        * badge's `{ value: 'feed/unread', with: { feed: 'social' } }`.
        */
-      unread: (_state, args, { slice, game }) =>
+      unread: (_state, { feed: id }, { slice, game }) =>
         feedsOf(game)
-          .filter((entry) => args.feed === undefined || entry.id === String(args.feed))
+          .filter((entry) => id === undefined || entry.id === id)
           .reduce((sum, entry) => sum + unseenIn(slice, game, entry.id), 0),
     },
     onCommand: (_before, after, { slice, set, game }) => {

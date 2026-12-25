@@ -158,6 +158,10 @@ const CALLS = defineCalls(ID, {
     /** Hand one of the thing `id` to `to`, someone who can hold things. */
     give: { id: arg.entity(), to: arg.someone() },
   },
+  values: {
+    /** How many of the thing `entity` a holder (`at`, `'you'` if left out) holds. */
+    count: { entity: arg.entity(), at: arg.someone().optional(YOU) },
+  },
 })
 const USABLE = 'inventory/usable'
 
@@ -363,7 +367,7 @@ function inventoryPlugin(options: InventoryOptions = {}): DefinedPlugin<Inventor
     },
     values: {
       /** `{{inventory/count entity=food:apple}}`: how many of a thing someone holds, `at` them (`'you'` if left out). */
-      count: (state, args, { game }) => heldCount(state, game, String(args.entity ?? ''), typeof args.at === 'string' ? args.at : YOU),
+      count: (state, { entity, at }, { game }) => heldCount(state, game, entity, at),
     },
     commands: {
       /** `{ 'inventory/use': { id } }`: use one of the thing `id`, by its `inventory/usable` trait. */

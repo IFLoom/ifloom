@@ -285,6 +285,12 @@ const CALLS = defineCalls(ID, {
     /** Pick up one of the thing `id` lying where the player is. */
     pickUp: { id: arg.entity() },
   },
+  values: {
+    /** The name of where the player is. */
+    name: {},
+    /** The description of where the player is. */
+    description: {},
+  },
 })
 
 /**

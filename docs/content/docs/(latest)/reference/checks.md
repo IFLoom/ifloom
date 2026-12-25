@@ -74,7 +74,8 @@ A plugin builds these in its `references`, a trait's `references`, an argument's
 | `{ prose }`, `{ variants }` | A prose key that needs words, or a variants list that needs lines. |
 | `{ words, field, oldKey }` | Words written in place in the field `field`, reported when they are a prose key the game has, since a field of words never reads one. |
 | `{ outdated }` | Content written in a form the engine no longer reads, reported with the way to write it now. |
-| `{ value }` | A [value](/docs/reference/custom#values), the game's own (`game/…`) or a plugin's. |
+| `{ value, with }` | A [value](/docs/reference/custom#values), the game's own (`game/…`) or a plugin's, and the arguments it's asked with. |
+| `{ named, name }` | A command or an effect by its name alone, as a [lock](/docs/reference/locks#checks) names what it stops. |
 | `{ openPanel, with }` | A [panel](/docs/reference/panels) opened by name. Any name passes, and each plugin is asked what its `with` names. |
 | `{ dice, key, plus, against }`, `{ amount }`, `{ ui }` | A roll that has to be well formed, an [amount](/docs/reference/amounts#checks) the engine has to be able to read, and [presentation hints](/docs/reference/ui-hints#checks) that have to be data. |
 | `{ channel, track }`, `{ sound }` | A background placement, or a sound played once, checked as [audio](/docs/reference/audio#checks) is. |
@@ -166,7 +167,7 @@ The checker reports each problem at a `where` that names what the problem is in.
 | `finished` | The game's [`finished`](/docs/how-to/offer-new-game-plus) condition. |
 | `carryOver` | `unknown stat "…"` and `stat "…" belongs to <kind>, not the player` in [`carryOver`](/docs/how-to/offer-new-game-plus). |
 | `receivers` | `"…" is no plugin of the game's that keeps things`, for an id in the game's [`receivers`](/docs/reference/content#gamebase) that isn't a [receiver](/docs/reference/entities#receivers). |
-| `lock <id>` | The `when` of each of the content's [locks](/docs/reference/locks#lock), by its `id`, or by its place in the list from 0 for one with none. |
+| `lock <id>` | The `when`, `deny`, `except` and `effect` of each of the content's [locks](/docs/reference/locks#lock), by its `id`, or by its place in the list from 0 for one with none. |
 | `introScene` | `unknown scene "…"`, when the game opens on a scene it doesn't have. |
 | `plugin <id>` | `a plugin id is letters, digits and "-" only`, `two plugins share this id`, `trait "…" must be named "<id>/" and a name` and `two traits share the id "…"`. |
 | `data <plugin>` | `the game has no plugin named "<plugin>"`, for content for a plugin the game wasn't built with. |
@@ -296,7 +297,8 @@ The checker reads the [tokens](/docs/reference/prose#tokens) in every line of pr
 | Problem | Cause |
 |---|---|
 | `{{…}} names no phrase, no value in rules.values and no kv key the content starts or sets; is the phrase's name right?` | A bare name with a group in it, such as `{{outfit.verdit}}`, names none of these. A key counts when content starts it, an input writes it, an effect sets it with no `of`, a roll keeps its total under it, or a minigame's final state copies to it. A plain name such as `{{friend}}` isn't checked, since a start command or the game's code may set it. |
-| `{{…}} names no value "…"` | A plugin's token, `{{plugin/name}}`, names a value no plugin of the game has. |
+| `no plugin value named "…"` | A plugin's token, `{{plugin/name}}`, names a value no plugin of the game has. |
+| `"jobs/rank" takes no "jbo"; it takes "job"` | A token gives a value an argument it doesn't take. One left out, of the wrong shape or that names nothing in the game is reported too, as it is for a [call](/docs/reference/plugin-calls#arg-1). |
 | `mood.word takes who` | A phrase's token leaves out an argument the phrase declares in [`args`](/docs/reference/phrases#args). |
 | `mood.word takes who, not whom` | A phrase's token passes an argument the phrase doesn't take. A phrase with no `args` gives `weather takes no arguments, not who`. |
 

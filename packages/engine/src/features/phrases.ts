@@ -11,7 +11,8 @@
  */
 import type { Game } from '../game.ts'
 import type { Condition } from '../types.ts'
-import { defineFeature, type PackMerge } from './feature.ts'
+import type { Reference } from '../references.ts'
+import { defineFeature, type PackMerge, type ResolveTools } from './feature.ts'
 import type { WordWalk } from '../words.ts'
 
 /** A row of a phrase, its words shown while `when` holds. A row with no `when` always holds, and the view fills the tokens in its words. */
@@ -79,6 +80,17 @@ export type PhrasesShape = {
  * fallback, as in `{{name|Your flatmate}}`.
  */
 export const TOKEN = /\{\{(?:(kv|v):)?([A-Za-z0-9_][A-Za-z0-9_.:/-]*)((?:\s+[A-Za-z_][A-Za-z0-9_]*=[^\s}|]+)*)\s*(?:\|([^}]*))?\}\}/g
+
+/** Returns a value token's arguments (`channel=texts count=2`) as an object. Numbers and `true` or `false` are read as such. */
+export function tokenArgs(text: string | undefined): Record<string, string | number | boolean> {
+  const out: Record<string, string | number | boolean> = {}
+  for (const pair of (text ?? '').trim().split(/\s+/).filter(Boolean)) {
+    const at = pair.indexOf('=')
+    const raw = pair.slice(at + 1)
+    out[pair.slice(0, at)] = raw === 'true' ? true : raw === 'false' ? false : raw.trim() !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw
+  }
+  return out
+}
 
 /** The pattern of the game's own name in a bare token, a phrase, a value or a kv key. Groups are joined by `.`, with no `/`. */
 export const BARE_NAME = /^[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*$/
@@ -158,16 +170,6 @@ function hasGameValue(game: Game, name: string): boolean {
   return Boolean(values && Object.hasOwn(values, name))
 }
 
-/** Does a plugin, or the game, have the value `plugin/name`? */
-function hasValue(game: Game, full: string): boolean {
-  const at = full.indexOf('/')
-  const plugin = full.slice(0, at)
-  const name = full.slice(at + 1)
-  if (plugin === 'game') return hasGameValue(game, name) || phraseRows(game, name) !== undefined
-  const values = game.plugins?.find((entry) => entry.id === plugin)?.values
-  return Boolean(values && Object.hasOwn(values, name))
-}
-
 /** The kv keys the game's content ever starts or sets, by game: what a bare token can be known to read. */
 const knownKeys = new WeakMap<Game, Set<string>>()
 
@@ -217,26 +219,22 @@ function guards(condition: unknown, key: string): boolean {
 const canBeEmpty = (rows: readonly PhraseRow[]) => !rows.some((row) => row.when === undefined)
 
 /**
- * What is wrong with the tokens in one line of prose, and a warning, through
- * `warn`, for a bare token with no fallback that may print nothing: a phrase
+ * What is wrong with the tokens in one line of prose, and a warning for a bare token with no fallback that may print nothing: a phrase
  * with no otherwise row, or a kv key the game doesn't start.
  */
-function tokenProblems(game: Game, text: string, warn?: (what: string) => void, shownWhen?: Condition): string[] {
+function tokenProblems(game: Game, text: string, where: string, tools: ResolveTools, shownWhen?: Condition): string[] {
   if (!text.includes('{{')) return []
   const out: string[] = []
   for (const match of text.matchAll(TOKEN)) {
     const [written, prefix, name, args, fallback] = match
-    const phrase = prefix !== 'kv' ? phraseNamed(game, prefix === undefined || name.startsWith(`${GAME}/`) ? name : '') : undefined
-    if (phrase !== undefined) {
-      const wrong = argProblem(game, phrase, args)
-      if (wrong) out.push(wrong)
-    }
-    if (prefix === undefined && fallback === undefined && BARE_NAME.test(name) && warn) {
+    const asked = prefix === undefined ? valueAsked(game, name, args) : undefined
+    if (asked) out.push(...tools.resolve([asked], where))
+    if (prefix === undefined && fallback === undefined && BARE_NAME.test(name)) {
       const rows = phraseRows(game, name)
       // A name with groups that nothing sets is a problem below, not a warning.
       const unknown = !rows && !hasGameValue(game, name) && name.includes('.') && !keysOf(game).has(name)
       if (!unknown && !guards(shownWhen, name) && (rows ? canBeEmpty(rows) : !hasGameValue(game, name) && !Object.hasOwn(game.kv ?? {}, name)))
-        warn(`${written} may be unset, and then prints nothing; give it words to show until then, as {{${name}|…}}`)
+        tools.warn(where, `${written} may be unset, and then prints nothing; give it words to show until then, as {{${name}|…}}`)
     }
     if (prefix === 'kv') continue
     if (prefix === 'v') {
@@ -246,13 +244,8 @@ function tokenProblems(game: Game, text: string, warn?: (what: string) => void, 
         out.push(`${written} is written ${written.replace(`v:${name}`, short)} now: a bare name is the game's own, and a plugin's has its id and a "/"`)
       continue
     }
-    if (name.includes('/')) {
-      if (PLUGIN_NAME.test(name) && !hasValue(game, name)) out.push(`${written} names no value "${name}"`)
-      continue
-    }
     // Only a name with groups: a plain one can be a key a start command or the game's code sets, which no walk sees.
-    if (!BARE_NAME.test(name) || !name.includes('.')) continue
-    if (phraseRows(game, name) !== undefined || hasGameValue(game, name) || keysOf(game).has(name)) continue
+    if (asked || !BARE_NAME.test(name) || !name.includes('.') || keysOf(game).has(name)) continue
     out.push(`${written} names no phrase, no value in rules.values and no kv key the content starts or sets; is the phrase's name right?`)
   }
   return [...new Set(out)]
@@ -260,25 +253,35 @@ function tokenProblems(game: Game, text: string, warn?: (what: string) => void, 
 
 const GAME = 'game'
 
-/** The phrase a token's name prints, as a bare name or with `game/` in front; undefined when it names none. */
-function phraseNamed(game: Game, name: string): string | undefined {
-  const short = name.startsWith(`${GAME}/`) ? name.slice(GAME.length + 1) : name
-  return BARE_NAME.test(short) && phraseRows(game, short) !== undefined ? short : undefined
+/** Returns the phrase a value's full name asks for, `game/<phrase>`, or undefined when it names none. */
+export function phraseNamed(game: Game, full: string): string | undefined {
+  const name = full.startsWith(`${GAME}/`) ? full.slice(GAME.length + 1) : ''
+  return BARE_NAME.test(name) && phraseRows(game, name) !== undefined ? name : undefined
 }
 
-/** What is wrong with the arguments a token passes a phrase: one it takes left out, or one it doesn't take. */
-function argProblem(game: Game, name: string, written: string | undefined): string | undefined {
+/** Returns the problems with the arguments a phrase is given, by name: one it takes left out, or one it doesn't take. */
+export function phraseArgProblems(game: Game, name: string, given: readonly string[]): string[] {
   const takes = phraseArgs(game, name)
-  const given = (written ?? '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((pair) => pair.slice(0, pair.indexOf('=')))
   const unknown = given.filter((arg) => !takes.includes(arg))
   const missing = takes.filter((arg) => !given.includes(arg))
-  if (!unknown.length && !missing.length) return undefined
+  if (!unknown.length && !missing.length) return []
   const wants = takes.length ? `${name} takes ${takes.join(', ')}` : `${name} takes no arguments`
-  return unknown.length ? `${wants}, not ${unknown.join(', ')}` : wants
+  return [unknown.length ? `${wants}, not ${unknown.join(', ')}` : wants]
+}
+
+/** The value a token asks for, as a reference: a phrase or a value of the game's by its bare name, or a plugin's. Undefined for a kv key's token. */
+function valueAsked(game: Game, name: string, args: string | undefined): Reference | undefined {
+  const full = name.includes('/')
+    ? PLUGIN_NAME.test(name)
+      ? name
+      : undefined
+    : phraseRows(game, name) || hasGameValue(game, name)
+      ? `${GAME}/${name}`
+      : undefined
+  if (full === undefined) return undefined
+  // A phrase's own argument, `who=$who` in one of its rows, stands for whatever a token passes.
+  const given = Object.entries(tokenArgs(args)).map(([key, value]) => [key, typeof value === 'string' && value.startsWith('$') ? '$' : value])
+  return { value: full, with: Object.fromEntries(given), prose: true }
 }
 
 /** The `$names` a row uses, in its words and as a whole string in its `when`, that look like arguments. */
@@ -378,5 +381,5 @@ export const phrases = defineFeature<PhrasesShape>({
       })
     }
   },
-  markup: (game, text, where, tools, shownWhen) => tokenProblems(game, text, (what) => tools.warn(where, what), shownWhen),
+  markup: (game, text, where, tools, shownWhen) => tokenProblems(game, text, where, tools, shownWhen),
 })

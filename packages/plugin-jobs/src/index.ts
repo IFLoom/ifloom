@@ -238,6 +238,10 @@ const CALLS = defineCalls(ID, {
     /** Leave the job `id`. */
     quit: { id: arg.entry(DATA.jobs) },
   },
+  values: {
+    /** The name of the rank held at the job. */
+    rank: { job: arg.entry(DATA.jobs) },
+  },
 })
 
 function emptyState(): JobsState {
@@ -546,8 +550,8 @@ function jobsPlugin(): DefinedPlugin<JobsState, JobsView> {
        * the job, such as "Head barista"; '' when not hired, so a fallback shows:
        * `{{jobs/rank job=barista|out of work}}`.
        */
-      rank: (_state, args, { slice, game }) => {
-        const job = DATA.jobs.get(game, args.job)
+      rank: (_state, { job: id }, { slice, game }) => {
+        const job = DATA.jobs.get(game, id)
         return (job && rankOf(job, slice.held[job.id])?.name) ?? ''
       },
     },

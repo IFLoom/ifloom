@@ -200,6 +200,10 @@ const CALLS = defineCalls(ID, {
     /** Take off what is in the slot `id`. */
     takeOff: { id: arg.entry(DATA.slots) },
   },
+  values: {
+    /** How many of the thing `entity` the wardrobe of `at` (`'you'` if left out) has. */
+    owns: { entity: arg.entity(), at: arg.someone().optional(YOU) },
+  },
 })
 
 /** Returns the game's slots in order, from `data.wardrobe.slots` in its content and packs. */
@@ -443,7 +447,7 @@ function wardrobePlugin(options: WardrobeOptions = {}): DefinedPlugin<WardrobeSt
     },
     values: {
       /** `{{wardrobe/owns entity=clothing:shirt}}`: how many of a thing the wardrobe of `at` (whoever is played if left out) has. */
-      owns: (state, args, { game }) => ownedHere(state, game, String(args.entity ?? ''), typeof args.at === 'string' ? args.at : YOU),
+      owns: (state, { entity, at }, { game }) => ownedHere(state, game, entity, at),
     },
     commands: {
       /** `{ 'wardrobe/wear': { id } }`: put on the thing `id`, which you own. */

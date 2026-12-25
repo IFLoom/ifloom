@@ -285,6 +285,10 @@ const CALLS = defineCalls(ID, {
     /** Reach someone from anywhere. */
     call: { id: arg.string() },
   },
+  values: {
+    /** Someone's name. */
+    name: { character: arg.string() },
+  },
 })
 
 /** The location id a person is at when they are at no location, `'away'`. A person without `home` is here when no schedule entry holds. */
@@ -529,8 +533,8 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
     },
     values: {
       /** `{{cast/name character=ava}}`: someone's name as the player reads it; `''` for anyone not in the cast. */
-      name: (state, args, { game }) => {
-        const them = typeof args.character === 'string' ? one(state, game, refOf(args.character)) : undefined
+      name: (state, { character }, { game }) => {
+        const them = one(state, game, refOf(character))
         return them ? nameOf(state, game, them) : ''
       },
     },
@@ -601,7 +605,7 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
       // The people a call names, as entities of the kind this cast's options give, which its declaration can't know.
       // A condition's `character`, a command's `id`. `'$'` and `'character:*'` (what it is checked as) name nobody in particular.
       calls: (table, _name, args) =>
-        who(CALLS.conditions.met.read({ character: table === 'conditions' ? args.character : args.id }).character).map((entity): Reference => ({ entity })),
+        who(CALLS.conditions.met.read({ character: table === 'commands' ? args.id : args.character }).character).map((entity): Reference => ({ entity })),
     },
   })
 }

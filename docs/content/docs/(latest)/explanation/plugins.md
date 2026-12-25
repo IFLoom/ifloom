@@ -57,7 +57,7 @@ Plugins also share the world without asking each other anything. The shop, the w
 
 Each first-party plugin is a package of its own, such as `@ifloom/plugin-shop`, so a game that doesn't use one doesn't ship it. A plugin peers on the engine rather than depending on it, so a game has one copy of the engine, at the version it chose. And a first-party plugin imports nothing but the engine's public API, the same API your own plugins use. Anything one of them does, a plugin of yours can do too.
 
-A plugin declares each of its conditions, effects and commands once, with what each takes. That one declaration types the calls a game writes, lets the content checker report a missing or misspelled argument, and gives the plugin's helpers their writers, such as `places.at('cafe')`. Once your game imports a plugin, a call to it with a wrong argument fails to compile.
+A plugin declares each of its conditions, effects, commands and values once, with what each takes. That one declaration types the calls a game writes, lets the content checker report a missing or misspelled argument, and gives the plugin's helpers their writers, such as `places.at('cafe')`. Once your game imports a plugin, a call to it with a wrong argument fails to compile.
 
 ## A plugin's UI ships beside it
 

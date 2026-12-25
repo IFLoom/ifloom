@@ -156,6 +156,16 @@ const CALLS = defineCalls(ID, {
     /** Go to bed. */
     sleep: {},
   },
+  values: {
+    /** The day, from 1. */
+    day: {},
+    /** The periods since day 1 began. */
+    moment: {},
+    /** The day of the week's name. */
+    weekday: {},
+    /** The period's name. */
+    period: {},
+  },
 })
 const DEFAULT_PERIODS: PeriodDef[] = [{ id: 'morning' }, { id: 'afternoon' }, { id: 'evening' }, { id: 'night' }, { id: 'late' }]
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']

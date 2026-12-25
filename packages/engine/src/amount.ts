@@ -128,7 +128,7 @@ export function amountReferences(amount: unknown): Reference[] {
   const of = typeof amount.of === 'string' ? amount.of : undefined
   if (typeof amount.stat === 'string') return [{ stat: amount.stat, of }, ...ofKind(of)]
   if (typeof amount.kv === 'string') return ownerReferences(of, amount.kv)
-  if (typeof amount.value === 'string') return [{ value: amount.value }]
+  if (typeof amount.value === 'string') return [{ value: amount.value, with: isRecord(amount.with) ? amount.with : undefined }]
   if ('count' in amount) return typeof amount.count === 'string' || isRecord(amount.count) ? selectReferences(countSelect(amount as never)) : []
   for (const list of LISTS) if (Array.isArray(amount[list])) return (amount[list] as unknown[]).flatMap(amountReferences)
   if ('scale' in amount) return amountReferences(amount.scale)

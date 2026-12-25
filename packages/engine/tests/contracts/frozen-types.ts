@@ -723,7 +723,7 @@ export type FrozenReference =
   /** A variants list that needs lines. */
   | { variants: string }
   /** A custom value. */
-  | { value: string }
+  | { value: string; with?: PluginArgs; prose?: boolean }
   /** An `Amount`, which must be well formed, with what it reads looked inside: a stat, a kv key's owner, a value, a count. */
   | { amount: unknown }
   /** A panel an effect opens, by name, with what it is opened with: asked of the plugins' `references.panels`. */
@@ -742,6 +742,7 @@ export type FrozenReference =
   | { drawsFrom: string; numbers?: boolean }
   /** A call to a plugin's condition, effect or command by name, or the game's own (`game/…`). */
   | { call: CallTable; name: string; with?: PluginArgs }
+  | { named: 'command' | 'effect'; name: string }
   /**
    * An entry in a plugin's content, such as a quest: `{ entry: 'bread',
    * plugin: 'quests', list: 'quests', noun: 'quest' }`. Not checked when

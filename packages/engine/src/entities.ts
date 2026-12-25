@@ -646,8 +646,9 @@ export function declaredWithTrait(game: TraitSource, id: string): EntityRef[] {
  */
 export function withTrait(state: GameState, game: Game, id: string): EntityRef[] {
   const declaredRefs = declared(game).byRef
-  const own = declaredWithTrait(game, id)
-  return everyEntity(state, game).filter((ref) => (declaredRefs.has(ref) ? own.includes(ref) : traitOf(state, game, ref, id) !== undefined))
+  // By entity, not a list to search: a game can have thousands.
+  const own = resolveTraits(game)[id] ?? {}
+  return everyEntity(state, game).filter((ref) => (declaredRefs.has(ref) ? Object.hasOwn(own, ref) : traitOf(state, game, ref, id) !== undefined))
 }
 
 /**

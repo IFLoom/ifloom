@@ -94,8 +94,8 @@ describe('the runner’s profile', () => {
     const kept = profileKeeper(played, { profile: stored, now: () => 42, onShown: () => {} })
     const before = startingState(played)
     const after = { ...before, kv: { ...before.kv, done: true } }
-    kept.record(before, after, { type: 'action', id: 'wait' })
-    kept.record(after, after, { type: 'action', id: 'wait' })
+    kept.recording(before, after, { type: 'action', id: 'wait' })()
+    kept.recording(after, after, { type: 'action', id: 'wait' })()
     await kept.settled()
     expect(await stored.get('lamp')).toEqual({ times: 2 })
     expect(await stored.get('core:finished')).toEqual({ at: 42 })

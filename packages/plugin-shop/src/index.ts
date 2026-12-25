@@ -26,12 +26,10 @@ import {
   hash,
   holds,
   isUnique,
-  lackingLine,
   ownedCount,
   pluginQuery,
   reasonOf,
   statOf,
-  statValue,
   stringOf,
   traitOf,
   type Blocked,
@@ -473,9 +471,6 @@ function cantBuy(state: GameState, args: Trade, slice: ShopState, cx: Ctx): stri
   const count = countOf(args)
   const left = stockLeft(state, slice, one, good, cx)
   if (left !== null && left < count) return stringOf(game, 'shop/soldOut')
-  for (const [stat, amount] of Object.entries(times(priceToday(state, one, good, cx), count))) {
-    if (amount > 0 && statValue(state, game, stat) < amount) return lackingLine(game, stat, amount)
-  }
   return undefined
 }
 
@@ -509,12 +504,9 @@ function buyEffects(state: GameState, args: Trade, cx: Ctx, options: ShopOptions
   const good = one && goodOf(state, cx.game, one, args.entity)
   if (!one || !good) return []
   const count = countOf(args)
-  const paid: Effect[] = Object.entries(times(priceToday(state, one, good, cx), count))
-    .filter(([, amount]) => amount > 0)
-    .map(([stat, amount]) => ({ stat, by: -amount }))
   const handed: Effect[] =
     good.deliver === false ? [] : [{ receive: good.entity, by: count, ...(typeof good.deliver === 'string' ? { via: good.deliver } : {}) }]
-  return [...paid, ...handed, ...hookEffects(cx.game, good, [good.onBuy, one.vendor.onBuy, options.onBuy], count)]
+  return [...handed, ...hookEffects(cx.game, good, [good.onBuy, one.vendor.onBuy, options.onBuy], count)]
 }
 
 function sellEffects(state: GameState, args: Trade, cx: Ctx, options: ShopOptions): Effect[] {
@@ -685,15 +677,16 @@ function shopPlugin(options: ShopOptions = {}): DefinedPlugin<ShopState, ShopVie
       buy: {
         whyNot: (state, args, context) => cantBuy(state, args, context.slice, context),
         effectsOf: (state, args, context) => buyEffects(state, args, context, options),
-        spends: (state, args, context) => {
+        cost: (state, args, context) => {
           const one = oneOf(state, context.game, args.vendor)
           const good = one && goodOf(state, context.game, one, args.entity)
-          return one && good ? times(priceToday(state, one, good, context), countOf(args)) : undefined
+          return one && good ? { stats: times(priceToday(state, one, good, context), countOf(args)) } : undefined
         },
         run: (state, args, context) => {
-          const one = oneOf(state, context.game, args.vendor)!
-          const good = goodOf(state, context.game, one, args.entity)!
-          return context.apply(buyEffects(state, args, context, options), stockBy(state, one, good, -countOf(args), context))
+          // As it was on offer, before it was paid for: a good's `when` may ask for the coins it costs.
+          const one = oneOf(context.before, context.game, args.vendor)!
+          const good = goodOf(context.before, context.game, one, args.entity)!
+          return context.apply(buyEffects(context.before, args, context, options), stockBy(state, one, good, -countOf(args), context))
         },
       },
       /** `{ 'shop/sell': { vendor, entity, count? } }`. */

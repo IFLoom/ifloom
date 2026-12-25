@@ -129,7 +129,7 @@ export const diary = definePlugin<{ days: number }>({
 
 A hook that runs after a [`stat`](/docs/reference/effects#stat) effect on one of the player's stats, once the game's own [`rules.onStat`](/docs/reference/rules#onstat) has run. It returns `before` to undo the change, `after` to let it stand, or `after` with more changes.
 
-`by` is as `rules.onStat` gets it. The engine doesn't call it for an entity's stat or for an action's cost.
+`by` is as `rules.onStat` gets it. The engine doesn't call it for an entity's stat, or for the cost of an action, a choice or a command.
 
 ### onCommand
 
@@ -166,7 +166,7 @@ A provider that says whether a command may go ahead, from the command and the ef
 
 The guard gets an [`Asked`](#asked-and-refusal), whose `effects` come from [`effectsOf`](/docs/reference/actions#effectsof), with the state before the command. A string refuses the command, as a [lock](/docs/reference/locks) does: [`whyNot`](/docs/reference/actions#whynot) returns the line, the view greys the button out with it, and the reducer refuses with it. `{ reason, soft: true }` is a warning: the button stays pressable and carries `reason` as its [`warning`](/docs/reference/view#renderedchoice), and the reducer still refuses the command with `reason`. The [calendar](/docs/reference/plugins/calendar)'s past-dawn warning works this way, so the UI shows it and offers something else.
 
-The engine asks the game's own `rules.guard`, then every plugin's guard, about every command except one that sets [`ignoresLocks`](#ignoreslocks). It asks after the locks, and before an action's `blocked` entries and cost. A refusal from any plugin wins over a warning, and among warnings the first wins. Every button carries a guard's refusal and warning: the game's and plugins' actions, scene choices (after the choice's own `disabled`), the cast's Talk buttons and the places plugin's exits.
+The engine asks the game's own `rules.guard`, then every plugin's guard, about every command except one that sets [`ignoresLocks`](#ignoreslocks). It asks after the locks, and before an action's `blocked` entries and any cost. A refusal from any plugin wins over a warning, and among warnings the first wins. Every button carries a guard's refusal and warning: the game's and plugins' actions, scene choices (after the choice's own `disabled`), the cast's Talk buttons and the places plugin's exits.
 
 A sink of dirty dishes in the flat refuses baking while it's full, and warns before cooking piles it higher:
 
@@ -199,7 +199,7 @@ export const dishes = definePlugin<{ dirty: number }>({
 
 A provider that returns what a button costs that the engine can't say, in the plugin's words, such as `['2 to wash']`. Every plugin's notes go in the button's [`price.notes`](/docs/reference/view#price), in the order `game.plugins` lists them.
 
-The engine asks as it asks [`guard`](#guard), with the button's `command` and the `effects` it would apply, so a price can tell one button from another by its command. The effects are the command's, from `effectsOf`, or the scene choice's, with each [macro](/docs/reference/custom#macros) and each [`cases`](/docs/reference/effects#cases) already worked out. It doesn't ask about a button whose effects are empty, and a button with notes but no cost gets a price of only `{ notes }`. An action's effects begin with its cost, as a negative `stat` effect for each stat it spends, which the engine already shows in `stats`, so a price doesn't repeat them.
+The engine asks as it asks [`guard`](#guard), with the button's `command` and the `effects` it would apply, so a price can tell one button from another by its command. The effects are the command's, from `effectsOf`, or the scene choice's, with each [macro](/docs/reference/custom#macros) and each [`cases`](/docs/reference/effects#cases) already worked out. It doesn't ask about a button whose effects are empty, and a button with notes but no cost gets a price of only `{ notes }`. Any button's effects begin with its cost, as a negative `stat` effect for each stat it spends, except a scene choice's, which leave it out, which the engine already shows in `stats`, so a price doesn't repeat them.
 
 The engine works out a command's effects for guards and prices only when some plugin in the game has a `guard` or a `price`, or a [lock](/docs/reference/locks#lock) names an `effect`.
 
@@ -217,7 +217,7 @@ A provider that returns the name a save is listed under, such as the name the pl
 
 A provider that returns changes to what the player's stats read now, such as a timed boost to energy, without writing to them. Each change is a [`StatModifier`](#statmodifier).
 
-Everything that reads a stat sees the changed value: [`statValue`](/docs/reference/stats#statvalue), the `stat` and `level` conditions, a [formula](/docs/reference/stats#formula), an action's cost check and `view.stats`. A stat with a formula reads its inputs changed, then gets its own modifiers. When the plugin stops returning a modifier, the stat reads its kept value again.
+Everything that reads a stat sees the changed value: [`statValue`](/docs/reference/stats#statvalue), the `stat` and `level` conditions, a [formula](/docs/reference/stats#formula) and `view.stats`. A [cost](/docs/reference/actions#actioncost) is paid from the kept value, so a boost never pays for anything, though a drain leaves less to spend. A stat with a formula reads its inputs changed, then gets its own modifiers. When the plugin stops returning a modifier, the stat reads its kept value again.
 
 ```ts
 import { definePlugin } from '@ifloom/engine/plugin'
@@ -409,7 +409,7 @@ A lock stops one plugin command by its full name (`deny: ['loyalty/redeem']`), e
 
 ### effectsOf
 
-Returns the effects running the command would apply, worked out before it runs, since the engine can't see inside `run`. [Guards](#guard), [prices](#price) and [locks with `effect`](/docs/reference/locks#lock) read this list, which is empty without `effectsOf`.
+Returns the effects running the command would apply, worked out before it runs, since the engine can't see inside `run`. Leave out what the command [costs](#cost), which the engine adds. [Guards](#guard), [prices](#price) and [locks with `effect`](/docs/reference/locks#lock) read this list, which is empty without `effectsOf`.
 
 The list holds [effects](/docs/reference/effects#effect) in the form content writes them, a plugin's in the short form. Nothing checks that it agrees with `run`.
 
@@ -420,11 +420,25 @@ wash: {
 },
 ```
 
-### spends
+### cost
 
-Returns the stats the command spends by id, such as `{ coins: 4 }`, for its button's price. A button that sends the command lists them in its [`price`](/docs/reference/view#renderedchoice), through each stat's `format`, as an action's cost is.
+Returns what the command costs, an [`ActionCost`](/docs/reference/actions#actioncost) such as `{ stats: { coins: 4 } }`. The command only says it, and the engine does the rest:
 
-It only labels the button. `run` does the spending, and `whyNot` refuses when there isn't enough.
+- It shows the cost as the [`price`](/docs/reference/view#renderedchoice) of a button that sends the command, through each stat's `format`.
+- It refuses the command when the player can't pay, after `whyNot` has let it through.
+- It takes the cost before `run`, as one bill with the cost of the choice or action that sent the command.
+
+So `run`, `whyNot` and `effectsOf` leave the cost out.
+
+```ts fragment
+buySoap: {
+  cost: () => ({ stats: { coins: 4 } }),
+  effectsOf: () => [{ kv: 'soap', to: true }],
+  run: (_state, _args, { apply }) => apply([{ kv: 'soap', to: true }]),
+},
+```
+
+`run` gets the state with the cost taken. Its context is a `RunContext`, a `PluginContext` with `before`, the state the command was allowed in. Look up there anything that depends on what the player had, such as a good offered only while they have 5 coins.
 
 ## `Asked` and `Refusal`
 

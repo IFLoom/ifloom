@@ -132,6 +132,14 @@ describe('the shop, on its own', () => {
     })
   })
 
+  it('sells a good that is on offer only while the player has the coins for it', () => {
+    const tart = shop.vendor({ id: 'bakery', name: 'Bakery', goods: [{ entity: 'food:cake', price: { coins: 8 }, when: { stat: 'coins', gte: 8 } }] })
+    const g = loadChecked([{ stats: game().stats, ...things, entities: [...things.entities!, tart] }], { id: 'g', title: 'g', plugins: [bag(), shop()] })
+    const state = play({ ...fresh(g), stats: { coins: 8, energy: 50 } }, g, shop.buy('bakery', 'food:cake'))
+    expect(state.stats.coins).toBe(0)
+    expect(owned(state, g, 'food:cake')).toBe(1)
+  })
+
   it('runs out of limited stock, and gets it back each day', () => {
     const g = game()
     let state = play(fresh(g), g, shop.buy('counter', 'food:biscuit', 2), shop.buy('counter', 'food:biscuit'))

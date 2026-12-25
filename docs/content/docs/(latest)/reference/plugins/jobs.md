@@ -81,9 +81,9 @@ export const cafe: Content = { data: { jobs: { jobs: [weekend] } } }
 
 What one shift of a job costs, takes and does, in its `shift`. Every field is in [`ShiftDef`](/docs/api/plugin-jobs#shiftdef).
 
-`blocked` refuses a shift while an entry's `when` holds. A workplace is one entry, [`places.onlyAt()`](/docs/reference/plugins/places#functions), which never holds in a game without places. `cost` is what a shift spends, checked against what each stat reads, as an action's cost is. `passes` is how many of the calendar's periods a shift takes, applied as [`calendar/pass`](/docs/reference/plugins/calendar#calendarpass), so the button shows the calendar's price note, such as `until afternoon`. Without the calendar a shift takes no time.
+`blocked` refuses a shift while an entry's `when` holds. A workplace is one entry, [`places.onlyAt()`](/docs/reference/plugins/places#functions), which never holds in a game without places. `cost` is what a shift spends, shown, checked and taken as an [action's cost](/docs/reference/actions#actioncost) is. `passes` is how many of the calendar's periods a shift takes, applied as [`calendar/pass`](/docs/reference/plugins/calendar#calendarpass), so the button shows the calendar's price note, such as `until afternoon`. Without the calendar a shift takes no time.
 
-A shift applies the cost, then the time, then the shift's own `effects`, then the pay at the player's rank. Each is an ordinary effect, so the game's [`onStat`](/docs/reference/rules) hook and the calendar see them.
+The engine takes the cost, then a shift applies the time, the shift's own `effects` and the pay at the player's rank. Those three are ordinary effects, so the game's [`onStat`](/docs/reference/rules) hook and the calendar see them.
 
 ### RankDef
 
@@ -190,7 +190,7 @@ Works one shift at the job, which applies the [shift](#shiftdef) and counts it. 
 { 'jobs/work': { id: 'weekend' } } // jobs.work('weekend')
 ```
 
-The command tells the engine what it spends (the [`spends`](/docs/reference/plugin-api#spends) of a plugin command), so a button that sends it shows the shift's cost as its price. The plugin refuses it, in this order:
+The command tells the engine what it costs (the [`cost`](/docs/reference/plugin-api#cost) of a plugin command), so a button that sends it shows the shift's cost as its price. It's refused in this order:
 
 1. With `There’s no such job.` for a job the game doesn't have.
 2. With `You don’t work there.` (`jobs/notHired`) when the player doesn't hold the job.

@@ -36,7 +36,7 @@ describe('one kind of button', () => {
     expect(view(begin(game), game).actions.find((action) => action.id === 'out')?.command).toEqual({ type: 'leave' })
   })
 
-  it('runs its command first, then its cost and effects, and is refused as its command is', () => {
+  it('takes its cost first, then runs its command and its effects, and is refused as its command is', () => {
     const game = town([
       {
         id: 'study',
@@ -51,8 +51,8 @@ describe('one kind of button', () => {
     expect(state.stats.coins).toBe(2)
     expect(state.kv.studied).toBe(true)
     expect(effectsOf(begin(game), game, { type: 'action', id: 'study' })).toEqual([
-      { stat: 'intelligence', by: 2 },
       { stat: 'coins', by: -1 },
+      { stat: 'intelligence', by: 2 },
       { kv: 'studied', to: true },
     ])
     const tidying = town([{ id: 'sweep', label: 'Sweep', command: { type: 'action', id: 'tidy' } }])

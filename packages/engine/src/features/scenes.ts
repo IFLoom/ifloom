@@ -13,7 +13,7 @@ import { commandOf } from '../calls.ts'
 import { byId, defineFeature, lastWins, once, together, type FeatureContext, type PackMerge, type ResolveTools } from './feature.ts'
 import type { WordWalk } from '../words.ts'
 import { inRange, wanted } from '../range.ts'
-import { costEffects, costRefusal, payCost } from './actions.ts'
+import { addCosts } from './actions.ts'
 import { everyBlock, flowBlockReferences, jumpOf, sceneChoices, stepped, withoutJump } from './flows.ts'
 
 /**
@@ -551,8 +551,6 @@ export const scenes = defineFeature<ScenesShape>({
         const choice = cx.rendered.scene()!.choices.find((entry) => entry.id === command.id)
         if (!choice || choice.visible === false) return stringOf(game, 'notOnOffer')
         if (choice.disabled) return choice.disabled
-        const short = costRefusal(state, game, choice.cost, cx)
-        if (short) return short
         // The command it sends, asked as it would be on its own. A choice can't send a choice.
         const sends = choice.command && commandOf(choice.command)
         if (sends) return sends.type === 'choose' ? stringOf(game, 'notOnOffer') : cx.whyNotCommand(state, game, sends)
@@ -572,17 +570,20 @@ export const scenes = defineFeature<ScenesShape>({
           rendered.stop === 'decide' || (rendered.stop === 'end' && jump !== undefined)
             ? stepped(counted, scene.id, { chose: choice.id }, ...(jump !== undefined ? [{ point: jump }] : []))
             : counted
-        // The command it sends first, then its cost, then its effects.
+        // Its cost is taken already: the command it sends, then its effects.
         const sent = choice.command ? cx.runCommand(marked, game, commandOf(choice.command)) : marked
-        const paid = choice.cost ? payCost(sent, game, choice.cost, cx) : sent
-        return cx.runEffects(paid, game, choice.effects, false)
+        return cx.runEffects(sent, game, choice.effects, false)
       },
       effectsOf: (state, command, game, cx) => {
         const choice = cx.rendered.scene()?.choices.find((entry) => entry.id === command.id)
         if (!choice) return []
         const sends = choice.command && commandOf(choice.command)
-        const own = [...costEffects(choice.cost), ...choice.effects]
-        return sends && sends.type !== 'choose' ? [...own, ...cx.effectsOfCommand(state, game, sends)] : own
+        return sends && sends.type !== 'choose' ? [...choice.effects, ...cx.effectsOfCommand(state, game, sends)] : choice.effects
+      },
+      cost: (state, command, game, cx) => {
+        const choice = cx.rendered.scene()?.choices.find((entry) => entry.id === command.id)
+        const sends = choice?.command && commandOf(choice.command)
+        return sends && sends.type !== 'choose' ? addCosts(choice.cost, cx.billOf(state, game, sends)) : choice?.cost
       },
       references: () => [],
     },

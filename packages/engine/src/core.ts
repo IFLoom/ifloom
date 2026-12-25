@@ -5,7 +5,7 @@
  * their parts, the `cases` effect, which picks among others, and the custom calls that are the plugins' seam (a custom
  * condition, effect and command), plus the `start` command. Every other kind
  * is a feature's. The shared code (`holds`, `explain`, `applyEffect`, `run`,
- * `whyNotIn`, `effectsIn`, the reference resolver) looks a kind up in `TABLES`
+ * `refusalIn`, `ownEffectsIn`, the reference resolver) looks a kind up in `TABLES`
  * and names no feature.
  *
  * Also the `FeatureContext` the core lends features: its helpers, built the
@@ -32,7 +32,7 @@ import {
   runTurnHooks,
 } from './plugin.ts'
 import { runEffects, runIn } from './reduce.ts'
-import { effectsIn, effectsOf, whyNotIn } from './availability.ts'
+import { billIn, effectsOf, ownEffectsIn, refusalIn } from './availability.ts'
 import { draw, weighted } from './random.ts'
 import type { Reference } from './references.ts'
 import { type CommandContext, type EffectContext, type FeatureContext, type Rendering } from './features/feature.ts'
@@ -85,8 +85,9 @@ export function commandContext(rendered: Rendering): CommandContext {
   return {
     ...featureContext(),
     rendered,
-    whyNotCommand: (state, game, command) => whyNotIn(rendered, state, game, command),
-    effectsOfCommand: (state, game, command) => effectsIn(rendered, state, game, command),
+    whyNotCommand: (state, game, command) => refusalIn(rendered, state, game, command),
+    billOf: (state, game, command) => billIn(rendered, state, game, command),
+    effectsOfCommand: (state, game, command) => ownEffectsIn(rendered, state, game, command),
     runCommand: (state, game, command) => runIn(rendered, state, game, command),
   }
 }
@@ -245,10 +246,9 @@ const commands: { [K in keyof CoreCommands]: CommandEntry<CoreCommands[K]> } = {
       if (!fn) return stringOf(game, 'noSuchAction')
       return fn.whyNot(state, command.with ?? {})
     },
-    run: (state, command, game) => pluginCommand(game, command.name)!.run(state, command.with ?? {}),
+    run: (state, command, game, cx) => pluginCommand(game, command.name)!.run(state, command.with ?? {}, cx.rendered.state),
     effectsOf: (state, command, game) => pluginCommand(game, command.name)?.effectsOf(state, command.with ?? {}) ?? [],
-    // What a plugin's command says it spends, for its button's price: a shop's price, say.
-    spends: (command, game, state) => pluginCommand(game, command.name)?.spends(state, command.with ?? {}),
+    cost: (state, command, game) => pluginCommand(game, command.name)?.cost(state, command.with ?? {}),
     // A plugin command that says it ignores locks: a debugger's.
     ignoresLocks: (command, game) => Boolean(pluginCommand(game, command.name)?.ignoresLocks),
     references: (command) => [{ call: 'commands', name: command.name, with: command.with }],

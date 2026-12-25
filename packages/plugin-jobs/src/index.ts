@@ -11,11 +11,9 @@
 import {
   holds,
   inRange,
-  lackingLine,
   notify,
   pluginQuery,
   reasonOf,
-  statValue,
   stringOf,
   type Blocked,
   type CommandRef,
@@ -55,7 +53,7 @@ export type ShiftDef = {
    * without the places plugin.
    */
   blocked?: Blocked[]
-  /** The stats a shift spends, by id, such as `{ energy: 30 }`. The plugin refuses the shift while the player has too little, as for an action's cost. */
+  /** The stats a shift spends, by id, such as `{ energy: 30 }`. The engine refuses the shift while the player has too little, as for an action's cost. */
   cost?: Record<string, number>
   /** The number of the calendar's periods a shift takes. None if left out, or without the calendar. */
   passes?: number
@@ -306,22 +304,16 @@ function cantWork(state: GameState, { id }: { id: string }, context: PluginConte
     const period = context.query<{ period: string }>('calendar/now')?.period
     if (period !== undefined && !job.hours.includes(period)) return stringOf(game, 'jobs/notNow')
   }
-  for (const [stat, amount] of Object.entries(job.shift.cost ?? {})) {
-    if (amount > 0 && statValue(state, game, stat) < amount) return lackingLine(game, stat, amount)
-  }
   return undefined
 }
 
-/** What a shift applies: the cost, the time, the job's own effects, then the pay. */
+/** What a shift applies once its cost is taken: the time, then the pay. The job's own effects run between them. */
 function shiftEffects(job: JobDef, held: HeldJob | undefined): Effect[] {
-  const cost: Effect[] = Object.entries(job.shift.cost ?? {})
-    .filter(([, amount]) => amount > 0)
-    .map(([stat, amount]) => ({ stat, by: -amount }))
   const time: Effect[] = job.shift.passes ? [{ 'calendar/pass': { by: job.shift.passes } }] : []
   const pay: Effect[] = Object.entries(payOf(job, held))
     .filter(([, amount]) => amount !== 0)
     .map(([stat, amount]) => ({ stat, by: amount }))
-  return [...cost, ...time, ...pay]
+  return [...time, ...pay]
 }
 
 function hired(state: GameState, job: JobDef, context: PluginContext<JobsState>): GameState {
@@ -505,7 +497,7 @@ function jobsPlugin(): DefinedPlugin<JobsState, JobsView> {
       /** `{ 'jobs/work': { id } }`: work a shift at the job `id`. */
       work: {
         whyNot: (state, args, context) => cantWork(state, args, context),
-        spends: (_state, { id }, { game }) => jobOf(game, id)?.shift.cost,
+        cost: (_state, { id }, { game }) => ({ stats: jobOf(game, id)?.shift.cost }),
         effectsOf: (_state, { id }, { game, slice }) => {
           const job = jobOf(game, id)
           return job ? shiftEffects(job, slice.held[job.id]) : []
@@ -514,7 +506,7 @@ function jobsPlugin(): DefinedPlugin<JobsState, JobsView> {
           const job = jobOf(context.game, id)!
           const held = context.slice.held[job.id]
           const today = dayOf(state, context.game)
-          // The shift's own effects come after the cost and the time, before the pay.
+          // The shift's own effects come after the time, before the pay.
           const effects = shiftEffects(job, held)
           const pay = effects.filter((effect) => 'stat' in effect && 'by' in effect && typeof effect.by === 'number' && effect.by > 0)
           const before = effects.filter((effect) => !pay.includes(effect))

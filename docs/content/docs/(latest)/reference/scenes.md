@@ -134,7 +134,7 @@ A picture or a video in a `{ media }` block. Every field is in [`SceneMedia`](/d
 
 A choice a scene declares in its `choices` or at a decision, with the fields of a [`ButtonDef`](/docs/reference/actions#buttondef). Every field is in [`Choice`](/docs/api/engine#choice).
 
-The player sends a choice as `{ type: 'choose', id }`, and its id is unique within the scene. The [`choose`](/docs/reference/commands#choose) command runs the choice's `command`, pays its `cost`, then applies its `effects` in order. A choice whose `when` fails is hidden, and one with a `blocked` entry that holds is greyed out with that entry's reason, or hidden when the entry has `hide`. The command log keeps the `choose`, so a replay runs the choice's command again the same way.
+The player sends a choice as `{ type: 'choose', id }`, and its id is unique within the scene. The [`choose`](/docs/reference/commands#choose) command takes the choice's `cost`, runs its `command`, then applies its `effects` in order. A choice whose `when` fails is hidden, and one with a `blocked` entry that holds is greyed out with that entry's reason, or hidden when the entry has `hide`. The command log keeps the `choose`, so a replay runs the choice's command again the same way.
 
 The engine finds a choice's label in this order:
 
@@ -160,7 +160,7 @@ export const ask: Choice = {
 }
 ```
 
-A choice's `command` can be any command but `choose`, such as `devices.open('texts')` or `{ type: 'action', id: 'coffee' }`. The choice is greyed out with that command's reason while the command would be refused, and its price adds what the command spends.
+A choice's `command` can be any command but `choose`, such as `devices.open('texts')` or `{ type: 'action', id: 'coffee' }`. The choice is greyed out with that command's reason while the command would be refused, and its price is one [bill](/docs/reference/actions#actioncost), its own `cost` and the command's.
 
 ## State
 

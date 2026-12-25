@@ -283,7 +283,7 @@ type ShiftDef = {
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `blocked` | [`Blocked[]`](/docs/api/engine#blocked) | yes |  | The reasons a shift is refused. The first entry whose `when` holds gives its reason. A workplace is one entry, such as `places.onlyAt(['cafe'], { string: 'jobs/notHere' })`, which never holds without the places plugin. |
-| `cost` | `Record<string, number>` | yes |  | The stats a shift spends, by id, such as `{ energy: 30 }`. The plugin refuses the shift while the player has too little, as for an action's cost. |
+| `cost` | `Record<string, number>` | yes |  | The stats a shift spends, by id, such as `{ energy: 30 }`. The engine refuses the shift while the player has too little, as for an action's cost. |
 | `passes` | `number` | yes |  | The number of the calendar's periods a shift takes. None if left out, or without the calendar. |
 | `effects` | [`EffectRef[]`](/docs/api/engine#effectref) | yes |  | The shift's other effects, which run after the cost and the time and before the pay, such as raising a performance stat. |
 

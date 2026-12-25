@@ -85,9 +85,9 @@ No lock or plugin guard stops it. As with [`newGame`](#newgame), the run ends wh
 
 ### action
 
-Does the [action](/docs/reference/actions) with this `id`: one of the content's `actions`, or a plugin's with the plugin's id in front, such as `places/coffee`. It sends the action's `command` first, if it has one, then pays its cost and applies its effects. An action with `once` is counted in [`chosen`](/docs/reference/state#chosen) under its id before anything runs.
+Does the [action](/docs/reference/actions) with this `id`: one of the content's `actions`, or a plugin's with the plugin's id in front, such as `places/coffee`. It takes the cost first, then sends the action's `command`, if it has one, and applies its effects. An action with `once` is counted in [`chosen`](/docs/reference/state#chosen) under its id before anything runs.
 
-It's refused with "There is no such thing to do." for an unknown id. Otherwise it's refused for the first reason [`whyNot`](/docs/reference/actions#whynot) gives. Those reasons are an open scene, a `when` that doesn't hold, a lock, a `blocked` entry, `once` already spent, too little of a stat the cost spends, and its command's own refusal.
+It's refused with "There is no such thing to do." for an unknown id. Otherwise it's refused for the first reason [`whyNot`](/docs/reference/actions#whynot) gives. Those reasons are an open scene, a `when` that doesn't hold, a lock, a `blocked` entry, `once` already spent, its command's own refusal, and too little of a stat to pay for both.
 
 ```ts fragment
 { type: 'action', id: 'wait' }

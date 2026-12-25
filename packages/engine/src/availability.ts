@@ -1,4 +1,5 @@
 import { stringOf } from './strings.ts'
+import { costEffects, costRefusal, type ActionCost } from './features/actions.ts'
 import { sceneOf, type Game } from './game.ts'
 import { defaultRuntime, renderScene, type RenderedScene } from './scene.ts'
 import { pluginGuards, pluginsWatch } from './plugin.ts'
@@ -17,7 +18,7 @@ export type { Rendering } from './features/feature.ts'
  * and the rule behind it can't disagree, and every refusal is a sentence the player can read.
  *
  * The engine checks in the order the player would notice: the core's refusals such as a lock first, then the plugins'
- * guards, then the command's own needs.
+ * guards, then the command's own needs, then its cost.
  */
 export function whyNot(state: GameState, game: Game, command: CommandRef): string | undefined {
   return whyNotIn(rendering(state, game), state, game, commandOf(command))
@@ -28,6 +29,7 @@ export function rendering(state: GameState, game: Game, picks?: Record<string, s
   let done = false
   let view: RenderedScene | undefined
   return {
+    state,
     scene: () => {
       if (!done) {
         done = true
@@ -44,6 +46,14 @@ export function rendering(state: GameState, game: Game, picks?: Record<string, s
  * `rendered`. Pass `effects` when you already have the command's effects.
  */
 export function whyNotIn(rendered: Rendering, state: GameState, game: Game, command: Command, effects?: readonly Effect[]): string | undefined {
+  return refusalIn(rendered, state, game, command, effects) ?? costRefusal(state, game, billIn(rendered, state, game, command), featureContext())
+}
+
+/**
+ * Returns the reason the player can't send this command now, its cost aside. A command another one sends is asked this
+ * way, since the engine checks the two costs as one bill.
+ */
+export function refusalIn(rendered: Rendering, state: GameState, game: Game, command: Command, effects?: readonly Effect[]): string | undefined {
   const exempt = ignoresLocks(game, command)
   let known = effects
   const effectsNow = () => (known ??= effectsIn(rendered, state, game, command))
@@ -75,8 +85,8 @@ export function ignoresLocks(game: Game, command: Command): boolean {
  * Returns the effects a command would apply, worked out before it runs. Plugins' guards and prices, and locks on an
  * effect, read them.
  *
- * An action gives its cost as stat effects, then its effects. A choice gives its effects, and a plugin command gives
- * its `effectsOf`. Any other command gives none.
+ * The whole cost comes first, as stat effects, with the cost of a command it sends. Then an action or a choice gives its
+ * own effects and the sent command's, and a plugin command gives its `effectsOf`. Any other command gives none.
  */
 export function effectsOf(state: GameState, game: Game, command: CommandRef): Effect[] {
   return effectsIn(rendering(state, game), state, game, commandOf(command))
@@ -88,6 +98,19 @@ export function effectsOf(state: GameState, game: Game, command: CommandRef): Ef
  * would do.
  */
 export function effectsIn(rendered: Rendering, state: GameState, game: Game, command: Command): Effect[] {
+  return [...costEffects(billIn(rendered, state, game, command)), ...ownEffectsIn(rendered, state, game, command)]
+}
+
+/**
+ * Returns everything a command costs, its own cost and that of the command it sends. The price a button shows, the
+ * refusal and the payment all read this one bill.
+ */
+export function billIn(rendered: Rendering, state: GameState, game: Game, command: Command): ActionCost {
+  return commandEntry(command)?.cost?.(state, command, game, commandContext(rendered)) ?? {}
+}
+
+/** Returns the effects a command would apply, without its cost. */
+export function ownEffectsIn(rendered: Rendering, state: GameState, game: Game, command: Command): Effect[] {
   return previewEffects(state, game, commandEntry(command)?.effectsOf?.(state, command, game, commandContext(rendered)) ?? [])
 }
 

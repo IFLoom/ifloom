@@ -3,7 +3,7 @@
  * `features/actions.ts`.
  */
 import type { ActionDef, Game } from './game.ts'
-import { commandContext, featureContext } from './core.ts'
+import { commandContext } from './core.ts'
 import { rendering } from './availability.ts'
 import * as actions from './features/actions.ts'
 import { pluginOf, pluginContext, pluginName } from './plugin.ts'
@@ -31,14 +31,9 @@ export function actionOf(state: GameState, game: Game, id: string): ActionDef | 
  * Returns the reason the player can't take this action now, or undefined when they can.
  *
  * The engine checks in the order the player would notice: an open scene, the action's `when`, a lock, its own
- * `blocked`, its `once`, its cost, then whether its command would be refused.
+ * `blocked`, its `once`, then whether its command would be refused. Its cost isn't asked about here.
  */
 export function actionBlocked(state: GameState, game: Game, action: ActionDef): string | undefined {
   // With the command context, so an action whose command would be refused is refused with that command's reason.
   return actions.actionBlocked(state, game, action, commandContext(rendering(state, game)))
-}
-
-/** Returns the state with an action's cost paid. The engine never writes a derived stat. */
-export function payCost(state: GameState, game: Game, cost: actions.ActionCost): GameState {
-  return actions.payCost(state, game, cost, featureContext())
 }

@@ -37,6 +37,8 @@ To render the backlog and undo, see [Render the backlog and undo](/docs/how-to/r
 
 Runs a [`Command`](/docs/reference/commands#command), or a plugin's call in its short form, and returns a [`Result`](/docs/reference/common#result) whose `value` is the next state. A refused command changes nothing, adds no history or log entry and calls no listener.
 
+An error thrown by the game's code or a plugin's, such as an effect or a plugin's `view`, comes out of `apply`, and that changes nothing either: the state, the log, undo and the snapshot stay as they were. The same goes for `undo`, `redo`, `restore` and `newGame`.
+
 A [`newGame`](/docs/reference/commands#newgame) command, sent on its own or by a choice such as an ending's Play again, starts a new game in place as [`newGame()`](#newgame) does with no options, or as `newGame({ carry })` does from the state it ran in when the command has `carry: true`. The choice's effects, the triggers and the plugins' hooks don't run, because they belong to the run that ended, and the choice isn't counted in [`chosen`](/docs/reference/state#chosen). The settings are the profile's as the runner last read them, since `apply` doesn't wait for a read.
 
 After each command that took, the runner tests the content's [`finished`](/docs/reference/content#content) condition and gives each plugin with a [`profile`](/docs/reference/plugin-api#plugin) provider its turn to update its namespace (see [`profile`](#profile)).
@@ -64,7 +66,7 @@ runner.view() === runner.view() // true: the runner keeps the new view
 
 `save(slot, name?)` waits for any autosave in progress, then writes the state in play to a slot of the runner's [save store](/docs/reference/saves#saves) with the time played. It resolves to a `Result` holding the save's [`SaveMeta`](/docs/reference/saves#savemeta), and `name` defaults to one made from when and where. It refuses while the game's [`saveable`](/docs/reference/game#saveable) refuses saving, with that entry's reason, so a UI greys its Save button out from [`view.saving`](/docs/reference/view#savingview) first.
 
-`load(slot)` reads a slot through the store, which carries its state forward with [`loadState`](/docs/reference/saves#loadstate). On success the runner plays on from it with a fresh history, backlog and log and the time played the save recorded, and resolves to the [`LoadedSave`](/docs/reference/saves#loadedsave). On a failure the runner is unchanged. `restore(loaded)` plays on from a `LoadedSave` that came from somewhere other than a slot, such as a file read with [`importText`](/docs/reference/saves#saves), as `load` would.
+`load(slot)` reads a slot through the store, which carries its state forward with [`loadState`](/docs/reference/saves#loadstate). On success the runner plays on from it with a fresh history, backlog and log and the time played the save recorded, and resolves to the [`LoadedSave`](/docs/reference/saves#loadedsave). On a failure the runner is unchanged, and that includes a save this game can read but not show, because a plugin's `view` throws on it. `restore(loaded)` plays on from a `LoadedSave` that came from somewhere other than a slot, such as a file read with [`importText`](/docs/reference/saves#saves), as `load` would.
 
 A `load` waits for the saves queued before it, then starts the command log again from the loaded state. In a runner made with [`keepLog`](#runneroptions), each save holds the log that led to it and a `load` goes on with that log. A save with no log, or one whose log can't be carried forward to this engine and its plugins, starts a new one.
 
@@ -127,6 +129,10 @@ Resolves once every autosave, [checkpoint](/docs/reference/game#checkpoints) and
 ### subscribe
 
 Calls a listener with each new [snapshot](#runnersnapshot) and returns the function that stops it. The runner calls it after every change of state (a command, an undo, a redo, a load or a new game), and with the same state when a `ui` setting changes, when a plugin's view reads a changed profile namespace, when the saves list changes and when a helper reports.
+
+Every listener gets every snapshot, in order. When a listener sends a command, the listeners hear about it once all of them have heard the change before it, so the snapshot a listener is handed can be older than `runner.snapshot()`. A listener that answers every snapshot with a command is stopped after 1,000 in a row.
+
+An error a listener throws doesn't stop the others or reach the code that sent the command. It's reported as an uncaught error: a browser logs it to the console, and Node ends the process, so a test fails.
 
 ### setHelper
 

@@ -64,9 +64,9 @@ type ActionDef = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -528,9 +528,9 @@ type ButtonDef = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -799,9 +799,9 @@ type Choice = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. The choice's limit of once a game or once a turn. See `Once`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -1563,8 +1563,8 @@ Function. Explained in [Actions](/docs/reference/actions#effectsof).
 Returns the effects a command would apply, worked out before it runs. Plugins' guards and prices, and locks on an
 effect, read them.
 
-An action gives its cost as stat effects, then its effects. A choice gives its effects, and a plugin command gives
-its `effectsOf`. Any other command gives none.
+The whole cost comes first, as stat effects, with the cost of a command it sends. Then an action or a choice gives its
+own effects and the sent command's, and a plugin command gives its `effectsOf`. Any other command gives none.
 
 ```ts shape
 import { effectsOf, type Game } from '@ifloom/engine'
@@ -1997,9 +1997,9 @@ type FlowChoice = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. The choice's limit of once a game or once a turn. See `Once`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -4452,7 +4452,7 @@ type Runner = {
 | `game` | [`Game`](#game) |  |  | The game this runner plays. |
 | `state` | [`GameState`](#gamestate) |  |  | The state in play. |
 | `view` | `() =>` [`View`](#view) |  |  | Returns the view of the state in play. It returns the same object for the same state, so a UI, the audio player and the backlog can all read it. Each plugin's view reads that plugin's profile namespace. When a namespace changes, the runner builds that plugin's view again into a new view object and tells listeners, though the state is the same. |
-| `apply` | `(ref:` [`CommandRef`](#commandref)`) =>` [`Result`](#result)`<`[`GameState`](#gamestate)`>` |  |  | Runs a command and returns the next state. A refused command leaves the state as it was and returns the reason. The runner logs a `tick` like any command, but undo steps over it, as it does over `dismiss`, it adds nothing to the backlog, and it autosaves only when it changes the scene or the turn. A `newGame`, sent on its own or by a choice, starts a new game as `newGame()` does, with the profile's play settings as last read, and one with `carry: true` as `newGame({ carry })` does from the state it ended on. A `load` loads a checkpoint as `load` does, a moment after `apply` returns, and is refused when the checkpoint has no save. |
+| `apply` | `(ref:` [`CommandRef`](#commandref)`) =>` [`Result`](#result)`<`[`GameState`](#gamestate)`>` |  |  | Runs a command and returns the next state. A refused command leaves the state as it was and returns the reason. An error in the game's code or a plugin's, such as a plugin's `view`, is thrown, and leaves everything as it was too: the state, the log and the undo steps. So it is with an undo, a redo, a restore and a new game. The runner logs a `tick` like any command, but undo steps over it, as it does over `dismiss`, it adds nothing to the backlog, and it autosaves only when it changes the scene or the turn. A `newGame`, sent on its own or by a choice, starts a new game as `newGame()` does, with the profile's play settings as last read, and one with `carry: true` as `newGame({ carry })` does from the state it ended on. A `load` loads a checkpoint as `load` does, a moment after `apply` returns, and is refused when the checkpoint has no save. |
 | `undo` | `() => boolean` |  |  | Steps back one command. Returns false when there is nothing to undo. |
 | `redo` | `() => boolean` |  |  | Steps forward one command after an undo. Returns false when there is nothing to redo. |
 | `log` | `() =>` [`CommandLog`](#commandlog) |  |  | Returns the `CommandLog` of this game, its start state and every command since, for `replay`. A load starts a new one without `keepLog`. |
@@ -4462,13 +4462,13 @@ type Runner = {
 | `save` | `(slot: string, name?: string \| undefined) => Promise<`[`Result`](#result)`<`[`SaveMeta`](#savemeta)`>>` |  |  | Saves the state in play to a slot and returns the save's `SaveMeta`. It fails with the reason when there are no `saves`, the game's `saveable` refuses saving now, or the driver fails. `view().saving` says beforehand whether a save would be refused. |
 | `restore` | `(loaded:` [`LoadedSave`](#loadedsave)`) => void` |  |  | Puts a save in play that did not come from a slot, such as one the player imported from a file (`saves.importText`). It starts a fresh history, backlog and log, as `load` does. |
 | `exportPlay` | `() => string` |  |  | Returns the game in play as the text of a save file, with its command log, for a bug report. `ifloom replay` plays the file back, and `saves.importText` reads it as a save. It needs no `saves`, and the game's `saveable` doesn't refuse it. |
-| `load` | `(slot: string) => Promise<`[`Result`](#result)`<`[`LoadedSave`](#loadedsave)`>>` |  |  | Loads a slot into play and returns the save. The runner starts a fresh history, backlog and log from it, and the time played it recorded. With `keepLog`, the log goes on from the save's. It fails with the reason when there are no `saves`, the slot is empty, this game can't read the save, or the driver fails. A driver's failure is told to `onSaveError` too. |
+| `load` | `(slot: string) => Promise<`[`Result`](#result)`<`[`LoadedSave`](#loadedsave)`>>` |  |  | Loads a slot into play and returns the save. The runner starts a fresh history, backlog and log from it, and the time played it recorded. With `keepLog`, the log goes on from the save's. It fails with the reason when there are no `saves`, the slot is empty, this game can't read or show the save, or the driver fails. An error behind it is told to `onSaveError` too. |
 | `settled` | `() => Promise<void>` |  |  | Returns a promise that settles once every autosave, checkpoint and profile write so far is written. It also waits for a checkpoint being loaded, the first listing of the saves and the first read of the profile. |
 | `profile` | [`Profile`](#profile) `\| undefined` |  |  | The profile this runner writes settings and `finished` to, which a UI can use for namespaces of its own. It is undefined without `profile`. It never rejects. A read the driver fails answers undefined, and a write it fails is dropped, each told to `onSaveError`. |
 | `setSetting` | `(id: string, to:` [`KvValue`](#kvvalue)`) =>` [`Result`](#result)`<`[`KvValue`](#kvvalue)`>` |  |  | Changes a setting of either kind and returns the value set. A value its declaration refuses, or a `ui` setting without a profile, fails with the reason. The runner sends a `play` setting as the `setting` command, so it changes the game in play, and the profile keeps it for the next new game. It writes a `ui` setting to the profile only. Listeners are told either way. |
 | `newGame` | `(start?:` [`StartOptions`](#startoptions) `\| undefined) => Promise<`[`GameState`](#gamestate)`>` |  |  | Starts a new game in place and returns its first state. The history, backlog, log and time played start fresh. Play settings not given are the player's, from the profile, or from the game in play without one. The seed is random unless given. For New Game+, pass `carry: runner.state`. |
 | `snapshot` | `() =>` [`RunnerSnapshot`](#runnersnapshot) |  |  | Returns the `RunnerSnapshot`, one value with all a UI renders. The same object comes back until any part of it changes. |
-| `subscribe` | `(listener: (snapshot:` [`RunnerSnapshot`](#runnersnapshot)`) => void) => () => void` |  |  | Calls a listener with each new snapshot and returns a function that stops it. A new snapshot comes with a change of state, of a setting, of the profile a view reads, of the saves, or of a helper's report. |
+| `subscribe` | `(listener: (snapshot:` [`RunnerSnapshot`](#runnersnapshot)`) => void) => () => void` |  |  | Calls a listener with each new snapshot and returns a function that stops it. A new snapshot comes with a change of state, of a setting, of the profile a view reads, of the saves, or of a helper's report. Every listener gets every snapshot, in order: a command one sends is told once the rest have heard the change before it. An error a listener throws is reported as an uncaught one, and doesn't reach the caller or stop the others. |
 | `setHelper` | `<K extends string>(id: K, value: (K extends 'unlocks' ?` [`HelperRegistry`](#helperregistry)`[K] : unknown) \|…` |  |  | Sets a helper's report under its id in the snapshot's `helpers`, and tells listeners when it changes. Undefined removes the report. `startUnlocks` reports this way whether it is checking a code. |
 
 ## RunnerOptions
@@ -6372,7 +6372,7 @@ The reducer refuses a command with this reason, and the view greys out its butto
 and the rule behind it can't disagree, and every refusal is a sentence the player can read.
 
 The engine checks in the order the player would notice: the core's refusals such as a lock first, then the plugins'
-guards, then the command's own needs.
+guards, then the command's own needs, then its cost.
 
 ```ts shape
 import { whyNot, type Game } from '@ifloom/engine'

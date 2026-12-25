@@ -6,7 +6,7 @@ Generated from the source of `@ifloom/engine/plugin` and its TSDoc by `npm run a
 
 - Functions: [`actionReferences`](#actionreferences), [`anyOf`](#anyof), [`bindCurrent`](#bindcurrent), [`defineCalls`](#definecalls), [`defineData`](#definedata), [`definePlugin`](#defineplugin), [`defineRules`](#definerules), [`defineTraitKind`](#definetraitkind), [`entityUi`](#entityui), [`everyEntity`](#everyentity), [`hasEntity`](#hasentity), [`list`](#list), [`lockedOut`](#lockedout), [`lockOn`](#lockon), [`panelOf`](#panelof), [`parseBeats`](#parsebeats), [`pictureView`](#pictureview), [`priceView`](#priceview), [`renderAction`](#renderaction), [`setTraitState`](#settraitstate), [`speakerOf`](#speakerof), [`styledBeats`](#styledbeats), [`traitState`](#traitstate)
 - Constants: [`arg`](#arg-1)
-- Types: [`AnyCalls`](#anycalls), [`Arg`](#arg), [`ArgIn`](#argin), [`ArgOut`](#argout), [`ArgShape`](#argshape), [`ArgsIn`](#argsin), [`ArgsOut`](#argsout), [`Asked`](#asked), [`CallArgs`](#callargs), [`CallForm`](#callform), [`CallIn`](#callin), [`CallShapes`](#callshapes), [`CallTable`](#calltable), [`CallWriter`](#callwriter), [`CheckTools`](#checktools), [`CommandsOf`](#commandsof), [`CommandStep`](#commandstep), [`ConditionsOf`](#conditionsof), [`ContentReferences`](#contentreferences), [`ContentStep`](#contentstep), [`ContentTools`](#contenttools), [`DataList`](#datalist), [`DefinedPlugin`](#definedplugin), [`EffectsOf`](#effectsof), [`ListSpec`](#listspec), [`Lock`](#lock), [`LockTarget`](#locktarget), [`Macro`](#macro), [`PackContext`](#packcontext), [`Plugin`](#plugin), [`PluginArgs`](#pluginargs), [`PluginCalls`](#plugincalls), [`PluginCommand`](#plugincommand), [`PluginContext`](#plugincontext), [`PluginData`](#plugindata), [`PluginDef`](#plugindef), [`PluginEntry`](#pluginentry), [`PluginProblem`](#pluginproblem), [`PluginReferences`](#pluginreferences), [`PluginSlice`](#pluginslice), [`QueryAnswer`](#queryanswer), [`QueryArgs`](#queryargs), [`RawCall`](#rawcall), [`RawCommand`](#rawcommand), [`Receiver`](#receiver), [`Reference`](#reference), [`Refusal`](#refusal), [`RoomScene`](#roomscene), [`RulesDef`](#rulesdef), [`SpeakerFinder`](#speakerfinder), [`StatModifier`](#statmodifier), [`TraitDef`](#traitdef), [`TraitEntityDef`](#traitentitydef), [`TraitKind`](#traitkind), [`TraitKindSpec`](#traitkindspec), [`TraitTools`](#traittools), [`TurnContext`](#turncontext), [`ValueWriter`](#valuewriter), [`WrittenAs`](#writtenas)
+- Types: [`AnyCalls`](#anycalls), [`Arg`](#arg), [`ArgIn`](#argin), [`ArgOut`](#argout), [`ArgShape`](#argshape), [`ArgsIn`](#argsin), [`ArgsOut`](#argsout), [`Asked`](#asked), [`CallArgs`](#callargs), [`CallForm`](#callform), [`CallIn`](#callin), [`CallShapes`](#callshapes), [`CallTable`](#calltable), [`CallWriter`](#callwriter), [`CheckTools`](#checktools), [`CommandsOf`](#commandsof), [`CommandStep`](#commandstep), [`ConditionsOf`](#conditionsof), [`ContentReferences`](#contentreferences), [`ContentStep`](#contentstep), [`ContentTools`](#contenttools), [`DataList`](#datalist), [`DefinedPlugin`](#definedplugin), [`EffectsOf`](#effectsof), [`ListSpec`](#listspec), [`Lock`](#lock), [`LockTarget`](#locktarget), [`Macro`](#macro), [`PackContext`](#packcontext), [`Plugin`](#plugin), [`PluginArgs`](#pluginargs), [`PluginCalls`](#plugincalls), [`PluginCommand`](#plugincommand), [`PluginContext`](#plugincontext), [`PluginData`](#plugindata), [`PluginDef`](#plugindef), [`PluginEntry`](#pluginentry), [`PluginProblem`](#pluginproblem), [`PluginReferences`](#pluginreferences), [`PluginSlice`](#pluginslice), [`QueryAnswer`](#queryanswer), [`QueryArgs`](#queryargs), [`RawCall`](#rawcall), [`RawCommand`](#rawcommand), [`Receiver`](#receiver), [`Reference`](#reference), [`Refusal`](#refusal), [`RoomScene`](#roomscene), [`RulesDef`](#rulesdef), [`RunContext`](#runcontext), [`SpeakerFinder`](#speakerfinder), [`StatModifier`](#statmodifier), [`TraitDef`](#traitdef), [`TraitEntityDef`](#traitentitydef), [`TraitKind`](#traitkind), [`TraitKindSpec`](#traitkindspec), [`TraitTools`](#traittools), [`TurnContext`](#turncontext), [`ValueWriter`](#valuewriter), [`WrittenAs`](#writtenas)
 
 ## actionReferences
 
@@ -1106,9 +1106,9 @@ import type { PluginCommand } from '@ifloom/engine/plugin'
 type PluginCommand<S = any, A = PluginArgs> = {
   ignoresLocks?: boolean
   whyNot?: ((state: GameState, args: A, context: PluginContext<S>) => string | undefined)
-  run: (state: GameState, args: A, context: PluginContext<S>) => GameState
+  run: (state: GameState, args: A, context: RunContext<S>) => GameState
   effectsOf?: (state: GameState, args: A, context: PluginContext<S>) => Effect[]
-  spends?: ((state: GameState, args: A, context: PluginContext<S>) => Record<string, number> | undefined)
+  cost?: ((state: GameState, args: A, context: PluginContext<S>) => ActionCost | undefined)
 }
 ```
 
@@ -1116,9 +1116,9 @@ type PluginCommand<S = any, A = PluginArgs> = {
 |---|---|---|---|---|
 | `ignoresLocks` | `boolean` | yes |  | The setting that runs the command even while a lock would stop it. Use it for tools outside the story, such as a debugger, never for something the player does in it. |
 | `whyNot` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, args: A, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns the reason the command can't run now, in the player's words, or undefined if it can. |
-| `run` | `(state:` [`GameState`](/docs/api/engine#gamestate)`, args: A, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`GameState`](/docs/api/engine#gamestate) |  |  | Returns the state after the command. The engine calls it only when `whyNot` gave no reason. |
-| `effectsOf` | `(state:` [`GameState`](/docs/api/engine#gamestate)`, args: A, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`Effect[]`](/docs/api/engine#effect) | yes |  | Returns the effects running the command would apply, for guards, prices and locks to see. None if left out. |
-| `spends` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, args: A, context:` [`PluginContext`](#plugincontext)`<S>) => Record<string, number> \|…` | yes |  | Returns the stats the command spends, by id, for its button's price, as an action's `cost.stats` gives them, such as `{ coins: 4 }`. None if left out. Only the price shows it. `run` does the spending, and `whyNot` refuses when there isn't enough. |
+| `run` | `(state:` [`GameState`](/docs/api/engine#gamestate)`, args: A, context:` [`RunContext`](#runcontext)`<S>) =>` [`GameState`](/docs/api/engine#gamestate) |  |  | Returns the state after the command. The engine calls it only when `whyNot` gave no reason and the player can pay its `cost`, which `state` has had taken already. `context.before` is the state before that. |
+| `effectsOf` | `(state:` [`GameState`](/docs/api/engine#gamestate)`, args: A, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`Effect[]`](/docs/api/engine#effect) | yes |  | Returns the effects running the command would apply, without its `cost`, for guards, prices and locks to see. None if left out. |
+| `cost` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, args: A, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`ActionCost`](/docs/api/engine#actioncost) `\| undefined)` | yes |  | Returns what the command costs, as an action's `cost`, such as `{ stats: { coins: 4 } }`. None if left out. The engine does the rest. It shows the cost as the button's price, refuses the command when the player can't pay, and takes it before `run`, together with the cost of the choice or action that sent the command. |
 
 ## PluginContext
 
@@ -1651,6 +1651,45 @@ type RulesDef<S, C extends AnyCalls> = {
 | `commands` | `Record<string,` [`PluginCommand`](#plugincommand)`<S,` [`PluginArgs`](#pluginargs)`>> \| { [K in keyof` [`CallArgs`](#callargs)`<C, 'commands'>]:…` | yes |  | The plugin's commands a choice or action can send, by name without the prefix. |
 | `values` | `Record<string, (state:` [`GameState`](/docs/api/engine#gamestate)`, args:` [`PluginArgs`](#pluginargs)`, context:` [`PluginContext`](#plugincontext)`<S>) => string…` | yes |  | The plugin's values, words and numbers content reads by name with arguments, as a condition is asked. Prose prints one as `{{id/name channel=texts}}`, and an `Amount` reads one as `{ value: 'id/name', with }`. |
 | `macros` | `Record<string,` [`Macro`](#macro)`<S,` [`PluginArgs`](#pluginargs)`>> \| { [K in keyof` [`CallArgs`](#callargs)`<C, 'effects'>]?:` [`Macro`](#macro)`<S,…` | yes |  | The plugin's macros, effects that stand for other effects, by name without the prefix. A name is an effect's or a macro's, never both. Content calls one as any effect. It returns the effects it stands for, worked out from the state, so a button's price and the guards see what it would do. See `Macro`. |
+
+## RunContext
+
+Type.
+
+The context a command's `run` gets, the game's and every plugin's, with `before` added.
+
+```ts shape
+import type { RunContext } from '@ifloom/engine/plugin'
+type RunContext<S = any> = {
+  game: Game
+  query: Query
+  value: (name: string, args?: PluginArgs) => string | number | undefined
+  roll: (max: number, name: string) => number
+  slice: S
+  get: (on?: GameState | undefined) => S
+  set: (next: S, on?: GameState | undefined) => GameState
+  apply: (effects: readonly EffectRef[], on?: GameState) => GameState
+  picks?: Record<string, string>
+  beats: (blocks: readonly Block[], id: string) => SceneBeat[]
+  profile?: unknown
+  before: GameState
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `game` | [`Game`](/docs/api/engine#game) |  |  | The context's loaded game. |
+| `query` | [`Query`](/docs/api/engine#query) |  |  | The context's query function, which asks a plugin or the game by full name (`query('loyalty/stampsLeft')`). |
+| `value` | `(name: string, args?:` [`PluginArgs`](#pluginargs)`) => string \| number \| undefined` |  |  | The context's value function, which returns a value by full name, a plugin's (`messages/unread`) or the game's, asked with `args`. It returns undefined when no plugin or game has that value. |
+| `roll` | `(max: number, name: string) => number` |  |  | The context's roll function, which returns a whole number from 0 to `max - 1`, drawn from the save's seed, the turn and `name`. The same save and turn always draw the same number. |
+| `slice` | `S` |  |  | The plugin's state in the game state the function was given, the same as `get()`. |
+| `get` | `(on?:` [`GameState`](/docs/api/engine#gamestate) `\| undefined) => S` |  |  | Returns the plugin's state in the game state the function was given, or in `on`. Its starting state (`start`) when the save has none yet. Pass `on` from a function that has already changed the game state, such as by applying effects, to read the plugin's state as it is now. It is the read that matches `set`. |
+| `set` | `(next: S, on?:` [`GameState`](/docs/api/engine#gamestate) `\| undefined) =>` [`GameState`](/docs/api/engine#gamestate) |  |  | Returns the game state with the plugin's state replaced, on the state the function was given or on `on`. Pass `on` from a function that has already changed other parts of the game state. |
+| `apply` | `(effects: readonly` [`EffectRef[]`](/docs/api/engine#effectref)`, on?:` [`GameState`](/docs/api/engine#gamestate)`) =>` [`GameState`](/docs/api/engine#gamestate) |  |  | Returns the state after a list of effects, applied to the state the function was given or to `on`. Any effect works, a custom one or another plugin's included. A plugin's effect ends a turn with `apply([{ turn: true }])`. |
+| `picks` | `Record<string, string>` | yes |  | The record of the pool picks a `view` makes, for the reducer to keep. It is set only in `view`. Pass it to `pictureView` so a picture's pick stays the same on every visit. `beats` records its own. |
+| `beats` | `(blocks: readonly` [`Block[]`](/docs/api/engine#block)`, id: string) =>` [`SceneBeat[]`](/docs/api/engine#scenebeat) |  |  | Returns blocks rendered as beats, the way a scene's body is, for a message's words, a post's or an app's. Only the blocks whose `when` holds are rendered. Words are filled in for this save, variants and pools drawn under `id` so a block's pick stays the same on every visit, spoken lines given their speakers, and bold, italics and UI pieces made spans. Inline actions and tooltips stay as plain words, since only a scene offers choices. In `view`, the reducer records the pool picks it makes. |
+| `profile` | `unknown` | yes |  | The value the plugin's own profile namespace (its id) held when the runner last read or wrote it. It is set only in `view`, when a runner with a profile builds the view. It is frozen, so read it and never change it. It is undefined in a view built by `view(state, game)` alone and while nothing is stored. Conditions, effects, commands and hooks never see it, so a replay always plays the same. |
+| `before` | [`GameState`](/docs/api/engine#gamestate) |  |  | The state the command was allowed in, before its cost was taken. Look up there what `whyNot` found, such as a good sold only while the player has 5 coins. |
 
 ## setTraitState
 

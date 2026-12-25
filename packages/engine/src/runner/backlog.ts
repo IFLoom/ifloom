@@ -48,7 +48,7 @@ export type Shown = {
   /** The view the command was sent from. */
   from: View
   /** The view of the state it led to. */
-  to: () => View
+  to: View
 }
 
 /** An entry for a screen, dated by it. */
@@ -63,7 +63,7 @@ function entry(screen: View): BacklogEntry {
  * opened goes in after. A minigame drawn over a scene is not the scene: it
  * goes in neither before nor after.
  */
-export function backlogAfter(backlog: readonly BacklogEntry[], { before, after, command, from, to }: Shown, limit: number): BacklogEntry[] {
+export function backlogAfter(backlog: readonly BacklogEntry[], { before, after, command, from, to: shown }: Shown, limit: number): BacklogEntry[] {
   let next = [...backlog]
   // A pick at a decision of a flowing scene is in the scene's own words from then on, as a `chose` beat:
   // the visit's entry grows rather than closing with the choice.
@@ -81,7 +81,6 @@ export function backlogAfter(backlog: readonly BacklogEntry[], { before, after, 
       if (label) next = [...next.slice(0, -1), { ...next.at(-1)!, chose: label }]
     }
   }
-  const shown = to()
   if (shown.scene.id && !shown.minigame && flowed) next = [...next.slice(0, -1), entry(shown)]
   else if (shown.scene.id && !shown.minigame && (shown.scene.id !== from.scene.id || command.type === 'choose')) next = [...next, entry(shown)]
   return next.slice(-limit)

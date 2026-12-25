@@ -27,39 +27,37 @@ export type HistoryOptions = {
 /** A point in play that undo or redo goes to, with its state, its backlog and the commands that led there. */
 export type Step = { state: GameState; backlog: BacklogEntry[]; commands: Command[] }
 
-/** The runner's undo and redo steps. */
+/** The steps back and forward from a point in play. A value: each move gives new ones, so a runner can put them in play with the rest. */
+export type Steps = { readonly back: readonly Step[]; readonly forward: readonly Step[] }
+
+/** No steps either way, for a state put in play from scratch. */
+export const NO_STEPS: Steps = { back: [], forward: [] }
+
+/** How a runner's undo and redo steps move. */
 export type History = {
   /** True when the game turned undo on. */
   readonly on: boolean
-  /** True when there is a step to undo. */
-  readonly canUndo: boolean
-  /** True when there is a step to redo. */
-  readonly canRedo: boolean
   /**
-   * A command ran from `prior`: at a barrier, nothing before it can be undone;
-   * otherwise `prior` is a step back, unless the command was a tick or closed
-   * a notice, which are no steps of their own. `shown` is the view the command was sent from.
+   * Returns the steps after a command ran from `prior`. At a barrier nothing before it can be undone. Otherwise `prior`
+   * is a step back, unless the command was a tick or closed a notice, which are no steps of their own. `shown` is the
+   * view the command was sent from.
    */
-  ran(prior: Step, before: GameState, after: GameState, command: Command, shown: () => View): void
-  /** Step back from `current`: the step to go to, or undefined with none. */
-  undo(current: Step): Step | undefined
-  /** Step forward again from `current` after an undo: the step to go to, or undefined with none. */
-  redo(current: Step): Step | undefined
-  /** Forget every step, for a state put in play from scratch. */
-  clear(): void
+  ran(steps: Steps, prior: Step, after: GameState, command: Command, shown: View): Steps
+  /** Returns the step to go back to from `current` and the steps left then, or undefined with none. */
+  undo(steps: Steps, current: Step): { step: Step; steps: Steps } | undefined
+  /** Returns the step to go forward to from `current` after an undo and the steps left then, or undefined with none. */
+  redo(steps: Steps, current: Step): { step: Step; steps: Steps } | undefined
 }
 
-/** Returns the undo and redo steps for a game, off when `given` is false or left out. */
+/** Returns how the undo and redo steps move in a game, off when `given` is false or left out. */
 export function history(game: Game, given: HistoryOptions | boolean | undefined): History {
   const options: HistoryOptions | null = given === true ? {} : given ? given : null
   const depth = options?.depth ?? 50
-  let back: Step[] = []
-  let forward: Step[] = []
 
-  function barrier(before: GameState, after: GameState, command: Command, shown: () => View): boolean {
+  function barrier(before: GameState, after: GameState, command: Command, shown: View): boolean {
     if (!options) return false
     if (options.stopAtIrreversible !== false && command.type === 'choose') {
-      const scene = shown().scene
+      const scene = shown.scene
       const choice = [...scene.choices, ...inlineChoices(scene.beats)].find((entry) => entry.id === command.id)
       if (choice?.irreversible) return true
     }
@@ -70,41 +68,20 @@ export function history(game: Game, given: HistoryOptions | boolean | undefined)
 
   return {
     on: options !== null,
-    get canUndo() {
-      return back.length > 0
-    },
-    get canRedo() {
-      return forward.length > 0
-    },
-    ran(prior, before, after, command, shown) {
-      if (!options) return
-      if (barrier(before, after, command, shown)) {
-        back = []
-        forward = []
-      }
+    ran(steps, prior, after, command, shown) {
+      if (!options) return steps
+      if (barrier(prior.state, after, command, shown)) return NO_STEPS
       // A tick and a notice closed are no steps of their own: one undo goes back to before the last command that was neither.
-      else if (command.type !== 'tick' && command.type !== 'dismiss') {
-        back = [...back, prior].slice(-depth)
-        forward = []
-      }
+      if (command.type === 'tick' || command.type === 'dismiss') return steps
+      return { back: [...steps.back, prior].slice(-depth), forward: [] }
     },
-    undo(current) {
+    undo({ back, forward }, current) {
       const step = back.at(-1)
-      if (!step) return undefined
-      back = back.slice(0, -1)
-      forward = [...forward, current]
-      return step
+      return step && { step, steps: { back: back.slice(0, -1), forward: [...forward, current] } }
     },
-    redo(current) {
+    redo({ back, forward }, current) {
       const step = forward.at(-1)
-      if (!step) return undefined
-      forward = forward.slice(0, -1)
-      back = [...back, current].slice(-depth)
-      return step
-    },
-    clear() {
-      back = []
-      forward = []
+      return step && { step, steps: { back: [...back, current].slice(-depth), forward: forward.slice(0, -1) } }
     },
   }
 }

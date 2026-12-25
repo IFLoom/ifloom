@@ -14,7 +14,7 @@ import { inlineChoices, type RenderedChoice } from './screen.ts'
 import { commandUpgrade, commandVersions } from './upgrade.ts'
 import { commandOf, type CommandRef } from './custom.ts'
 import { backlogAfter, backlogLimit, type BacklogEntry, type BacklogOptions } from './runner/backlog.ts'
-import { history as historyOf, type HistoryOptions, type Step } from './runner/history.ts'
+import { NO_STEPS, history as historyOf, type HistoryOptions, type Step, type Steps } from './runner/history.ts'
 import { profileKeeper, reportingProfile } from './runner/profile.ts'
 import { saveKeeper, type AutosaveOptions } from './runner/saves.ts'
 import { settingsKeeper } from './runner/settings.ts'
@@ -115,6 +115,29 @@ export type ReplayStep = {
   refused?: string
 }
 
+/**
+ * Everything a runner has in play. A step works out the whole of the next one first, and one assignment puts it in play,
+ * so an error on the way leaves the last one as it was.
+ */
+type Play = {
+  readonly state: GameState
+  /** The state's view, undefined until it's asked for, which only the runner's first state can be. */
+  view?: View
+  readonly log: CommandLog
+  readonly backlog: BacklogEntry[]
+  readonly steps: Steps
+  /** The choice or button that led to the screen on show. */
+  readonly pressed: RenderedChoice | null
+  /** Whether the state came from a command just run. */
+  readonly fresh: boolean
+  /** The time played before `since`, in milliseconds. */
+  readonly playedBefore: number
+  readonly since: number
+}
+
+/** The most snapshots told one after another, each from a command a listener sent on hearing the last, before it's taken for a loop. */
+const MOST_IN_A_ROW = 1000
+
 /** A save's log to go on from, its commands carried forward to this game's versions, or undefined when they can't be. */
 function continued(game: Game, log: CommandLog | undefined): CommandLog | undefined {
   if (!log) return undefined
@@ -209,6 +232,9 @@ export interface Runner {
   /**
    * Runs a command and returns the next state. A refused command leaves the state as it was and returns the reason.
    *
+   * An error in the game's code or a plugin's, such as a plugin's `view`, is thrown, and leaves everything as it was too:
+   * the state, the log and the undo steps. So it is with an undo, a redo, a restore and a new game.
+   *
    * The runner logs a `tick` like any command, but undo steps over it, as it does over `dismiss`, it adds nothing to the backlog, and it autosaves
    * only when it changes the scene or the turn. A `newGame`, sent on its own or by a choice, starts a new game as
    * `newGame()` does, with the profile's play settings as last read, and one with `carry: true` as
@@ -257,8 +283,8 @@ export interface Runner {
    * Loads a slot into play and returns the save. The runner starts a fresh history, backlog and log from it, and the
    * time played it recorded. With `keepLog`, the log goes on from the save's.
    *
-   * It fails with the reason when there are no `saves`, the slot is empty, this game can't read the save, or the driver
-   * fails. A driver's failure is told to `onSaveError` too.
+   * It fails with the reason when there are no `saves`, the slot is empty, this game can't read or show the save, or the
+   * driver fails. An error behind it is told to `onSaveError` too.
    */
   load(slot: string): Promise<Result<LoadedSave>>
   /**
@@ -299,7 +325,10 @@ export interface Runner {
    * Calls a listener with each new snapshot and returns a function that stops it.
    *
    * A new snapshot comes with a change of state, of a setting, of the profile a view reads, of the saves, or of a
-   * helper's report.
+   * helper's report. Every listener gets every snapshot, in order: a command one sends is told once the rest have heard
+   * the change before it.
+   *
+   * An error a listener throws is reported as an uncaught one, and doesn't reach the caller or stop the others.
    */
   subscribe(listener: (snapshot: RunnerSnapshot) => void): () => void
   /**
@@ -323,16 +352,18 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
   const cx = featureContext()
   const versions = commandVersions(game.plugins ?? [])
   const limit = backlogLimit(options.backlog)
-  const steps = historyOf(game, options.history)
+  const history = historyOf(game, options.history)
 
-  let state = start
-  let log: CommandLog = { game: game.id, start, commands: [], ...versions }
-  let backlog: BacklogEntry[] = []
-  let playedBefore = 0
-  let since = now()
-  // The choice or button that led to the screen on show, and whether the state came from a command just run.
-  let pressed: RenderedChoice | null = null
-  let fresh = false
+  let play: Play = {
+    state: start,
+    log: { game: game.id, start, commands: [], ...versions },
+    backlog: [],
+    steps: NO_STEPS,
+    pressed: null,
+    fresh: false,
+    playedBefore: 0,
+    since: now(),
+  }
   // The checkpoint being read back for a `load`, which `settled` waits for.
   let loading: Promise<unknown> = Promise.resolve()
   // What the helpers report, by id.
@@ -340,13 +371,31 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
   const listeners = new Set<(snapshot: RunnerSnapshot) => void>()
   // The last snapshot built: the same object until a part of it changes.
   let built: RunnerSnapshot | null = null
-  // The last view built, and the state it was built for: the same state object gives the same view.
-  let cached: { state: GameState; view: View } | null = null
+  // Snapshots not told yet: one made while listeners are being told waits until each has heard the one before.
+  const waiting: RunnerSnapshot[] = []
+  let telling = false
 
   const notify = () => {
     if (!listeners.size) return
-    const shown = snapshotNow()
-    for (const listener of listeners) listener(shown)
+    waiting.push(snapshotNow())
+    if (telling) return
+    telling = true
+    let told = 0
+    for (let next = waiting.shift(); next; next = waiting.shift()) {
+      if (++told > MOST_IN_A_ROW) {
+        waiting.length = 0
+        uncaught(new Error(`A listener of the runner sent a command each time it heard of one, ${MOST_IN_A_ROW} times in a row.`))
+        break
+      }
+      for (const listener of listeners) {
+        try {
+          listener(next)
+        } catch (error) {
+          uncaught(error)
+        }
+      }
+    }
+    telling = false
   }
 
   // The profile: a plugin's namespace read or written gives the cached view that plugin's view built again
@@ -356,10 +405,9 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     now,
     onError: options.onSaveError,
     onShown: (plugin) => {
-      if (cached) {
-        const shown = cached.view
-        const plugins = { ...shown.plugins, [plugin.id]: pluginView(plugin, cached.state, game, {}, kept.shown()[plugin.id]) }
-        cached = { state: cached.state, view: { ...shown, plugins } }
+      if (play.view) {
+        const plugins = { ...play.view.plugins, [plugin.id]: pluginView(plugin, play.state, game, {}, kept.shown()[plugin.id]) }
+        play = { ...play, view: { ...play.view, plugins } }
       }
       notify()
     },
@@ -373,21 +421,22 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     changedList: notify,
   })
 
-  /** The view of a state, built once per state object and kept for the latest one. */
+  /** The view of a state: the one in play when it's the state in play. */
   function viewOf(of: GameState): View {
-    if (cached?.state !== of) cached = { state: of, view: view(of, game, { profile: kept.shown() }) }
-    return cached.view
+    if (of !== play.state) return view(of, game, { profile: kept.shown() })
+    return (play.view ??= view(of, game, { profile: kept.shown() }))
   }
 
   /** The snapshot now: the last one built, while every part of it is the same. */
   function snapshotNow(): RunnerSnapshot {
+    const { state, backlog, steps, pressed, fresh } = play
     const next: RunnerSnapshot = {
       state,
       view: viewOf(state),
       settings: settings.values(state),
       backlog,
-      canUndo: steps.canUndo,
-      canRedo: steps.canRedo,
+      canUndo: steps.back.length > 0,
+      canRedo: steps.forward.length > 0,
       saves: saving.listed(),
       helpers,
       pressed,
@@ -399,50 +448,47 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     return built
   }
 
-  const played = () => playedBefore + (now() - since)
+  const played = () => play.playedBefore + (now() - play.since)
   /** What a save records besides the state: the time played, and the log when the runner keeps it. */
-  const extra = (): SaveExtra => ({ played: played(), ...(options.keepLog ? { log } : {}) })
+  const extra = (): SaveExtra => ({ played: played(), ...(options.keepLog ? { log: play.log } : {}) })
 
-  /** Write each checkpoint reached between two states, `before` undefined for a new game's first. */
-  function reached(before: GameState | undefined): void {
-    if (!saving.store) return
-    saving.reached(
-      runnerHooks.flatMap((hooks) => hooks.reached?.(before, state, game, cx) ?? []),
-      state,
-      extra,
-    )
-  }
-  const here = (): Step => ({ state, backlog, commands: log.commands })
+  const here = (): Step => ({ state: play.state, backlog: play.backlog, commands: play.log.commands })
 
-  /** After any change of state (a command, an undo, a load): autosave if the policy says so, and tell listeners. `ticking` for a `tick`. */
-  function changed(before: GameState, ticking = false): void {
-    saving.changed(before, state, ticking, extra)
+  /**
+   * Put a step in play. Everything that runs the game's code, or a plugin's, comes first and may throw: the caller's
+   * work, the view and the checkpoints. Then the step is in play whole, and what's left only queues writes and tells
+   * listeners. `before` is undefined for a new game's first state.
+   */
+  function putInPlay(next: Play, before: GameState | undefined, { ticking = false, checkpoints = false, record = () => {} } = {}): void {
+    const shown = next.view ?? viewOf(next.state)
+    const reached = checkpoints && saving.store ? runnerHooks.flatMap((hooks) => hooks.reached?.(before, next.state, game, cx) ?? []) : []
+    const last = play.state
+    play = { ...next, view: shown }
+    record()
+    saving.reached(reached, play.state, extra)
+    saving.changed(last, play.state, ticking, extra)
     notify()
   }
 
   /** Go to a step of history: its state, backlog and log, with nothing pressed. */
-  function goTo(step: Step): void {
-    const before = state
-    ;({ state, backlog } = step)
-    log = { ...log, commands: step.commands }
-    pressed = null
-    fresh = false
-    changed(before)
+  function goTo(to: { step: Step; steps: Steps } | undefined): boolean {
+    if (!to) return false
+    const { state, backlog, commands } = to.step
+    putInPlay({ ...play, state, view: undefined, backlog, log: { ...play.log, commands }, steps: to.steps, pressed: null, fresh: false }, play.state)
+    return true
   }
 
-  /** Put a state in play from scratch: fresh history and backlog, a fresh log unless one is kept, and this much time already played. */
-  function begin(next: GameState, playedAlready: number, kept?: CommandLog): void {
-    const before = state
-    state = next
-    log = kept ?? { game: game.id, start: state, commands: [], ...versions }
-    backlog = []
-    steps.clear()
-    playedBefore = playedAlready
-    since = now()
-    pressed = null
-    fresh = false
-    changed(before)
-  }
+  /** A state to put in play from scratch: fresh history and backlog, a fresh log unless one is kept, and this much time already played. */
+  const fromScratch = (state: GameState, playedBefore: number, kept?: CommandLog): Play => ({
+    state,
+    log: kept ?? { game: game.id, start: state, commands: [], ...versions },
+    backlog: [],
+    steps: NO_STEPS,
+    pressed: null,
+    fresh: false,
+    playedBefore,
+    since: now(),
+  })
 
   /**
    * A new game in place: the player's play settings (the profile's as last
@@ -450,16 +496,15 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
    * and fresh history, backlog and log.
    */
   function startOver(given: StartOptions): GameState {
-    const playSettings = given.settings ?? (kept.profile ? settings.stored() : state.settings)
+    const playSettings = given.settings ?? (kept.profile ? settings.stored() : play.state.settings)
     const started = startingState(game, { seed: randomSeed(), ...given, settings: playSettings })
-    begin(started, 0)
-    reached(undefined)
+    putInPlay(fromScratch(started, 0), undefined, { checkpoints: true })
     return started
   }
 
   /** Put a loaded save in play: fresh history and backlog, its time played, and its log when the runner keeps them. */
   function restore(loaded: LoadedSave): void {
-    begin(loaded.state, loaded.meta.played, options.keepLog ? continued(game, loaded.log) : undefined)
+    putInPlay(fromScratch(loaded.state, loaded.meta.played, options.keepLog ? continued(game, loaded.log) : undefined), play.state)
   }
 
   /** Load a slot into play: the runner's `load`. */
@@ -467,19 +512,21 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     const read = await saving.load(slot)
     if (!read.ok) return read
     if (!read.value) return fail(stringOf(game, 'emptySlot'))
-    restore(read.value)
+    try {
+      restore(read.value)
+    } catch (error) {
+      // A save this game can't show, from a fault in its code or a plugin's, is one it can't load: play goes on as it was.
+      options.onSaveError?.(error)
+      return fail(stringOf(game, 'notLoaded'), error)
+    }
     return ok(read.value)
   }
 
   /** Run a command: the runner's `apply`. */
   function run(ref: CommandRef): Result<GameState> {
     const command = commandOf(ref)
-    const before = state
+    const before = play.state
     const ticking = command.type === 'tick'
-    // The view the command was sent from: usually built already, for the UI that sent it.
-    const drawn = cached?.state === before ? cached.view : undefined
-    let from: View | undefined = drawn
-    const fromView = () => (from ??= viewOf(before))
     const result = apply(before, game, command)
     if (!result.ok) return fail(result.reason)
     // A `newGame`, sent or chosen: this runner starts it as `newGame()` does, with a fresh log, a New Game+ when it carries.
@@ -488,52 +535,55 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     if (result.load !== undefined) {
       if (!saving.has(result.load)) return fail(stringOf(game, saving.store ? 'emptySlot' : 'noSaves'))
       loading = loadSlot(result.load)
-      return ok(state)
+      return ok(before)
     }
-    const prior = here()
-    state = result.state
-    log = { ...log, commands: [...log.commands, command] }
-    fresh = true
-    // What led to the new screen, when a UI drew the one before: kept while the screen stays the same.
-    if (!drawn) pressed = null
-    else if (viewOf(state).scene.key !== drawn.scene.key) pressed = pressedIn(drawn, command)
-    if (limit && !ticking) backlog = backlogAfter(backlog, { before, after: state, command, from: fromView(), to: () => viewOf(state) }, limit)
-    steps.ran(prior, before, state, command, fromView)
-    // A tick is written to the profile only when it ends the minigame or runs a timer out, not ten times a second.
-    if (!ticking || (before.minigame && !state.minigame) || ranOut(before, state)) kept.record(before, state, command)
-    reached(before)
-    changed(before, ticking)
+    const state = result.state
+    // The view the command was sent from, and the one it leads to.
+    const from = viewOf(before)
+    const to = viewOf(state)
+    putInPlay(
+      {
+        ...play,
+        state,
+        view: to,
+        log: { ...play.log, commands: [...play.log.commands, command] },
+        // What led to the new screen, kept while the screen stays the same.
+        pressed: to.scene.key === from.scene.key ? play.pressed : pressedIn(from, command),
+        fresh: true,
+        backlog: limit && !ticking ? backlogAfter(play.backlog, { before, after: state, command, from, to }, limit) : play.backlog,
+        steps: history.ran(play.steps, here(), state, command, from),
+      },
+      before,
+      {
+        ticking,
+        checkpoints: true,
+        // A tick is written to the profile only when it ends the minigame or runs a timer out, not ten times a second.
+        record: !ticking || (before.minigame && !state.minigame) || ranOut(before, state) ? kept.recording(before, state, command) : undefined,
+      },
+    )
     return ok(state)
   }
 
   return {
     game,
     get state(): GameState {
-      return state
+      return play.state
     },
     view(): View {
-      return viewOf(state)
+      return viewOf(play.state)
     },
     apply: run,
-    undo(): boolean {
-      const step = steps.undo(here())
-      if (step) goTo(step)
-      return step !== undefined
-    },
-    redo(): boolean {
-      const step = steps.redo(here())
-      if (step) goTo(step)
-      return step !== undefined
-    },
+    undo: () => goTo(history.undo(play.steps, here())),
+    redo: () => goTo(history.redo(play.steps, here())),
     log(): CommandLog {
-      return log
+      return play.log
     },
     played,
     saves: saving.store,
-    offers: { undo: steps.on, backlog: limit > 0 },
-    save: (slot: string, name?: string) => saving.save(slot, state, { name, ...extra() }),
+    offers: { undo: history.on, backlog: limit > 0 },
+    save: (slot: string, name?: string) => saving.save(slot, play.state, { name, ...extra() }),
     restore,
-    exportPlay: () => JSON.stringify(saveFile(game, 'play', state, { played: played(), savedAt: now(), log })),
+    exportPlay: () => JSON.stringify(saveFile(game, 'play', play.state, { played: played(), savedAt: now(), log: play.log })),
     load: loadSlot,
     async settled(): Promise<void> {
       await kept.settled()
@@ -579,6 +629,11 @@ function pressedIn(shown: View, command: Command): RenderedChoice | null {
   if (command.type === 'choose') return offered.find((choice) => choice.command.type === 'choose' && choice.id === command.id) ?? null
   const sent = JSON.stringify(command)
   return offered.find((choice) => JSON.stringify(choice.command) === sent) ?? null
+}
+
+/** Report an error nothing here can answer, as an event listener's is: the page's or the process's own handler hears it. */
+function uncaught(error: unknown): void {
+  void Promise.reject(error)
 }
 
 function randomSeed(): number {

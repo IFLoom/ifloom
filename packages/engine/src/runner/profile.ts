@@ -28,8 +28,11 @@ export type ProfileKeeper = {
    * read is dropped. Without a profile, nothing is heard.
    */
   follow(namespace: string, heard: (value: unknown) => void): void
-  /** After a command took: what it changes in the profile, from the features' runner hooks, the game's `finished` and each plugin's `profile`. */
-  record(before: GameState, after: GameState, command: Command): void
+  /**
+   * Returns the step that writes what a command changes in the profile, from the features' runner hooks, the game's
+   * `finished` and each plugin's `profile`. The game's condition is asked now, so the step itself only queues writes.
+   */
+  recording(before: GameState, after: GameState, command: Command): () => void
 }
 
 /** Settings for `profileKeeper`. */
@@ -97,20 +100,23 @@ export function profileKeeper(game: Game, options: ProfileOptions): ProfileKeepe
         if (!written) heard(value)
       })
     },
-    record(before, after, command) {
-      if (!profile) return
-      // The features' first: a play setting changed is written for the next game.
-      for (const hooks of runnerHooks) hooks.afterCommand?.(command, remember)
-      if (game.finished && !finishedRecorded && holds(after, game, game.finished)) {
-        finishedRecorded = true
-        const at = now()
-        remember((store) => store.update('core:finished', (stored) => stored ?? { at }))
-      }
-      // The game's own rules first, under `game`, then each plugin under its id.
-      for (const plugin of pluginsOf(game)) {
-        const keep = plugin.profile
-        if (!keep) continue
-        remember((store) => store.update(plugin.id, (stored) => keep(after, before, stored, pluginContext(plugin, after, game))))
+    recording(before, after, command) {
+      if (!profile) return () => {}
+      const finishes = Boolean(game.finished) && !finishedRecorded && holds(after, game, game.finished)
+      return () => {
+        // The features' first: a play setting changed is written for the next game.
+        for (const hooks of runnerHooks) hooks.afterCommand?.(command, remember)
+        if (finishes) {
+          finishedRecorded = true
+          const at = now()
+          remember((store) => store.update('core:finished', (stored) => stored ?? { at }))
+        }
+        // The game's own rules first, under `game`, then each plugin under its id.
+        for (const plugin of pluginsOf(game)) {
+          const keep = plugin.profile
+          if (!keep) continue
+          remember((store) => store.update(plugin.id, (stored) => keep(after, before, stored, pluginContext(plugin, after, game))))
+        }
       }
     },
   }

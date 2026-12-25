@@ -170,6 +170,10 @@ The [timers](/docs/reference/timers) running now, by id, in the order they start
 
 The stats the last command moved, the player's and the entities', as [`Change`](/docs/reference/changes#change) entries for [`view.changes`](/docs/reference/changes). A `tick` that moved nothing leaves it as it was, and any other command replaces it.
 
+### history
+
+What each stat with a [`history`](/docs/reference/stats#history) read as past turns began, oldest first, by the stat's id and then whose it is: `player`, an entity's reference, or a link's two references with a space between. It keeps one value more than the turns asked for, the last being the turn now. A save without it loads with `{}`, and its history starts from the next turn.
+
 ## Times
 
 The number of times something happened, as `n`, and the [turn](#turn) of the first time and the last. Every field is in [`Times`](/docs/api/engine#times). [`seen`](#seen) keeps one for each scene, and [`chosen`](#chosen) one for each choice.

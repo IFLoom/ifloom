@@ -12,7 +12,7 @@ import { featureContext } from './core.ts'
 import type { FeatureContext } from './features/feature.ts'
 import { countSelect, counting, selectReferences, totalling, totalProblems, totalReferences, TOTALS } from './features/entities.ts'
 import { kvValue, ownerReferences } from './features/kv.ts'
-import { statValue } from './features/stats.ts'
+import { pastValue, statValue } from './features/stats.ts'
 import { ofKind } from './entities.ts'
 import { amountBounds, hasAmountBound, inRange as inRangeOf, rangeWith } from './range.ts'
 
@@ -31,6 +31,7 @@ export function amountIn(state: GameState, game: Game, amount: Amount, cx: Featu
   const stat = (id: string, of?: string, toward?: string) => (game ? statValue(state, game, id, of, cx, toward) : finite(state.stats[id]))
   if (typeof amount === 'string') return stat(amount)
   if (!isRecord(amount)) return 0
+  if ('stat' in amount && amount.ago !== undefined && game) return pastValue(state, game, amount.stat, amount.ago, amount.of, cx, amount.toward)
   if ('stat' in amount) return stat(amount.stat, amount.of, amount.toward)
   if ('kv' in amount) return finite(kvValue(state, game, amount.kv, amount.of))
   if ('value' in amount) {
@@ -132,7 +133,8 @@ export function amountReferences(amount: unknown): Reference[] {
   if (typeof amount === 'string') return amount ? [{ stat: amount }] : []
   if (!isRecord(amount)) return []
   const of = typeof amount.of === 'string' ? amount.of : undefined
-  if (typeof amount.stat === 'string') return [{ stat: amount.stat, of, toward: typeof amount.toward === 'string' ? amount.toward : undefined }, ...ofKind(of)]
+  if (typeof amount.stat === 'string')
+    return [{ stat: amount.stat, of, toward: typeof amount.toward === 'string' ? amount.toward : undefined, ago: amount.ago }, ...ofKind(of)]
   if (typeof amount.kv === 'string') return ownerReferences(of, amount.kv)
   if (typeof amount.value === 'string') return [{ value: amount.value, with: isRecord(amount.with) ? amount.with : undefined }]
   if (isTotal(amount)) return totalReferences(amount as Totals)

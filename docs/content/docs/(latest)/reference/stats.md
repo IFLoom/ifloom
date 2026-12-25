@@ -7,7 +7,7 @@ A stat is a number the game keeps for the player, such as coins, energy or charm
 In the showcase: `examples/showcase/src/world/stats.ts`, which declares coins and energy with words and a refusal line, charm, and a friendship kept on each character.
 
 ```ts
-import { clampStat, lackingLine, statLevel, statOf, statValue, type Formula, type StatDef, type StatLevels, type StatRound, type StatWords } from '@ifloom/engine'
+import { clampStat, lackingLine, statHistory, statLevel, statOf, statValue, type Formula, type StatDef, type StatLevels, type StatRound, type StatWords } from '@ifloom/engine'
 ```
 
 ## StatDef
@@ -68,6 +68,25 @@ export const staff: StatDef[] = [
   { id: 'price', label: 'Price', of: 'dish', start: 4, min: 1, max: 20, format: '£{n}' },
 ]
 ```
+
+### history
+
+How many turns of the stat's past the save keeps, for a chart or for content that compares now with before. As each turn begins, once its hooks have run, the engine notes what the stat reads. It notes the first as the game starts.
+
+```ts
+import type { Condition, StatDef } from '@ifloom/engine'
+
+export const mood: StatDef = { id: 'mood', label: 'Mood in town', start: 50, history: 52 }
+
+/** Holds when the town is 10 points gloomier than it was four turns ago. */
+export const souring: Condition = { stat: 'mood', lte: { sum: [{ stat: 'mood', ago: 4 }, -10] } }
+```
+
+An [amount](/docs/reference/amounts) reads the past with `ago`. `ago: 1` is what the stat read at the end of the last turn, which is also how this turn began. Further back than the save keeps, it's the oldest value kept, so it never fails in the first turns. A save from before the stat had a history starts one from the turn it loads, and until then `ago` reads the value now.
+
+The stat's [view](/docs/reference/view#statview) has the values in `history`, oldest first, and [`statHistory`](#stathistory) gives them to code. An entity's stat and a [link](/docs/reference/links)'s keep one for each owner, and an entity that leaves the game takes its own with it.
+
+Every value is in the save, so keep a history for the few stats you compare or chart. One stat on 26 entities for 52 turns adds about 4 KB.
 
 ### StatWords
 
@@ -224,6 +243,10 @@ import { statValue } from '@ifloom/engine'
 statValue(state, game, 'energy')
 statValue(state, game, 'friendship', 'character:ava')
 ```
+
+### statHistory
+
+Returns what a stat with a [`history`](#history) read as each past turn began, oldest first, with this turn's last. Every parameter is in [`statHistory`](/docs/api/engine#stathistory). It's empty for a stat that keeps none.
 
 ### statLevel
 

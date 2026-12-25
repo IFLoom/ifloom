@@ -4,6 +4,7 @@
 import type { Game } from '../game.ts'
 import type { GameState, Range } from '../types.ts'
 import { defineFeature, type FeatureContext } from './feature.ts'
+import { keepHistory } from './stats.ts'
 import { amountBounds, inRange, rangeWith, wanted } from '../range.ts'
 
 /** The turns feature's state, calls and view, as types. */
@@ -45,11 +46,11 @@ export type TurnsShape = {
  * The engine adds one to `turn`, puts back the game's `resets`, then runs every `onTurn` hook and then every
  * `onTurnDone` hook, the game's first in each. So an `onTurnDone` hook sees what the `onTurn` hooks did (the
  * calendar's new day, say). A `turn` effect inside the hooks does nothing, since it would end the turn again without
- * stopping.
+ * stopping. Last, the stats with a `history` keep what they read.
  */
 export function endTurn(state: GameState, game: Game, cx: FeatureContext, before: GameState = state): GameState {
   const begun = { ...state, turn: state.turn + 1, kv: { ...state.kv, ...game.resets } }
-  return cx.turnDoneHooks(cx.turnHooks(begun, game, before), game, before)
+  return keepHistory(cx.turnDoneHooks(cx.turnHooks(begun, game, before), game, before), game, cx)
 }
 
 /** The turns feature, which counts turns and ends them. */

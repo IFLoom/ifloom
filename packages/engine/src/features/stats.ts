@@ -5,8 +5,8 @@
  */
 import { stringOf } from '../strings.ts'
 import type { Game } from '../game.ts'
-import { anyOf, bindEntity, entityOf, entityStat, hasEntity, ofKind, ownerOf, statOwnerProblem, writeEntity, type EntityRef } from '../entities.ts'
-import { bindLink, endProblems, endsOf, isLinked, linkOf, linkStat, writeLinkStats, type LinkDef } from '../links.ts'
+import { anyOf, bindEntity, entitiesOf, entityOf, entityStat, hasEntity, ofKind, ownerOf, statOwnerProblem, writeEntity, type EntityRef } from '../entities.ts'
+import { bindLink, endProblems, endsOf, isLinked, linkedTo, linkOf, linkStat, writeLinkStats, type LinkDef } from '../links.ts'
 import { notify } from '../notices.ts'
 import type { Amount, AmountSource, Condition, GameState, Range, StatKey, Stats } from '../types.ts'
 import type { StatModifier } from '../plugin.ts'
@@ -142,6 +142,12 @@ export type StatDef = {
    * value underneath is never rounded.
    */
   round?: StatRound
+  /**
+   * The number of turns the save keeps the stat's past values for, such as 52 for a year of weeks. None if left out.
+   *
+   * An amount reads them with `ago`, and the stat's view lists them for a chart.
+   */
+  history?: number
   /** The stat's ui hints, carried to its view as written. */
   ui?: Ui<StatUi>
 }
@@ -171,6 +177,12 @@ export type StatView = {
    * It's left out for a stat with no levels or hidden ones.
    */
   level?: { level: number; name: string | null; next: number | null; progress: number }
+  /**
+   * The stat's value as each past turn began, oldest first, for a chart. The last is this turn's, and `value` is now.
+   *
+   * It's left out for a stat that keeps no history.
+   */
+  history?: readonly number[]
   /** The stat's ui hints, kept as written. Left out if it has none. */
   ui?: Ui<StatUi>
 }
@@ -180,6 +192,12 @@ export type StatsShape = {
   state: {
     /** The player's stats, by id. An entity's stats are kept on the entity. */
     stats: Stats
+    /**
+     * The values each stat with a `history` read as past turns began, oldest first, by the stat's id and then whose it is.
+     *
+     * The player's is under `player`, an entity's under its reference, and a link's under both, with a space between.
+     */
+    history: Record<string, Record<string, number[]>>
   }
   conditions: {
     /**
@@ -230,11 +248,12 @@ export type StatsShape = {
   references: {
     /**
      * A reference to a stat, on the player or with `of` on an entity (`'staff:ana'`, or `'staff:*'` for any of a
-     * kind), and for a link's stat `toward` the other. `writes` marks an effect that changes it.
+     * kind), and for a link's stat `toward` the other. `writes` marks an effect that changes it, and `ago` an amount
+     * that reads its past.
      *
      * With `starts`, it's a stat an entity of that kind is given a starting value for.
      */
-    stat: { stat: string; of?: string; toward?: string; writes?: boolean } | { stat: string; starts: string }
+    stat: { stat: string; of?: string; toward?: string; writes?: boolean; ago?: unknown } | { stat: string; starts: string }
   }
 }
 
@@ -428,6 +447,67 @@ export function statLevel(
   return { level, name, next, progress }
 }
 
+/** Where a stat's past is kept for one owner: the player's, an entity's, or a link's by its two ends. */
+function historyKey(state: GameState, game: Game, def: StatDef, whose: string | undefined, toward: string | undefined): string | undefined {
+  const link = linkOf(game, def.of)
+  if (!link) return ownerOf(state, whose) ?? 'player'
+  const ends = endsOf(state, whose, toward)
+  return ends && (link.both ? [...ends].sort() : ends).join(' ')
+}
+
+/** Returns what a stat read as each past turn began, oldest first and this turn's last. Empty for one that keeps no history. */
+export function statHistory(state: GameState, game: Game, id: string, whose?: string, toward?: string): readonly number[] {
+  const def = statOf(game, id)
+  if (def?.history === undefined || !isThere(state, game, id, whose, toward)) return []
+  const key = historyKey(state, game, def, whose, toward)
+  return (key !== undefined && state.history?.[id]?.[key]) || []
+}
+
+/**
+ * Returns what a stat read some turns ago, 1 being the end of the last turn. Further back than is kept gives the oldest
+ * kept, and with nothing kept it's the value now.
+ */
+export function pastValue(state: GameState, game: Game, id: string, ago: number, whose: string | undefined, cx: FeatureContext, toward?: string): number {
+  const kept = statHistory(state, game, id, whose, toward)
+  const at = kept.length - Math.max(1, Math.floor(ago))
+  return kept.length ? kept[Math.max(0, at)]! : statValue(state, game, id, whose, cx, toward)
+}
+
+/** Everyone who has a stat now: the player, each entity of its kind, or each link of its sort. */
+function holdersOf(state: GameState, game: Game, def: StatDef): [of?: EntityRef, toward?: EntityRef][] {
+  if (def.of === undefined) return [[]]
+  const link = linkOf(game, def.of)
+  if (!link) return entitiesOf(state, game, def.of).map((ref) => [ref])
+  return entitiesOf(state, game, link.from).flatMap((of) =>
+    linkedTo(state, game, link.id, of)
+      .filter((toward) => !link.both || of < toward)
+      .map((toward): [EntityRef, EntityRef] => [of, toward]),
+  )
+}
+
+/**
+ * Returns the state with what each stat with a `history` reads now kept, as a turn begins. Those no longer in the game
+ * are forgotten.
+ */
+export function keepHistory(state: GameState, game: Game, cx: FeatureContext): GameState {
+  const charted = (game.stats ?? []).filter((def) => def.history !== undefined && def.history >= 1)
+  if (!charted.length) return state
+  const history = Object.fromEntries(
+    charted.map((def) => [
+      def.id,
+      Object.fromEntries(
+        holdersOf(state, game, def).map(([of, toward]) => {
+          const key = historyKey(state, game, def, of, toward)!
+          // One more than the turns asked for: the last is the turn that's beginning.
+          const kept = (state.history?.[def.id]?.[key] ?? []).slice(-Math.floor(def.history!))
+          return [key, [...kept, statValue(state, game, def.id, of, cx, toward)]]
+        }),
+      ),
+    ]),
+  )
+  return { ...state, history }
+}
+
 /** Returns the ids of the stats a formula reads by id alone, which are the same owner's. */
 export function formulaStats(formula: Formula): string[] {
   if (typeof formula === 'number') return []
@@ -485,7 +565,8 @@ function amountStats(amount: unknown): string[] {
   if (typeof amount === 'string') return [amount]
   if (typeof amount !== 'object' || amount === null) return []
   const has = amount as Record<string, unknown>
-  if (typeof has.stat === 'string') return [has.stat]
+  // Its past is kept, so reading that never comes back round.
+  if (typeof has.stat === 'string') return has.ago === undefined ? [has.stat] : []
   if ('kv' in has || 'value' in has || 'count' in has) return []
   return ['sum', 'product', 'min', 'max', 'scale', 'clamp', 'total', 'average', 'highest', 'lowest', 'weight'].flatMap((key) =>
     Array.isArray(has[key]) ? has[key].flatMap(amountStats) : amountStats(has[key]),
@@ -523,6 +604,8 @@ export function statProblems(game: Game): { where: string; what: string }[] {
       if (stat.spendable) out.push({ where, what: 'a derived stat cannot be spendable: it is never written' })
       if (stat.start !== undefined) out.push({ where, what: 'a derived stat has no start: it is worked out' })
     }
+    if (stat.history !== undefined && !(Number.isInteger(stat.history) && stat.history >= 1))
+      out.push({ where, what: `history is a whole number of turns, from 1; this one is ${written(stat.history)}` })
     if (stat.share !== undefined) {
       const link = linkOf(game, stat.of)
       if (!(typeof stat.share === 'number' && Number.isFinite(stat.share) && stat.share > 0)) out.push({ where, what: 'share is a total above 0' })
@@ -657,6 +740,7 @@ export function statView(state: GameState, game: Game, stat: StatDef, of: string
     max: statMax(state, game, stat.id, cx),
     text: formatStat(stat, value),
     ...(level ? { level } : {}),
+    ...(stat.history !== undefined ? { history: statHistory(state, game, stat.id, of, toward) } : {}),
     ...withUi(stat.ui),
   }
 }
@@ -721,7 +805,10 @@ export const stats = defineFeature<StatsShape>({
   name: 'stats',
   state: {
     stats: { start: (game) => startingStats(game) },
+    history: { start: () => ({}), load: () => ({}) },
   },
+  // The first point of a chart is what the game starts with.
+  started: (state, game, cx) => keepHistory(state, game, cx),
   conditions: {
     stat: {
       holds: (state, condition, game, cx) => {
@@ -877,6 +964,12 @@ export const stats = defineFeature<StatsShape>({
         } else if (ref.of === undefined || ref.toward === undefined)
           out.push(`stat "${ref.stat}" is on the link ${link.id}: name both ends, with of and toward`)
         else out.push(...endProblems(link, ref.of, ref.toward))
+        if (ref.ago !== undefined) {
+          if (!(typeof ref.ago === 'number' && Number.isInteger(ref.ago) && ref.ago >= 1))
+            out.push(`ago is a whole number of turns, from 1, not ${written(ref.ago)}`)
+          else if (def.history === undefined) out.push(`stat "${ref.stat}" keeps no history: give it one to read it with ago`)
+          else if (ref.ago > def.history + 1) out.push(`stat "${ref.stat}" keeps ${def.history} turns, so ago: ${ref.ago} reads no further back`)
+        }
         if (ref.writes && def.derive !== undefined) out.push(`stat "${ref.stat}" is derived: it is worked out, never written`)
         return out
       },

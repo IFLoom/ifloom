@@ -93,10 +93,10 @@ export type Totals =
  * A number an amount or a stat's formula reads from the game. It's a stat with `{ stat, of? }`, a kv key's number, a
  * value by name, a count of entities or a total over them.
  *
- * A link's stat has the other end in `toward`.
+ * A link's stat has the other end in `toward`. With `ago`, it's what a stat with a `history` read that many turns ago.
  */
 export type AmountSource =
-  | { stat: StatKey; of?: string; toward?: string }
+  | { stat: StatKey; of?: string; toward?: string; ago?: number }
   | { kv: string; of?: string }
   | ValueRef
   | { count: string | Select; where?: Condition }

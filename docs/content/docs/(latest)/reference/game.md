@@ -25,7 +25,7 @@ The base gives `id`, `title`, `version`, `plugins`, `receivers` and `rules`. The
 | `introScene` | The scene open on the first frame, counted as seen once at turn 0. A game without one opens on its room with nothing seen. |
 | `actions` | The [actions](/docs/reference/actions#actiondef) the room offers. One with a `label` is a button after every plugin's buttons, and one without is done only by `{ type: 'action', id }`. |
 | `traits` | Every declared entity's traits, worked out from the content's [`traits`](/docs/reference/content#traits) table, the entities and their kinds. |
-| `packs` | The ids of the packs the game was loaded with, in order. A save records them, and names a missing one in [`missingPacks`](/docs/reference/saves#loadedsave). |
+| `packs` | The ids of the packs the game was loaded with, in order, without any that were left out. A save records them, and names a missing one in [`missingPacks`](/docs/reference/saves#loadedsave). |
 
 A new game starts at turn 0 with `introScene` open and the content's `kv` in the [kv store](/docs/reference/glossary#kv). Each plugin's state starts at its own `start`, so the places plugin's `start` puts the player at a location. [`startingState`](/docs/reference/commands#startingstate) builds it.
 

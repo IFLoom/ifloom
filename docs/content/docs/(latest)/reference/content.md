@@ -154,6 +154,8 @@ The version of the pack format this engine reads, a whole number that goes up wi
 
 `loadGame` upgrades a pack written for an older schema with [`upgradePack`](#upgradepack) before merging it, so a mod made for an earlier version of a game keeps working. It skips a pack written for a newer schema whole, with the problem `written for schema <n>, this engine reads <SCHEMA>`. [Schema history](/docs/upgrading/schema-history) lists what each schema changed.
 
+It also leaves out whole a pack with a field that's missing or holds the wrong kind of value, with a problem that says where, such as `left out, because scenes[garden].body needs a list`. A pack comes from outside the code, so TypeScript may never have checked it. A trait on an entity can leave out what its kind's default gives. `game.packs` lists only the packs that loaded.
+
 ## GameBase
 
 The second argument of [`loadGame`](#loadgame), holding the game's `id`, `title`, `version`, `plugins`, `receivers` and `rules`, and nothing a mod could change. Every field is in [`GameBase`](/docs/api/engine#gamebase), and [`Game`](/docs/reference/game#game) describes each.

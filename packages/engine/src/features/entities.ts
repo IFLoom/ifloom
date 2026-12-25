@@ -29,6 +29,7 @@ import {
   type EntityRef,
   type EntityState,
   type KindDef,
+  type Traits,
   type TraitTable,
 } from '../entities.ts'
 import type { EffectRef } from '../custom.ts'
@@ -117,7 +118,7 @@ export type CreatedEntity = {
   /** The entity's own tags, after its kind's and its `like` entity's. */
   tags?: string[]
   /** The entity's trait data, by trait id, over its `like` entity's or its kind's. */
-  traits?: Record<string, unknown>
+  traits?: Traits
   /** The entity's starting stats, over its `like` entity's, each a number, a pool of numbers or a range. */
   stats?: Record<string, number | PoolDraw | RandomDraw>
   /** The entity's starting kv keys, over its `like` entity's, each fixed or drawn. */

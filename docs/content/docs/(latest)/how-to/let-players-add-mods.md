@@ -128,11 +128,11 @@ async function addFile(event: Event) {
 </template>
 ```
 
-`add` refuses a file that isn't a mod, one made for another game, and one written for a newer engine, each with a line to show the player. It replaces an installed mod with the same id.
+`add` refuses a file that isn't a mod, one made for another game, one written for a newer engine and one with a mistake in it, each with a line to show the player. To check the parts that belong to plugins too, pass it the game's plugins as well: `add(text, game.plugins)`. It replaces an installed mod with the same id.
 
 ## Show each mod's problems under it
 
-The loader reports every problem against the pack that brought it, and a mod's pack is `mod:<id>`. Loading never throws, so a mod with a broken reference still loads, and the game runs with whatever of it works:
+The loader reports every problem against the pack that brought it, and a mod's pack is `mod:<id>`. Loading never throws. A mod with a field missing or of the wrong kind is left out whole. One with a broken reference still loads, and the game runs with whatever of it works:
 
 ```text
 mod:compliments · scene ava.hi · goes to unknown scene "ava.compliment"

@@ -58,6 +58,7 @@ import {
   type Reference,
   type TraitDef,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /**
  * A conversation drawn from a storylet set, written as the `scene` effect takes it, such as `{ from: 'ava.chat' }`. With
@@ -489,6 +490,7 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
   return definePlugin<null, CastView, typeof CALLS>({
     id: ID,
     version: 1,
+    shapes: SHAPES,
     calls: CALLS,
     // Where the player is comes from places; a schedule may ask the calendar.
     cooperates: ['places', 'calendar'],

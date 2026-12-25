@@ -11,8 +11,7 @@ import { pluginContext, pluginsOf, type PluginSlice } from './plugin.ts'
 import { SAVE_VERSION, type GameState, type StartOptions } from './types.ts'
 import { hash } from './random.ts'
 import { runChain } from './chain.ts'
-import { misfitOf } from './fits.ts'
-import { SHAPES } from './shapes.ts'
+import { damageIn } from './damage.ts'
 import { featureContext } from './core.ts'
 import type { StateField } from './features/feature.ts'
 import { carrySteps, featureFields, fillSteps, loadSteps, startSteps, type FeatureFill } from './features/registry.ts'
@@ -96,22 +95,6 @@ const OLDEST = 1
  * the game too, for one that has to read its content.
  */
 const STEPS: Record<number, (state: Saved, game: Game) => Saved> = {}
-
-/**
- * Where a state doesn't have the shape its types say, for a developer to read, such as `state.stats.coins needs a
- * number`: the engine's own fields, then each plugin's state at the plugin's version now. Undefined when it fits, so
- * everything after can trust it.
- */
-export function damageIn(state: unknown, game?: Game): string | undefined {
-  const own = misfitOf(SHAPES, state, 'state')
-  if (own || !game) return own
-  for (const plugin of pluginsOf(game)) {
-    const slice = (state as GameState).plugins[plugin.id]
-    const found = plugin.shapes && slice && misfitOf(plugin.shapes, slice.state, `state.plugins.${plugin.id}.state`)
-    if (found) return found
-  }
-  return undefined
-}
 
 /** The engine's steps, then each field's load default. It fails when the save's version can't be read, or a step throws. */
 function carryEngine(data: Saved, game: Game): Result<GameState> {

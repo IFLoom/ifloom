@@ -119,7 +119,9 @@ async function check(entry?: string): Promise<number> {
       problems.push(...unlocks.problems)
       notes.push(...unlocks.notes)
       checked = gameFrom(module, unlocks.packs)
-      const left = unlocks.packs.filter((pack) => !(checked.game.packs ?? []).includes(pack.id)).map((pack) => pack.id)
+      // One left out for a mistake in it has a problem that says so.
+      const told = (id: string) => checked.problems.some((problem) => problem.startsWith(`${id} · pack · `))
+      const left = unlocks.packs.filter(({ id }) => !(checked.game.packs ?? []).includes(id) && !told(id)).map((pack) => pack.id)
       if (left.length)
         problems.push(`the game module left out the locked packs ${left.join(', ')}: its build takes { unlocked }, to pass to loadGame as { packs: unlocked }`)
       // What the game without them lacks is what its unlocks bring: fine while it's reached only behind unlocks/has.

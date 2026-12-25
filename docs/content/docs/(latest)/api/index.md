@@ -13,7 +13,7 @@ These pages list every export of every entry point, with its signature and, for 
 | [@ifloom/react/kit](/docs/api/react-kit) | `@ifloom/react/kit` | 56 |
 | [@ifloom/browser](/docs/api/browser) | `@ifloom/browser` | 15 |
 | [@ifloom/audio](/docs/api/audio) | `@ifloom/audio` | 4 |
-| [@ifloom/cli](/docs/api/cli) | `@ifloom/cli` | 31 |
+| [@ifloom/cli](/docs/api/cli) | `@ifloom/cli` | 37 |
 | [@ifloom/cli/game](/docs/api/cli-game) | `@ifloom/cli/game` | 9 |
 | [@ifloom/cli/vite](/docs/api/cli-vite) | `@ifloom/cli/vite` | 2 |
 | [@ifloom/plugin-achievements](/docs/api/plugin-achievements) | `@ifloom/plugin-achievements`, `@ifloom/plugin-achievements/react` | 14 |

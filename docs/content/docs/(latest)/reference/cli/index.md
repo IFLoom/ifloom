@@ -119,7 +119,8 @@ See https://ifloom.dev/docs/reference/cli#the-game-module
 | `build` | The function that makes the game and returns what [`loadGame`](/docs/reference/content#loadgame) returns. Its `unlocked` holds the packs for `loadGame`'s `{ packs: unlocked }`, which `ifloom check` fills with the locked content and which is empty otherwise. |
 | `start` | The state `ifloom playtest` starts from, and `ifloom snapshot`'s one probe when there are no `probes`. [`startingState(game)`](/docs/reference/commands#startingstate) if left out. |
 | `probes` | The states `ifloom snapshot` renders every scene in, each made with [`probe`](#probe). |
-| `policy` | The [`Policy`](#policy) that picks each command `ifloom playtest` plays. [`explorer()`](#explorer) if left out. |
+| `policy` | The function that makes the [`Policy`](#policy) which picks each command `ifloom playtest` plays, called afresh for each run with its seed. [`explorer`](#explorer) if left out. |
+| `metrics` | The numbers `ifloom playtest` records each turn, by name, each an [amount](/docs/reference/amounts). `ifloom check` reports one that names something the game lacks. |
 
 `build` returns a game `loadGame` made, so the CLI prints the problems `loadGame` found and checks the game no second time. A game built more than one way, such as with the debug plugin in development, calls its own function from `build`. Every field is in [`GameModuleDef`](/docs/api/cli-game#gamemoduledef).
 
@@ -174,43 +175,64 @@ A game with [locked content](#locked-content) is checked with it, read from sour
 `ifloom playtest` plays the game from the module's `start` for some turns, with a [`Policy`](#policy) choosing each command, and writes what happened.
 
 ```sh
-ifloom playtest [module] [--turns <n>] [--out <file>]
+ifloom playtest [module] [--turns <n>] [--out <file>] [--from <probe>|all] [--runs <n>] [--json <file>]
 ```
 
 | Field | Meaning |
 |---|---|
 | `--turns` | The number of turns to play, a whole number of 1 or more. `7` if left out. Any other value exits with `1` before playing. |
 | `--out` | The transcript's file, `playtest.txt` if left out. The command creates any folders in the path. |
+| `--from` | The [probe](#probe) to start from in place of `start`, or `all` to play from each of them in turn. |
+| `--runs` | The number of times to play, each with a seed of its own. See [Many runs](#many-runs). |
+| `--json` | A file to write every number to, as JSON. None if left out. |
 
 The command writes two files. The transcript, in `--out`, holds every screen as [`screenText`](/docs/api/cli#screentext) writes it, with the command played on it underneath. The numbers, in `<out>.metrics`, hold one row per turn from [`metricsText`](/docs/api/cli#metricstext). It prints the numbers, then each refused command as `turn 3: refused {…}: <reason>`. It exits with `1` if any command was refused, and `0` otherwise.
 
 In the transcript, `[>]` is a button the player can press, `[ ]` one that's greyed out with its reason after `— `, and `->` an exit. A button's price follows it in brackets. A character's buttons carry the character's name, as in `Sam: Talk`. A notice is written once, as `! <title>: <text>`, under the first screen it shows on. What the command before moved follows the scene's words as `~ +30 coins, -1% Mood`, for the stats content names in [`changes.stats`](/docs/reference/changes). An open panel is `[panel] <name>`, with its buttons indented under it, and a running minigame is `[minigame] <title> · <state>`, with its time left, its numbers and its inputs.
 
-The numbers have a column for each of the player's [stats](/docs/reference/stats), one for each [listed](/docs/reference/entities) kind with the count of its entities the view lists at the turn's end, then `scenes` and `refused`. A run that stops before its turns are up ends with a row for the turn it stopped in.
+The numbers have a column for each of the player's [stats](/docs/reference/stats), one for each [listed](/docs/reference/entities) kind with the count of its entities the view lists at the turn's end, one for each of the module's `metrics`, then `scenes` and `refused`. A run that stops before its turns are up ends with a row for the turn it stopped in.
 
 The play stops at the first of these:
 
 - The turns have passed since `start`'s turn.
 - The policy returns `null`.
-- The run has sent 2000 commands, refused ones included.
+- The run has sent 2000 commands, or 100 for each of `--turns` when that's more, refused ones included.
 - The same command is refused on two steps in a row.
 - The same screen and state, a running minigame's included, come round with the same command three times in one turn, written as `going round in circles`.
 - A [`newGame`](/docs/reference/commands#newgame) command starts the game over, or a [`load`](/docs/reference/commands#load) command goes back to a checkpoint.
 
 A turn ends only when the game ends one, with a [`turn`](/docs/reference/effects#turn) effect such as the calendar's. In a game that never ends a turn, the run stops at the policy or a limit instead.
 
+### Many runs
+
+One run shows what can happen, and many show how much it varies. `--runs 100` plays the game 100 times with the seeds 1 to 100, and `--from all` does it from each probe. In place of the transcript and its numbers, it prints how the numbers spread:
+
+```text
+From start: 100 runs
+turn        1              7                  14                 20                    26
+till        30 / 80 / 120  165 / 473.5 / 725  722 / 1243 / 1738  1423 / 1907.5 / 2516  1919 / 2523.5 / 3344
+reputation  20 / 20 / 30   20 / 30 / 30       30 / 30 / 30       30 / 30 / 30          30 / 30 / 30
+runs        100            100                100                100                   100
+```
+
+Each cell is the lowest, the middle and the highest of the runs at the end of that turn, and `runs` is how many got that far. The rows are the module's `metrics`, or the player's stats and the counts of listed kinds when it has none. A game with a [`finished`](/docs/how-to/offer-new-game-plus) condition then has a line such as `Finished: 12 of 100, the middle one on turn 41`, with a count for each scene they finished in.
+
+It writes the transcripts of two runs, the one that ended lowest on the first metric to `<out>.lowest` and the one that ended highest to `<out>.highest`. Each kind of refused command is printed once with how often it happened, and any makes the command exit with `1`. The same game, turns and runs give the same numbers.
+
+The runs vary in the game's own draws and in what the [explorer](#explorer) chooses. So they show what's possible, not what's fair: a player who knows the game does better than all of them. Give the module a [policy](#policy) that plays sensibly to learn whether the game can be won.
+
 ### Policy
 
 `Policy` is the function that picks each command a playtest plays, from the [view](/docs/reference/view) on screen, the state and the game. Returning `null` stops the play. It's in [`Policy`](/docs/api/cli-game#policy).
 
-A policy keeps any memory of its own in a closure. A command the screen doesn't offer is refused, so a policy picks from the screen's choices and actions and checks `disabled`.
+A module's `policy` is a function that makes one, so each run starts with no memory of the last. It's given the run's seed with `--runs`, for a policy that varies, and nothing for a single run. A policy keeps any memory of its own in a closure. A command the screen doesn't offer is refused, so a policy picks from the screen's choices and actions and checks `disabled`.
 
 ```ts
 import { pluginQuery } from '@ifloom/engine'
 import { explorer, type Policy } from '@ifloom/cli/game'
 
-export function worker(): Policy {
-  const curious = explorer()
+export function worker(seed?: number): Policy {
+  const curious = explorer(seed)
   return (screen, state, game) => {
     const work = screen.actions.find((action) => action.id === 'work' && !action.disabled)
     const now = pluginQuery(game, 'calendar/now')?.(state)
@@ -222,7 +244,7 @@ export function worker(): Policy {
 
 ### explorer
 
-`explorer` returns the default policy, a curious player who knows nothing about the game. Each call returns a new explorer with its own memory. Its signature is in [`explorer`](/docs/api/cli-game#explorer).
+`explorer` returns the default policy, a curious player who knows nothing about the game. Each call returns a new explorer with its own memory. With a `seed` it varies: it tries buttons in an order drawn from the seed, and each turn leaves alone about half of the people and things to do. Its signature is in [`explorer`](/docs/api/cli-game#explorer).
 
 On each screen it takes the first of these that applies:
 
@@ -398,6 +420,14 @@ export default ifloom({ vite: { plugins: [react(), tailwindcss()], resolve: { de
 ### playtest and Playtest
 
 `playtest` plays a game as `ifloom playtest` does and returns a [`Playtest`](/docs/api/cli#playtest), the transcript, a [`TurnMetrics`](/docs/api/cli#turnmetrics) per turn, the refusals and the final state. It takes [`PlaytestOptions`](/docs/api/cli#playtestoptions). Its signature is in [`playtest`](/docs/api/cli#playtest-1).
+
+### playtestRuns and PlaytestRuns
+
+`playtestRuns` plays a game many times as `ifloom playtest --runs` does and returns [`PlaytestRuns`](/docs/api/cli#playtestruns): a [`PlaytestRun`](/docs/api/cli#playtestrun) for each with its numbers, and the two transcripts to read, each a [`KeptRun`](/docs/api/cli#keptrun). It takes [`RunsOptions`](/docs/api/cli#runsoptions). Its signature is in [`playtestRuns`](/docs/api/cli#playtestruns-1).
+
+### runsText
+
+`runsText` returns the runs' numbers as `ifloom playtest --runs` prints them. Its signature is in [`runsText`](/docs/api/cli#runstext).
 
 ### screenText
 

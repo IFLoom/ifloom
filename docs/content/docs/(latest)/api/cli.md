@@ -4,9 +4,9 @@ description: "Every export of @ifloom/cli, the command line's parts for scripts:
 ---
 Generated from the source of `@ifloom/cli` and its TSDoc by `npm run api-docs`. Each export links to the page that explains it, where one does.
 
-- Functions: [`buildFiles`](#buildfiles), [`checkBuild`](#checkbuild), [`checkFiles`](#checkfiles), [`checkGame`](#checkgame), [`defineGame`](#definegame), [`explorer`](#explorer), [`gameFrom`](#gamefrom), [`inlineAssets`](#inlineassets), [`metricsText`](#metricstext), [`newGame`](#newgame), [`playtest`](#playtest-1), [`probe`](#probe-1), [`replayFile`](#replayfile), [`screenText`](#screentext), [`snapshot`](#snapshot)
+- Functions: [`buildFiles`](#buildfiles), [`checkBuild`](#checkbuild), [`checkFiles`](#checkfiles), [`checkGame`](#checkgame), [`defineGame`](#definegame), [`explorer`](#explorer), [`gameFrom`](#gamefrom), [`inlineAssets`](#inlineassets), [`metricsText`](#metricstext), [`newGame`](#newgame), [`playtest`](#playtest-1), [`playtestRuns`](#playtestruns-1), [`probe`](#probe-1), [`replayFile`](#replayfile), [`runsText`](#runstext), [`screenText`](#screentext), [`snapshot`](#snapshot)
 - Constants: [`TEMPLATES`](#templates), [`THEMES`](#themes)
-- Types: [`BuildOptions`](#buildoptions), [`GameModule`](#gamemodule), [`GameModuleDef`](#gamemoduledef), [`NewGameOptions`](#newgameoptions), [`Playtest`](#playtest), [`PlaytestOptions`](#playtestoptions), [`Policy`](#policy), [`Probe`](#probe), [`ProbeStep`](#probestep), [`Replayed`](#replayed), [`ReplayOptions`](#replayoptions), [`TemplateName`](#templatename), [`ThemeName`](#themename), [`TurnMetrics`](#turnmetrics)
+- Types: [`BuildOptions`](#buildoptions), [`GameModule`](#gamemodule), [`GameModuleDef`](#gamemoduledef), [`KeptRun`](#keptrun), [`NewGameOptions`](#newgameoptions), [`Playtest`](#playtest), [`PlaytestOptions`](#playtestoptions), [`PlaytestRun`](#playtestrun), [`PlaytestRuns`](#playtestruns), [`Policy`](#policy), [`Probe`](#probe), [`ProbeStep`](#probestep), [`Replayed`](#replayed), [`ReplayOptions`](#replayoptions), [`RunsOptions`](#runsoptions), [`TemplateName`](#templatename), [`ThemeName`](#themename), [`TurnMetrics`](#turnmetrics)
 
 ## buildFiles
 
@@ -114,6 +114,9 @@ Function. Explained in [The CLI](/docs/reference/cli#explorer).
 Returns a policy that explores the game as a curious player would, rather than following a route through the story.
 It never chooses a choice or action that carries a warning.
 
+With a `seed` it varies, for many runs. It tries things in an order drawn from the seed, and leaves about half of a
+turn's actions alone.
+
 In a running minigame it presses the live inputs in turn, but for any that is refused, and waits out the state's
 timer when there is none. With a
 panel open, it presses each of the panel's buttons once a turn, never one that quits, sells, drops or gives away,
@@ -124,7 +127,7 @@ a `tick`, and at last ends the turn.
 
 ```ts shape
 import { explorer } from '@ifloom/cli'
-function explorer(): Policy
+function explorer(seed?: number): Policy
 ```
 
 Uses: [`Policy`](#policy).
@@ -136,7 +139,7 @@ Function. Explained in [The CLI](/docs/reference/cli#gamefrom).
 Returns the game a game module builds, with its problems and warnings as sentences and the files its content names.
 It throws when the module's default export isn't made with `defineGame`.
 
-The problems are the loader's and the warnings the content checker's, each worded by `describeProblem`. `unlocked`
+The problems are the loader's, then those of the module's `metrics`, and the warnings the content checker's, each worded by `describeProblem`. `unlocked`
 packs go to the module's `build` as `{ unlocked }`.
 
 ```ts shape
@@ -157,7 +160,8 @@ import type { GameModule } from '@ifloom/cli'
 type GameModule = {
   start?: (game: Game) => GameState
   probes?: (game: Game) => Probe[]
-  policy?: Policy
+  policy?: (seed?: number) => Policy
+  metrics?: Record<string, Amount>
   build: (options?: Partial<BuildOptions>) => { game: Game; problems: Problem[] }
 }
 ```
@@ -166,7 +170,8 @@ type GameModule = {
 |---|---|---|---|---|
 | `start` | `(game:` [`Game`](/docs/api/engine#game)`) =>` [`GameState`](/docs/api/engine#gamestate) | yes |  | The function that returns the state `ifloom playtest` starts from, and `ifloom snapshot` when there are no probes. `startingState(game)` if left out. |
 | `probes` | `(game:` [`Game`](/docs/api/engine#game)`) =>` [`Probe[]`](/docs/api/engine#probe) | yes |  | The function that returns the states `ifloom snapshot` renders every scene and location in, each made with `probe`. The start only if left out. |
-| `policy` | [`Policy`](#policy) | yes |  | The policy that chooses each command `ifloom playtest` sends. The CLI's `explorer()` if left out. |
+| `policy` | `(seed?: number) =>` [`Policy`](#policy) | yes |  | The function that makes the policy which chooses each command `ifloom playtest` sends, called afresh for each run. The CLI's `explorer` if left out. `seed` is the run's own with `--runs`, for a policy that varies, and undefined for a single run. |
+| `metrics` | `Record<string,` [`Amount`](/docs/api/engine#amount)`>` | yes |  | The numbers a playtest records as each turn ends, an amount each by name, such as `{ till: 'coins' }`. `--runs` compares them across runs. The player's stats if left out. |
 | `build` | `(options?: Partial<`[`BuildOptions`](#buildoptions)`>) => { game:` [`Game`](/docs/api/engine#game)`; problems:` [`Problem[]`](/docs/api/engine#problem) `}` |  |  | Builds the game with the definition's `build`, and returns the game and the loader's problems. `unlocked` is empty unless given. |
 
 ## GameModuleDef
@@ -181,7 +186,8 @@ type GameModuleDef = {
   build: (options: BuildOptions) => { game: Game; problems: Problem[] }
   start?: (game: Game) => GameState
   probes?: (game: Game) => Probe[]
-  policy?: Policy
+  policy?: (seed?: number) => Policy
+  metrics?: Record<string, Amount>
 }
 ```
 
@@ -190,7 +196,8 @@ type GameModuleDef = {
 | `build` | `(options:` [`BuildOptions`](#buildoptions)`) => { game:` [`Game`](/docs/api/engine#game)`; problems:` [`Problem[]`](/docs/api/engine#problem) `}` |  |  | The function that builds the game. It returns what `loadGame` returns, the `game` and its `problems`. |
 | `start` | `(game:` [`Game`](/docs/api/engine#game)`) =>` [`GameState`](/docs/api/engine#gamestate) | yes |  | The function that returns the state `ifloom playtest` starts from, and `ifloom snapshot` when there are no probes. `startingState(game)` if left out. |
 | `probes` | `(game:` [`Game`](/docs/api/engine#game)`) =>` [`Probe[]`](/docs/api/engine#probe) | yes |  | The function that returns the states `ifloom snapshot` renders every scene and location in, each made with `probe`. The start only if left out. |
-| `policy` | [`Policy`](#policy) | yes |  | The policy that chooses each command `ifloom playtest` sends. The CLI's `explorer()` if left out. |
+| `policy` | `(seed?: number) =>` [`Policy`](#policy) | yes |  | The function that makes the policy which chooses each command `ifloom playtest` sends, called afresh for each run. The CLI's `explorer` if left out. `seed` is the run's own with `--runs`, for a policy that varies, and undefined for a single run. |
+| `metrics` | `Record<string,` [`Amount`](/docs/api/engine#amount)`>` | yes |  | The numbers a playtest records as each turn ends, an amount each by name, such as `{ till: 'coins' }`. `--runs` compares them across runs. The player's stats if left out. |
 
 ## inlineAssets
 
@@ -208,6 +215,29 @@ folder than `art`.
 import { inlineAssets } from '@ifloom/cli'
 function inlineAssets(dir: string, folder?: string): { files: number; bytes: number; videos: number }
 ```
+
+## KeptRun
+
+Type.
+
+The run that ended lowest or highest on a number, with its transcript.
+
+```ts shape
+import type { KeptRun } from '@ifloom/cli'
+type KeptRun = {
+  from: string
+  seed: number
+  value: number
+  transcript: string
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `from` | `string` |  |  | The name of the state it started from. |
+| `seed` | `number` |  |  | The run's seed. |
+| `value` | `number` |  |  | The number's value as the run ended. |
+| `transcript` | `string` |  |  | The run's transcript. |
 
 ## metricsText
 
@@ -273,6 +303,7 @@ type Playtest = {
   transcript: string
   turns: TurnMetrics[]
   refusals: { turn: number; command: Command; reason: string }[]
+  finished: { turn: number; scene: string | null } | null
   state: GameState
 }
 ```
@@ -282,6 +313,7 @@ type Playtest = {
 | `transcript` | `string` |  |  | The run's transcript as plain text, with each screen and the command sent from it. |
 | `turns` | [`TurnMetrics[]`](#turnmetrics) |  |  | Each turn's numbers, in order. |
 | `refusals` | `{ turn: number; command:` [`Command`](/docs/api/engine#command)`; reason: string }[]` |  |  | The policy's commands that the game refused, each with its turn and reason. Each one is a bug in the policy or the game. |
+| `finished` | `{ turn: number; scene: string \| null } \| null` |  |  | The turn, counting from 1, and the scene in which the game's `finished` condition first held. Null for a run that never finished, and `scene` is null when none was open. |
 | `state` | [`GameState`](/docs/api/engine#gamestate) |  |  | The state the run ended on. |
 
 ## playtest
@@ -311,13 +343,76 @@ import type { PlaytestOptions } from '@ifloom/cli'
 type PlaytestOptions = {
   turns?: number
   steps?: number
+  metrics?: Readonly<Record<string, Amount>>
 }
 ```
 
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `turns` | `number` | yes |  | The number of turns the run plays before it stops. 7 if left out. |
-| `steps` | `number` | yes |  | The most commands the run sends, whatever the turn, so a policy that goes round in circles still stops. 2000 if left out. |
+| `steps` | `number` | yes |  | The most commands the run sends, whatever the turn, so a policy that goes round in circles still stops. 100 a turn if left out, and never fewer than 2000. |
+| `metrics` | `Readonly<Record<string,` [`Amount`](/docs/api/engine#amount)`>>` | yes |  | The amounts to record as each turn ends, by name. |
+
+## PlaytestRun
+
+Type.
+
+One run of many, with where it started, its seed and its numbers.
+
+```ts shape
+import type { PlaytestRun } from '@ifloom/cli'
+type PlaytestRun = {
+  from: string
+  seed: number
+  turns: TurnMetrics[]
+  finished: Playtest['finished']
+  refusals: { turn: number; command: Command; reason: string }[]
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `from` | `string` |  |  | The name of the state it started from. |
+| `seed` | `number` |  |  | The run's seed, from 1. |
+| `turns` | [`TurnMetrics[]`](#turnmetrics) |  |  | Each turn's numbers, in order. |
+| `finished` | [`Playtest`](#playtest)`['finished']` |  |  | The turn and scene the game was first finished in, or null for a run that never finished. |
+| `refusals` | `{ turn: number; command:` [`Command`](/docs/api/engine#command)`; reason: string }[]` |  |  | The commands the game refused. |
+
+## PlaytestRuns
+
+Type. Explained in [The CLI](/docs/reference/cli#playtestruns-and-playtestruns).
+
+The result of `playtestRuns`, with every run's numbers and the transcripts of two.
+
+```ts shape
+import type { PlaytestRuns } from '@ifloom/cli'
+type PlaytestRuns = {
+  runs: PlaytestRun[]
+  ends: boolean
+  kept: { by: string; lowest: KeptRun; highest: KeptRun } | null
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `runs` | [`PlaytestRun[]`](#playtestrun) |  |  | Every run, by start and then by seed. |
+| `ends` | `boolean` |  |  | True when the game has an ending to reach, its `finished` condition. |
+| `kept` | `{ by: string; lowest:` [`KeptRun`](#keptrun)`; highest:` [`KeptRun`](#keptrun) `} \| null` |  |  | The runs that ended lowest and highest on `by`, the first metric, or the player's first stat when there are none. Null for a game with neither. |
+
+## playtestRuns
+
+Function. Explained in [The CLI](/docs/reference/cli#playtestruns-and-playtestruns).
+
+Returns the numbers of many playtests, `runs` from each of `starts`. The same game and options give the same runs.
+
+Each run has its own seed, for the game's draws and for its policy, which is made afresh.
+
+```ts shape
+import { playtestRuns } from '@ifloom/cli'
+function playtestRuns(game: Game, starts: readonly { name: string; state: GameState }[], options?: RunsOptions): PlaytestRuns
+```
+
+Uses: [`Game`](/docs/api/engine#game), [`GameState`](/docs/api/engine#gamestate), [`RunsOptions`](#runsoptions), [`PlaytestRuns`](#playtestruns).
 
 ## Policy
 
@@ -438,6 +533,47 @@ type ReplayOptions = {
 |---|---|---|---|---|
 | `screens` | `number` | yes |  | The number of screens to write from the end of the play. 3 if left out. |
 
+## RunsOptions
+
+Type.
+
+Settings for `playtestRuns`. Each is optional.
+
+```ts shape
+import type { RunsOptions } from '@ifloom/cli'
+type RunsOptions = {
+  turns?: number
+  steps?: number
+  metrics?: Readonly<Record<string, Amount>>
+  runs?: number
+  policy?: (seed?: number) => Policy
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `turns` | `number` | yes |  | The number of turns the run plays before it stops. 7 if left out. |
+| `steps` | `number` | yes |  | The most commands the run sends, whatever the turn, so a policy that goes round in circles still stops. 100 a turn if left out, and never fewer than 2000. |
+| `metrics` | `Readonly<Record<string,` [`Amount`](/docs/api/engine#amount)`>>` | yes |  | The amounts to record as each turn ends, by name. |
+| `runs` | `number` | yes |  | The number of runs from each start, with the seeds 1, 2 and so on. 1 if left out. |
+| `policy` | `(seed?: number) =>` [`Policy`](#policy) | yes |  | The function that makes each run's policy from its seed. `explorer` if left out. |
+
+## runsText
+
+Function. Explained in [The CLI](/docs/reference/cli#runstext).
+
+Returns many playtests' numbers as text, as `ifloom playtest --runs` prints them.
+
+For each start it has each number's lowest, middle and highest at up to five turns, then how many runs finished and
+where, in a game that can be. A turn counts only the runs that got that far.
+
+```ts shape
+import { runsText } from '@ifloom/cli'
+function runsText(options: PlaytestRuns): string
+```
+
+Uses: [`PlaytestRuns`](#playtestruns).
+
 ## screenText
 
 Function. Explained in [The CLI](/docs/reference/cli#screentext).
@@ -528,6 +664,7 @@ import type { TurnMetrics } from '@ifloom/cli'
 type TurnMetrics = {
   turn: number
   stats: Record<string, number>
+  metrics: Record<string, number>
   scenes: string[]
   refused: number
 }
@@ -537,5 +674,6 @@ type TurnMetrics = {
 |---|---|---|---|---|
 | `turn` | `number` |  |  | The turn's number, counting from 1. |
 | `stats` | `Record<string, number>` |  |  | The player's stats and, by kind id, the number of entities of each listed kind, as the turn ended. |
+| `metrics` | `Record<string, number>` |  |  | The run's `metrics` by name, as the turn ended. |
 | `scenes` | `string[]` |  |  | The ids of the scenes the turn opened, in order. |
 | `refused` | `number` |  |  | The number of the policy's commands the game refused during the turn. |

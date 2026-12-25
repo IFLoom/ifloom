@@ -1,13 +1,17 @@
 import {
   actionOf,
+  amountOf,
   callOf,
   apply,
   buildEffects,
   commandOf,
+  draw,
+  holds,
   inlineChoices,
   pluginQuery,
-  statOf,
+  statValue,
   view,
+  type Amount,
   type Command,
   type CommandRef,
   type Game,
@@ -23,8 +27,13 @@ export type Policy = (screen: View, state: GameState, game: Game) => CommandRef 
 export type PlaytestOptions = {
   /** The number of turns the run plays before it stops. 7 if left out. */
   turns?: number
-  /** The most commands the run sends, whatever the turn, so a policy that goes round in circles still stops. 2000 if left out. */
+  /**
+   * The most commands the run sends, whatever the turn, so a policy that goes round in circles still stops. 100 a turn
+   * if left out, and never fewer than 2000.
+   */
   steps?: number
+  /** The amounts to record as each turn ends, by name. */
+  metrics?: Readonly<Record<string, Amount>>
 }
 
 /**
@@ -36,6 +45,8 @@ export type TurnMetrics = {
   turn: number
   /** The player's stats and, by kind id, the number of entities of each listed kind, as the turn ended. */
   stats: Record<string, number>
+  /** The run's `metrics` by name, as the turn ended. */
+  metrics: Record<string, number>
   /** The ids of the scenes the turn opened, in order. */
   scenes: string[]
   /** The number of the policy's commands the game refused during the turn. */
@@ -50,6 +61,11 @@ export type Playtest = {
   turns: TurnMetrics[]
   /** The policy's commands that the game refused, each with its turn and reason. Each one is a bug in the policy or the game. */
   refusals: { turn: number; command: Command; reason: string }[]
+  /**
+   * The turn, counting from 1, and the scene in which the game's `finished` condition first held. Null for a run that
+   * never finished, and `scene` is null when none was open.
+   */
+  finished: { turn: number; scene: string | null } | null
   /** The state the run ended on. */
   state: GameState
 }
@@ -241,6 +257,9 @@ function waitFor(screen: View): Command | null {
  * Returns a policy that explores the game as a curious player would, rather than following a route through the story.
  * It never chooses a choice or action that carries a warning.
  *
+ * With a `seed` it varies, for many runs. It tries things in an order drawn from the seed, and leaves about half of a
+ * turn's actions alone.
+ *
  * In a running minigame it presses the live inputs in turn, but for any that is refused, and waits out the state's
  * timer when there is none. With a
  * panel open, it presses each of the panel's buttons once a turn, never one that quits, sells, drops or gives away,
@@ -249,12 +268,24 @@ function waitFor(screen: View): Command | null {
  * the turn till last. Then it walks to the nearest location it hasn't visited this turn, waits for a running timer with
  * a `tick`, and at last ends the turn.
  */
-export function explorer(): Policy {
+export function explorer(seed?: number): Policy {
   const visited = new Map<number, Set<string>>()
   // Choices made in scenes, over the whole run: a scene met again takes a branch not yet taken.
   const chosen = new Set<string>()
   // Inputs pressed in minigames, so each press takes the next live input round.
   let presses = 0
+  /** A list in the order to try it: as it is, or drawn afresh each time with a seed. */
+  let drawn = 0
+  const order = <T>(items: readonly T[]): readonly T[] => {
+    if (seed === undefined) return items
+    const at = drawn++
+    return items
+      .map((item, n) => ({ item, by: draw(2 ** 31, seed, at, n) }))
+      .sort((a, b) => a.by - b.by)
+      .map(({ item }) => item)
+  }
+  /** Whether it cares to do something this turn: always, or about half the time with a seed, the same all turn. */
+  const cares = (turn: number, key: string) => seed === undefined || draw(2, seed, turn, key) === 1
   return (screen, state, game) => {
     const today = visited.get(state.turn) ?? new Set<string>()
     visited.set(state.turn, today)
@@ -268,7 +299,7 @@ export function explorer(): Policy {
     }
     // An open panel: each of its buttons once a turn, never one that gives something up, then close it if it can be.
     if (screen.panel) {
-      const button = panelChoices(screen).find(
+      const button = order(panelChoices(screen)).find(
         (entry) => !entry.disabled && !entry.warning && !entry.irreversible && !givesUp(entry.command) && !today.has(`panel:${entry.id}`),
       )
       if (button) {
@@ -279,7 +310,7 @@ export function explorer(): Policy {
     }
     // In a scene: a choice not yet made in this playtest, so a second visit takes another branch.
     if (screen.scene.id) {
-      const open = [...inlineChoices(screen.scene.beats), ...screen.scene.choices].filter((choice) => !choice.disabled && !choice.warning)
+      const open = order([...inlineChoices(screen.scene.beats), ...screen.scene.choices]).filter((choice) => !choice.disabled && !choice.warning)
       const fresh = open.find((choice) => !chosen.has(`${screen.scene.id}/${choice.id}`)) ?? open[0]
       if (fresh) chosen.add(`${screen.scene.id}/${fresh.id}`)
       return fresh?.command ?? waitFor(screen) ?? { type: 'leave' }
@@ -297,14 +328,14 @@ export function explorer(): Policy {
     if (at !== null) today.add(at)
     const person = peopleOn(screen)
       .flatMap((entry) => entry.actions)
-      .find((action) => !action.disabled)
+      .find((action) => !action.disabled && cares(state.turn, `talk:${action.id}`))
     if (person && !today.has(`talk:${person.id}`)) {
       today.add(`talk:${person.id}`)
       return person.command
     }
     // Something to do here that isn't simply passing time, nor the end of the turn: an action with an effect, or another command.
-    const action = [...screen.actions, ...namedButtons(entitiesOn(screen))].find((entry) => {
-      if (entry.disabled || entry.warning || today.has(doing(entry)) || isBed(entry.command)) return false
+    const action = order([...screen.actions, ...namedButtons(entitiesOn(screen))]).find((entry) => {
+      if (entry.disabled || entry.warning || today.has(doing(entry)) || isBed(entry.command) || !cares(state.turn, doing(entry))) return false
       if (endsTurn(game, state, entry.command)) return false
       if (entry.command.type !== 'action') return true
       // An action that only lets time pass is waiting, not doing; its cost does not count.
@@ -342,7 +373,7 @@ export function explorer(): Policy {
  */
 export function playtest(game: Game, start: GameState, policy: Policy = explorer(), options: PlaytestOptions = {}): Playtest {
   const turns = options.turns ?? 7
-  const limit = options.steps ?? 2000
+  const limit = options.steps ?? Math.max(2000, turns * 100)
   const lines: string[] = []
   const metrics: TurnMetrics[] = []
   const refusals: Playtest['refusals'] = []
@@ -350,6 +381,7 @@ export function playtest(game: Game, start: GameState, policy: Policy = explorer
   let scenes: string[] = []
   let refused = 0
   let refusedLast = false
+  let finished: Playtest['finished'] = null
   // Notices already printed: the explorer never dismisses them, so each shows once, where it was raised.
   const told = new Set<string>()
   // Each screen, state and command this turn, and how often it has come round.
@@ -359,10 +391,11 @@ export function playtest(game: Game, start: GameState, policy: Policy = explorer
     // never listed, such as the places' `location` or the shop's `vendor`, is the plugin's bookkeeping, not a number to
     // watch, and a kind listed by a condition counts only the entities it lists.
     const stats = Object.fromEntries([
-      ...(game.stats ?? []).filter((stat) => !stat.of).map((stat) => [stat.id, state.stats[stat.id] ?? statOf(game, stat.id)?.start ?? 0]),
+      ...(game.stats ?? []).filter((stat) => !stat.of).map((stat) => [stat.id, statValue(state, game, stat.id)]),
       ...view(state, game).entities.map((kind) => [kind.id, kind.entries.length]),
     ])
-    metrics.push({ turn: turn + 1, stats, scenes, refused })
+    const amounts = Object.fromEntries(Object.entries(options.metrics ?? {}).map(([name, amount]) => [name, amountOf(state, game, amount)]))
+    metrics.push({ turn: turn + 1, stats, metrics: amounts, scenes, refused })
     scenes = []
     refused = 0
   }
@@ -406,6 +439,9 @@ export function playtest(game: Game, start: GameState, policy: Policy = explorer
       break
     }
     if (out.state.sceneId && out.state.sceneId !== state.sceneId) scenes.push(out.state.sceneId)
+    if (!finished && game.finished && holds(out.state, game, game.finished)) {
+      finished = { turn: state.turn + 1, scene: out.state.sceneId ?? state.sceneId }
+    }
     if (out.state.turn !== state.turn) {
       close(state.turn)
       rounds.clear()
@@ -414,13 +450,15 @@ export function playtest(game: Game, start: GameState, policy: Policy = explorer
   }
   // The turn it stopped in, unless that is only the start of the turn after the last one it was asked for.
   if (state.turn - start.turn < turns) close(state.turn)
-  return { transcript: lines.join('\n\n'), turns: metrics, refusals, state }
+  return { transcript: lines.join('\n\n'), turns: metrics, refusals, finished, state }
 }
 
 /** Returns a playtest's turn numbers as a tab-separated table, with a header row and one row a turn. */
 export function metricsText(turns: TurnMetrics[]): string {
   const stats = Object.keys(turns[0]?.stats ?? {})
-  const rows = [['turn', ...stats, 'scenes', 'refused'].join('\t')]
-  for (const turn of turns) rows.push([turn.turn, ...stats.map((id) => turn.stats[id]), turn.scenes.length, turn.refused].join('\t'))
+  const metrics = Object.keys(turns[0]?.metrics ?? {})
+  const rows = [['turn', ...stats, ...metrics, 'scenes', 'refused'].join('\t')]
+  for (const turn of turns)
+    rows.push([turn.turn, ...stats.map((id) => turn.stats[id]), ...metrics.map((name) => turn.metrics[name]), turn.scenes.length, turn.refused].join('\t'))
   return rows.join('\n')
 }

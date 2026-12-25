@@ -63,11 +63,40 @@ const brave: Policy = (screen) => {
 export default defineGame({
   build: () => loadGame([stats, opening], { id: 'my-story', title: 'My Story' }),
   start: (game) => startingState(game, { kv: { playerName: 'Robin' } }),
-  policy: brave,
+  policy: () => brave,
 })
 ```
 
 The explorer won't find a route through a story, because it doesn't know your game. Write a [`Policy`](/docs/reference/cli#policy) of your own to reach a scene that needs good choices. A run stops early when the policy returns `null`, goes round in circles, or sends the same refused command twice in a row. The explorer plays a minigame by pressing its inputs in turn, so it gets through one without playing it well; a policy of your own can play one properly by returning its inputs' commands from `view.minigame.inputs`.
+
+## Compare many runs
+
+A single run says little about balance. Name the numbers you care about in the game module's `metrics`, each an [amount](/docs/reference/amounts), and play it many times:
+
+```ts
+// src/game.ts
+import { loadGame } from '@ifloom/engine'
+import { defineGame } from '@ifloom/cli/game'
+import { stats } from './world/stats.ts'
+import { staff } from './world/staff.ts'
+
+export default defineGame({
+  build: () => loadGame([stats, staff], { id: 'my-cafe', title: 'My Café' }),
+  metrics: {
+    till: 'coins',
+    team: { count: 'staff' },
+    wages: { total: { stat: 'wage', of: '$' }, over: 'staff' },
+  },
+})
+```
+
+```sh
+npx ifloom playtest --runs 100 --turns 26
+```
+
+It prints the lowest, middle and highest of each number at a few turns, then writes the transcripts of the runs that ended lowest and highest on the first one. Read those two to see why. Add `--from all` to play from each of your probes, such as one for each side the player can choose, and `--json numbers.json` to put every number in a spreadsheet. See [Many runs](/docs/reference/cli#many-runs).
+
+The explorer presses buttons without knowing what they're for, so its runs show what's possible, not what's fair. To ask whether the game can be won, write a policy that tries to win it.
 
 ## Snapshot every scene
 

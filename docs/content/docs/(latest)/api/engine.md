@@ -763,14 +763,15 @@ Returns the `Checked` report of a game's content, its problems, warnings and the
 `Game`, hand-built or loaded.
 
 Give `probes` to also render every scene against each state, so the report includes a scene that throws for one
-through the game's own conditions or values. A hand-built game's problems name the pack `game`.
+through the game's own conditions or values. Give `amounts` to check some written outside the content, by name, such
+as a playtest's metrics. A hand-built game's problems name the pack `game`.
 
 ```ts shape
 import { checkGame, type Game } from '@ifloom/engine'
-function checkGame(game: Game, options?: { probes?: readonly Probe[] }): Checked
+function checkGame(game: Game, options?: { probes?: readonly Probe[]; amounts?: Readonly<Record<string, Amount>> }): Checked
 ```
 
-Uses: [`Game`](#game), [`Probe`](#probe), [`Checked`](#checked).
+Uses: [`Game`](#game), [`Probe`](#probe), [`Amount`](#amount), [`Checked`](#checked).
 
 ## CheckpointDef
 

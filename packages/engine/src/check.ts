@@ -6,6 +6,7 @@
  */
 import { amountProblems, amountReferences } from './amount.ts'
 import { commandOf, customCall, customValue, hasCustomEffect, customCondition, shortFormProblem, type CommandRef, type EffectRef } from './custom.ts'
+import type { Amount } from './types.ts'
 import type { Game } from './game.ts'
 import { argReferences, callShape, proseArgs } from './pluginCalls.ts'
 import { absentPartner, missingCall, pluginOf, pluginCommand, pluginEffect, pluginMacro, pluginName, pluginsOf, type CallTable, type Plugin } from './plugin.ts'
@@ -158,10 +159,11 @@ export function describeProblem(problem: Problem): string {
  * `Game`, hand-built or loaded.
  *
  * Give `probes` to also render every scene against each state, so the report includes a scene that throws for one
- * through the game's own conditions or values. A hand-built game's problems name the pack `game`.
+ * through the game's own conditions or values. Give `amounts` to check some written outside the content, by name, such
+ * as a playtest's metrics. A hand-built game's problems name the pack `game`.
  */
-export function checkGame(game: Game, options: { probes?: readonly Probe[] } = {}): Checked {
-  return checkContent(game, options.probes ?? [], () => 'game')
+export function checkGame(game: Game, options: { probes?: readonly Probe[]; amounts?: Readonly<Record<string, Amount>> } = {}): Checked {
+  return checkContent(game, options.probes ?? [], () => 'game', undefined, options.amounts)
 }
 
 /**
@@ -232,7 +234,13 @@ function pagePath(path: string): string | null {
  * Returns the content checker's report, naming each problem's pack through `packOf`, which `loadGame` passes. `found`
  * collects the `ui` fields and lines of words, for `uiInContent`.
  */
-export function checkContent(game: Game, probes: readonly Probe[], packOf: (source: Source) => string, found?: UiInContent): Checked {
+export function checkContent(
+  game: Game,
+  probes: readonly Probe[],
+  packOf: (source: Source) => string,
+  found?: UiInContent,
+  amounts: Readonly<Record<string, Amount>> = {},
+): Checked {
   const problems: Problem[] = []
   const files: FileRef[] = []
   const fileSeen = new Set<string>()
@@ -492,6 +500,7 @@ export function checkContent(game: Game, probes: readonly Probe[], packOf: (sour
   }
 
   // Each probe state, as the features check against it: every scene rendered.
+  for (const [name, amount] of Object.entries(amounts)) for (const what of resolve([{ amount }], `amount ${name}`)) say(undefined, `amount ${name}`, what)
   for (const probe of probes) for (const probeCheck of probeChecks) probeCheck(game, probe, tools, cx)
 
   return { problems, warnings, files }

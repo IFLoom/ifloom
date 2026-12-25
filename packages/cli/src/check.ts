@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { checkGame as checkContent, describeProblem, type FileRef, type Game, type Pack } from '@ifloom/engine'
+import { checkGame as checkContent, describeProblem, type Amount, type FileRef, type Game, type Pack } from '@ifloom/engine'
 import { isGameModule, type GameModule } from './module.ts'
 
 /** How to write a game module, for a module that isn't one. */
@@ -26,17 +26,33 @@ export function gameModule(module: Record<string, unknown>): GameModule {
   throw new GameModuleError(`The game module's default export isn't made with defineGame. ${GAME_MODULE_HELP}`)
 }
 
+/** What is wrong with a module's metrics, which the loader never sees: a stat that isn't there would read 0 all along. */
+export function metricProblems(game: Game, metrics: Readonly<Record<string, Amount>> = {}): string[] {
+  const names = Object.keys(metrics)
+  if (!names.length) return []
+  const mine = new Map(names.map((name) => [`amount ${name}`, name]))
+  return checkContent(game, { amounts: metrics }).problems.flatMap(({ where, what }) =>
+    mine.has(where) ? [`src/game.ts · metric ${mine.get(where)} · ${what}`] : [],
+  )
+}
+
 /**
  * Returns the game a game module builds, with its problems and warnings as sentences and the files its content names.
  * It throws when the module's default export isn't made with `defineGame`.
  *
- * The problems are the loader's and the warnings the content checker's, each worded by `describeProblem`. `unlocked`
+ * The problems are the loader's, then those of the module's `metrics`, and the warnings the content checker's, each worded by `describeProblem`. `unlocked`
  * packs go to the module's `build` as `{ unlocked }`.
  */
 export function gameFrom(module: Record<string, unknown>, unlocked: Pack[] = []): { game: Game; problems: string[]; warnings: string[]; files: FileRef[] } {
-  const { game, problems } = gameModule(module).build({ unlocked })
+  const { build, metrics = {} } = gameModule(module)
+  const { game, problems } = build({ unlocked })
   const checked = checkContent(game)
-  return { game, problems: problems.map(describeProblem), warnings: checked.warnings.map(describeProblem), files: checked.files }
+  return {
+    game,
+    problems: [...problems.map(describeProblem), ...metricProblems(game, metrics)],
+    warnings: checked.warnings.map(describeProblem),
+    files: checked.files,
+  }
 }
 
 /**

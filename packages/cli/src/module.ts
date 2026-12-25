@@ -5,6 +5,7 @@
  * page can import the same module (`@ifloom/cli/game`).
  */
 import {
+  type Amount,
   apply,
   applyEffects,
   startingState,
@@ -44,8 +45,19 @@ export type GameModuleDef = {
    * The start only if left out.
    */
   probes?: (game: Game) => Probe[]
-  /** The policy that chooses each command `ifloom playtest` sends. The CLI's `explorer()` if left out. */
-  policy?: Policy
+  /**
+   * The function that makes the policy which chooses each command `ifloom playtest` sends, called afresh for each run.
+   * The CLI's `explorer` if left out.
+   *
+   * `seed` is the run's own with `--runs`, for a policy that varies, and undefined for a single run.
+   */
+  policy?: (seed?: number) => Policy
+  /**
+   * The numbers a playtest records as each turn ends, an amount each by name, such as `{ till: 'coins' }`.
+   *
+   * `--runs` compares them across runs. The player's stats if left out.
+   */
+  metrics?: Record<string, Amount>
 }
 
 /** The game module `defineGame` returns, the default export of `src/game.ts`. Its `build` takes its options as optional, so a page calls `game.build()`. */

@@ -13,8 +13,9 @@
  *                            one HTML file and its art and sound, checked to open from disk;
  *                            --inline-assets puts the art inside the file too (never sound or video)
  *   ifloom check [module]    every problem the content checker finds, and files missing from public/
- *   ifloom playtest [module] [--turns 7] [--out playtest.txt]
- *                            play it day by day; every screen to a transcript, the numbers to .metrics
+ *   ifloom playtest [module] [--turns 7] [--out playtest.txt] [--from probe|all] [--runs n] [--json file]
+ *                            play it day by day; every screen to a transcript, the numbers to .metrics;
+ *                            --runs plays it that many times and compares the numbers
  *   ifloom replay <file> [module] [--screens 3]
  *                            play a file's command log back against the game: the last screens, and where it stops
  *   ifloom snapshot [module] [--out snapshots/scenes.txt] [--update]
@@ -31,7 +32,7 @@
  * Run from the game's folder. Each command reads `src/game.ts` unless told
  * otherwise, whose default export is made with `defineGame` (`module.ts`):
  * its `build` makes the game, `playtest` starts from its `start` and plays its
- * `policy` (an explorer if absent), and `snapshot` renders its `probes` (the
+ * `policy` (an explorer if absent), recording its `metrics`, and `snapshot` renders its `probes` (the
  * start if absent).
  *
  * A game with locked content keeps it in `src/unlocks/<unlock>.ts`. `build`
@@ -45,9 +46,10 @@ import { basename, dirname, relative, resolve } from 'node:path'
 import { startingState, translatableFields, type FileRef, type Game, type GameState } from '@ifloom/engine'
 import { build, createServer } from 'vite'
 import { buildFiles, checkBuild, inlineAssets } from './build.ts'
-import { GameModuleError, checkFiles, gameFrom, gameModule } from './check.ts'
+import { GameModuleError, checkFiles, gameFrom, gameModule, metricProblems } from './check.ts'
 import { checkUnlocks, codesFrom, leaks, linesOf, lockedFiles, packsOf, unlocksModule } from './unlocks.ts'
 import { explorer, metricsText, playtest } from './playtest.ts'
+import { playtestRuns, runsText, type RunsOptions } from './runs.ts'
 import { replayFile } from './replay.ts'
 import { ShapesError, isWritten, pluginShapes } from './shapes.ts'
 import { snapshot } from './snapshot.ts'
@@ -188,25 +190,79 @@ async function unlockHash(unlock: string | undefined, entry?: string): Promise<n
   })
 }
 
+/** The states a playtest starts from: the module's start, the probe `--from` names, or every probe. */
+function startsOf(module: Record<string, unknown>, game: Game, from: string | undefined): { name: string; state: GameState }[] | string {
+  if (from === undefined) return [{ name: 'start', state: startOf(module, game) }]
+  const probes = gameModule(module).probes?.(game) ?? []
+  const starts = from === 'all' ? probes : probes.filter((probe) => probe.name === from)
+  if (starts.length) return starts
+  return probes.length
+    ? `There is no probe "${from}". The game has ${probes.map((probe) => probe.name).join(', ')}.`
+    : 'The game has no probes to start from: give defineGame some.'
+}
+
+/** A flag that takes a whole number of 1 or more: undefined when it isn't given, null when it's anything else. */
+function countOf(name: string): number | null | undefined {
+  if (!rest.includes(`--${name}`)) return undefined
+  const count = Number(flag(name))
+  return Number.isInteger(count) && count >= 1 ? count : null
+}
+
 async function play(entry?: string): Promise<number> {
   return withModule(entry, (module) => {
     const { game } = gameFrom(module)
-    const policy = gameModule(module).policy ?? explorer()
-    const turns = Number(flag('turns') ?? 7)
-    if (!Number.isInteger(turns) || turns < 1) {
-      console.error('--turns takes a whole number of turns, 1 or more.')
+    const { policy = explorer, metrics } = gameModule(module)
+    const fail = (why: string) => {
+      console.error(why)
       return 1
     }
-    const result = playtest(game, startOf(module, game), policy, { turns })
+    const turns = countOf('turns')
+    if (turns === null) return fail('--turns takes a whole number of turns, 1 or more.')
+    const runs = countOf('runs')
+    if (runs === null) return fail('--runs takes a whole number of runs, 1 or more.')
+    const json = flag('json')
+    if (rest.includes('--json') && (!json || json.startsWith('--'))) return fail('--json takes the file to write, such as numbers.json.')
+    const wrong = metricProblems(game, metrics)
+    if (wrong.length) return fail(wrong.join('\n'))
+    const from = flag('from')
+    const starts = startsOf(module, game, from)
+    if (typeof starts === 'string') return fail(starts)
     const out = flag('out') ?? 'playtest.txt'
+    if (runs !== undefined || from === 'all') return playRuns(game, starts, { turns, runs, policy, metrics }, out, json)
+    const result = playtest(game, starts[0]!.state, policy(), { turns, metrics })
     write(out, result.transcript + '\n')
     write(`${out}.metrics`, metricsText(result.turns) + '\n')
+    if (json) write(json, JSON.stringify({ turns: result.turns, finished: result.finished, refusals: result.refusals }, null, 2) + '\n')
     console.log(metricsText(result.turns))
     for (const refusal of result.refusals) console.log(`turn ${refusal.turn}: refused ${JSON.stringify(refusal.command)}: ${refusal.reason}`)
     console.log(`Transcript in ${out}, numbers in ${out}.metrics.`)
     // A refusal is a button the game offered and then wouldn't do, or a policy asking for what isn't there: worth failing CI on.
     return result.refusals.length ? 1 : 0
   })
+}
+
+/** Many runs: what their numbers came to, the two worth reading, and each command refused, once. */
+function playRuns(game: Game, starts: { name: string; state: GameState }[], options: RunsOptions, out: string, json: string | undefined): number {
+  const result = playtestRuns(game, starts, options)
+  console.log(runsText(result))
+  if (json) write(json, JSON.stringify(result.runs, null, 2) + '\n')
+  const refused = new Map<string, { count: number; first: string }>()
+  for (const run of result.runs)
+    for (const { turn, command, reason } of run.refusals) {
+      const what = `${JSON.stringify(command)}: ${reason}`
+      const seen = refused.get(what) ?? { count: 0, first: `from ${run.from}, seed ${run.seed}, turn ${turn}` }
+      refused.set(what, { ...seen, count: seen.count + 1 })
+    }
+  for (const [what, { count, first }] of refused) console.log(`refused ${count} time${count === 1 ? '' : 's'}, first ${first}: ${what}`)
+  if (result.kept) {
+    const { by, lowest, highest } = result.kept
+    for (const [name, run] of Object.entries({ lowest, highest })) {
+      write(`${out}.${name}`, run.transcript + '\n')
+      console.log(`The ${name} ${by} at the end, ${Math.round(run.value * 100) / 100}: from ${run.from}, seed ${run.seed}, in ${out}.${name}.`)
+    }
+  }
+  if (json) console.log(`Every number in ${json}.`)
+  return refused.size ? 1 : 0
 }
 
 /** A tester's file, played back: the last screens, and whether it came out as it did for them. */
@@ -381,7 +437,7 @@ async function main(): Promise<number> {
     }
     default:
       console.log(
-        `ifloom new <name> [--template ${TEMPLATES.join('|')}] [--theme ${THEMES.join('|')}|none] | dev [--port n] [--host [address]] [--open] | build [--out dir] [--inline-assets] | check [module] | playtest [module] [--turns n] [--out file] | replay <file> [module] [--screens n] | snapshot [module] [--out file] [--update] | words [module] [--out file] | shapes [entry] [--check] | unlock-hash <unlock> [module]`,
+        `ifloom new <name> [--template ${TEMPLATES.join('|')}] [--theme ${THEMES.join('|')}|none] | dev [--port n] [--host [address]] [--open] | build [--out dir] [--inline-assets] | check [module] | playtest [module] [--turns n] [--out file] [--from probe|all] [--runs n] [--json file] | replay <file> [module] [--screens n] | snapshot [module] [--out file] [--update] | words [module] [--out file] | shapes [entry] [--check] | unlock-hash <unlock> [module]`,
       )
       return command === 'help' ? 0 : 1
   }

@@ -118,6 +118,8 @@ The checker reports a problem in an entry as `<list> <id>`, against the content 
 
 Returns the problems, warnings and files of a game's content, as a [`Checked`](#checked). Every parameter is in [`checkGame`](/docs/api/engine#checkgame).
 
+`probes` also renders every scene in each state given, and `amounts` checks [amounts](/docs/reference/amounts) written outside the content, by name, as the command line does with a playtest's `metrics`. A problem with one is at `amount <name>`.
+
 It walks every part of the game that is data: scenes, actions, triggers, inputs, settings, stats, entities, `finished`, `carryOver`, the locks, `saveable`, `checkpoints`, `introScene`, audio, media pools, pools of values, all the prose, and every plugin's content. It looks each condition, effect and command up in one table that says what it names, so a condition is checked the same wherever it sits, and then resolves each name against the game. It never throws on bad content. A game built by hand calls it in a test:
 
 ```ts

@@ -236,7 +236,7 @@ describe('what a mod can reach', () => {
   })
 
   it('pins a problem on the content or pack that brought it', () => {
-    const mod: Pack = { id: 'mod:lost', schema: SCHEMA, introScene: 'cellar', locks: [{ when: { gone: 1 } as never, deny: ['leave'], reason: 'No.' }] }
+    const mod: Pack = { id: 'mod:lost', schema: SCHEMA, introScene: 'cellar', locks: [{ when: { stat: 'gone', gte: 1 }, deny: ['leave'], reason: 'No.' }] }
     const { problems } = loadGame([own], base, { packs: [mod] })
     expect(problems.map(describeProblem)).toEqual(
       expect.arrayContaining(['mod:lost · introScene · unknown scene "cellar"', expect.stringMatching(/^mod:lost · lock 2 · /)]),

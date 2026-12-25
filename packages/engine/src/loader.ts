@@ -5,6 +5,7 @@ import type { Flat } from './types.ts'
 import { checkContent, type Problem, type Source } from './check.ts'
 import { contentKeys, listOwners, packFeatures, type FeaturePack, type FeaturePackOnly } from './features/registry.ts'
 import type { PackMerge } from './features/feature.ts'
+import { packDamage, traitDamage } from './damage.ts'
 import { upgradePack } from './upgrade.ts'
 import { layWords } from './words.ts'
 
@@ -43,8 +44,11 @@ type Declarations = {
    * The plugins' content, by plugin id and then list, such as `{ quests: { quests: [...] } }`. A pack's entry replaces
    * the one with the same id, as its scenes do.
    */
-  data?: Record<string, Record<string, readonly PluginEntry[]>>
+  data?: PluginContent
 }
+
+/** The plugins' content, by plugin id and then list, such as `{ quests: { quests: [...] } }`. */
+export type PluginContent = Record<string, Record<string, readonly PluginEntry[]>>
 
 /**
  * One file of the game's own content, such as `story/cafe.ts`. Each scene, stat or prose key may be declared only once
@@ -185,11 +189,21 @@ export type Loaded = {
 export function loadGame(content: readonly Content[], base: GameBase, { packs = [] }: LoadOptions = {}): Loaded {
   const problems: Problem[] = []
   // Each feature merges its own key, in its own way: scenes by id with patches, audio field by field, a media pool whole.
-  const merges = new Map<string, PackMerge<object, object>>()
-  for (const feature of packFeatures) {
-    merges.set(feature.name, feature.pack!.merge((pack, where, what) => problems.push({ pack, where, what })) as PackMerge<object, object>)
+  const newMerges = (report: (pack: string, where: string, what: string) => void) => {
+    const merges = new Map<string, PackMerge<object, object>>()
+    for (const feature of packFeatures) {
+      const merge = feature.pack!.merge(report) as PackMerge<object, object>
+      merge.base(base)
+      merges.set(feature.name, merge)
+    }
+    return merges
   }
-  for (const merge of merges.values()) merge.base(base)
+  const merges = newMerges((pack, where, what) => problems.push({ pack, where, what }))
+  /** Everything merged so far, in order: a plugin's content, the game's, then the packs. */
+  const layers: { piece: Content | Pack; from: string; plugin?: true }[] = []
+  const lay = (into: typeof merges, { piece, from, plugin }: (typeof layers)[number]) => {
+    for (const merge of into.values()) (plugin && merge.plugin ? merge.plugin : merge.add)(piece, from)
+  }
   const prose: Record<string, string> = {}
   /** Where each prose key came from, for markup problems. */
   const proseFrom = new Map<string, string>()
@@ -234,9 +248,20 @@ export function loadGame(content: readonly Content[], base: GameBase, { packs = 
   }
 
   /** Merge one piece of content or one pack into what came before it. */
-  const add = (piece: Content | Pack, from: string) => {
-    for (const merge of merges.values()) merge.add(piece, from)
+  const add = (piece: Content | Pack, from: string, plugin?: true) => {
+    const layer = { piece, from, plugin }
+    layers.push(layer)
+    lay(merges, layer)
     addWords(piece, from)
+  }
+
+  /** What the entities' traits would lack with a pack over what's merged so far, or without one. */
+  const traitsLack = (pack?: Pack): string[] => {
+    const trial = newMerges(() => {})
+    const game: Game = { id: base.id, title: base.title, scenes: [], storylines: [] }
+    for (const layer of pack ? [...layers, { piece: pack, from: pack.id }] : layers) lay(trial, layer)
+    for (const merge of trial.values()) merge.finish(game)
+    return traitDamage(game.traits ?? {}, base.plugins ?? [])
   }
 
   /** What the core merges itself from a piece: words and plugin data. */
@@ -271,9 +296,7 @@ export function loadGame(content: readonly Content[], base: GameBase, { packs = 
   // Each plugin's own content first, under the game's: the game's content and packs go over it.
   for (const plugin of base.plugins ?? []) {
     if (!plugin.content) continue
-    const piece = plugin.content
-    for (const merge of merges.values()) (merge.plugin ?? merge.add)(piece, plugin.id)
-    addWords(piece, plugin.id)
+    add(plugin.content, plugin.id, true)
   }
 
   // Then the game's own content, in the order it is given.
@@ -291,6 +314,7 @@ export function loadGame(content: readonly Content[], base: GameBase, { packs = 
   })
 
   // Then the packs over it, each over the ones before. An old pack's steps may read the prose under it.
+  const loaded: string[] = []
   for (const written of packs) {
     // An older pack is carried forward to this schema; one that can't be is skipped whole.
     const upgraded = upgradePack(written, base.plugins ?? [], { prose })
@@ -299,6 +323,18 @@ export function loadGame(content: readonly Content[], base: GameBase, { packs = 
       continue
     }
     const pack = upgraded.value
+    // One mistake leaves the pack out whole: half a mod can leave a story that can't be finished. A trait is asked
+    // for whole only once it's over its kind's default, and one that lacked something before isn't this pack's fault.
+    let damage = packDamage(pack, base.plugins ?? [])
+    if (!damage) {
+      const before = new Set(traitsLack())
+      damage = traitsLack(pack).find((lack) => !before.has(lack))
+    }
+    if (damage) {
+      problems.push({ pack: written.id, where: 'pack', what: `left out, because ${damage}` })
+      continue
+    }
+    loaded.push(pack.id)
     for (const key of Object.keys(pack)) {
       if (!Object.hasOwn(PACK_KEYS, key) && !IGNORED_PACK_KEYS.has(key))
         problems.push({ pack: pack.id, where: 'pack', what: `a pack has no "${key}", so it was left out` })
@@ -313,7 +349,7 @@ export function loadGame(content: readonly Content[], base: GameBase, { packs = 
     ...own,
     scenes: [],
     storylines: [],
-    packs: packs.map((pack) => pack.id),
+    packs: loaded,
     strings,
     data: Object.fromEntries(
       [...data].map(([plugin, lists]) => [

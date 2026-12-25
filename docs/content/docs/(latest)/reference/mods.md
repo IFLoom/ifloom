@@ -57,7 +57,7 @@ Each member answers a [`Result`](/docs/reference/common#result) and never reject
 | Field | Meaning |
 |---|---|
 | `list()` | Answers every mod added, on or off, sorted by name, as [`InstalledMod`](#installedmod)s. It leaves out a mod stored in a way it can't read, and fails with `The mods could not be read.` |
-| `add(text)` | Reads a file's text and keeps the mod, switched on, then answers it. A mod with the id of one already there replaces it and is switched on again. It fails with a [refusal](#mods-1) or `The mod could not be added.` |
+| `add(text, plugins?)` | Reads a file's text, checks it and keeps the mod, switched on, then answers it. A mod with the id of one already there replaces it and is switched on again. It fails with a [refusal](#mods-1) or `The mod could not be added.` |
 | `remove(id)` | Forgets the mod, and fails with `The mod could not be removed.` |
 | `setEnabled(id, enabled)` | Turns a mod on or off. A mod that's off stays in the list and out of the game, and an unknown id does nothing. It fails with `The mod could not be changed.` |
 | `packs()` | Answers the packs of the mods that are on, in name order, for `loadGame`'s `packs`. It fails with `The mods could not be read.` |
@@ -85,13 +85,15 @@ Returns the mod store for a game, kept in a driver under the keys `<game id>.mod
 
 The first argument is the game's `id`, the one each file names in `game`. The keys sit beside the saves' `<game id>.save.` keys, so one driver keeps both without them clashing. In a browser, [`indexedDbDriver`](/docs/reference/browser#indexeddbdriver) keeps a mod across reloads with no server.
 
-`add` keeps the pack as the file wrote it, with its `id` set to `mod:<id>`, and checks only the outside of the file and that this engine can read its schema. `loadGame` upgrades the pack each time it loads, so a plugin carries its own content in the mod forward and an installed mod keeps working after an update. `add` refuses a file it can't use:
+`add` keeps the pack as the file wrote it, with its `id` set to `mod:<id>`, once it has checked that the game can use it. Every field must hold the kind of value [`Pack`](/docs/reference/content#pack) says. Pass the game's plugins, `game.plugins`, to check their data and traits too. `loadGame` upgrades the pack each time it loads, so a plugin carries its own content in the mod forward and an installed mod keeps working after an update. `add` refuses a file it can't use:
 
 | Problem | Cause |
 |---|---|
 | `That is not a mod file.` | The text isn't JSON, or lacks `ifloomMod: 1`, a string `id`, `name` or `game`, or a `pack` with a numeric `schema`. |
 | `That mod is for another game (<game>).` | The file's `game` isn't the store's game. |
 | `That mod was written for a version this game cannot read (schema <n>).` | The pack's `schema` is newer than [`SCHEMA`](/docs/reference/content#schema), or too old to upgrade. |
+| `That mod cannot be used with this game: <reason>.` | The pack was written for a newer version of one of the plugins, or one of its upgrade steps failed. |
+| `That mod has a mistake in it, so it cannot be used: <place>.` | A field is missing or holds the wrong kind of value. The place names it, such as `scenes[garden].body needs a list`. |
 
 ```ts given
 import { memoryDriver, mods } from '@ifloom/engine'
@@ -103,13 +105,21 @@ if (!added.ok) console.warn(added.reason) // 'That mod is for another game (anot
 
 ## Checks
 
-`add` doesn't check a pack's content, so a mod that names a scene nobody wrote goes in. [`loadGame`](/docs/reference/content#loadgame) reports each problem against the pack that brought it, and a mod's pack is `mod:<id>`, so [`describeProblem`](/docs/reference/checks#describeproblem) writes a mod's problems with `mod:<id>` in front:
+`add` doesn't look up what a pack names, so a mod that names a scene nobody wrote goes in. [`loadGame`](/docs/reference/content#loadgame) reports each problem against the pack that brought it, and a mod's pack is `mod:<id>`, so [`describeProblem`](/docs/reference/checks#describeproblem) writes a mod's problems with `mod:<id>` in front:
 
 ```text
 mod:compliments · scene ava.hi · no prose for "ava.hi#coffee"
 ```
 
-Loading never throws, so a mod with a broken reference still loads and the game runs with what of it works. A mod manager shows each line under the mod it names, so the player can see which one to turn off.
+Loading never throws. A mod with a broken reference still loads, and the game runs with what of it works.
+
+A mod already stored can have a mistake in its shape too, as one added before an update might. `loadGame` leaves it out whole, since half a mod can leave a story that can't be finished, and the game starts without it:
+
+```text
+mod:garden · pack · left out, because scenes[garden].body needs a list
+```
+
+A mod manager shows each line under the mod it names, so the player can see which one to turn off.
 
 ## Caveats
 

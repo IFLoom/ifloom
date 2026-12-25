@@ -154,8 +154,10 @@ export type Plugin<S = any, V = unknown> = {
   /** Returns the plugin's state in a new game. A plugin with no state leaves it out. */
   start?: (game: Game) => S
   /**
-   * The shape of the plugin's state, made from its type. A save whose state doesn't fit is refused, rather than loaded
-   * to crash later. Without it, the plugin's state goes unchecked.
+   * The shapes of the plugin's state, data lists and traits, made from their types.
+   *
+   * A save or a mod that doesn't fit is refused, rather than loaded to crash later. Without it, the plugin's own parts
+   * go unchecked.
    */
   shapes?: ShapeTable
   /**

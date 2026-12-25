@@ -31,7 +31,7 @@ Every field but `id` and `version` is optional, and nothing is nested. The field
 - **Tables** of functions content calls by name: `conditions`, [`effects`](#effects), [`macros`](/docs/reference/custom#macros), [`commands`](#plugincommand), [`queries`](/docs/reference/plugin-queries#queries) and [`values`](/docs/reference/custom#values).
 - **Data**: [`calls` and `data`](/docs/reference/plugin-calls), [`content`](/docs/reference/plugin-views#content), [`traits`](/docs/reference/plugin-views#traits), [`strings`](#strings), [`cooperates`](/docs/reference/plugin-queries#cooperates), [`references`](/docs/reference/plugin-checks#pluginreferences-calltable-and-contentreferences) and [`check`](/docs/reference/plugin-checks#check).
 - **Keeping** things for content to give, take and ask about: [`receiver`](#receiver), and [`carry`](#carry) for what a New Game+ keeps.
-- **Versions** and their steps: [`version` and `migrations`](/docs/reference/plugin-migrations#migrations), with [`shapes`](#shapes) to check a loaded state, [`contentVersion` and `contentMigrations`](/docs/reference/plugin-migrations#contentversion-and-contentmigrations), and [`commandVersion` and `commandMigrations`](/docs/reference/plugin-migrations#commandversion-and-commandmigrations).
+- **Versions** and their steps: [`version` and `migrations`](/docs/reference/plugin-migrations#migrations), with [`shapes`](#shapes) to check a loaded save or mod, [`contentVersion` and `contentMigrations`](/docs/reference/plugin-migrations#contentversion-and-contentmigrations), and [`commandVersion` and `commandMigrations`](/docs/reference/plugin-migrations#commandversion-and-commandmigrations).
 
 Each hook and provider runs over one list: the game's own `rules` first, then the plugins in the order `game.plugins` lists them, each given the state the one before it returned. Every function gets the state, what content passed it, and a [`PluginContext`](#plugincontext).
 
@@ -91,16 +91,25 @@ The state must be plain JSON, because the save keeps it.
 
 ### shapes
 
-The shape of the plugin's state, as a [`ShapeTable`](/docs/api/engine-plugin#shapetable). `loadState` checks a save's state for the plugin against it, once its migrations have run, and refuses a save that doesn't fit. Each first-party plugin has one, made from its state's type. A plugin without `shapes` works the same, and its state in a damaged save goes unchecked.
+The shapes of what the plugin reads from outside the code, as a [`ShapeTable`](/docs/api/engine-plugin#shapetable): its state in a save, and its data and traits in a [pack](/docs/reference/content#pack). A save that doesn't fit is refused, and a mod that doesn't is left out, each with a reason that says where. Each first-party plugin has them, made from its types. A plugin without `shapes` works the same, and its own parts go unchecked.
 
-`state` is the [`Shape`](/docs/api/engine-plugin#shape) of the whole state, and `types` names shapes to use in more than one place, as `{ type: 'Card' }`. A field in `has` must be there, one in `may` can be left out, and `each` is the shape of every other key.
+| Field | Meaning |
+|---|---|
+| `state` | The [`Shape`](/docs/api/engine-plugin#shape) of the state, checked once its migrations have run. |
+| `data` | The shape of one entry of each data list, by list name. |
+| `traits` | The shape of each trait's data, by trait id. |
+| `types` | Shapes to use in more than one place, by name, as `{ type: 'Card' }`. The engine's own types have names too, such as `Condition`, `Effect` and `Block`. |
+
+A field in `has` must be there, one in `may` can be left out, and `each` is the shape of every other key.
 
 ```ts
 import type { ShapeTable } from '@ifloom/engine/plugin'
 
 // type LoyaltyState = { stamps: number; free?: number; cards: Record<string, Card> }
+// type Reward = { id: string; effects: Effect[] }
 export const SHAPES: ShapeTable = {
   state: { has: { stamps: 'number', cards: { each: { type: 'Card' } } }, may: { free: 'number' } },
+  data: { rewards: { has: { id: 'string', effects: { list: { type: 'Effect' } } } } },
   types: { Card: { has: { name: 'string', gold: 'boolean' } } },
 }
 ```

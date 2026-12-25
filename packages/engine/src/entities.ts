@@ -25,6 +25,11 @@ export interface TraitRegistry {}
 export type TraitData<K extends string> = K extends keyof TraitRegistry ? TraitRegistry[K] : unknown
 
 /**
+ * The traits a kind, an entity or a `create` effect gives, by trait id. Each can leave out what the kind's default says.
+ */
+export type Traits = { [K in keyof TraitRegistry]?: Partial<TraitRegistry[K]> } & Record<string, unknown>
+
+/**
  * A table of trait data by trait id and then entity, such as `{ 'laundry/washable': { 'clothing:scarf': { temp: 30 } } }`.
  *
  * In content, its rows give entities a trait over the entity's own. On a loaded game, it holds every entity's traits,
@@ -107,7 +112,7 @@ export type KindDef = {
    * The default traits of every entity of the kind, by trait id. An entity's own object for a trait is laid over this
    * one field by field, and any other value replaces it whole.
    */
-  traits?: { [K in keyof TraitRegistry]?: Partial<TraitRegistry[K]> } & Record<string, unknown>
+  traits?: Traits
   /** The ui hints of every entity of the kind, under each entity's own. See `EntityUi`. */
   ui?: Ui<EntityUi>
 }
@@ -136,7 +141,7 @@ export type EntityDef = {
    * The entity's traits, by trait id, such as `{ 'laundry/washable': { temp: 30 } }`. They go over its kind's and
    * under a content `traits` row for the entity, and an object merges with its kind's field by field.
    */
-  traits?: { [K in keyof TraitRegistry]?: Partial<TraitRegistry[K]> } & Record<string, unknown>
+  traits?: Traits
   /** The entity's ui hints, laid over its kind's field by field and carried to the view. See `EntityUi`. */
   ui?: Ui<EntityUi>
 }

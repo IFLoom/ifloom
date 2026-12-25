@@ -1060,7 +1060,7 @@ type Content = {
   prose?: Record<string, string>
   words?: Record<string, string>
   variants?: Record<string, VariantMember[]>
-  data?: Record<string, Record<string, readonly PluginEntry[]>>
+  data?: PluginContent | undefined
   kinds?: KindDef[]
   entities?: EntityDef[]
   traits?: TraitTable
@@ -1099,7 +1099,7 @@ type Content = {
 | `prose` | `Record<string, string>` | yes |  | The prose keys' lines, by key. |
 | `words` | `Record<string, string>` | yes |  | The words table, other words for the fields a player reads, by key. A translation is one pack with this table and its own `prose`. Each key names one field, as `translatableFields` lists them (`action.wait.label`, `entity.character:ava.name`, `scene.cafe.counter.text.intro`). `loadGame` lays it over the merged content, a later pack's over an earlier one's, and reports a key that names no field. |
 | `variants` | `Record<string,` [`VariantMember[]`](#variantmember)`>` | yes |  | The variants lists' members by list name, in order. Content and packs append to a list. A member is a prose key, or `{ prose: key, weight }` to be drawn more or less often than the rest. |
-| `data` | `Record<string, Record<string, readonly` [`PluginEntry[]`](/docs/api/engine-plugin#pluginentry)`>>` | yes |  | The plugins' content, by plugin id and then list, such as `{ quests: { quests: [...] } }`. A pack's entry replaces the one with the same id, as its scenes do. |
+| `data` | `PluginContent \| undefined` | yes |  | The plugins' content, by plugin id and then list, such as `{ quests: { quests: [...] } }`. A pack's entry replaces the one with the same id, as its scenes do. |
 | `kinds` | [`KindDef[]`](#kinddef) | yes |  | The pack's kinds. A later pack's kind replaces an earlier one with the same id. |
 | `entities` | [`EntityDef[]`](#entitydef) | yes |  | The pack's entities at the start. A later pack's entity replaces an earlier one with the same kind and id. |
 | `traits` | [`TraitTable`](#traittable) | yes |  | The pack's traits, by trait id and then entity, over what each entity declares itself, such as `{ 'laundry/washable': { 'clothing:scarf': { temp: 30 } } }`. A later pack's row replaces an earlier one's. |
@@ -1139,15 +1139,14 @@ made `like`, else from its kind.
 A name, a description, a picture, a stat and a kv key are each a fixed value or a draw, such as
 `{ pool: 'first-names' }` or `{ random: [1, 5] }`. A draw is made once, and the save keeps the value.
 
-```ts shape
-import type { CreatedEntity } from '@ifloom/engine'
+```ts fragment
 type CreatedEntity = {
   id?: string
   name?: string | PoolDraw | JoinDraw
   description?: string | PoolDraw | JoinDraw
   image?: string | FileDraw
   tags?: string[]
-  traits?: Record<string, unknown>
+  traits?: Traits | undefined
   stats?: Record<string, number | PoolDraw | RandomDraw>
   kv?: Record<string, DrawnValue>
 }
@@ -1160,7 +1159,7 @@ type CreatedEntity = {
 | `description` | `string \|` [`PoolDraw`](#pooldraw) `\|` [`JoinDraw`](#joindraw) | yes |  | The entity's description, fixed or drawn as its name is, with tokens filled when it's read. The `like` entity's if left out. |
 | `image` | `string \|` [`FileDraw`](#filedraw) | yes |  | The entity's picture, through `artSrc`, fixed or drawn from a pool in `media.pools`. The `like` entity's if left out. |
 | `tags` | `string[]` | yes |  | The entity's own tags, after its kind's and its `like` entity's. |
-| `traits` | `Record<string, unknown>` | yes |  | The entity's trait data, by trait id, over its `like` entity's or its kind's. |
+| `traits` | `Traits \| undefined` | yes |  | The entity's trait data, by trait id, over its `like` entity's or its kind's. |
 | `stats` | `Record<string, number \|` [`PoolDraw`](#pooldraw) `\|` [`RandomDraw`](#randomdraw)`>` | yes |  | The entity's starting stats, over its `like` entity's, each a number, a pool of numbers or a range. |
 | `kv` | `Record<string,` [`DrawnValue`](#drawnvalue)`>` | yes |  | The entity's starting kv keys, over its `like` entity's, each fixed or drawn. |
 
@@ -1620,8 +1619,7 @@ Type. Explained in [Entities](/docs/reference/entities#entitydef).
 
 An entity the game declares in `entities`, there from the start of the game. Its id is unique within its kind.
 
-```ts shape
-import type { EntityDef } from '@ifloom/engine'
+```ts fragment
 type EntityDef = {
   id: string
   of: string
@@ -1632,7 +1630,7 @@ type EntityDef = {
   visible?: Condition
   stats?: Record<string, number>
   kv?: Record<string, KvValue>
-  traits?: { [K in keyof TraitRegistry]?: Partial<TraitRegistry[K]> } & Record<string, unknown>
+  traits?: Traits | undefined
   ui?: Ui<EntityUi>
 }
 ```
@@ -1648,7 +1646,7 @@ type EntityDef = {
 | `visible` | [`Condition`](#condition) | yes |  | The entity's visibility condition, asked with `'$'` as it, which narrows its kind's `listed`. Always visible if left out. |
 | `stats` | `Record<string, number>` | yes |  | The entity's starting stats, where they differ from each stat's `start`. |
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The entity's starting kv keys. |
-| `traits` | `{ [K in keyof` [`TraitRegistry`](#traitregistry)`]?: Partial<`[`TraitRegistry`](#traitregistry)`[K]> } & Record<string, unknown>` | yes |  | The entity's traits, by trait id, such as `{ 'laundry/washable': { temp: 30 } }`. They go over its kind's and under a content `traits` row for the entity, and an object merges with its kind's field by field. |
+| `traits` | `Traits \| undefined` | yes |  | The entity's traits, by trait id, such as `{ 'laundry/washable': { temp: 30 } }`. They go over its kind's and under a content `traits` row for the entity, and an object merges with its kind's field by field. |
 | `ui` | [`Ui`](#ui)`<`[`EntityUi`](#entityui)`>` | yes |  | The entity's ui hints, laid over its kind's field by field and carried to the view. See `EntityUi`. |
 
 ## entityDescription
@@ -2305,7 +2303,7 @@ type GameRules<S = any> = {
 | `values` | `Record<string, (state:` [`GameState`](#gamestate)`, args:` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string…` | yes |  | The plugin's values, words and numbers content reads by name with arguments, as a condition is asked. Prose prints one as `{{id/name channel=texts}}`, and an `Amount` reads one as `{ value: 'id/name', with }`. |
 | `label` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `start` | `((game:` [`Game`](#game)`) => S)` | yes |  | Returns the plugin's state in a new game. A plugin with no state leaves it out. |
-| `shapes` | [`ShapeTable`](/docs/api/engine-plugin#shapetable) | yes |  | The shape of the plugin's state, made from its type. A save whose state doesn't fit is refused, rather than loaded to crash later. Without it, the plugin's state goes unchecked. |
+| `shapes` | [`ShapeTable`](/docs/api/engine-plugin#shapetable) | yes |  | The shapes of the plugin's state, data lists and traits, made from their types. A save or a mod that doesn't fit is refused, rather than loaded to crash later. Without it, the plugin's own parts go unchecked. |
 | `calls` | [`AnyCalls`](/docs/api/engine-plugin#anycalls) | yes |  | The declaration of the plugin's conditions, effects and commands, each with the arguments it takes, from `defineCalls`. Every declared call needs an implementation, and every implementation a declaration. The implementations get their arguments read by it. The content checker reports a call that leaves an argument out, gets one wrong or names something the game lacks, and a translation reaches the words in a call's arguments. |
 | `macros` | `Record<string,` [`Macro`](/docs/api/engine-plugin#macro)`<S,` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`>>` | yes |  | The plugin's macros, effects that stand for other effects, by name without the prefix. A name is an effect's or a macro's, never both. Content calls one as any effect. It returns the effects it stands for, worked out from the state, so a button's price and the guards see what it would do. See `Macro`. |
 | `queries` | `Record<string, (state:` [`GameState`](#gamestate)`, args:` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => unknown>` | yes |  | The plugin's queries, answers other plugins ask for by name without importing it, such as `context.query('calendar/whenNext', { when })`. A query answers what a condition's yes or no can't, such as a location, a time or a list. |
@@ -2830,8 +2828,7 @@ the kind has its own stats and kv keys.
 
 So a stat declared with `of: 'staff'` belongs to each member of staff, not to the player.
 
-```ts shape
-import type { KindDef } from '@ifloom/engine'
+```ts fragment
 type KindDef = {
   id: string
   label: string
@@ -2840,7 +2837,7 @@ type KindDef = {
   listed?: boolean | Condition
   tags?: string[]
   flags?: Record<string, Condition>
-  traits?: { [K in keyof TraitRegistry]?: Partial<TraitRegistry[K]> } & Record<string, unknown>
+  traits?: Traits | undefined
   ui?: Ui<EntityUi>
 }
 ```
@@ -2854,7 +2851,7 @@ type KindDef = {
 | `listed` | `boolean \|` [`Condition`](#condition) | yes |  | The kind's listing rule for the view, `true`, `false` or a condition asked of each entity with `'$'` as it. A game's kinds are listed if left out, and a plugin's are not. |
 | `tags` | `string[]` | yes |  | The tags every entity of the kind has, before its own `tags`. |
 | `flags` | `Record<string,` [`Condition`](#condition)`>` | yes |  | The kind's flags, named conditions asked of each listed entity with `'$'` as it, such as `{ met: { 'cast/met': { character: '$' } } }`. The view answers them in each entity's `flags`. |
-| `traits` | `{ [K in keyof` [`TraitRegistry`](#traitregistry)`]?: Partial<`[`TraitRegistry`](#traitregistry)`[K]> } & Record<string, unknown>` | yes |  | The default traits of every entity of the kind, by trait id. An entity's own object for a trait is laid over this one field by field, and any other value replaces it whole. |
+| `traits` | `Traits \| undefined` | yes |  | The default traits of every entity of the kind, by trait id. An entity's own object for a trait is laid over this one field by field, and any other value replaces it whole. |
 | `ui` | [`Ui`](#ui)`<`[`EntityUi`](#entityui)`>` | yes |  | The ui hints of every entity of the kind, under each entity's own. See `EntityUi`. |
 
 ## KvValue
@@ -3306,7 +3303,7 @@ driver's error as its `cause`.
 import type { Mods } from '@ifloom/engine'
 type Mods = {
   list: () => Promise<Result<InstalledMod[]>>
-  add: (text: string) => Promise<Result<InstalledMod>>
+  add: (text: string, plugins?: readonly Plugin[] | undefined) => Promise<Result<InstalledMod>>
   remove: (id: string) => Promise<Result<void>>
   setEnabled: (id: string, enabled: boolean) => Promise<Result<void>>
   packs: () => Promise<Result<Pack[]>>
@@ -3316,7 +3313,7 @@ type Mods = {
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `list` | `() => Promise<`[`Result`](#result)`<`[`InstalledMod[]`](#installedmod)`>>` |  |  | Returns the installed mods, on or off, in name order. A mod stored unreadably is left out. |
-| `add` | `(text: string) => Promise<`[`Result`](#result)`<`[`InstalledMod`](#installedmod)`>>` |  |  | Adds a mod from a file's text, turned on, replacing one with the same id. It returns the mod, or the reason it can't be added. |
+| `add` | `(text: string, plugins?: readonly` [`Plugin[]`](/docs/api/engine-plugin#plugin) `\| undefined) => Promise<`[`Result`](#result)`<`[`InstalledMod`](#installedmod)`>>` |  |  | Adds a mod from a file's text, turned on, replacing one with the same id. It returns the mod, or the reason it can't be added, which says where a mistake in it is. Pass the game's plugins (`game.plugins`) to check the parts of the pack that are theirs too. |
 | `remove` | `(id: string) => Promise<`[`Result`](#result)`<void>>` |  |  | Removes a mod, and does nothing if it isn't installed. |
 | `setEnabled` | `(id: string, enabled: boolean) => Promise<`[`Result`](#result)`<void>>` |  |  | Turns a mod on or off, and does nothing if it isn't installed. |
 | `packs` | `() => Promise<`[`Result`](#result)`<`[`Pack[]`](#pack)`>>` |  |  | Returns the packs of the mods that are on, in name order, to pass to `loadGame` as `packs`. |
@@ -3510,7 +3507,7 @@ type Pack = {
   prose?: Record<string, string>
   words?: Record<string, string>
   variants?: Record<string, VariantMember[]>
-  data?: Record<string, Record<string, readonly PluginEntry[]>>
+  data?: PluginContent | undefined
   kinds?: KindDef[]
   entities?: EntityDef[]
   traits?: TraitTable
@@ -3552,7 +3549,7 @@ type Pack = {
 | `prose` | `Record<string, string>` | yes |  | The prose keys' lines, by key. |
 | `words` | `Record<string, string>` | yes |  | The words table, other words for the fields a player reads, by key. A translation is one pack with this table and its own `prose`. Each key names one field, as `translatableFields` lists them (`action.wait.label`, `entity.character:ava.name`, `scene.cafe.counter.text.intro`). `loadGame` lays it over the merged content, a later pack's over an earlier one's, and reports a key that names no field. |
 | `variants` | `Record<string,` [`VariantMember[]`](#variantmember)`>` | yes |  | The variants lists' members by list name, in order. Content and packs append to a list. A member is a prose key, or `{ prose: key, weight }` to be drawn more or less often than the rest. |
-| `data` | `Record<string, Record<string, readonly` [`PluginEntry[]`](/docs/api/engine-plugin#pluginentry)`>>` | yes |  | The plugins' content, by plugin id and then list, such as `{ quests: { quests: [...] } }`. A pack's entry replaces the one with the same id, as its scenes do. |
+| `data` | `PluginContent \| undefined` | yes |  | The plugins' content, by plugin id and then list, such as `{ quests: { quests: [...] } }`. A pack's entry replaces the one with the same id, as its scenes do. |
 | `kinds` | [`KindDef[]`](#kinddef) | yes |  | The pack's kinds. A later pack's kind replaces an earlier one with the same id. |
 | `entities` | [`EntityDef[]`](#entitydef) | yes |  | The pack's entities at the start. A later pack's entity replaces an earlier one with the same kind and id. |
 | `traits` | [`TraitTable`](#traittable) | yes |  | The pack's traits, by trait id and then entity, over what each entity declares itself, such as `{ 'laundry/washable': { 'clothing:scarf': { temp: 30 } } }`. A later pack's row replaces an earlier one's. |

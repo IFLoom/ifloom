@@ -32,7 +32,7 @@ export type ModsState = {
  * It needs `mods` on the provider.
  */
 export function useMods(): ModsState {
-  const { mods } = useGame()
+  const { mods, runner } = useGame()
   const [list, setList] = useState<InstalledMod[]>([])
   const [message, setMessage] = useState<string | null>(null)
   const [changed, setChanged] = useState(false)
@@ -54,7 +54,7 @@ export function useMods(): ModsState {
     list,
     async add(file) {
       if (!mods) return false
-      const added = await mods.store.add(await file.text())
+      const added = await mods.store.add(await file.text(), runner.game.plugins)
       setMessage(added.ok ? null : added.reason)
       if (!added.ok) return false
       await after()

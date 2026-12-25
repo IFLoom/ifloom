@@ -131,7 +131,7 @@ describe('a damaged save', () => {
     const { game } = withCafe()
     const store = saves(game, memoryDriver())
     const state = { ...startingState(game), kv: { tips: NaN } }
-    const refused = { ok: false, reason: 'The game could not be saved.', cause: new Error('state.kv.tips needs another kind of value') }
+    const refused = { ok: false, reason: 'The game could not be saved.', cause: new Error('state.kv.tips needs a valid KvValue') }
     expect(await store.write('1', state)).toEqual(refused)
     expect(await store.writeNew(state)).toEqual(refused)
     expect(unwrap(await store.list())).toEqual([])

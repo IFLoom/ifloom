@@ -1,7 +1,9 @@
 import type { SaveDriver } from './drivers.ts'
 import type { Pack } from './loader.ts'
 import { fail, ok, type Result } from './result.ts'
+import { packDamage } from './damage.ts'
 import { upgradePack } from './upgrade.ts'
+import type { Plugin } from './plugin.ts'
 
 /**
  * A mod as a JSON file, with the game it is for and the pack it adds. A mod is data only, so no code runs that the game
@@ -40,8 +42,12 @@ export type InstalledMod = {
   pack: Pack
 }
 
-/** Returns the mod in a file's text, or the reason it can't be used with this game. */
-export function readMod(text: string, gameId: string): Result<ModFile> {
+/**
+ * Returns the mod in a file's text, or the reason it can't be used with this game, which says where a mistake in it is.
+ *
+ * Pass the game's plugins (`game.plugins`) to check the parts of the pack that are theirs too.
+ */
+export function readMod(text: string, gameId: string, plugins: readonly Plugin[] = []): Result<ModFile> {
   let data: unknown
   try {
     data = JSON.parse(text)
@@ -61,8 +67,12 @@ export function readMod(text: string, gameId: string): Result<ModFile> {
   }
   if (mod.game !== gameId) return fail(`That mod is for another game (${mod.game}).`)
   // The pack is kept as the file wrote it, and `loadGame` upgrades it with the rest of the game's packs, so
-  // the plugins' own steps run on it too. Here it is only checked that this engine can read its schema.
+  // the plugins' own steps run on it too. Here an upgraded copy is only checked.
   if (!upgradePack(mod.pack, []).ok) return fail(`That mod was written for a version this game cannot read (schema ${mod.pack.schema}).`)
+  const upgraded = upgradePack(mod.pack, plugins)
+  if (!upgraded.ok) return fail(`That mod cannot be used with this game: ${upgraded.reason}.`, upgraded.cause)
+  const damage = packDamage(upgraded.value, plugins)
+  if (damage) return fail(`That mod has a mistake in it, so it cannot be used: ${damage}.`)
   // The pack is named after the mod, so problems and saves point at it.
   return ok({ ...(mod as ModFile), pack: { ...mod.pack, id: `mod:${mod.id}` } })
 }
@@ -74,8 +84,13 @@ export function readMod(text: string, gameId: string): Result<ModFile> {
 export interface Mods {
   /** Returns the installed mods, on or off, in name order. A mod stored unreadably is left out. */
   list(): Promise<Result<InstalledMod[]>>
-  /** Adds a mod from a file's text, turned on, replacing one with the same id. It returns the mod, or the reason it can't be added. */
-  add(text: string): Promise<Result<InstalledMod>>
+  /**
+   * Adds a mod from a file's text, turned on, replacing one with the same id. It returns the mod, or the reason it can't
+   * be added, which says where a mistake in it is.
+   *
+   * Pass the game's plugins (`game.plugins`) to check the parts of the pack that are theirs too.
+   */
+  add(text: string, plugins?: readonly Plugin[]): Promise<Result<InstalledMod>>
   /** Removes a mod, and does nothing if it isn't installed. */
   remove(id: string): Promise<Result<void>>
   /** Turns a mod on or off, and does nothing if it isn't installed. */
@@ -105,7 +120,8 @@ export function mods(gameId: string, driver: SaveDriver): Mods {
   function parsed(text: string | null): InstalledMod | undefined {
     if (!text) return undefined
     try {
-      return JSON.parse(text) as InstalledMod
+      const mod = JSON.parse(text) as InstalledMod | null
+      return typeof mod?.id === 'string' && typeof mod.name === 'string' && typeof mod.pack === 'object' && mod.pack !== null ? mod : undefined
     } catch {
       return undefined
     }
@@ -123,8 +139,8 @@ export function mods(gameId: string, driver: SaveDriver): Mods {
 
   return {
     list,
-    async add(text) {
-      const read = readMod(text, gameId)
+    async add(text, plugins) {
+      const read = readMod(text, gameId, plugins)
       if (!read.ok) return read
       const mod = read.value
       const installed: InstalledMod = {

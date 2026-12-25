@@ -572,7 +572,7 @@ export const scenes = defineFeature<ScenesShape>({
             : counted
         // Its cost is taken already: the command it sends, then its effects.
         const sent = choice.command ? cx.runCommand(marked, game, commandOf(choice.command)) : marked
-        return cx.runEffects(sent, game, choice.effects, false)
+        return cx.runEffects(sent, game, choice.effects)
       },
       effectsOf: (state, command, game, cx) => {
         const choice = cx.rendered.scene()?.choices.find((entry) => entry.id === command.id)

@@ -123,6 +123,8 @@ A hook that runs after every [`stat`](/docs/reference/effects#stat) effect on on
 
 `after` is already held to the stat's range. With `by`, its `by` is the effect's own, even when the range cut it short, and with `to` it's the change the effect made. It isn't called for an entity's stat or when an action's `cost` is paid. Without it, the change stands.
 
+The hook isn't asked about the changes it makes itself through `context.apply`, so "a bonus coin whenever coins go up" gives one coin and stops. A plugin's `onStat` does see them, and the game's sees a plugin's.
+
 ```ts
 import type { GameRules } from '@ifloom/engine'
 

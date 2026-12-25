@@ -302,7 +302,7 @@ function createdOne(state: GameState, effect: EntitiesShape['effects']['create']
   const made = (from: GameState, id: string) => {
     const ref = `${kind}:${id}` as EntityRef
     const next = writeEntity(from, ref, createdRecord({ ...drawnFields(effect.with ?? {}, ref, from, game, cx), like: effect.like as EntityRef | undefined }))
-    return effect.effects ? cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref)), cx.ending) : next
+    return effect.effects ? cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref))) : next
   }
   // A given id is used as it is, unless it is taken, or a whole number that would sort first.
   const id = effect.with?.id
@@ -533,7 +533,7 @@ export const entities = defineFeature<EntitiesShape>({
         for (const ref of selected(state, game, { ...select, where: undefined }, cx)) {
           if (!hasEntity(next, game, ref)) continue
           if (select.where && !cx.holds(next, game, bindCurrent(select.where, ref))) continue
-          next = cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref)), cx.ending)
+          next = cx.runEffects(next, game, cx.buildEffects(game, bindCurrent(effect.effects, ref)))
         }
         return next
       },

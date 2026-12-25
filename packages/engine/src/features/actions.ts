@@ -188,7 +188,7 @@ export const actions = defineFeature<ActionsShape>({
         const counted = action.once ? countedOnce(state, command.id) : state
         const sends = sent(action, command.id)
         const ran = sends ? deeper(() => cx.runCommand(counted, game, sends)) : counted
-        return cx.runEffects(ran, game, cx.buildEffects(game, action.effects ?? []), false)
+        return cx.runEffects(ran, game, cx.buildEffects(game, action.effects ?? []))
       },
       effectsOf: (state, command, game, cx) => {
         const action = cx.actionOf(state, game, command.id)

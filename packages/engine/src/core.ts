@@ -19,7 +19,8 @@ import { actionOf } from './action.ts'
 import { defaultRuntime, renderScene } from './scene.ts'
 import { fillTokens } from './prose.ts'
 import { amountOf } from './amount.ts'
-import { ownedCount, receiversOf, receiveThing, releaseThing } from './receivers.ts'
+import type { During } from './during.ts'
+import { ownedCount, receiveIn, receiversOf, receiveThing, releaseIn, releaseThing } from './receivers.ts'
 import {
   missingCall,
   pluginAudio,
@@ -69,15 +70,25 @@ export function featureContext(): FeatureContext {
   })
 }
 
-let effectContexts: [EffectContext, EffectContext] | undefined
+const effectContexts = new WeakMap<During, EffectContext>()
 
-/** Returns the context an effect applies with. `ending` is true while a turn is ending. */
-export function effectContext(ending: boolean): EffectContext {
-  effectContexts ??= [
-    { ...featureContext(), ending: false },
-    { ...featureContext(), ending: true },
-  ]
-  return effectContexts[ending ? 1 : 0]
+/** Returns the context an effect applies with. What is already running goes on to everything the effect sets off. */
+export function effectContext(during: During): EffectContext {
+  let cx = effectContexts.get(during)
+  if (!cx) {
+    cx = {
+      ...featureContext(),
+      during,
+      runEffects: (state, game, effects) => runEffects(state, game, effects, during),
+      turnHooks: (state, game, before) => runTurnHooks(game, state, before, during),
+      turnDoneHooks: (state, game, before) => runTurnDoneHooks(game, state, before, during),
+      statHooks: (before, after, stat, by, game) => runStatHooks(game, before, after, stat, by, during),
+      receive: (state, game, ref, count, to, via) => receiveIn(state, game, { ref, count, to, via }, during),
+      release: (state, game, ref, count, from, via) => releaseIn(state, game, { ref, count, from, via }, during),
+    }
+    effectContexts.set(during, cx)
+  }
+  return cx
 }
 
 /** Returns the context a command is checked and run with, which renders the open scene once. */
@@ -142,7 +153,7 @@ let customDepth = 0
 /** The core's one effect, which picks among others by their conditions. A call by name is `callEffect`. */
 const effects: { [K in keyof CoreEffects]: EffectEntry<CoreEffects[K]> } = {
   cases: {
-    apply: (state, effect, game, cx) => cx.runEffects(state, game, cx.buildEffects(game, caseThatHolds(state, game, effect.cases)?.effects ?? []), cx.ending),
+    apply: (state, effect, game, cx) => cx.runEffects(state, game, cx.buildEffects(game, caseThatHolds(state, game, effect.cases)?.effects ?? [])),
     references: (effect) => {
       const open = effect.cases.findIndex((entry) => entry.when === undefined)
       return [
@@ -163,14 +174,14 @@ const callEffect: EffectEntry<Effect> = {
   apply: (state, effect, game, cx) => {
     const call = customCall(effect)
     if (!call) return state
-    const fromPlugin = pluginEffect(game, call.custom, cx.ending)
+    const fromPlugin = pluginEffect(game, call.custom, cx.during)
     if (fromPlugin) return fromPlugin(state, call.with ?? {})
     // A plugin the game no longer has does nothing, as an unknown effect of the game's does.
     const fn = pluginMacro(game, call.custom)
     if (!fn || customDepth >= 10) return state
     customDepth += 1
     try {
-      return cx.runEffects(state, game, buildEffects(game, fn(state, call.with ?? {})), cx.ending)
+      return cx.runEffects(state, game, buildEffects(game, fn(state, call.with ?? {})))
     } finally {
       customDepth -= 1
     }

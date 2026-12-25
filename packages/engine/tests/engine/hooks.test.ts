@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { apply, applyEffects } from '../../src/reduce.ts'
 import { begin, fixture } from '../fixtures/town.ts'
-import { definePlugin, pluginAudio, pluginSaveName, type PluginContext, type TurnContext } from '../../src/plugin.ts'
+import { definePlugin, pluginAudio, pluginSaveName, type Plugin, type PluginContext, type TurnContext } from '../../src/plugin.ts'
 import { holds } from '../../src/condition.ts'
 import { buildEffects, previewEffects } from '../../src/custom.ts'
 import { fillTokens } from '../../src/prose.ts'
 import { whyNot } from '../../src/availability.ts'
 import { checkGame } from '../../src/check.ts'
 import { view } from '../../src/view.ts'
+import type { EffectRef } from '../../src/calls.ts'
 import type { Game } from '../../src/game.ts'
 import type { GameState } from '../../src/types.ts'
 import { loadState } from '../../src/intake.ts'
@@ -385,5 +386,57 @@ describe('one pipeline: the game, then each plugin, in order', () => {
   it('reports a name that is both an effect and a macro', () => {
     const played = fixture({ effects: { tip: (state) => state }, macros: { tip: () => [] } })
     expect(checkGame(played).problems.map((problem) => problem.what)).toContain('"game/tip" is both an effect and a macro; give one of them another name')
+  })
+})
+
+describe('an onStat hook that changes stats itself', () => {
+  const coin = [{ stat: 'coins', by: 1 }] as const
+  /** What a run of effects on a fresh game leaves in `coins`, above where they started. */
+  const gained = (game: Game, effects: readonly EffectRef[] = coin) => {
+    const state = begin(game)
+    return applyEffects(state, game, effects).stats.coins - state.stats.coins
+  }
+  const bonus = (id: string, extra: Partial<Plugin> = {}) =>
+    definePlugin<null>({ id, version: 1, onStat: (_before, after, stat, by, { apply }) => (stat === 'coins' && by > 0 ? apply(coin, after) : after), ...extra })
+
+  it('isn’t asked about its own change, so a bonus is given once each time', () => {
+    const game = fixture({ onStat: (_before, after, _stat, _by, { apply }) => apply(coin, after) })
+    expect(gained(game)).toBe(2)
+    expect(gained(game, [...coin, ...coin])).toBe(4)
+  })
+
+  it('is asked about another’s, and two that set each other off come to an end', () => {
+    // The first adds one, which the second answers; then the second answers the change itself, which the first answers.
+    expect(gained({ ...fixture(), plugins: [bonus('one'), bonus('two')] })).toBe(5)
+  })
+
+  it('stays out of what its own effects, macros, turns and receivers set off', () => {
+    const through = (effect: EffectRef, extra: Partial<Plugin> = {}) => {
+      const loop = bonus('loop', { onStat: (_before, after, _stat, _by, { apply }) => apply([effect], after), ...extra })
+      return gained({ ...fixture(), plugins: [loop] })
+    }
+    expect(through({ 'loop/pay': true }, { effects: { pay: (_state, _args, { apply }) => apply(coin) } })).toBe(2)
+    expect(through({ 'loop/pay': true }, { macros: { pay: () => [...coin] } })).toBe(2)
+    expect(through({ cases: [{ effects: [...coin] }] })).toBe(2)
+    expect(through({ turn: true }, { onTurn: (_state, { apply }) => apply(coin) })).toBe(2)
+    const receiver: Plugin['receiver'] = { receive: (_state, _ref, _count, _to, { apply }) => apply(coin), release: (state) => state, owned: () => 0 }
+    expect(through({ receive: 'food:bun' }, { receiver })).toBe(2)
+  })
+
+  it('ends no turn while one is ending', () => {
+    let turns = 0
+    const game = {
+      ...fixture(),
+      plugins: [
+        bonus('clock', {
+          onTurn: (_state, { apply }) => ((turns += 1), apply(coin)),
+          onStat: undefined,
+        }),
+        bonus('bell', { onStat: (_before, after, _stat, _by, { apply }) => apply([{ turn: true }], after) }),
+      ],
+    }
+    const state = begin(game)
+    expect(applyEffects(state, game, [{ turn: true }]).turn).toBe(state.turn + 1)
+    expect(turns).toBe(1)
   })
 })

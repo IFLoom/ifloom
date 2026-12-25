@@ -129,7 +129,7 @@ export const diary = definePlugin<{ days: number }>({
 
 A hook that runs after a [`stat`](/docs/reference/effects#stat) effect on one of the player's stats, once the game's own [`rules.onStat`](/docs/reference/rules#onstat) has run. It returns `before` to undo the change, `after` to let it stand, or `after` with more changes.
 
-`by` is as `rules.onStat` gets it. The engine doesn't call it for an entity's stat, or for the cost of an action, a choice or a command.
+`by` is as `rules.onStat` gets it. The engine doesn't call it for an entity's stat, or for the cost of an action, a choice or a command. Nor does it ask a hook about the changes that hook makes through `context.apply`, though every other hook sees them. Use the context's `apply` rather than `applyEffects`, which starts afresh and asks the hook again.
 
 ### onCommand
 

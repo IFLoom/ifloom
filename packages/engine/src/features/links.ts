@@ -4,7 +4,9 @@
  * link is kept on each one, and is read and written by the stats feature. Reading and writing them is in `links.ts`.
  */
 import { anyOf } from '../entities.ts'
-import { bindLink, endProblems, endsOf, givenProblems, isLinked, linkOf, setLinked, type LinkDef, type LinkState } from '../links.ts'
+import { givenProblems } from '../givenLinks.ts'
+import { bindLink, endProblems, endsOf, isLinked, linkOf, setLinked, type LinkDef, type LinkState } from '../links.ts'
+import { holdShares } from '../shares.ts'
 import { byId, defineFeature, listWords, mergedById } from './feature.ts'
 
 /** The links feature's state, condition, effect, content key and reference, as types. */
@@ -70,7 +72,10 @@ export const links = defineFeature<LinksShape>({
       apply: (state, effect, game) => {
         const link = linkOf(game, effect.link)
         const ends = endsOf(state, effect.of, effect.toward)
-        return link && ends ? setLinked(state, game, link, ...ends, effect.to) : state
+        if (!link || !ends) return state
+        const made = setLinked(state, game, link, ...ends, effect.to)
+        // Nothing to hold when it did nothing, or parted them.
+        return made === state || !effect.to ? made : setLinked(holdShares(state, game, link, ends[0]), game, link, ...ends, true)
       },
       references: (effect) => [
         { link: effect.link, of: effect.of, toward: effect.toward },

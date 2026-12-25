@@ -2,7 +2,7 @@
  * Links between entities: which there are now, from content and what play changed, and the stats on each. Only reads and
  * writes of the state are here. The conditions, effects and checks are in `features/links.ts`.
  */
-import { bindEntity, entityDef, hasEntity, ownerOf, parseRef, type EntityDef, type EntityRef } from './entities.ts'
+import { bindEntity, hasEntity, ownerOf, parseRef, type EntityDef, type EntityRef } from './entities.ts'
 import type { Condition } from './condition.ts'
 import type { Game } from './game.ts'
 import type { GameState, Stats } from './types.ts'
@@ -219,25 +219,3 @@ export function endProblems(link: LinkDef, of: string | undefined, toward: strin
 }
 
 const entityRef = (ref: string): boolean => parseRef(ref) !== undefined && !ref.endsWith(':*')
-
-/** Returns what's wrong with the links an entity of a kind is given, in its definition or a `create`. */
-export function givenProblems(game: Game, kind: string | undefined, ref: string | undefined, given: EntityLinks | undefined): string[] {
-  return Object.entries(given ?? {}).flatMap(([id, ends]) => {
-    const link = linkOf(game, id)
-    if (!link) return [`unknown link "${id}"`]
-    if (kind !== undefined && link.from !== kind) return [`link "${id}" goes from ${link.from}, not ${kind}`]
-    return givenEnds(link, ends).flatMap(([far, stats]) => {
-      const stray = far.endsWith(':$') || far.includes('$')
-      const known = stray || far.endsWith(':*') || entityDef(game, far) !== undefined
-      return [
-        ...endProblems(link, ref, far),
-        ...(known || parseRef(far)?.kind !== link.to ? [] : [`link "${id}" names unknown entity "${far}"`]),
-        ...Object.keys(stats).flatMap((stat) => {
-          const def = game.stats?.find((entry) => entry.id === stat)
-          if (def?.of !== id) return [`no ${id} stat named "${stat}"`]
-          return def.derive !== undefined ? [`stat "${stat}" is derived: it is worked out, never written`] : []
-        }),
-      ]
-    })
-  })
-}

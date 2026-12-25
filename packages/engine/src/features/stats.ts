@@ -13,6 +13,7 @@ import type { StatModifier } from '../plugin.ts'
 import { byId, defineFeature, listWords, type FeatureContext } from './feature.ts'
 import { withUi, type StatUi, type Ui } from './ui.ts'
 import { cappedBy, inRange, wanted } from '../range.ts'
+import { sharesOf, shareTotal, wholeShares, writeShare } from '../shares.ts'
 
 /**
  * A formula a derived stat declares in its `derive`, to work the stat out each time it's read.
@@ -122,6 +123,15 @@ export type StatDef = {
    * A derived stat is read like any stat and never written, and the loader reports a `stat` effect on one.
    */
   derive?: Formula
+  /**
+   * The total an entity's links split between them, for a stat kept on a link, such as 100 for who holds how much of a
+   * street.
+   *
+   * Raising one share takes from the others in proportion to what they hold, and lowering one gives it back. A share runs
+   * from 0 to the total, so it takes no `min`, `max`, `start` or `derive`. With any `round` but `'none'` the shares are
+   * whole numbers that still add up.
+   */
+  share?: number
   /** The levels the stat passes as it grows. None if left out. */
   levels?: StatLevels
   /**
@@ -312,6 +322,11 @@ function linkValue(state: GameState, game: Game, link: LinkDef, id: string, ends
   const amount = (part: Amount): number => cx.amount(state, game, bindLink(part, ...ends))
   const read = (key: string): number => {
     const def = statOf(game, key)
+    const total = shareTotal(game, def)
+    if (total !== undefined) {
+      const shares = sharesOf(state, game, link, ends[0], key, total)
+      return ((def?.round ?? 'none') === 'none' ? shares : wholeShares(shares, total)).get(ends[1]) ?? 0
+    }
     const value =
       def?.derive === undefined ? (linkStat(state, game, link, ...ends, key) ?? def?.start ?? 0) : derived(state, game, key, def.derive, read, amount, cx)
     return rounded(state, game, key, def, value, cx)
@@ -509,6 +524,14 @@ export function statProblems(game: Game): { where: string; what: string }[] {
       if (stat.spendable) out.push({ where, what: 'a derived stat cannot be spendable: it is never written' })
       if (stat.start !== undefined) out.push({ where, what: 'a derived stat has no start: it is worked out' })
     }
+    if (stat.share !== undefined) {
+      const link = linkOf(game, stat.of)
+      if (!(typeof stat.share === 'number' && Number.isFinite(stat.share) && stat.share > 0)) out.push({ where, what: 'share is a total above 0' })
+      if (!link) out.push({ where, what: 'has a share, which is split between the links of one entity: its of has to name a link' })
+      else if (link.both) out.push({ where, what: `has a share on "${link.id}", which is both ways: neither end is the one it's split for` })
+      for (const field of ['min', 'max', 'start', 'derive'] as const)
+        if (stat[field] !== undefined) out.push({ where, what: `has a share, which runs from 0 to its total, so it takes no ${field}` })
+    }
     if (stat.levels) {
       const at = stat.levels.at
       if (!Array.isArray(at) || !at.length) out.push({ where, what: 'levels.at needs at least one threshold' })
@@ -516,7 +539,7 @@ export function statProblems(game: Game): { where: string; what: string }[] {
         if (at.some((n, i) => i > 0 && n <= at[i - 1])) out.push({ where, what: 'levels.at must go up, each threshold above the last' })
         // A bound worked out in play can be anything: only one written as a number is checked here.
         const min = typeof stat.min === 'number' ? stat.min : stat.min === undefined ? 0 : -Infinity
-        const max = typeof stat.max === 'number' ? stat.max : stat.max === undefined ? 100 : Infinity
+        const max = typeof stat.max === 'number' ? stat.max : stat.max === undefined ? (stat.share ?? 100) : Infinity
         const outside = at.filter((n) => n < min || n > max)
         if (outside.length) out.push({ where, what: `levels.at ${outside.join(', ')} outside the stat's range (${min} to ${max})` })
         const names = stat.levels.names
@@ -562,7 +585,10 @@ function once(key: string, fallback: number, work: () => number): number {
 
 /** A stat's bound worked out: as written for a number, else its `Amount` read now, with `fallback` while it is already being read. */
 function bound(state: GameState, game: Game, id: string, which: 'min' | 'max', fallback: number, cx: FeatureContext): number {
-  const amount = statOf(game, id)?.[which]
+  const def = statOf(game, id)
+  const total = shareTotal(game, def)
+  if (total !== undefined) return which === 'min' ? 0 : total
+  const amount = def?.[which]
   if (amount === undefined) return fallback
   if (typeof amount === 'number') return amount
   // A value nobody declares, as from a plugin the game no longer has, leaves the default.
@@ -675,6 +701,8 @@ function writeStat(
   if (link) {
     const ends = endsOf(state, of, toward)
     if (!ends || !isLinked(state, game, link, ...ends)) return state
+    const total = shareTotal(game, statOf(game, key))
+    if (total !== undefined) return writeShare(state, game, link, ...ends, key, total, to)
     const was = linkStat(state, game, link, ...ends, key) ?? statOf(game, key)?.start ?? 0
     return writeLinkStats(state, game, link, ...ends, { [key]: clampStat(state, game, key, to(was), cx) })
   }

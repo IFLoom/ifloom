@@ -12,8 +12,9 @@
  */
 import type { Game } from '../game.ts'
 import type { EntityRef } from '../entities.ts'
-import { bindCurrent, entityText, hasEntity, parseRef } from '../entities.ts'
-import { bindLink, isLinked } from '../links.ts'
+import { bindCurrent, entitiesOf, entityText, hasEntity, parseRef } from '../entities.ts'
+import { bindLink, isLinked, linkedTo, type LinkDef } from '../links.ts'
+import { shareTotal } from '../shares.ts'
 import type { Command, GameState } from '../types.ts'
 import { defineFeature, type FeatureContext, type PackMerge } from './feature.ts'
 import { formatStat, namesItself, statOf, statValue } from './stats.ts'
@@ -109,6 +110,11 @@ function keptLinks(before: GameState, after: GameState, id: string): [EntityRef,
   return [...out.values()]
 }
 
+/** Every link of one sort there is now, by its ends. */
+function linksNow(state: GameState, game: Game, link: LinkDef): [EntityRef, EntityRef][] {
+  return entitiesOf(state, game, link.from).flatMap((of) => linkedTo(state, game, link.id, of).map((toward): [EntityRef, EntityRef] => [of, toward]))
+}
+
 /** Returns the tracked stats that moved between two states, leaving out any the player can't see. Empty when the game tracks no stats. */
 export function statChanges(before: GameState, after: GameState, game: Game, cx: FeatureContext): Change[] {
   const tracked = new Set(game.changes?.stats ?? [])
@@ -138,10 +144,13 @@ export function statChanges(before: GameState, after: GameState, game: Game, cx:
     if (!hasEntity(before, game, ref) || !hasEntity(after, game, ref)) continue
     for (const stat of game.stats ?? []) if (stat.of && keys.has(stat.id)) add(stat.id, ref)
   }
-  for (const link of before.links === after.links ? [] : (game.links ?? [])) {
+  for (const link of game.links ?? []) {
     const own = (game.stats ?? []).filter((stat) => stat.of === link.id && tracked.has(stat.id))
-    if (!own.length) continue
-    for (const [of, toward] of keptLinks(before, after, link.id)) {
+    // A share moves without being written when a link beside it goes, or the entity at the end of one does.
+    const shared = own.some((stat) => shareTotal(game, stat) !== undefined)
+    const ended = before.removed !== after.removed || before.entities?.[link.to] !== after.entities?.[link.to]
+    if (!own.length || (before.links === after.links && !(shared && ended))) continue
+    for (const [of, toward] of shared ? linksNow(after, game, link) : keptLinks(before, after, link.id)) {
       // One the command made or parted didn't move: it came or went.
       if (!isLinked(before, game, link, of, toward) || !isLinked(after, game, link, of, toward)) continue
       for (const stat of own) add(stat.id, of, toward)

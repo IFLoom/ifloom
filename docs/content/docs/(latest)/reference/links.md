@@ -91,6 +91,38 @@ import type { StatDef } from '@ifloom/engine'
 export const result: StatDef = { id: 'result', label: 'Result', of: 'cooks', derive: { sum: ['practice', { stat: 'skill', of: '$' }] } }
 ```
 
+## Shares
+
+`share` on a link's stat is a total that one entity's links split between them, such as who holds how much of a street's custom. They always add up to it, whatever content does:
+
+```ts
+import type { Content } from '@ifloom/engine'
+
+export const town: Content = {
+  kinds: [
+    { id: 'street', label: 'Street', unique: true },
+    { id: 'cafe', label: 'Café', unique: true },
+  ],
+  links: [{ id: 'trade', from: 'street', to: 'cafe', label: 'Custom' }],
+  stats: [{ id: 'custom', label: 'Custom', of: 'trade', share: 100, round: 'round', format: '{n}%' }],
+  entities: [
+    { id: 'corner', of: 'cafe', name: 'The Corner Café' },
+    { id: 'station', of: 'cafe', name: 'The Station Buffet' },
+    { id: 'high', of: 'street', name: 'High Street', links: { trade: { corner: { custom: 60 }, station: { custom: 40 } } } },
+  ],
+  actions: [
+    { id: 'leaflets', label: 'Hand out leaflets', effects: [{ stat: 'custom', of: 'street:high', toward: 'cafe:corner', by: 10 }] },
+  ],
+}
+```
+
+- **Raising one takes from the others**, in proportion to what they hold. Lowering one gives it back in the same way, or equally when the others hold nothing.
+- **A new link starts with nothing.** Parting one, or removing the entity at its far end, leaves its share to the others. A link on its own holds it all.
+- **Starting shares have to add up to the total**, and the [checker](#checks) reports any that don't. An entity whose links give none starts with equal shares.
+- **With a [`round`](/docs/reference/stats#statround)** other than `'none'`, the shares are whole numbers that still add up. Three equal shares read 34, 33 and 33.
+
+The entity whose links share the total is the one they go `from`. Its range is 0 to the total, so the stat takes no `min`, `max`, `start` or `derive`, and it can't be on a link that's `both`. When tracked in [`changes`](/docs/reference/changes), every share that moved is listed.
+
 ## Select by link
 
 A [selection](/docs/reference/entities#select)'s `linked` keeps the entities at one end of a link. Give the end you know, and it finds the other:
@@ -164,6 +196,7 @@ The [content checker](/docs/reference/checks) reports these:
 - a `label` on a link whose far kind has `listed: false`, which would never show anything
 - an entity's link the game doesn't declare, one from the wrong kind, to an entity no content declares, or to itself
 - a condition, effect or selection with an end of the wrong kind
+- a [`share`](#shares) that isn't above 0, isn't on a one-way link or sets its own range, and starting shares that don't add up to it
 - a link's stat without both `of` and `toward`, and a `toward` on a stat that isn't on a link
 
 ## Caveats

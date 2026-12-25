@@ -83,6 +83,8 @@ One step of a visit's path: a choice by id, a jump to a point, or a minigame or 
 
 The engine renders the flow from the state now, along the path the save keeps. So a `when` on a block above a choice reads what the choice did.
 
+The path alone says where the player has been. A decision they answered stays answered when its `when` stops holding, even through its own choice, and so does one in a section or a case that has shut. A decision they went past isn't offered later in the visit when its `when` starts to hold, unless a jump leads back to it. When a save is loaded into a scene that has changed since, a step for a choice the scene no longer has is left out.
+
 ## Functions
 
 Each builder returns plain data, the same objects a pack or a mod writes by hand.

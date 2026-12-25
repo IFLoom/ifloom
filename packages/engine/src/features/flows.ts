@@ -8,7 +8,10 @@
  *
  * The save keeps the visit's path, `state.flow`: each pick, jump and wait
  * passed, in order. What the flow shows is worked out from the path and the
- * state each time, so replay, undo and a loaded save draw it the same.
+ * state each time, so replay, undo and a loaded save draw it the same. The
+ * path alone says where the player has been, and the state only what shows
+ * there: a `when` that changes since can't undo a pick or bring back a
+ * decision the player went past.
  */
 import type { Game } from '../game.ts'
 import type { Block, SceneDef, FlowChoice } from '../scene.ts'
@@ -107,6 +110,15 @@ const isPoint = (block: Block): block is Extract<Block, { point: string }> => 'p
 const isMinigame = (block: Block): block is Extract<Block, { minigame: string }> => 'minigame' in block
 const isPanel = (block: Block): block is Extract<Block, { panel: string }> => 'panel' in block
 
+/** Whether a step of a path was made at this very block. A choice's id is its own in the scene, so a pick names its decision. */
+const madeAt = (block: Block, step: FlowStep): boolean =>
+  ('chose' in step && isDecide(block) && block.choices.some((choice) => choice.id === step.chose)) ||
+  ('minigame' in step && isMinigame(block) && block.minigame === step.minigame) ||
+  ('panel' in step && isPanel(block) && block.panel === step.panel)
+
+/** Whether a step was made at this block or at one inside it. */
+const holdsStep = (block: Block, step: FlowStep): boolean => everyBlock([block]).some((inner) => madeAt(inner.block, step))
+
 /**
  * Walks a scene's body as a flow along `path` and returns where it stops without the player. `holds` answers a
  * block's `when`, and `visit` gets every block reached and each past choice where it was made.
@@ -117,6 +129,10 @@ const isPanel = (block: Block): block is Extract<Block, { panel: string }> => 'p
  * instead, once the `then` is done, wherever the point is (at the top of the body, in a section or in a choice's
  * `then`). From there the flow reads on to the end of the point's list, then after the section or decision around it.
  * An ending choice followed by a jump carries on from the point too.
+ *
+ * The path decides where the walk goes, and `holds` only what it shows. A block a step was made in is walked through
+ * whatever its `when` says now, and a decision, minigame or panel that isn't the next step's is passed by while there
+ * are steps left. A step the scene has no place for, such as a choice a later release took out, is left out with its jump.
  */
 export function walkFlow(
   scene: Pick<SceneDef, 'body' | 'choices'>,
@@ -124,10 +140,37 @@ export function walkFlow(
   holds: (condition: Condition | undefined) => boolean,
   visit: FlowVisitor = {},
 ): FlowStop {
+  let steps = path
+  for (;;) {
+    const walked = walkOnce(scene, steps, holds)
+    if (walked.lost === undefined) {
+      for (const tell of walked.told) tell(visit)
+      return walked.stop
+    }
+    const { lost } = walked
+    const after = steps[lost + 1]
+    const jumped = 'chose' in steps[lost] && after !== undefined && 'point' in after
+    steps = [...steps.slice(0, lost), ...steps.slice(lost + (jumped ? 2 : 1))]
+  }
+}
+
+/** One walk along a path: where it stopped, what to tell the visitor, in order, and the step it found no place for, if any. */
+type Walked = { stop: FlowStop; told: ((visit: FlowVisitor) => void)[]; lost?: number }
+
+function walkOnce(scene: Pick<SceneDef, 'body' | 'choices'>, path: readonly FlowStep[], holds: (condition: Condition | undefined) => boolean): Walked {
+  const told: Walked['told'] = []
+  const stopped = (stop: FlowStop): Walked => ({ stop, told })
+  /** Whether the next step was made in this block, so the player went through it whatever its `when` says now. */
+  const wentThrough = (block: Block): boolean => {
+    const next = path[step]
+    if (!next || !holdsStep(block, next)) return false
+    // A minigame or a panel the scene has twice could be either, so only its `when` can say.
+    return 'chose' in next || everyBlock(scene.body).filter((entry) => madeAt(entry.block, next)).length === 1
+  }
   let step = 0
   let frames: Frame[] = [{ list: scene.body, at: 0, prefix: '' }]
   const caughtUp = () => {
-    if (step === path.length) visit.caughtUp?.()
+    if (step === path.length) told.push((visit) => visit.caughtUp?.())
   }
   const goto = (point: string): boolean => {
     const found = framesTo(scene.body, point, '', undefined)
@@ -156,10 +199,10 @@ export function walkFlow(
         step += 1
         const jump = jumpNext()!
         caughtUp()
-        visit.chose?.(picked, {})
+        told.push((visit) => visit.chose?.(picked, {}))
         if (goto(jump)) continue
       }
-      return { at: 'end' }
+      return step < path.length ? { ...stopped({ at: 'end' }), lost: step } : stopped({ at: 'end' })
     }
     if (top.at >= (top.stop ?? top.list.length)) {
       frames.pop()
@@ -170,15 +213,16 @@ export function walkFlow(
     const address = `${top.prefix}${top.at}`
     top.at += 1
     if (isPoint(block)) continue
-    if ('when' in block && block.when !== undefined && !holds(block.when)) continue
+    if ('when' in block && block.when !== undefined && !holds(block.when) && !wentThrough(block)) continue
     if (isSection(block)) {
       const section = block.ui ? { ...top.section, ...block.ui } : top.section
       frames.push({ list: block.blocks, at: 0, prefix: `${address}.`, ...(section ? { section } : {}) })
       continue
     }
     if (isCases(block)) {
-      // The first block that fits, shown in place: its address is its own in the list, so pool picks keep to it.
-      const picked = block.cases.findIndex((entry) => entry.when === undefined || holds(entry.when))
+      // The one the player went through, else the first that fits, shown in place: its address is its own in the list, so pool picks keep to it.
+      const through = block.cases.findIndex(wentThrough)
+      const picked = through >= 0 ? through : block.cases.findIndex((entry) => entry.when === undefined || holds(entry.when))
       const section = block.ui ? { ...top.section, ...block.ui } : top.section
       if (picked >= 0) frames.push({ list: block.cases, at: picked, stop: picked + 1, prefix: `${address}.`, ...(section ? { section } : {}) })
       continue
@@ -186,12 +230,15 @@ export function walkFlow(
     if (isDecide(block)) {
       const next = path[step]
       const choice = next && 'chose' in next ? block.choices.find((entry) => entry.id === next.chose) : undefined
-      if (!choice) return { at: 'decide', id: block.decide, choices: block.choices, address }
+      // Not where the next step was made: the player went past it before it was offered.
+      if (!choice && next) continue
+      if (!choice) return stopped({ at: 'decide', id: block.decide, choices: block.choices, address })
       step += 1
       const jump = jumpNext()
       // What this pick brought is new from its own `chose` on, when it was the last step.
       caughtUp()
-      visit.chose?.(choice, { decide: block.decide, ...(top.section ? { section: top.section } : {}) })
+      const at = { decide: block.decide, ...(top.section ? { section: top.section } : {}) }
+      told.push((visit) => visit.chose?.(choice, at))
       if (choice.then?.length) {
         frames.push({
           list: choice.then,
@@ -206,16 +253,20 @@ export function walkFlow(
     if (isMinigame(block) || isPanel(block)) {
       const next = path[step]
       const done = isMinigame(block) ? next && 'minigame' in next && next.minigame === block.minigame : next && 'panel' in next && next.panel === block.panel
+      if (!done && next) continue
       if (!done) {
-        return isMinigame(block) ? { at: 'minigame', minigame: block.minigame, address } : { at: 'panel', panel: block.panel, with: { ...block.with }, address }
+        return stopped(
+          isMinigame(block) ? { at: 'minigame', minigame: block.minigame, address } : { at: 'panel', panel: block.panel, with: { ...block.with }, address },
+        )
       }
       step += 1
       caughtUp()
       continue
     }
-    visit.content?.({ block, address, ...(top.section ? { section: top.section } : {}) })
+    const reached = { block, address, ...(top.section ? { section: top.section } : {}) }
+    told.push((visit) => visit.content?.(reached))
   }
-  return { at: 'end' }
+  return stopped({ at: 'end' })
 }
 
 /**
@@ -321,27 +372,23 @@ function keptUp(state: GameState, game: Game, cx: FeatureContext): GameState {
     if (next.flow && next.flow.scene !== next.sceneId) next = { ...next, flow: null }
     const scene = waitingScene(next, game)
     if (!scene) return next
+    // What the flow waited on is done with: passed, whatever its own ending did to the conditions around it.
+    const waited = next.flow?.waiting
+    if (next.flow && waited && ('minigame' in waited ? next.minigame?.id !== waited.minigame : next.panel?.panel !== waited.panel)) {
+      next = { ...next, flow: { ...next.flow, path: [...next.flow.path, waited], waiting: null } }
+    }
     const at = next
     const stop = walkFlow(scene, at.flow?.path ?? [], (condition) => cx.holds(at, game, condition))
-    if (stop.at !== 'minigame' && stop.at !== 'panel') return next
-    const waiting = at.flow?.waiting
+    // Waiting on the player, or still on the minigame or panel it stands at.
+    if ((stop.at !== 'minigame' && stop.at !== 'panel') || at.flow?.waiting) return next
     const flow: FlowState = at.flow ?? { scene: scene.id, path: [], waiting: null }
     if (stop.at === 'minigame') {
-      const started = waiting && 'minigame' in waiting && waiting.minigame === stop.minigame
-      // Still being played: the flow waits.
-      if (started && at.minigame?.id === stop.minigame) return next
-      // Done with, or one the game doesn't have (the checker reports it): the flow carries on past it.
-      if (started || !minigameOf(game, stop.minigame)) {
+      // One the game doesn't have (the checker reports it): the flow carries on past it.
+      if (!minigameOf(game, stop.minigame)) {
         next = { ...at, flow: { ...flow, path: [...flow.path, { minigame: stop.minigame }], waiting: null } }
         continue
       }
       next = startMinigame({ ...at, flow: { ...flow, waiting: { minigame: stop.minigame } } }, game, stop.minigame, cx)
-      continue
-    }
-    const opened = waiting && 'panel' in waiting && waiting.panel === stop.panel
-    if (opened && at.panel?.panel === stop.panel) return next
-    if (opened) {
-      next = { ...at, flow: { ...flow, path: [...flow.path, { panel: stop.panel }], waiting: null } }
       continue
     }
     next = { ...at, panel: { panel: stop.panel, with: stop.with }, flow: { ...flow, waiting: { panel: stop.panel } } }

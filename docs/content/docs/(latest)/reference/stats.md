@@ -231,6 +231,10 @@ The [content checker](/docs/reference/checks) reports these problems with stats:
 | `stat "…" is derived: it is worked out, never written` | A `stat` effect, a `create` effect's `stats` or an entity's `stats` writes a derived stat. |
 | `spends stat "…", which is derived and never written` | An action's `cost` spends a derived stat. |
 | `derive goes round in a cycle: service → mood → service` | Two formulas read each other. A formula that goes round reads 0 once it's 64 steps deep. |
+| `round is none, floor, round, ceil; this one is "down"` | A stat's `round` isn't one of those. Reading the stat would stop the game with an error. |
+| `derive is made of numbers, stat ids, …; this one has …` | A part of the formula has none of the shapes in [Formula](#formula). It would read 0. |
+| `derive names a stat by its id alone, "…", and reads only stats with the same owner; …` | A formula has a `{ stat, of }`, as an [amount](/docs/reference/amounts#amount) can. Write the id, `'baking'`. A formula can't read another owner's stat. |
+| `derive has a { scale } with no number in by`, `derive has a { clamp } whose min isn't a number` | A `{ scale }` or a `{ clamp }` leaves out its number or gives something else. |
 | `levels.at needs at least one threshold` | A stat's `levels.at` is empty or missing. |
 | `levels.at must go up, each threshold above the last` | The thresholds are out of order or repeated. |
 | `levels.at … outside the stat's range (… to …)` | A threshold is below the stat's `min` or above its `max`. A `max` given as a `{ value }` has no upper bound here. |

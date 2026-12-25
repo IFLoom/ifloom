@@ -140,6 +140,24 @@ describe('derived stats', () => {
     )
     expect(problems.filter((problem) => problem.includes('cycle'))).toHaveLength(1)
   })
+
+  it('report a formula that isn’t one and a round there isn’t, in content without types', () => {
+    const problems = (stat: Record<string, unknown>) =>
+      problemsIn({ name: 'town', stats: [{ id: 'baking', label: 'Baking' }, { id: 'x', label: 'X', ...stat } as unknown as StatDef] })
+    const problemsIn = (content: Content) => loadGame([content], { id: 'g', title: 'G' }).problems.map((problem) => problem.what)
+    expect(problems({ round: 'down' })).toEqual(['round is none, floor, round, ceil; this one is "down"'])
+    // A name every object has isn't a way to round.
+    expect(problems({ round: 'toString' })).toHaveLength(1)
+    expect(problems({ derive: { sum: ['baking', { stat: 'baking', of: 'staff:ana' }] } })).toEqual([
+      'derive names a stat by its id alone, "baking", and reads only stats with the same owner; this one is {"stat":"baking","of":"staff:ana"}',
+    ])
+    for (const derive of [{ mean: ['baking'] }, { sum: 'baking' }, {}, null, '', true, [1]])
+      expect(problems({ derive }), JSON.stringify(derive)).toHaveLength(1)
+    expect(problems({ derive: { scale: 'baking' } })).toEqual(['derive has a { scale } with no number in by'])
+    expect(problems({ derive: { clamp: 'baking', min: 'low', max: 5 } })).toEqual(["derive has a { clamp } whose min isn't a number"])
+    for (const round of ['none', 'floor', 'round', 'ceil'])
+      expect(problems({ round, derive: { clamp: { max: ['baking', { scale: 2, by: 3 }] }, min: 0 } })).toEqual([])
+  })
 })
 
 describe('levels', () => {

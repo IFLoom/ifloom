@@ -38,12 +38,20 @@ type CoreReferences = {
   problem: { problem: string }
   /** A variants key that the game's `prose` must have lines for. */
   variants: { variants: string }
-  /** A custom value by name, which the game or a plugin must declare. */
-  value: { value: string }
+  /**
+   * A value by name with the arguments it's asked with, the game's, a phrase's or a plugin's. `prose` is true for one a
+   * prose token asks, whose arguments are all text.
+   */
+  value: { value: string; with?: PluginArgs; prose?: boolean }
   /** An `Amount`, which must be well formed, with the stats, kv owners, values and counts it reads looked inside. */
   amount: { amount: unknown }
-  /** A call by name to a plugin's condition, effect or command, or to the game's own (`game/…`). */
+  /** A call by name to a plugin's condition, effect, command or value, or to the game's own (`game/…`). */
   call: { call: CallTable; name: string; with?: PluginArgs }
+  /**
+   * A command or an effect named with nothing it's given, as a lock names what it stops: the engine's by its key, or a
+   * plugin's or the game's by full name. A command can be `'*'`, or a whole plugin's, `'quests/*'`.
+   */
+  named: { named: 'command' | 'effect'; name: string }
   /**
    * An entry in a plugin's content, such as a quest, as in
    * `{ entry: 'bread', plugin: 'quests', list: 'quests', noun: 'quest' }`. The checker skips it when the game doesn't

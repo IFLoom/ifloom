@@ -281,6 +281,10 @@ const CALLS = defineCalls(ID, {
     /** Mark messages read: a thread's (`id`), a channel's, or all of them. */
     read: { id: arg.string().optional(), channel: arg.entry(DATA.channels).optional() },
   },
+  values: {
+    /** Unread messages, in every channel or in one. */
+    unread: { channel: arg.entry(DATA.channels).optional() },
+  },
 })
 
 /** Returns the game's messages, from `data.messages.messages` in its content and packs. */
@@ -510,7 +514,7 @@ function messagesPlugin(): DefinedPlugin<MessagesState, MessagesView> {
        * `{{messages/unread channel=texts}}`, or a badge's
        * `{ value: 'messages/unread', with: { channel: 'texts' } }`.
        */
-      unread: (_state, args, { slice, game }) => unreadIn(slice, game, args.channel === undefined ? undefined : String(args.channel)),
+      unread: (_state, { channel }, { slice, game }) => unreadIn(slice, game, channel),
     },
     // Deliver what the story has brought due, once each, and say so. Pool messages wait to be drawn.
     // A message with `after` waits instead: it's queued in `due` and the timer started. While one waits,

@@ -77,6 +77,8 @@ describe('the calendar', () => {
       weekdayIndex: 0,
       period: 'morning',
       periodLabel: 'morning',
+      date: null,
+      dateLabel: null,
       label: 'Day 1 · Monday morning',
       curfew: false,
     } satisfies CalendarView)

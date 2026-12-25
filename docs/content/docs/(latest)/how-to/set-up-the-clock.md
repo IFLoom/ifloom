@@ -28,7 +28,7 @@ Choose the rest of the options for the shape of your game:
 - **`periods`** names the parts of a day, in order. Give a [`PeriodDef`](/docs/reference/plugins/calendar#perioddef) for a word the player reads that differs from the id: `periods: ['dawn', 'day', { id: 'dusk', label: 'after dark' }]`.
 - **`turn`** sets how long a turn is: `'period'`, `'day'` or `'week'`. A management game a week at a time uses `'week'`.
 - **`week`** and **`weekend`** set the days in a week and which of them, counting from `0`, are the weekend.
-- **`start`** sets the day, from `1`, and the period a new game starts at.
+- **`start`** sets the day, from `1`, and the period a new game starts at. Its `date` makes day 1 a real date, such as `'1986-09-01'` (see [Dates](/docs/reference/plugins/calendar#dates)).
 
 The options are code, so a mod can't change them. [Turns, scenes and the room](/docs/explanation/turns-and-time#the-calendar-makes-a-turn-a-period-a-day-or-a-week) explains how the clock and the turn keep step.
 

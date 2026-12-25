@@ -35,6 +35,7 @@ Uses: [`CalendarOptions`](#calendaroptions), [`DefinedPlugin`](/docs/api/engine-
 | `calendar.day` | `(range:` [`Range`](/docs/api/engine#range)`):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/day` condition, which holds while the day, counting from 1, is in the range. |
 | `calendar.before` | `(onDay:` [`Amount`](/docs/api/engine#amount)`, period?: string):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/before` condition, which holds while the clock is earlier than the day (from 1) and period, the day's first if left out. |
 | `calendar.after` | `(onDay:` [`Amount`](/docs/api/engine#amount)`, period?: string):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/after` condition, which holds once the clock is at or past the day (from 1) and period, the day's first if left out. |
+| `calendar.date` | `(when: { on?: string; from?: string; until?: string }):` [`Condition`](/docs/api/engine#condition) | Returns the `calendar/date` condition, which holds `on` a date, or `from` one `until` another, both included. Each is written as `'1986-12-24'`, and the calendar needs a start date. |
 | `calendar.wake` | `():` [`EffectRef`](/docs/api/engine#effectref) | Returns the `calendar/wake` effect, which passes time to the next day's waking period, as `calendar.sleep()` does, for a choice's effects. |
 | `calendar.until` | `(period: string):` [`EffectRef`](/docs/api/engine#effectref) | Returns the `calendar/until` effect, which passes time until it's this period, none if it already is, such as `calendar.until('evening')`. |
 
@@ -51,7 +52,7 @@ type CalendarOptions = {
   week?: number
   weekend?: number[]
   turn?: 'period' | 'day' | 'week' | false
-  start?: { day?: number; period?: string }
+  start?: { day?: number; period?: string; date?: string }
   sleep?: { from?: string[]; wake?: string } | false
   curfew?: Condition | false
 }
@@ -63,7 +64,7 @@ type CalendarOptions = {
 | `week` | `number` | yes |  | The number of days in a week. 7 if left out. |
 | `weekend` | `number[]` | yes |  | The days of the week that are the weekend, counting from 0. The last two days of the week if left out. |
 | `turn` | `'period' \| 'day' \| 'week' \| false` | yes |  | The length of a turn, one `'period'`, one `'day'` or one `'week'`. `'day'` if left out. Passing time ends a turn at each boundary it crosses, and a turn ended any other way moves the clock to the start of the next. With `false`, the clock and the turn run independently. |
-| `start` | `{ day?: number; period?: string }` | yes |  | The day and period a new game starts at. Days count from 1, so day 1 and the first period if left out. |
+| `start` | `{ day?: number; period?: string; date?: string }` | yes |  | The day and period a new game starts at. Days count from 1, so day 1 and the first period if left out. `date` is day 1's real date, written `'1986-09-01'`. Weekdays then follow it, and the clock says the date. |
 | `sleep` | `{ from?: string[]; wake?: string } \| false` | yes |  | The settings of the `calendar/sleep` command. `false` leaves the command out. `from` lists the periods the player can sleep from, the last three if left out. `wake` is the period the player wakes in the next day, the first if left out. |
 | `curfew` | [`Condition`](/docs/api/engine#condition) `\| false` | yes |  | The curfew's condition. While it holds, the calendar warns against passing time over the end of the day, and the engine refuses that command so the player goes to bed instead. The curfew always binds if left out, and never with `false`. |
 
@@ -100,6 +101,8 @@ type CalendarView = {
   weekdayIndex: number
   period: string
   periodLabel: string
+  date: string | null
+  dateLabel: string | null
   label: string
   curfew: boolean
 }
@@ -112,6 +115,8 @@ type CalendarView = {
 | `weekdayIndex` | `number` |  |  | The weekday's position in the week, counting from 0. |
 | `period` | `string` |  |  | The period's id, such as `'morning'`. |
 | `periodLabel` | `string` |  |  | The period's name as the player reads it, such as `'Morning'`. |
+| `date` | `string \| null` |  |  | The day's date, such as `'1986-09-03'`. Null when the calendar has no start date. |
+| `dateLabel` | `string \| null` |  |  | The date as the player reads it, such as `'3 September 1986'`, from the `calendar/date` string. Null with no start date. |
 | `label` | `string` |  |  | The calendar's whole line, such as "Day 3 · Wednesday morning", from the `calendar/label` string. |
 | `curfew` | `boolean` |  |  | True in the day's last period, with no scene open, while the curfew binds. A UI can offer bed then. |
 
@@ -145,7 +150,7 @@ Const. Explained in [Calendar](/docs/reference/plugins/calendar#calendarclock).
 
 Renders the game's time, such as "Day 3 · Wednesday morning", from `view.when`. A preset styles its `clock` part.
 
-It carries `data-day`, `data-weekday` and `data-period` attributes, and `data-curfew` while the curfew binds.
+It carries `data-day`, `data-weekday` and `data-period` attributes, `data-date` with a start date, and `data-curfew` while the curfew binds.
 `calendarUi` renders it in place of the core `Clock`.
 
 ```ts shape

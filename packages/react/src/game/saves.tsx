@@ -1,4 +1,3 @@
-import { nextSlot } from '@ifloom/browser'
 import type { BrokenSave, LoadedSave, Result, SaveMeta, SavingView } from '@ifloom/engine'
 import { useMemo, useState, type ChangeEvent } from 'react'
 import { buttonVariants } from '../components/ui/button.tsx'
@@ -66,7 +65,6 @@ export function useSaves(): SavesState {
     setMessage(result.ok ? null : result.reason)
     return result.ok
   }
-  const next = nextSlot([...slots, ...broken])
 
   return {
     available: Boolean(store),
@@ -74,7 +72,7 @@ export function useSaves(): SavesState {
     slots,
     broken,
     async save(name) {
-      return written(await runner.save(next, name))
+      return written(await runner.saveNew(name))
     },
     async overwrite(slot) {
       return written(await runner.save(slot))

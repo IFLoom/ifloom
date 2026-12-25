@@ -33,6 +33,8 @@ export type SaveKeeper = {
   reached(checkpoints: readonly { slot: string; name?: string }[], state: GameState, extra: () => SaveExtra): void
   /** Whether a slot holds a save that can be read, or is about to. */
   has(slot: string): boolean
+  /** Save `state` to a new slot now, or why not. */
+  saveNew(state: GameState, extra: SaveExtra): Promise<Result<SaveMeta>>
   /** Save `state` to a slot now, or why not. */
   save(slot: string, state: GameState, extra: SaveExtra): Promise<Result<SaveMeta>>
   /** Read a slot: the save, null when it's empty, or why it can't be read. */
@@ -47,7 +49,7 @@ export type SaveOptions = {
   saves?: Saves
   /** The autosave policy, or undefined for none. */
   autosave?: AutosaveOptions
-  /** Told the driver's error whenever the store answers a failure it caused. */
+  /** Told the error behind a failure the store answers, the driver's or a migration's. */
   onError?: (error: unknown) => void
   /** Why the game refuses saving in this state, or undefined when it allows it. */
   refuses: (state: GameState) => string | undefined
@@ -63,7 +65,7 @@ export function saveKeeper(game: Game, options: SaveOptions): SaveKeeper {
   // The checkpoints queued and not yet written, by slot.
   const coming = new Set<string>()
 
-  /** Tell `onError` about a failure the driver caused, and pass the answer on. */
+  /** Tell `onError` about the error behind a failure, the driver's or a migration's, and pass the answer on. */
   function reported<T>(result: Result<T>): Result<T> {
     if (!result.ok && result.cause !== undefined) onError?.(result.cause)
     return result
@@ -75,22 +77,30 @@ export function saveKeeper(game: Game, options: SaveOptions): SaveKeeper {
     changedList()
   }
 
+  /** Put a save just written in the listing, over the one its slot had. */
+  function wrote(result: Result<SaveMeta>): Result<SaveMeta> {
+    const written = reported(result)
+    if (written.ok) relist([written.value, ...listed.filter((entry) => entry.slot !== written.value.slot)])
+    return written
+  }
+
   const store: Saves | undefined = given && {
     driver: given.driver,
-    async write(slot, toSave, extra) {
-      const written = reported(await given.write(slot, toSave, extra))
-      if (written.ok) relist([written.value, ...listed.filter((entry) => entry.slot !== slot)])
-      return written
-    },
+    write: async (slot, toSave, extra) => wrote(await given.write(slot, toSave, extra)),
+    writeNew: async (toSave, extra) => wrote(await given.writeNew(toSave, extra)),
     read: async (slot) => reported(await given.read(slot)),
-    list: async () => reported(await given.list()),
+    async list() {
+      const found = reported(await given.list())
+      for (const entry of found.ok ? found.value : []) if ('broken' in entry && entry.cause !== undefined) onError?.(entry.cause)
+      return found
+    },
     async remove(slot) {
       const removed = reported(await given.remove(slot))
       if (removed.ok && listed.some((entry) => entry.slot === slot)) relist(listed.filter((entry) => entry.slot !== slot))
       return removed
     },
     exportSlot: async (slot) => reported(await given.exportSlot(slot)),
-    importText: (text) => given.importText(text),
+    importText: (text) => reported(given.importText(text)),
   }
 
   // The saves as they are when the runner starts, before any write it queues; `settled` waits for them.
@@ -99,6 +109,15 @@ export function saveKeeper(game: Game, options: SaveOptions): SaveKeeper {
       const first = await store.list()
       if (first.ok) relist(first.value)
     })
+  }
+
+  /** Save `state` with `write` once the writes queued are done, or why not. */
+  async function saveNow(state: GameState, write: (to: Saves) => Promise<Result<SaveMeta>>): Promise<Result<SaveMeta>> {
+    if (!store) return fail(stringOf(game, 'noSaves'))
+    const refused = refuses(state)
+    if (refused !== undefined) return fail(refused)
+    await queue
+    return write(store)
   }
 
   /** Whether the autosave policy wants a save now. */
@@ -133,13 +152,8 @@ export function saveKeeper(game: Game, options: SaveOptions): SaveKeeper {
       }
     },
     has: (slot) => coming.has(slot) || listed.some((entry) => entry.slot === slot && !('broken' in entry)),
-    async save(slot, state, extra) {
-      if (!store) return fail(stringOf(game, 'noSaves'))
-      const refused = refuses(state)
-      if (refused !== undefined) return fail(refused)
-      await queue
-      return store.write(slot, state, extra)
-    },
+    save: (slot, state, extra) => saveNow(state, (to) => to.write(slot, state, extra)),
+    saveNew: (state, extra) => saveNow(state, (to) => to.writeNew(state, extra)),
     async load(slot) {
       if (!store) return fail(stringOf(game, 'noSaves'))
       // What was saved a moment ago is written before it's read.

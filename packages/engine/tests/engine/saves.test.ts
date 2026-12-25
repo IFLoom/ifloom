@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { memoryDriver, type SaveDriver } from '../../src/drivers.ts'
 import { startingState } from '../../src/intake.ts'
+import { createRunner } from '../../src/runner.ts'
 import { saves } from '../../src/save.ts'
 import { SAVE_VERSION } from '../../src/types.ts'
 import { withCafe } from '../fixtures/cafe.ts'
@@ -71,13 +72,77 @@ describe.each(drivers)('saves through the %s driver', (_name, driver) => {
   })
 })
 
+describe('a new save', () => {
+  it('goes one past the highest numbered slot, counting a save that can’t be read and no other name', async () => {
+    const { game } = withCafe()
+    const store = saves(game, memoryDriver())
+    expect(unwrap(await store.writeNew(startingState(game))).slot).toBe('1')
+    await store.write('auto', startingState(game))
+    await store.write('20261225093000000000', startingState(game))
+    await store.driver.set(`${game.id}.save.7`, '{ half a save')
+    expect(unwrap(await store.writeNew(startingState(game), { name: 'Mine' }))).toMatchObject({ slot: '8', name: 'Mine' })
+  })
+
+  it('never lands on another, when two are written at once', async () => {
+    const { game } = withCafe()
+    const driver = memoryDriver()
+    // Two tabs, each with a store of its own over the same storage.
+    const [one, two] = [saves(game, driver), saves(game, driver)]
+    const metas = await Promise.all([one.writeNew(startingState(game), { name: 'one' }), two.writeNew(startingState(game), { name: 'two' })])
+    expect(metas.map((meta) => unwrap(meta).slot).sort()).toEqual(['1', '2'])
+    const names = unwrap(await one.list()).map((entry) => ('name' in entry ? entry.name : entry.broken))
+    expect(new Set(names)).toEqual(new Set(['one', 'two']))
+    expect(names).toHaveLength(2)
+  })
+})
+
+describe('a save whose migration throws', () => {
+  const cause = new Error('no diary')
+  const trip = () => {
+    throw cause
+  }
+
+  it.each([
+    ['the game’s', { version: 2, rules: { migrations: { 1: trip } } }, 'That save is from a version this game cannot read.'],
+    [
+      'a plugin’s',
+      { plugins: [{ id: 'diary', version: 2, start: () => ({}), migrations: { 1: trip } }] },
+      "That save's diary is from a version this game cannot read.",
+    ],
+  ])('is listed as broken beside the good ones, when the step is %s', async (_whose, grown, broken) => {
+    const { game: made } = withCafe()
+    const game = { ...made, ...grown }
+    const driver = memoryDriver()
+    const store = saves(game, driver)
+    await store.write('1', startingState(game), { savedAt: 1 })
+    const old = startingState(game)
+    await store.write('2', { ...old, gameVersion: 1, plugins: { ...old.plugins, diary: { version: 1, state: {} } } })
+    expect(unwrap(await store.list())).toEqual([expect.objectContaining({ slot: '1', savedAt: 1 }), { slot: '2', broken, cause }])
+    expect(await store.read('2')).toEqual({ ok: false, reason: broken, cause })
+    expect(store.importText(unwrap(await store.exportSlot('2'))!)).toEqual({ ok: false, reason: broken, cause })
+
+    // The runner lists it too, tells the developer why, and saves beside both.
+    const errors: unknown[] = []
+    const runner = createRunner(game, startingState(game), { saves: store, onSaveError: (error) => errors.push(error) })
+    await runner.settled()
+    expect(runner.snapshot().saves.map((entry) => entry.slot)).toEqual(['1', '2'])
+    expect(errors).toEqual([cause])
+    expect(unwrap(await runner.saveNew('Mine'))).toMatchObject({ slot: '3', name: 'Mine' })
+    expect(runner.snapshot().saves.map((entry) => entry.slot)).toEqual(['3', '1', '2'])
+  })
+})
+
 describe('a save store whose driver fails', () => {
   it('answers every call with a reason in the game’s words and the driver’s error, and never rejects', async () => {
     const { game } = withCafe()
     const gone = (): Promise<never> => Promise.reject(new Error('no storage here'))
-    const store = saves({ ...game, strings: { notExported: 'Exports are off here.' } }, { ...memoryDriver(), get: gone, set: gone, remove: gone, keys: gone })
+    const store = saves(
+      { ...game, strings: { notExported: 'Exports are off here.' } },
+      { ...memoryDriver(), get: gone, set: gone, add: gone, remove: gone, keys: gone },
+    )
     const failed = (reason: string) => ({ ok: false, reason, cause: new Error('no storage here') })
     expect(await store.write('1', startingState(game))).toEqual(failed('The game could not be saved.'))
+    expect(await store.writeNew(startingState(game))).toEqual(failed('The game could not be saved.'))
     expect(await store.read('1')).toEqual(failed('The game could not be loaded.'))
     expect(await store.list()).toEqual(failed('The saves could not be read.'))
     expect(await store.remove('1')).toEqual(failed('The save could not be deleted.'))

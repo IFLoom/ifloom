@@ -98,7 +98,14 @@ describe('the React UI’s screens', () => {
       <A extends unknown[], R>(step: (...args: A) => Promise<R>) =>
       (...args: A): Promise<R> =>
         gone ? Promise.reject(new Error('no storage here')) : step(...args)
-    const driver = { name: inner.name, get: guarded(inner.get), set: guarded(inner.set), remove: guarded(inner.remove), keys: guarded(inner.keys) }
+    const driver = {
+      name: inner.name,
+      get: guarded(inner.get),
+      set: guarded(inner.set),
+      add: guarded(inner.add),
+      remove: guarded(inner.remove),
+      keys: guarded(inner.keys),
+    }
     const errors: unknown[] = []
     const runner = play({ saves: saves(g, driver), onSaveError: (error) => errors.push(error) })
     await runner.save('1')

@@ -7,7 +7,7 @@ description: "The browser helpers in @ifloom/browser, which make a runner with s
 In the showcase: `examples/showcase/src/main.tsx`, which keeps saves in `localStorage` and mods in IndexedDB. The `vanilla` and `vue` templates' `src/main.ts` and `src/runner.ts` start `browserRunner`, `startClock` and `startKeys`.
 
 ```ts
-import { browserRunner, indexedDbDriver, localStorageDriver, nextSlot, startClock, startKeys, startRevealSkip } from '@ifloom/browser'
+import { browserRunner, indexedDbDriver, localStorageDriver, startClock, startKeys, startRevealSkip } from '@ifloom/browser'
 ```
 
 The package imports only `@ifloom/engine`. Each `start…` function returns the function that stops it.
@@ -170,20 +170,6 @@ minigameInput(runner.view().minigame!, 'ArrowLeft') // 'left'
 ### dialogOpen
 
 `dialogOpen` returns true while the page shows a dialog, an open `<dialog>` element or an element with the `dialog` or `alertdialog` role. The shortcuts stand aside while it's open, so the dialog's own keys and Escape reach it. Its signature is in [`dialogOpen`](/docs/api/browser#dialogopen).
-
-## nextSlot
-
-`nextSlot` returns the slot for a new save, one more than the highest numbered slot in a listing of the saves, as a string. Its signature is in [`nextSlot`](/docs/api/browser#nextslot).
-
-It returns `'1'` when the listing has no numbered slot. It skips slots with other names, such as `'auto'` and `'quick'`. A save that can't be read still holds its number, so a new save never writes over it. Pass it the snapshot's [`saves`](/docs/reference/runner#saves-1), which the runner keeps up to date, or the result of [`saves.list()`](/docs/reference/saves#saves).
-
-```ts given
-import { nextSlot } from '@ifloom/browser'
-
-const saved = await runner.save(nextSlot(runner.snapshot().saves), 'Before the café')
-```
-
-[Render a save and load screen](/docs/how-to/render/saves-and-settings#render-a-save-and-load-screen) uses it.
 
 ## Revealed prose
 

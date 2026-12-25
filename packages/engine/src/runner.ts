@@ -11,7 +11,7 @@ import { stringOf } from './strings.ts'
 import type { Command, KvValue, GameState } from './types.ts'
 import { view, type View } from './view.ts'
 import { inlineChoices, type RenderedChoice } from './screen.ts'
-import { commandUpgrade, commandVersions } from './upgrade.ts'
+import { commandVersions, upgradeCommands } from './upgrade.ts'
 import { commandOf, type CommandRef } from './custom.ts'
 import { backlogAfter, backlogLimit, type BacklogEntry, type BacklogOptions } from './runner/backlog.ts'
 import { NO_STEPS, history as historyOf, type HistoryOptions, type Step, type Steps } from './runner/history.ts'
@@ -45,7 +45,8 @@ export type RunnerOptions = {
   /** The clock that times play, in milliseconds. `Date.now` if left out, and tests pass their own. */
   now?: () => number
   /**
-   * The function the runner tells each error a save driver or the profile throws. Without it, the runner drops the error.
+   * The function the runner tells each error a save driver, the profile or a save's migration throws. Without it, the
+   * runner drops the error.
    *
    * It hears about an autosave, `save`, `load`, any call through `runner.saves` or `runner.profile`, the first listing of
    * the saves and a profile write. The writes queued after a failed one still run.
@@ -88,13 +89,12 @@ export type CommandLog = {
  * A command the game refuses is skipped. Pass `each` to hear about every command as it's played, refused or not.
  */
 export function replay(game: Game, log: CommandLog, each?: (step: ReplayStep) => void): Result<GameState> {
-  const upgrade = commandUpgrade(game.plugins ?? [], { schema: log.schema, plugins: log.plugins })
-  if (!upgrade.ok) return upgrade
+  const commands = upgradeCommands(log.commands, game.plugins ?? [], { schema: log.schema, plugins: log.plugins })
+  if (!commands.ok) return commands
   const start = loadState(log.start, game)
   if (!start.ok) return start
   let state = start.value
-  for (const written of log.commands) {
-    const command = upgrade.value(written)
+  for (const command of commands.value) {
     const before = state
     const applied = apply(before, game, command)
     state = applied.state
@@ -142,8 +142,8 @@ const MOST_IN_A_ROW = 1000
 function continued(game: Game, log: CommandLog | undefined): CommandLog | undefined {
   if (!log) return undefined
   const plugins = game.plugins ?? []
-  const upgrade = commandUpgrade(plugins, { schema: log.schema, plugins: log.plugins })
-  return upgrade.ok ? { game: game.id, start: log.start, commands: log.commands.map(upgrade.value), ...commandVersions(plugins) } : undefined
+  const commands = upgradeCommands(log.commands, plugins, { schema: log.schema, plugins: log.plugins })
+  return commands.ok ? { game: game.id, start: log.start, commands: commands.value, ...commandVersions(plugins) } : undefined
 }
 
 /**
@@ -267,6 +267,11 @@ export interface Runner {
    * `view().saving` says beforehand whether a save would be refused.
    */
   save(slot: string, name?: string): Promise<Result<SaveMeta>>
+  /**
+   * Saves the state in play to a new numbered slot, for a "New save" button, and returns the save's {@link SaveMeta}
+   * with the slot. It never replaces a save, and fails as `save` does.
+   */
+  saveNew(name?: string): Promise<Result<SaveMeta>>
   /**
    * Puts a save in play that did not come from a slot, such as one the player imported from a file
    * (`saves.importText`). It starts a fresh history, backlog and log, as `load` does.
@@ -582,6 +587,7 @@ export function createRunner(game: Game, start: GameState, options: RunnerOption
     saves: saving.store,
     offers: { undo: history.on, backlog: limit > 0 },
     save: (slot: string, name?: string) => saving.save(slot, play.state, { name, ...extra() }),
+    saveNew: (name?: string) => saving.saveNew(play.state, { name, ...extra() }),
     restore,
     exportPlay: () => JSON.stringify(saveFile(game, 'play', play.state, { played: played(), savedAt: now(), log: play.log })),
     load: loadSlot,

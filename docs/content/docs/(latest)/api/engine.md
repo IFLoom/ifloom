@@ -472,6 +472,7 @@ import type { BrokenSave } from '@ifloom/engine'
 type BrokenSave = {
   slot: string
   broken: string
+  cause?: unknown
 }
 ```
 
@@ -479,6 +480,7 @@ type BrokenSave = {
 |---|---|---|---|---|
 | `slot` | `string` |  |  | The broken save's slot. |
 | `broken` | `string` |  |  | The reason the save can't be read, in the words `read` would give. |
+| `cause` | `unknown` | yes |  | The error behind the reason, when a migration of the game's or a plugin's threw one. |
 
 ## buildEffects
 
@@ -2967,6 +2969,8 @@ Function. Explained in [Saves](/docs/reference/saves#loadstate).
 Returns a state from a save, a command log or a test made ready to play in this game. Returns a failed `Result`
 with a reason the player can read when it can't be.
 
+A migration that throws is such a failure, with the error as its `cause`.
+
 It runs the engine's own steps and each field's load default, then the plugins' migrations, then the game's
 migrations, and last fills in the values the game declares and the save lacks.
 
@@ -4434,6 +4438,7 @@ type Runner = {
   readonly saves: Saves | undefined
   readonly offers: { undo: boolean; backlog: boolean }
   save: (slot: string, name?: string | undefined) => Promise<Result<SaveMeta>>
+  saveNew: (name?: string | undefined) => Promise<Result<SaveMeta>>
   restore: (loaded: LoadedSave) => void
   exportPlay: () => string
   load: (slot: string) => Promise<Result<LoadedSave>>
@@ -4460,6 +4465,7 @@ type Runner = {
 | `saves` | [`Saves`](#saves) `\| undefined` |  |  | The save store this runner writes to, for a menu that reads, exports or imports saves. It is undefined without `saves`. Its writes and removals show in the snapshot's `saves`. Like the store, it never rejects. When the driver fails, each call answers why and tells `onSaveError`. |
 | `offers` | `{ undo: boolean; backlog: boolean }` |  |  | The features a menu should offer, `undo` true when history is on and `backlog` true when the backlog is on. |
 | `save` | `(slot: string, name?: string \| undefined) => Promise<`[`Result`](#result)`<`[`SaveMeta`](#savemeta)`>>` |  |  | Saves the state in play to a slot and returns the save's `SaveMeta`. It fails with the reason when there are no `saves`, the game's `saveable` refuses saving now, or the driver fails. `view().saving` says beforehand whether a save would be refused. |
+| `saveNew` | `(name?: string \| undefined) => Promise<`[`Result`](#result)`<`[`SaveMeta`](#savemeta)`>>` |  |  | Saves the state in play to a new numbered slot, for a "New save" button, and returns the save's `SaveMeta` with the slot. It never replaces a save, and fails as `save` does. |
 | `restore` | `(loaded:` [`LoadedSave`](#loadedsave)`) => void` |  |  | Puts a save in play that did not come from a slot, such as one the player imported from a file (`saves.importText`). It starts a fresh history, backlog and log, as `load` does. |
 | `exportPlay` | `() => string` |  |  | Returns the game in play as the text of a save file, with its command log, for a bug report. `ifloom replay` plays the file back, and `saves.importText` reads it as a save. It needs no `saves`, and the game's `saveable` doesn't refuse it. |
 | `load` | `(slot: string) => Promise<`[`Result`](#result)`<`[`LoadedSave`](#loadedsave)`>>` |  |  | Loads a slot into play and returns the save. The runner starts a fresh history, backlog and log from it, and the time played it recorded. With `keepLog`, the log goes on from the save's. It fails with the reason when there are no `saves`, the slot is empty, this game can't read or show the save, or the driver fails. An error behind it is told to `onSaveError` too. |
@@ -4499,7 +4505,7 @@ type RunnerOptions = {
 | `autosave` | [`AutosaveOptions`](#autosaveoptions) | yes |  | The autosave policy, which writes a slot of its own (`'auto'`) as the game goes on. It needs `saves`, and autosave is off if left out. |
 | `keepLog` | `boolean` | yes |  | The setting that keeps the command log in each save, so a loaded game goes on with the log it was saved with. Off if left out, and each load starts a new log. It makes a save bigger, by its first state and every command since, so it suits a test build. |
 | `now` | `() => number` | yes |  | The clock that times play, in milliseconds. `Date.now` if left out, and tests pass their own. |
-| `onSaveError` | `(error: unknown) => void` | yes |  | The function the runner tells each error a save driver or the profile throws. Without it, the runner drops the error. It hears about an autosave, `save`, `load`, any call through `runner.saves` or `runner.profile`, the first listing of the saves and a profile write. The writes queued after a failed one still run. |
+| `onSaveError` | `(error: unknown) => void` | yes |  | The function the runner tells each error a save driver, the profile or a save's migration throws. Without it, the runner drops the error. It hears about an autosave, `save`, `load`, any call through `runner.saves` or `runner.profile`, the first listing of the saves and a profile write. The writes queued after a failed one still run. |
 | `profile` | [`Profile`](#profile) | yes |  | The profile that keeps what outlives a save, such as settings, `finished` and plugins' namespaces. Without one, the runner writes nothing there and refuses to change a `ui` setting. |
 
 ## RunnerSnapshot
@@ -4592,6 +4598,7 @@ type SaveDriver = {
   name: string
   get: (key: string) => Promise<string | null>
   set: (key: string, value: string) => Promise<void>
+  add: (key: string, value: string) => Promise<boolean>
   remove: (key: string) => Promise<void>
   keys: (prefix: string) => Promise<string[]>
 }
@@ -4602,6 +4609,7 @@ type SaveDriver = {
 | `name` | `string` |  |  | The driver's name, such as "localStorage" or "indexedDB", for diagnostics and the debug panel. |
 | `get` | `(key: string) => Promise<string \| null>` |  |  | Returns the text stored under a key, or null if there's none. |
 | `set` | `(key: string, value: string) => Promise<void>` |  |  | Stores text under a key, replacing what was there. |
+| `add` | `(key: string, value: string) => Promise<boolean>` |  |  | Stores text under a key only if there's none there, and returns whether it did. It looks and writes in one step, so two open tabs that add the same key can't both be told it's theirs. |
 | `remove` | `(key: string) => Promise<void>` |  |  | Deletes a key, and does nothing if it isn't there. |
 | `keys` | `(prefix: string) => Promise<string[]>` |  |  | Returns every key that starts with a prefix. |
 
@@ -4714,6 +4722,7 @@ import type { Saves } from '@ifloom/engine'
 type Saves = {
   readonly driver: SaveDriver
   write: (slot: string, state: GameState, extra?: SaveExtra | undefined) => Promise<Result<SaveMeta>>
+  writeNew: (state: GameState, extra?: SaveExtra | undefined) => Promise<Result<SaveMeta>>
   read: (slot: string) => Promise<Result<LoadedSave | null>>
   list: () => Promise<Result<SaveListing[]>>
   remove: (slot: string) => Promise<Result<void>>
@@ -4726,6 +4735,7 @@ type Saves = {
 |---|---|---|---|---|
 | `driver` | [`SaveDriver`](#savedriver) |  |  | The driver that keeps the saves. |
 | `write` | `(slot: string, state:` [`GameState`](#gamestate)`, extra?:` [`SaveExtra`](#saveextra) `\| undefined) => Promise<`[`Result`](#result)`<…` |  |  | Writes a state to a slot and returns the save's `SaveMeta`. It fails with the `notSaved` string if the driver fails. |
+| `writeNew` | `(state:` [`GameState`](#gamestate)`, extra?:` [`SaveExtra`](#saveextra) `\| undefined) => Promise<`[`Result`](#result)`<`[`SaveMeta`](#savemeta)`>>` |  |  | Writes a state to a new slot and returns the save's `SaveMeta`, with the slot it chose. It fails as `write` does. The slot is one more than the highest numbered slot the driver holds as it writes, `'1'` with none. It never replaces a save, not even one that can't be read or one another tab wrote a moment ago. |
 | `read` | `(slot: string) => Promise<`[`Result`](#result)`<`[`LoadedSave`](#loadedsave) `\| null>>` |  |  | Returns the save in a slot, carried forward and checked against this game, or null when the slot is empty. A failure gives the reason the save can't be read, or the `notLoaded` string if the driver fails. |
 | `list` | `() => Promise<`[`Result`](#result)`<`[`SaveListing[]`](#savelisting)`>>` |  |  | Returns the game's saves, newest first, then any that can't be read as `BrokenSave`s, by slot. It fails with the `notListed` string if the driver fails. Tell the two apart with `'broken' in entry`. A broken save can still be removed. |
 | `remove` | `(slot: string) => Promise<`[`Result`](#result)`<void>>` |  |  | Deletes the save in a slot, and does nothing if the slot is empty. It fails with the `notRemoved` string if the driver fails. |
@@ -6108,6 +6118,8 @@ Function. Explained in [Content and packs](/docs/reference/content#upgradepack).
 
 Returns the pack upgraded to `SCHEMA` and to each plugin's content version. Returns a failed `Result` when the pack
 was written for a newer engine or plugin, or for a schema older than any step.
+
+A step that throws is a failure too, with the error as its `cause`.
 
 Pass the game's plugins (`game.plugins`, or the base's), so each one's content is carried forward too. The engine's
 step from each schema runs after every plugin step keyed by that schema or below. Each plugin's later steps run

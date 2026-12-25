@@ -26,6 +26,7 @@ A driver keeps these rules, or saves go missing in ways that are hard to trace:
 
 - `get` answers `null` for a key that isn't there, and doesn't throw.
 - `set` replaces any value already at the key, and `remove` on a missing key does nothing.
+- `add` writes only when the key has no value, and answers whether it did. It looks and writes in one step, or two open tabs can write over each other's new saves.
 - `keys(prefix)` returns the whole key of every entry that starts with `prefix`, in any order.
 - Values are JSON text, kept exactly as given and with no small size limit, since a save holds the whole state.
 - Keys can hold any character, because a slot is whatever name the game gives it. A driver that turns keys into file names or URLs escapes them, and undoes that in `keys`.
@@ -50,6 +51,7 @@ Each member answers a [`Result`](/docs/reference/common#result) and never reject
 | Field | Meaning |
 |---|---|
 | `write(slot, state, extra?)` | Writes a [`SaveFile`](#savefile) to the slot, replacing what was there, and answers its [`SaveMeta`](#savemeta). `extra` is a [`SaveExtra`](#saveextra). |
+| `writeNew(state, extra?)` | Writes to a new slot, one past the highest numbered one, and answers its `SaveMeta` with the slot. It counts a save that can't be read, skips names such as `'auto'`, and never replaces a save, even one another tab has just written. |
 | `read(slot)` | Answers the slot as a [`LoadedSave`](#loadedsave), or `null` when the slot is empty. It fails with the reason a save can't be read. |
 | `list()` | Answers every save of the game as [`SaveListing`](#savelisting)s, the readable ones newest first by `savedAt`, then the unreadable ones by slot. |
 | `exportSlot(slot)` | Answers the save as text for the player to keep as a file, or `null` when the slot is empty. |
@@ -64,12 +66,12 @@ import { memoryDriver, saves } from '@ifloom/engine'
 const store = saves(game, memoryDriver())
 const exported = await store.exportSlot('1')
 const loaded = exported.ok && exported.value !== null ? store.importText(exported.value) : null
-if (loaded?.ok) await store.write('2', loaded.value.state, { name: loaded.value.meta.name, played: loaded.value.meta.played })
+if (loaded?.ok) await store.writeNew(loaded.value.state, { name: loaded.value.meta.name, played: loaded.value.meta.played })
 ```
 
 ## SaveExtra
 
-What [`write`](#saves) records besides the state. Every field is in [`SaveExtra`](/docs/api/engine#saveextra).
+What [`write` and `writeNew`](#saves) record besides the state. Every field is in [`SaveExtra`](/docs/api/engine#saveextra).
 
 `name` defaults to one made from the state, as [`SaveMeta`](#savemeta) describes, `played` to 0 and `savedAt` to `Date.now()`. The runner passes the time played. Code that writes an imported save passes the loaded save's `meta.name` and `meta.played`, or the copy loses the player's name for it and its time played.
 
@@ -109,7 +111,7 @@ for (const entry of listing.ok ? listing.value : []) {
 
 ### BrokenSave
 
-A save that's there but can't be read, with its slot and the reason `read` gives, such as one that isn't JSON or belongs to another game. Every field is in [`BrokenSave`](/docs/api/engine#brokensave). A load screen lists it so the player can delete it with `remove(slot)`.
+A save that's there but can't be read, with its slot and the reason `read` gives, such as one that isn't JSON, belongs to another game or trips one of the game's migrations. `cause` holds the error a migration threw. Every field is in [`BrokenSave`](/docs/api/engine#brokensave). A load screen lists it so the player can delete it with `remove(slot)`.
 
 ## LoadedSave
 
@@ -190,7 +192,7 @@ const store = saves(game, memoryDriver())
 
 ### loadState
 
-Returns a state from outside, such as a save's state or a [command log](/docs/reference/runner#commandlog)'s start, made ready to play in this game, or the reason it can't be. Every parameter is in [`loadState`](/docs/api/engine#loadstate).
+Returns a state from outside, such as a save's state or a [command log](/docs/reference/runner#commandlog)'s start, made ready to play in this game, or the reason it can't be. A migration that throws refuses the state, with the error as the `cause`. Every parameter is in [`loadState`](/docs/api/engine#loadstate).
 
 The save store's `read` and `importText` and [`replay`](/docs/reference/runner#replay) all load through it. A state that comes back from it, or from [`startingState`](/docs/reference/commands#startingstate), is ready for [`apply`](/docs/reference/commands#apply), which doesn't check the shape again. A state already in today's shape comes back equal to what went in, apart from what the game has declared since. It runs these steps in order:
 
@@ -203,7 +205,7 @@ The save store's `read` and `importText` and [`replay`](/docs/reference/runner#r
 flowchart TD
   raw(["raw, from a save or anywhere"]) --> engine["1. The engine's steps up to SAVE_VERSION,<br/>then each missing field's default.<br/>Refused: notASave, saveTooOld"]
   engine --> plugins["2. Each plugin's state carried forward,<br/>or started fresh.<br/>Refused: pluginNewer, pluginUnreadable"]
-  plugins --> gameSteps["3. The game's migrations, with tools.fill.<br/>Refused: gameNewer"]
+  plugins --> gameSteps["3. The game's migrations, with tools.fill.<br/>Refused: gameNewer, saveTooOld"]
   gameSteps --> fill["4. What the game declares and the save lacks."]
   fill --> state(["a GameState ready for apply"])
 ```
@@ -232,10 +234,10 @@ The runner's snapshot lists the saves in [`saves`](/docs/reference/runner#saves-
 |---|---|
 | `notASave` | `That is not a save file.` refuses text that isn't JSON or isn't an IFLoom save. |
 | `otherGame` | `That save belongs to another game ({game}).` refuses a save whose `meta.game` isn't this game's id. |
-| `saveTooOld` | `That save is from a version this game cannot read.` refuses a state with no `version`, or one the engine can't carry forward. |
-| `pluginNewer`, `pluginUnreadable` | These refuse a save whose plugin state is newer than the game's plugin, or has no migration route to it. |
+| `saveTooOld` | `That save is from a version this game cannot read.` refuses a state with no `version`, one the engine can't carry forward, or one that a step of the game's migrations throws on. |
+| `pluginNewer`, `pluginUnreadable` | These refuse a save whose plugin state is newer than the game's plugin, or has no migration route to it. A plugin's migration that throws is `pluginUnreadable` too. |
 | `gameNewer` | `That save was made with a newer version of this game.` refuses a save from a later `version` of the game, such as when a player goes back to an older build. |
-| `notSaved`, `notLoaded`, `notListed`, `notRemoved`, `notExported` | These answer `write`, `read`, `list`, `remove` and `exportSlot` when the driver fails, with the driver's error as `cause`. |
+| `notSaved`, `notLoaded`, `notListed`, `notRemoved`, `notExported` | These answer `write` and `writeNew`, `read`, `list`, `remove` and `exportSlot` when the driver fails, with the driver's error as `cause`. |
 
 ## Caveats
 

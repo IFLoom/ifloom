@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRunner, loadGame, startingState, type Command, type Game, type MinigameDef, type Runner } from '@ifloom/engine'
-import { minigameInput, nextSlot, startClock, startKeys, startMinigameKeys, startRevealSkip } from '../src/index.ts'
+import { minigameInput, startClock, startKeys, startMinigameKeys, startRevealSkip } from '../src/index.ts'
 
 /** Catch: wait for the throw, then press space within a second. Left drops it. */
 const catchBall: MinigameDef = {
@@ -246,15 +246,6 @@ describe('minigameInput', () => {
     expect(minigameInput(view, 'W')).toBe('jump')
     expect(minigameInput(view, 'ArrowUp')).toBe('jump')
     expect(minigameInput(view, 'x')).toBeUndefined()
-  })
-})
-
-describe('nextSlot', () => {
-  it('numbers a new save one past the highest numbered slot, broken ones included', () => {
-    expect(nextSlot([])).toBe('1')
-    const meta = (slot: string) => ({ slot }) as Parameters<typeof nextSlot>[0][number]
-    expect(nextSlot([meta('auto'), meta('2'), meta('quick')])).toBe('3')
-    expect(nextSlot([meta('1'), { slot: '7', broken: 'That is not a save file.' }])).toBe('8')
   })
 })
 

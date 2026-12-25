@@ -66,6 +66,8 @@ runner.view() === runner.view() // true: the runner keeps the new view
 
 `save(slot, name?)` waits for any autosave in progress, then writes the state in play to a slot of the runner's [save store](/docs/reference/saves#saves) with the time played. It resolves to a `Result` holding the save's [`SaveMeta`](/docs/reference/saves#savemeta), and `name` defaults to one made from when and where. It refuses while the game's [`saveable`](/docs/reference/game#saveable) refuses saving, with that entry's reason, so a UI greys its Save button out from [`view.saving`](/docs/reference/view#savingview) first.
 
+`saveNew(name?)` does the same in a new numbered slot, for a New save button. The save store picks the slot as it writes, so it never replaces a save, even one another tab has just made, and the `SaveMeta` says which it was.
+
 `load(slot)` reads a slot through the store, which carries its state forward with [`loadState`](/docs/reference/saves#loadstate). On success the runner plays on from it with a fresh history, backlog and log and the time played the save recorded, and resolves to the [`LoadedSave`](/docs/reference/saves#loadedsave). On a failure the runner is unchanged, and that includes a save this game can read but not show, because a plugin's `view` throws on it. `restore(loaded)` plays on from a `LoadedSave` that came from somewhere other than a slot, such as a file read with [`importText`](/docs/reference/saves#saves), as `load` would.
 
 A `load` waits for the saves queued before it, then starts the command log again from the loaded state. In a runner made with [`keepLog`](#runneroptions), each save holds the log that led to it and a `load` goes on with that log. A save with no log, or one whose log can't be carried forward to this engine and its plugins, starts a new one.
@@ -195,7 +197,7 @@ Settings for `createRunner`. Every option is off if left out. Every field is in 
 | `autosave` | When the runner saves by itself, as [`AutosaveOptions`](#autosaveoptions). It does nothing without `saves`. |
 | `keepLog` | Whether each save holds the [command log](#commandlog) that led to it, so the log outlives a `load`. A save grows by its first state and every command since, ticks included, so turn it on in test builds. |
 | `now` | The clock for time played and for `core:finished`, in milliseconds. `Date.now` if left out, and a test passes its own. |
-| `onSaveError` | Hears every error the driver throws, from an autosave, `save`, `load`, a call through `runner.saves` or `runner.profile`, the first listing of the saves or a profile write. Later writes still run. |
+| `onSaveError` | Hears every error the driver throws, and any a save's migration does, from an autosave, `save`, `load`, a call through `runner.saves` or `runner.profile`, the first listing of the saves or a profile write. Later writes still run. |
 | `profile` | The [profile](/docs/reference/profile) the runner keeps settings, `core:finished` and the plugins' namespaces in. A `ui` setting can't change without it. |
 
 ## HistoryOptions

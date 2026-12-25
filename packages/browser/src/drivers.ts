@@ -36,6 +36,13 @@ export function localStorageDriver(storage?: StorageLike): SaveDriver {
     name: 'localStorage',
     get: async (key) => store().getItem(key),
     set: async (key, value) => store().setItem(key, value),
+    // Nothing else in this page runs between the look and the write.
+    add: async (key, value) => {
+      const s = store()
+      if (s.getItem(key) !== null) return false
+      s.setItem(key, value)
+      return true
+    },
     remove: async (key) => store().removeItem(key),
     keys: async (prefix) => {
       const s = store()
@@ -115,6 +122,13 @@ export function indexedDbDriver(options: { database?: string; store?: string; in
     },
     set: async (key, value) => {
       await settle((await store('readwrite')).put(value, key))
+    },
+    add: async (key, value) => {
+      // The look and the write share a transaction, and IndexedDB runs those that write one at a time across tabs.
+      const objects = await store('readwrite')
+      if ((await settle(objects.get(key))) !== undefined) return false
+      await settle(objects.put(value, key))
+      return true
     },
     remove: async (key) => {
       await settle((await store('readwrite')).delete(key))

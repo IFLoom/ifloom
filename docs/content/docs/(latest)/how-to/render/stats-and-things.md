@@ -26,7 +26,7 @@ The engine keeps no list of what the player holds. A plugin that keeps things pu
 
 ::include[../../../../../snippets/vue/Entities.vue]{meta='tab="Vue" tab-group="framework"'}
 
-Each entity in `view.entities` carries the stats the player can see on it and its kind's [flags](/docs/reference/glossary#flags), such as `{ met: true }`. Split or style the list by its flags, such as the people you've met and the rest. The engine has already left out every entity that isn't listed, so your UI hides nothing more.
+Each entity in `view.entities` carries the stats the player can see on it and its kind's [flags](/docs/reference/glossary#flags), such as `{ met: true }`. Split or style the list by its flags, such as the people you've met and the rest. The engine has already left out every entity that isn't listed, so your UI hides nothing more. An entity's `actions` are what the player can do to it, from the game's [actions on each entity](/docs/reference/actions#each), and each is rendered as any [choice](/docs/how-to/render/scene) is.
 
 ## Render what changed
 

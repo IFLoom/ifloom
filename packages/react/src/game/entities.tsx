@@ -1,4 +1,5 @@
 import { useGame } from './context.tsx'
+import { ChoiceButton } from './choices.tsx'
 import { overridable, usePart } from './overrides.tsx'
 import { Picture } from './picture.tsx'
 
@@ -14,6 +15,7 @@ function EntityTableImpl({ kinds, className }: { kinds?: string[]; className?: s
   const name = usePart('entity-name', 'py-1 pr-3 font-medium')
   const image = usePart('entity-image', 'mr-2 inline-block size-8 rounded object-cover align-middle')
   const description = usePart('entity-desc', 'block text-xs font-normal text-muted-foreground')
+  const actions = usePart('entity-actions', 'flex flex-wrap gap-1.5 py-1')
   const value = usePart('entity-value', 'py-1 pl-3 text-right tabular-nums')
   const shown = view.entities.filter((kind) => (!kinds || kinds.includes(kind.id)) && kind.entries.length)
   if (!shown.length) return null
@@ -43,6 +45,13 @@ function EntityTableImpl({ kinds, className }: { kinds?: string[]; className?: s
                       {entry.image ? <Picture {...image} src={entry.image} alt="" /> : null}
                       {entry.name}
                       {entry.description ? <span {...description}>{entry.description}</span> : null}
+                      {entry.actions.length ? (
+                        <div {...actions}>
+                          {entry.actions.map((action) => (
+                            <ChoiceButton key={action.id} choice={action} className="w-auto" />
+                          ))}
+                        </div>
+                      ) : null}
                     </td>
                     {columns.map(([key]) => (
                       <td key={key} {...value}>
@@ -62,7 +71,7 @@ function EntityTableImpl({ kinds, className }: { kinds?: string[]; className?: s
 
 /**
  * Renders the listed entities in `view.entities` as a table per kind, one row each, with the entity's picture,
- * description and stats. It renders nothing when every kind is empty.
+ * description, stats and actions. It renders nothing when every kind is empty.
  *
  * `kinds` limits it to the kinds given by id, and every listed kind shows if left out.
  */

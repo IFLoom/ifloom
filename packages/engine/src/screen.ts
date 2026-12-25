@@ -20,66 +20,18 @@ import { holds } from './condition.ts'
 import { lockIn, lockedOut } from './locks.ts'
 import { sceneOf, type ActionDef, type Blocked, type Game, type SceneMedia } from './game.ts'
 import { actionOf } from './action.ts'
-import { runsAsAction } from './features/actions.ts'
+import { actionEntities, actionOn, runsAsAction } from './features/actions.ts'
 import { artSrc, beatsOfParts, inlineMarkup, mediaType, parseBeats, videoView, type BodyPart, type InlineSpan, type SceneBeat } from './sceneBody.ts'
 import { mediaMarkup, poolPick, resolveMedia, type HotspotView, type PictureDef, type PictureLayerView, type PictureView } from './features/media.ts'
 import { audioTracks, audioView, type AudioView } from './features/audio.ts'
 import { minigameOf } from './features/minigames.ts'
-import { withUi, type ChoiceUi, type SceneUi, type Ui } from './features/ui.ts'
+import { withUi, type SceneUi, type Ui } from './features/ui.ts'
 import { featureContext } from './core.ts'
+import type { EntityRef } from './entities.ts'
 import type { Command, Effect, GameState } from './types.ts'
 import type { OpenPanel } from './features/panels.ts'
 import { commandOf } from './custom.ts'
-
-/**
- * The cost of a choice or action, shown on its button before the player presses it. It lists costs only, since a payout
- * printed on a choice tells the player which one is right.
- */
-export type Price = {
-  /** The stats the price spends, in the order the button lists them, each with its amount and its words in `text`. */
-  stats?: { id: string; amount: number; text: string }[]
-  /** The plugins' words for what else it costs, such as "until evening". */
-  notes?: string[]
-  /**
-   * The whole price as one line for the player, such as `2 coins · until evening`. It joins each stat's `text`, then the
-   * notes, with the `priceSeparator` string.
-   */
-  text: string
-}
-
-/**
- * A choice or action ready to render as a button, in `view.scene.choices`, `view.actions` or a plugin's view. A UI sends
- * its `command` when the player presses it.
- */
-export type RenderedChoice = {
-  /** The choice's or action's id. */
-  id: string
-  /** The button's label, with tokens filled. */
-  label: string
-  /** The button's price for this state, with its words in `text`. Left out when it's free. */
-  price?: Price
-  /** The reason the player can't press the button now, in the player's words. Left out when they can. */
-  disabled?: string
-  /** The choice's or action's tags, for a UI to style or filter it by. */
-  tags?: string[]
-  /** The warning that the choice or action can't be undone, for a UI to show on its button. */
-  irreversible?: string
-  /** The choice's or action's `ui` hints, unchanged from content. Left out with none, and typed by `ChoiceUi`. */
-  ui?: Ui<ChoiceUi>
-  /**
-   * The reason a plugin's guard gives for refusing the button softly, such as running past dawn. The player can press
-   * it, but the reducer refuses it, so a UI shows the warning instead.
-   */
-  warning?: string
-  /** The command a UI sends when the player presses the button, as `runner.apply(choice.command)`. */
-  command: Command
-  /**
-   * The id of the decision a scene's choice is offered at, so a UI can style it apart from the choices that end a scene.
-   *
-   * It's left out for an ending choice and an action.
-   */
-  decision?: string
-}
+import type { Price, RenderedChoice } from './rendered.ts'
 
 /** A choice or action on a {@link Screen}, with the effects pressing its button would apply. The view leaves the effects out. */
 export type ScreenChoice = RenderedChoice & {
@@ -135,6 +87,11 @@ export type Screen = {
    * game's rules', then each plugin's), then the game's own `actions`.
    */
   actions: ScreenChoice[]
+  /**
+   * The actions on each entity that has any, by its reference, from the actions with an `each`. Empty when `actions` is.
+   * `view.entities` lists them with each entity.
+   */
+  entityActions: Record<string, RenderedChoice[]>
   /** The open scene's layered picture and its hotspots, or null. */
   picture: PictureView | null
   /** The plugins' views, by plugin id. */
@@ -196,6 +153,7 @@ export function screen(state: GameState, game: Game, options: ViewOptions = {}):
     scene: playing ?? dialogue?.scene ?? room!,
     choices: playing ? [] : (dialogue?.choices ?? []),
     actions,
+    entityActions: idle ? actionsByEntity(state, game, drawing.rendered) : {},
     picture: playing ? null : (dialogue?.picture ?? null),
     plugins,
     picks,
@@ -363,7 +321,7 @@ function hidden(state: GameState, game: Game, action: Action, rendered: Renderin
   const hides = (entries: readonly Blocked[] | undefined) => Boolean(entries?.some((entry) => entry.hide && holds(state, game, entry.when)))
   const command = action.command
   if (hides(action.blocked)) return true
-  if (command.type === 'action' && hides(actionOf(state, game, command.id)?.blocked)) return true
+  if (command.type === 'action' && hides(actionOf(state, game, command.id, command.of)?.blocked)) return true
   if (command.type === 'custom' && pluginCommand(game, command.name)?.ignoresLocks) return false
   return Boolean(lockIn(state, game, command, () => effectsIn(rendered, state, game, command))?.hide)
 }
@@ -375,14 +333,52 @@ function hidden(state: GameState, game: Game, action: Action, rendered: Renderin
  * One a hiding lock stops is left off the screen.
  */
 function idleActions(state: GameState, game: Game, drawing: Drawing): ScreenChoice[] {
-  // The game's own actions with a label are its buttons; one with none is done only by a command.
-  const own = (game.actions ?? []).filter((action) => action.label !== undefined).map((action) => asAction(state, game, action))
-  return [...pluginActions(game, state).map(({ action, owner }) => asAction(state, game, action, owner)), ...own]
+  return offeredActions(state, game)
+    .filter(({ action }) => action.each === undefined)
+    .map(({ action, owner }) => asAction(state, game, action, owner))
     .filter((action) => holds(state, game, action.when) && !hidden(state, game, action, drawing.rendered))
     .map((action) => {
       const effects = effectsIn(drawing.rendered, state, game, action.command)
       return { ...actionButton(state, game, action, drawing.rendered, effects), effects }
     })
+}
+
+/** The actions with buttons in this state: the providers', then the game's own that have a label. One with none is done only by a command. */
+function offeredActions(state: GameState, game: Game): { action: ActionDef; owner?: string }[] {
+  return [...pluginActions(game, state), ...(game.actions ?? []).filter((action) => action.label !== undefined).map((action) => ({ action }))]
+}
+
+/** The buttons of an action with an `each` on one entity, none while it isn't on offer there. */
+function buttonOn(state: GameState, game: Game, offered: { action: ActionDef; owner?: string }, ref: EntityRef, rendered: Rendering): RenderedChoice[] {
+  const on = actionOn(state, game, offered.action, ref, featureContext())
+  if (!on || !holds(state, game, on.when)) return []
+  const { command, ...rest } = asAction(state, game, on, offered.owner)
+  const action: Action = { ...rest, id: `${on.id}.${ref}`, command: { ...command, of: ref } as Command }
+  return hidden(state, game, action, rendered) ? [] : [actionButton(state, game, action, rendered)]
+}
+
+/** Every entity's own actions, by its reference. */
+function actionsByEntity(state: GameState, game: Game, rendered: Rendering): Record<string, RenderedChoice[]> {
+  const out: Record<string, RenderedChoice[]> = {}
+  for (const offered of offeredActions(state, game)) {
+    for (const ref of actionEntities(state, game, offered.action, featureContext())) {
+      const buttons = buttonOn(state, game, offered, ref, rendered)
+      if (buttons.length) (out[ref] ??= []).push(...buttons)
+    }
+  }
+  return out
+}
+
+/**
+ * Returns the actions on one entity, ready to render, from the actions with an `each` that covers it. A plugin whose
+ * view shows entities, as the cast's shows people, puts them with each one.
+ *
+ * It's empty while a scene or a minigame is open or a lock stops everything, as the room's actions are.
+ */
+export function actionsOn(state: GameState, game: Game, ref: EntityRef): RenderedChoice[] {
+  if (state.sceneId || state.minigame || lockedOut(state, game)) return []
+  const offered = offeredActions(state, game).filter(({ action }) => action.each !== undefined)
+  return offered.length ? offered.flatMap((one) => buttonOn(state, game, one, ref, rendering(state, game))) : []
 }
 
 /**

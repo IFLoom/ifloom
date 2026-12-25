@@ -10,7 +10,8 @@ import { saveFile, type LoadedSave, type SaveExtra, type SaveListing, type SaveM
 import { stringOf } from './strings.ts'
 import type { Command, KvValue, GameState } from './types.ts'
 import { view, type View } from './view.ts'
-import { inlineChoices, type RenderedChoice } from './screen.ts'
+import { inlineChoices } from './screen.ts'
+import type { RenderedChoice } from './rendered.ts'
 import { commandVersions, upgradeCommands } from './upgrade.ts'
 import { commandOf, type CommandRef } from './custom.ts'
 import { backlogAfter, backlogLimit, type BacklogEntry, type BacklogOptions } from './runner/backlog.ts'
@@ -631,7 +632,12 @@ function ranOut(before: GameState, after: GameState): boolean {
 
 /** The choice, inline action or button of a view that sends this command, if any does. */
 function pressedIn(shown: View, command: Command): RenderedChoice | null {
-  const offered = [...shown.scene.choices, ...inlineChoices(shown.scene.beats), ...shown.actions]
+  const offered = [
+    ...shown.scene.choices,
+    ...inlineChoices(shown.scene.beats),
+    ...shown.actions,
+    ...shown.entities.flatMap((kind) => kind.entries.flatMap((entry) => entry.actions)),
+  ]
   if (command.type === 'choose') return offered.find((choice) => choice.command.type === 'choose' && choice.id === command.id) ?? null
   const sent = JSON.stringify(command)
   return offered.find((choice) => JSON.stringify(choice.command) === sent) ?? null

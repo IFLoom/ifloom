@@ -330,6 +330,7 @@ type PlaceView = {
   tags: string[]
   image: string | null
   picture: PictureView | null
+  actions: RenderedChoice[]
 }
 ```
 
@@ -342,6 +343,7 @@ type PlaceView = {
 | `tags` | `string[]` |  |  | The location's tags, which a UI can style it by. |
 | `image` | `string \| null` |  |  | The path of the location's picture, its `image` through `artSrc`, or null when it has none. |
 | `picture` | [`PictureView`](/docs/api/engine#pictureview) `\| null` |  |  | The location's layered picture, rendered by the engine's `pictureView`, or null when it has none. Its hotspots are left out while a scene is open or a lock holds everything, as the exits are. |
+| `actions` | [`RenderedChoice[]`](/docs/api/engine#renderedchoice) |  |  | The actions on the location itself, from the game's actions with an `each` that covers it, such as searching each room once. |
 
 ## @ifloom/plugin-places/react
 
@@ -366,9 +368,9 @@ const Exits: ComponentType<{ className?: string; }>
 Const. Explained in [Places](/docs/reference/plugins/places#locationcard).
 
 Renders the player's location from `view.plugins.places.location`, its name and `description` under its layered
-picture, with the things lying there and a button to pick each up. `Exits` renders the exits.
+picture, with the things lying there, a button to pick each up and the actions on the location. `Exits` renders the exits.
 
-A preset can style the parts `location`, `location-name`, `location-text`, `location-things`, `location-thing`,
+A preset can style the parts `location`, `location-actions`, `location-name`, `location-text`, `location-things`, `location-thing`,
 `location-thing-name` and `location-thing-pick`.
 
 ```ts shape

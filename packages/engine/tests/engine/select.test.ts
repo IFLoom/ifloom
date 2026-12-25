@@ -123,8 +123,8 @@ describe('checking a selection', () => {
     expect(problems({ each: { of: 'staff', lowest: morale, highest: morale }, effects: [] }).join()).toContain('highest or lowest, not both')
     expect(problems({ each: { of: 'staff', weight: 2 }, effects: [] }).join()).toContain('a weight and no draw')
     expect(problems({ each: { of: 'staff', lowest: { stat: 'mood', of: '$' } }, effects: [] }).join()).toContain('unknown stat "mood"')
-    expect(problems({ stat: 'coins', by: { count: { of: 'staff', draw: 1 } } }).join()).toContain('only an each can draw')
-    expect(problems({ stat: 'coins', by: { total: morale, over: { of: 'staff', draw: 1 } } }).join()).toContain('only an each can draw')
+    expect(problems({ stat: 'coins', by: { count: { of: 'staff', draw: 1 } } }).join()).toContain('only an each effect can draw')
+    expect(problems({ stat: 'coins', by: { total: morale, over: { of: 'staff', draw: 1 } } }).join()).toContain('only an each effect can draw')
   })
 
   it('leaves its order and weight their own ‘$’ inside another each', () => {

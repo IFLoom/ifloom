@@ -82,6 +82,15 @@ describe('The Corner Café', () => {
     expect(apply(state, game, act('afternoon')).reason).toBe('Someone has gone home already this week.')
   })
 
+  it('gives a raise to one of the staff, once a week each, from their own row', () => {
+    const state = play(open(), act('hire'), { type: 'choose', id: 'dev' })
+    const rows = (now: typeof state) => view(now, game).entities.find((kind) => kind.id === 'staff')!.entries
+    expect(rows(state).map((row) => row.actions.map((action) => action.label))).toEqual([['Give a raise'], ['Give a raise']])
+    const after = play(state, rows(state)[0]!.actions[0]!.command)
+    expect([statValue(after, game, 'wage', 'staff:ana'), statValue(after, game, 'wage', 'staff:#1')]).toEqual([14, 8])
+    expect(rows(after).map((row) => row.actions[0]!.disabled)).toEqual(['Ana had a raise this week.', undefined])
+  })
+
   it('reads reputation in levels, and says when word gets round', () => {
     expect(view(open(), game).statsById.reputation.level).toEqual({ level: 0, name: null, next: 40, progress: 0.5 })
     let state = play(open(), act('hire'), { type: 'choose', id: 'dev' })

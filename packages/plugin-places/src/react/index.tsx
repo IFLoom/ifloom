@@ -7,7 +7,7 @@
 import type { ComponentProps } from 'react'
 import type { EntityRef, GameState, Result } from '@ifloom/engine'
 import { places, type PlacesView } from '../index.ts'
-import { LayeredPicture, usePart } from '@ifloom/react'
+import { ChoiceButton, LayeredPicture, usePart } from '@ifloom/react'
 import { buttonVariants, cn, overridable, type Override, pluginKit, type PluginUi, PROSE, usePlugin } from '@ifloom/react/kit'
 
 /** The places plugin's UI, declared once: its id, for `usePlugin` and `placesUi`. */
@@ -22,6 +22,7 @@ declare module '@ifloom/react' {
     'exit': true
     'exits': true
     'location': true
+    'location-actions': true
     'location-name': true
     'location-text': true
     'location-thing': true
@@ -58,6 +59,7 @@ function LocationCardImpl() {
   const list = usePart('location-things', 'mt-2 flex flex-col gap-1.5 text-sm')
   const row = usePart('location-thing', 'flex items-center justify-between gap-2')
   const thingName = usePart('location-thing-name', 'flex-1')
+  const actions = usePart('location-actions', 'mt-2 flex flex-wrap gap-1.5')
   const pick = usePart('location-thing-pick', buttonVariants({ size: 'sm', variant: 'outline' }))
   // A game without the places plugin has nothing to show here.
   const location = here?.location
@@ -84,6 +86,13 @@ function LocationCardImpl() {
             ))}
           </ul>
         ) : null}
+        {location.actions.length ? (
+          <div {...actions}>
+            {location.actions.map((action) => (
+              <ChoiceButton key={action.id} choice={action} className="w-auto" />
+            ))}
+          </div>
+        ) : null}
       </div>
     </section>
   )
@@ -91,9 +100,9 @@ function LocationCardImpl() {
 
 /**
  * Renders the player's location from `view.plugins.places.location`, its name and `description` under its layered
- * picture, with the things lying there and a button to pick each up. `Exits` renders the exits.
+ * picture, with the things lying there, a button to pick each up and the actions on the location. `Exits` renders the exits.
  *
- * A preset can style the parts `location`, `location-name`, `location-text`, `location-things`, `location-thing`,
+ * A preset can style the parts `location`, `location-actions`, `location-name`, `location-text`, `location-things`, `location-thing`,
  * `location-thing-name` and `location-thing-pick`.
  */
 export const LocationCard = overridable('LocationCard', LocationCardImpl)

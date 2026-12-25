@@ -56,6 +56,7 @@ import {
   hasEntity,
   lockOn,
   lockedOut,
+  actionsOn,
   renderAction,
   pictureView,
   type CommandsOf,
@@ -228,6 +229,8 @@ export type PlaceView = {
    * left out while a scene is open or a lock holds everything, as the exits are.
    */
   picture: PictureView | null
+  /** The actions on the location itself, from the game's actions with an `each` that covers it, such as searching each room once. */
+  actions: RenderedChoice[]
 }
 
 /** The player's location, its exits and the things lying there as the player sees them, in `view.plugins.places`. */
@@ -496,7 +499,10 @@ function placesPlugin(options: PlacesOptions = {}): DefinedPlugin<PlacesState, P
     references: (place, { game }) => [
       { blocks: place?.body },
       // Its prose can hold its own actions and the game's inline: `[[act:id]]`.
-      { actionsIn: place?.body, offers: [...(place?.actions ?? []), ...(game.actions ?? [])].map((action) => action.id) },
+      {
+        actionsIn: place?.body,
+        offers: [...(place?.actions ?? []), ...(game.actions ?? [])].filter((action) => action.each === undefined).map((action) => action.id),
+      },
       { within: 'audio', refs: Object.entries(place?.audio ?? {}).map(([channel, track]) => ({ channel, track })) },
       { layered: place?.picture, choices: null },
       { ui: place?.ui, on: 'scene' },
@@ -657,6 +663,7 @@ function placesPlugin(options: PlacesOptions = {}): DefinedPlugin<PlacesState, P
           tags: entityTags(state, game, ref),
           image: pictureOf(state, game, ref),
           picture: picture && !idle ? { ...picture, hotspots: [] } : picture,
+          actions: actionsOn(state, game, ref),
         },
         exits,
         things,

@@ -75,7 +75,7 @@ export type { TraitDef, TraitTools } from './entities.ts'
 export type { CallIn, QueryAnswer, QueryArgs } from './calls.ts'
 
 // Building its view
-export { panelOf, pictureView, priceView, renderAction } from './screen.ts'
+export { actionsOn, panelOf, pictureView, priceView, renderAction } from './screen.ts'
 export { parseBeats, styledBeats } from './sceneBody.ts'
 export type { SpeakerFinder } from './sceneBody.ts'
 export { speakerOf } from './speakers.ts'

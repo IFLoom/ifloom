@@ -61,7 +61,7 @@ export function featureContext(): FeatureContext {
     pluginAudio,
     statModifiers: (state, game) => pluginStatModifiers(game, state),
     sceneOf,
-    actionOf: (state, game, id) => actionOf(state, game, id),
+    actionOf: (state, game, id, of) => actionOf(state, game, id, of),
     renderScene: (state, game, scene) => renderScene(scene, state, defaultRuntime(game)),
     receivers: (game) => receiversOf(game).map((plugin) => plugin.id),
     receive: receiveThing,

@@ -305,7 +305,7 @@ The location, its exits and the things lying there as the player sees them, in `
 
 ### PlaceView
 
-The location the player is at, in `view.plugins.places.location`. Every field is in [`PlaceView`](/docs/api/plugin-places#placeview).
+The location the player is at, in `view.plugins.places.location`. Every field is in [`PlaceView`](/docs/api/plugin-places#placeview). Its `actions` are the [actions on the location itself](/docs/reference/actions#each), such as searching each one once. A location's own `actions` are the room's, in `view.actions`.
 
 `id` is the bare id for a location of the `location` kind and the whole reference for any other. `name` and `description` have their tokens filled, `image` goes through [`artSrc`](/docs/reference/prose#artsrc), and `picture` is the location's [`PictureView`](/docs/reference/media#pictureview), or `null`.
 
@@ -335,7 +335,7 @@ The plugin's [`PluginUi`](/docs/reference/react/kit#pluginui), listed in `mountG
 
 Renders the location from `view.plugins.places`: its picture as a [`LayeredPicture`](/docs/reference/react/components#layeredpicture), its name and description, and the things lying there with a **Pick up** button each. Its props are in [`LocationCard`](/docs/api/plugin-places#locationcard).
 
-It renders nothing in a game without places or while the player is nowhere. A game replaces it as `LocationCard` in [`components`](/docs/reference/react/components#components). Its parts are `location`, `location-name`, `location-text`, `location-things`, `location-thing` (with `data-thing`), `location-thing-name` and `location-thing-pick`.
+It renders nothing in a game without places or while the player is nowhere. A game replaces it as `LocationCard` in [`components`](/docs/reference/react/components#components). Its parts are `location`, `location-actions`, `location-name`, `location-text`, `location-things`, `location-thing` (with `data-thing`), `location-thing-name` and `location-thing-pick`.
 
 ### Exits
 

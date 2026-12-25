@@ -9,8 +9,10 @@ import { bothOf } from './phrases.ts'
 import type { ActionDef, Blocked, Game, Once, Reason } from '../game.ts'
 import type { Command, Condition, Effect, GameState } from '../types.ts'
 import { commandOf } from '../calls.ts'
+import type { EntityRef } from '../entities.ts'
 import type { Reference } from '../references.ts'
 import { byId, defineFeature, listWords, mergedById, type CommandContext, type FeatureContext } from './feature.ts'
+import { boundTo, boundToAny, selected, selectReferences, selects, type Select } from './entities.ts'
 import { lockedBy } from './locks.ts'
 import { clampStat, keptValue, lackingLine, payable, statOf } from './stats.ts'
 
@@ -28,8 +30,11 @@ export type ActionsShape = {
     /**
      * A command that does an action by its id. That's the game's id (`{ type: 'action', id: 'wait' }`), or a
      * plugin's with the plugin's id in front (`'places/coffee'`).
+     *
+     * An action with an `each` takes the entity it's done on in `of`, as in
+     * `{ type: 'action', id: 'praise', of: 'staff:ana' }`.
      */
-    action: { type: 'action'; id: string }
+    action: { type: 'action'; id: string; of?: string }
   }
   game: {
     /**
@@ -46,8 +51,8 @@ export type ActionsShape = {
   }
   lists: 'action'
   references: {
-    /** A reference to the action an `action` command does, by its id. */
-    action: { action: string }
+    /** A reference to the action an `action` command does, by its id, with the entity it's done `of` for one with an `each`. */
+    action: { action: string; of?: string }
   }
 }
 
@@ -61,10 +66,29 @@ export function need(reason: Reason, when: Condition): Blocked {
 
 /** Returns true when the action's button sends `{ type: 'action' }`, and false when it sends only the action's command. */
 export function runsAsAction(action: ActionDef): boolean {
-  return Boolean(action.effects?.length || action.cost || action.once || !action.command)
+  return Boolean(action.effects?.length || action.cost || action.once || action.each !== undefined || !action.command)
 }
 
-/** The state with an action counted in `chosen` under its id, on this turn: how its `once` knows. */
+/** An action's `each` as a selection. */
+const eachOf = (each: string | Select): Select => (typeof each === 'string' ? { of: each } : each)
+
+/** Returns the entities an action with an `each` is on now, in the selection's order. None for one without. */
+export function actionEntities(state: GameState, game: Game, action: ActionDef, cx: FeatureContext): EntityRef[] {
+  return action.each === undefined ? [] : selected(state, game, eachOf(action.each), cx)
+}
+
+/** Returns an action as it is on one entity, with `'$'` as it. Undefined when its `each` doesn't cover the entity now. */
+export function actionOn(state: GameState, game: Game, action: ActionDef, ref: EntityRef, cx: FeatureContext): ActionDef | undefined {
+  // Its own `each` is taken off first: `'$'` in the action's effects is this entity, not a nested selection's.
+  const { each, ...rest } = action
+  if (each === undefined || !selects(state, game, eachOf(each), ref, cx)) return undefined
+  return { ...boundTo(rest, eachOf(each), ref, state, game, cx), each }
+}
+
+/** What `state.chosen` counts an action under: its id, after the entity it's on for one with an `each`. */
+const countKey = (command: { id: string; of?: string }): string => (command.of === undefined ? command.id : `${command.of}#${command.id}`)
+
+/** The state with an action counted in `chosen` under its key, on this turn: how its `once` knows. */
 function countedOnce(state: GameState, id: string): GameState {
   const was = state.chosen?.[id]
   const times = was ? { n: was.n + 1, first: was.first, last: state.turn } : { n: 1, first: state.turn, last: state.turn }
@@ -73,7 +97,7 @@ function countedOnce(state: GameState, id: string): GameState {
 
 /**
  * Returns true when a choice's or an action's `once` is spent. `state.chosen` counts it under `key`, an action's id
- * or a choice's `<scene>#<id>`.
+ * (`<entity>#<id>` for one on each entity) or a choice's `<scene>#<id>`.
  *
  * A `once` per game is spent after the first time, and one per turn is spent for the rest of that turn. With no `once`
  * it's never spent.
@@ -85,8 +109,7 @@ export function onceSpent(state: GameState, key: string, once: Once | undefined)
 }
 
 /**
- * Returns the reason the player can't do this action now. Undefined when they can, and `id` is the id the `action`
- * command names it by.
+ * Returns the reason the player can't do this action now. Undefined when they can, and `command` is the `action` command that does it.
  *
  * @remarks
  * The checks run in the order the player would notice them: an open scene, its `when`, a lock, its own `blocked`,
@@ -97,18 +120,18 @@ export function actionBlocked(
   game: Game,
   action: ActionDef,
   cx: FeatureContext & Partial<CommandContext>,
-  id = action.id,
+  command: ActionCommand = { type: 'action', id: action.id },
 ): string | undefined {
   if (state.sceneId) return stringOf(game, 'finishFirst')
   if (!cx.holds(state, game, action.when)) return stringOf(game, 'notOnOffer')
-  const locked = lockedBy(state, game, { type: 'action', id }, cx)
+  const locked = lockedBy(state, game, command, cx)
   if (locked) return locked
   for (const entry of action.blocked ?? []) {
     if (cx.holds(state, game, entry.when)) return reasonOf(game, entry.reason)
   }
-  if (onceSpent(state, id, action.once)) return reasonOf(game, action.once!.reason ?? { string: 'done' })
+  if (onceSpent(state, countKey(command), action.once)) return reasonOf(game, action.once!.reason ?? { string: 'done' })
   if (action.command && commandOf(action.command).type === 'choose') return stringOf(game, 'notOnOffer')
-  const sends = sent(action, id)
+  const sends = sent(action, command)
   return sends && cx.whyNotCommand ? deeper(() => cx.whyNotCommand!(state, game, sends)) : undefined
 }
 
@@ -152,12 +175,14 @@ export const costEffects = (cost: ActionCost | undefined): Effect[] =>
  * action itself, nor another action while actions are already that deep in
  * each other: ten deep is a loop, not a design.
  */
-const sent = (action: ActionDef, id: string): Command | undefined => {
+const sent = (action: ActionDef, doing: ActionCommand): Command | undefined => {
   const command = action.command && commandOf(action.command)
   if (!command || command.type === 'choose') return undefined
-  if (command.type === 'action' && (command.id === id || depth >= 10)) return undefined
+  if (command.type === 'action' && ((command.id === doing.id && command.of === doing.of) || depth >= 10)) return undefined
   return command
 }
+
+type ActionCommand = Extract<Command, { type: 'action' }>
 
 /** How deep actions are running each other's commands. */
 let depth = 0
@@ -178,28 +203,29 @@ export const actions = defineFeature<ActionsShape>({
   commands: {
     action: {
       whyNot: (state, command, game, cx) => {
-        const action = cx.actionOf(state, game, command.id)
-        if (!action) return stringOf(game, 'noSuchAction')
-        return actionBlocked(state, game, action, cx, command.id)
+        const action = cx.actionOf(state, game, command.id, command.of)
+        // One on an entity its `each` no longer covers was on offer a moment ago.
+        if (!action) return stringOf(game, command.of === undefined ? 'noSuchAction' : 'notOnOffer')
+        return actionBlocked(state, game, action, cx, command)
       },
       // Its cost is taken already. Counted first when it's once a turn, then its command, then its effects.
       run: (state, command, game, cx) => {
         // As it was offered: a plugin may offer it only while the player has what it costs.
-        const action = cx.actionOf(cx.rendered.state, game, command.id)!
-        const counted = action.once ? countedOnce(state, command.id) : state
-        const sends = sent(action, command.id)
+        const action = cx.actionOf(cx.rendered.state, game, command.id, command.of)!
+        const counted = action.once ? countedOnce(state, countKey(command)) : state
+        const sends = sent(action, command)
         const ran = sends ? deeper(() => cx.runCommand(counted, game, sends)) : counted
         return cx.runEffects(ran, game, cx.buildEffects(game, action.effects ?? []))
       },
       effectsOf: (state, command, game, cx) => {
-        const action = cx.actionOf(state, game, command.id)
+        const action = cx.actionOf(state, game, command.id, command.of)
         if (!action) return []
-        const sends = sent(action, command.id)
+        const sends = sent(action, command)
         return [...(sends ? deeper(() => cx.effectsOfCommand(state, game, sends)) : []), ...cx.buildEffects(game, action.effects ?? [])]
       },
       cost: (state, command, game, cx) => {
-        const action = cx.actionOf(state, game, command.id)
-        const sends = action && sent(action, command.id)
+        const action = cx.actionOf(state, game, command.id, command.of)
+        const sends = action && sent(action, command)
         return sends
           ? addCosts(
               action.cost,
@@ -207,7 +233,7 @@ export const actions = defineFeature<ActionsShape>({
             )
           : action?.cost
       },
-      references: (command) => [{ action: command.id }],
+      references: (command) => [{ action: command.id, of: command.of }, ...(command.of === undefined ? [] : [{ entity: command.of }])],
     },
   },
   // What the base game declares isn't merged: its actions come from its content and packs.
@@ -232,6 +258,10 @@ export const actions = defineFeature<ActionsShape>({
       const source = { list: 'action', id: action.id }
       const where = `action ${action.id}`
       tools.check(source, where, actionReferences(action))
+      const kind = action.each === undefined ? undefined : (game.kinds ?? []).find((entry) => entry.id === eachOf(action.each!).of)
+      // A plugin's kind is the plugin's to show, as the cast shows its people.
+      const plugins = (game.plugins ?? []).some((plugin) => plugin.content?.kinds?.some((entry) => entry.id === kind?.id))
+      if (kind?.listed === false && !plugins) tools.problem(source, where, `is on each ${kind.id}, a kind with listed: false, so nothing shows its button`)
       for (const id of Object.keys(action.cost?.stats ?? {})) {
         const def = statsById.get(id)
         if (!def) tools.problem(source, where, `spends unknown stat "${id}"`)
@@ -244,9 +274,17 @@ export const actions = defineFeature<ActionsShape>({
     }
   },
   resolve: (game) => {
-    const ids = new Set((game.actions ?? []).map((action) => action.id))
+    const byId = new Map((game.actions ?? []).map((action) => [action.id, action]))
     // A plugin's action is its own to answer for, in this state; only the game's are known before play.
-    return { action: (ref) => (ref.action.includes('/') || ids.has(ref.action) ? [] : [`unknown action "${ref.action}"`]) }
+    return {
+      action: (ref) => {
+        if (ref.action.includes('/')) return []
+        const action = byId.get(ref.action)
+        if (!action) return [`unknown action "${ref.action}"`]
+        if (action.each !== undefined && ref.of === undefined) return [`action "${ref.action}" is on each entity of its each: say which one with of`]
+        return action.each === undefined && ref.of !== undefined ? [`action "${ref.action}" has no each, so it takes no of`] : []
+      },
+    }
   },
 })
 
@@ -256,8 +294,11 @@ export const actions = defineFeature<ActionsShape>({
  *
  * A plugin whose content holds actions (a location's, an app's) passes these to its `references`.
  */
-export function actionReferences(action: ActionDef): Reference[] {
+export function actionReferences(declared: ActionDef): Reference[] {
+  const { each, ...rest } = declared
+  const action: ActionDef = each === undefined ? rest : boundToAny(rest, eachOf(each))
   return [
+    ...(each === undefined ? [] : selectReferences(eachOf(each))),
     { words: action.label, field: 'label', shownWhen: action.when },
     ...(action.labels ?? []).flatMap((entry) => [{ words: entry.label, field: 'label', shownWhen: bothOf(action.when, entry.when) }, { when: entry.when }]),
     { when: action.when },

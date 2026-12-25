@@ -49,6 +49,7 @@ import {
   defineTraitKind,
   entityUi,
   lockedOut,
+  actionsOn,
   renderAction,
   speakerOf,
   type CommandsOf,
@@ -441,10 +442,12 @@ function castPlugin(options: CastOptions = {}): DefinedPlugin<null, CastView> {
       here: isHere(state, context, them),
       closed: closed(state, them),
       met: met(state, game, them),
-      actions:
-        them.person.talk && !refusal(state, game, them, option)?.hide
+      actions: [
+        ...(them.person.talk && !refusal(state, game, them, option)?.hide
           ? [renderAction(state, game, { id: `talk-${id}`, label: option?.label ?? stringOf(game, `${ID}/talk`), command: talk(id) })]
-          : [],
+          : []),
+        ...actionsOn(state, game, them.ref),
+      ],
     }
   }
 

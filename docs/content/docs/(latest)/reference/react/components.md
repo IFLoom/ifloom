@@ -654,7 +654,7 @@ import { EntityTable } from '@ifloom/react'
 <EntityTable kinds={['dish']} className="border-t pt-4" />
 ```
 
-Parts: `entities` (with `data-kind`), `entity-heading`, `entity-table`, `entity-columns`, `entity-column`, `entity-row` (with `data-entity`), `entity-name`, `entity-image`, `entity-desc` and `entity-value`.
+Parts: `entities` (with `data-kind`), `entity-heading`, `entity-table`, `entity-columns`, `entity-column`, `entity-row` (with `data-entity`), `entity-name`, `entity-image`, `entity-desc`, `entity-actions` and `entity-value`.
 
 ## Inputs
 

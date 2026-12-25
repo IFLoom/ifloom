@@ -282,7 +282,7 @@ The characters as the player sees them, in `view.plugins.cast`. Every field is i
 
 One character as the player sees them, in `present` and `people`. Every field is in [`PersonView`](/docs/api/plugin-cast#personview).
 
-`id` is the bare id for a character of the cast's kind and the whole reference for any other. `image` is the entity's `image`, or `art/<kind>/<id>.jpg`, through `artSrc`, and `portrait` is the trait's `portrait`, or else `image`. `ui` is the entity's [UI hints](/docs/reference/ui-hints) over its kind's, as [`entityUi`](/docs/reference/ui-hints#entityui) reads them. `actions` holds the Talk button, a [`RenderedChoice`](/docs/reference/view#renderedchoice) that sends `cast.talk(id)`, labelled by the talk option that would open and refused with its reason. A met character elsewhere is in `people` with the button refused as `Ava is not here.`
+`actions` holds the Talk button, then the game's [actions on each character](/docs/reference/actions#each). `id` is the bare id for a character of the cast's kind and the whole reference for any other. `image` is the entity's `image`, or `art/<kind>/<id>.jpg`, through `artSrc`, and `portrait` is the trait's `portrait`, or else `image`. `ui` is the entity's [UI hints](/docs/reference/ui-hints) over its kind's, as [`entityUi`](/docs/reference/ui-hints#entityui) reads them. `actions` holds the Talk button, a [`RenderedChoice`](/docs/reference/view#renderedchoice) that sends `cast.talk(id)`, labelled by the talk option that would open and refused with its reason. A met character elsewhere is in `people` with the button refused as `Ava is not here.`
 
 ```ts fragment
 {

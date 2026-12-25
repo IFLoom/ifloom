@@ -19,6 +19,7 @@
 import type { ActionCost } from './actions.ts'
 import type { EffectRef } from '../custom.ts'
 import type { ActionDef, CarryOver, Game } from '../game.ts'
+import type { RenderedChoice } from '../rendered.ts'
 import type { SceneDef, RenderedScene } from '../scene.ts'
 import type { StatModifier } from '../plugin.ts'
 import type { During } from '../during.ts'
@@ -58,8 +59,11 @@ export type FeatureContext = {
   statModifiers: (state: GameState, game: Game) => readonly StatModifier[]
   /** Returns the tracks the plugins put on background channels, by channel. */
   pluginAudio: (game: Game, state: GameState) => Record<string, string | null>
-  /** Returns the action the `action` command names by this id in this state, the game's or a plugin's as `'<plugin>/<id>'`. */
-  actionOf: (state: GameState, game: Game, id: string) => ActionDef | undefined
+  /**
+   * Returns the action the `action` command names by this id in this state, the game's or a plugin's as
+   * `'<plugin>/<id>'`. One on each entity needs `of`, and comes back with `'$'` as it.
+   */
+  actionOf: (state: GameState, game: Game, id: string, of?: string) => ActionDef | undefined
   /** Returns the scene the game declares with this id, as `sceneOf` does. */
   sceneOf: (game: Game, id: string) => SceneDef | undefined
   /** Returns a scene rendered in this state, for a caller with no screen, such as a probe. */
@@ -166,6 +170,8 @@ export type ShownScreen = {
   picks: Record<string, string>
   /** The track each background channel resolved to. */
   audio: { tracks: Record<string, string | null> }
+  /** The actions on each entity that has any, by reference, ready to render. */
+  entityActions: Record<string, RenderedChoice[]>
 }
 
 /** An entry in one of a feature's lists, which `loadGame` uses to name the pack a problem came from. Undefined is the game itself. */

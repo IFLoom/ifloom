@@ -57,7 +57,7 @@ The engine counts a scene once per command, for the scene the command leaves on 
 
 ### chosen
 
-Each choice the player has chosen, keyed `scene#choice`, as a [`Times`](#times), such as `{ 'cafe.counter#buy-bread': { n: 2, first: 3, last: 5 } }`. An action with `once` is kept here under its id.
+Each choice the player has chosen, keyed `scene#choice`, as a [`Times`](#times), such as `{ 'cafe.counter#buy-bread': { n: 2, first: 3, last: 5 } }`. An action with `once` is kept here under its id, and one on [each](/docs/reference/actions#each) entity as `staff:ana#raise`.
 
 The [`choose`](/docs/reference/commands#choose) command counts a choice on the turn it was chosen, before the choice's effects run, so a choice that ends the turn is dated the turn it was chosen in. Content can branch on an earlier decision without the choice setting a kv key. [`{ chose }`](/docs/reference/conditions#chose) reads the count, and a choice's [`once`](/docs/reference/actions#once) reads `last`.
 

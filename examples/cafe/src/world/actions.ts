@@ -28,6 +28,19 @@ export const actions: Content = {
       effects: [{ each: 'staff', effects: [{ stat: 'morale', by: 15, of: '$' }] }],
     },
     {
+      // One button on each of the staff, in their row of the books.
+      id: 'raise',
+      each: { of: 'staff', as: 'one' },
+      label: 'Give a raise',
+      blocked: [{ when: { stat: 'wage', of: '$', gte: 20 }, reason: '$one is on the best wage in town.' }],
+      once: { per: 'turn', reason: '$one had a raise this week.' },
+      effects: [
+        { stat: 'wage', by: 2, of: '$' },
+        { stat: 'morale', by: 25, of: '$' },
+        { notify: '$one counts it twice, and grins.', tag: 'staff' },
+      ],
+    },
+    {
       id: 'afternoon',
       label: 'Send whoever’s most tired home early',
       ui: { group: 'staff' },

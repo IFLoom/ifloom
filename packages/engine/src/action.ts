@@ -3,10 +3,11 @@
  * `features/actions.ts`.
  */
 import type { ActionDef, Game } from './game.ts'
-import { commandContext } from './core.ts'
+import { commandContext, featureContext } from './core.ts'
 import { rendering } from './availability.ts'
 import * as actions from './features/actions.ts'
 import { pluginOf, pluginContext, pluginName } from './plugin.ts'
+import type { EntityRef } from './entities.ts'
 import type { GameState } from './types.ts'
 
 export type { ActionCost } from './features/actions.ts'
@@ -17,8 +18,18 @@ export { actionReferences, need } from './features/actions.ts'
  *
  * A plain id names one of the game's `actions`. An id of the form `'<plugin>/<id>'` names a plugin's action, from its
  * `action` provider, else from the actions it offers now.
+ *
+ * An action with an `each` needs `of`, the entity it's done on, and comes back with `'$'` as that entity. It's
+ * undefined for an entity its `each` doesn't cover now, and so is any other action given an `of`.
  */
-export function actionOf(state: GameState, game: Game, id: string): ActionDef | undefined {
+export function actionOf(state: GameState, game: Game, id: string, of?: string): ActionDef | undefined {
+  const action = declaredAction(state, game, id)
+  if (action?.each === undefined) return of === undefined ? action : undefined
+  return of === undefined ? undefined : actions.actionOn(state, game, action, of as EntityRef, featureContext())
+}
+
+/** The action an id names, as it's declared. */
+function declaredAction(state: GameState, game: Game, id: string): ActionDef | undefined {
   const parts = pluginName(id)
   if (!parts) return game.actions?.find((action) => action.id === id)
   const plugin = pluginOf(game, parts.plugin)

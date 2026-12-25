@@ -71,7 +71,7 @@ export type ButtonDef = {
    * leaves it off with `hide`.
    */
   blocked?: Blocked[]
-  /** The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. */
+  /** The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. */
   cost?: ActionCost
   /** The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. */
   effects?: EffectRef[]
@@ -79,7 +79,7 @@ export type ButtonDef = {
    * The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never
    * `choose`. The button is refused with that command's reason while the command would be.
    *
-   * An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends.
+   * An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs.
    */
   command?: CommandRef
   /**

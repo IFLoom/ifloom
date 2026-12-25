@@ -206,7 +206,7 @@ Holds while the vendor offers the thing now and has at least one left. It always
 
 ## Commands
 
-Both commands list the effects they apply, so a [lock](/docs/reference/locks) with `effect` sees them, and a lock names them `shop/buy` and `shop/sell`, or both as `shop/*`. Paying applies a [`stat`](/docs/reference/effects#stat) effect for each stat, so the game's [`onStat`](/docs/reference/rules) hook sees it. "You" is whoever the player is playing, [`'you'`](/docs/reference/glossary#you).
+Both commands list the effects they apply, so a [lock](/docs/reference/locks) with `effect` sees them, and a lock names them `shop/buy` and `shop/sell`, or both as `shop/*`. What the player pays is a [cost](/docs/reference/actions#actioncost), which the game's [`onStat`](/docs/reference/rules) hook doesn't see. What a sale pays them is a [`stat`](/docs/reference/effects#stat) effect for each stat, which it does. "You" is whoever the player is playing, [`'you'`](/docs/reference/glossary#you).
 
 ### shop/buy
 
@@ -216,9 +216,9 @@ Pays today's price for `count` of the thing (1 if left out), takes them from the
 { 'shop/buy': { vendor: 'counter', entity: 'food:flapjack' } } // shop.buy('counter', 'food:flapjack')
 ```
 
-The command tells the engine what it spends (the [`spends`](/docs/reference/plugin-api#spends) of a plugin command), so a button that sends it shows today's price, discount included, written through each stat's `format`. Its `disabled` is the reason the command would be refused. A location's action that sends `shop.buy` is a shop on its own, with no counter.
+The command tells the engine what it costs (the [`cost`](/docs/reference/plugin-api#cost) of a plugin command), so a button that sends it shows today's price, discount included, written through each stat's `format`. Its `disabled` is the reason the command would be refused. A location's action that sends `shop.buy` is a shop on its own, with no counter.
 
-The plugin refuses it, in this order:
+It's refused in this order:
 
 1. With `That isn’t for sale here.` (`shop/unknown`) for a vendor or thing the game doesn't have, or a good whose `when` doesn't hold.
 2. With the reason of the vendor's first `blocked` entry that holds, such as `You aren’t at that shop.` or `Closed.`.

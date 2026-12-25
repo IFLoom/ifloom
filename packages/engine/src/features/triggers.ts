@@ -87,6 +87,6 @@ export const triggers = defineFeature<TriggersShape>({
   // The first step after a command: the features after it in this slot (a new showing) and the plugins' hooks see what fired.
   afterCommand: {
     at: 'beforePlugins',
-    run: (_before, after, game, cx) => fireTriggers(after, game, (state, effects) => cx.runEffects(state, game, effects, false), cx),
+    run: (_before, after, game, cx) => fireTriggers(after, game, (state, effects) => cx.runEffects(state, game, effects), cx),
   },
 })

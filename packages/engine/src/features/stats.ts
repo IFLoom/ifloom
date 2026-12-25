@@ -268,6 +268,24 @@ export function statValue(state: GameState, game: Game, id: string, whose: strin
   return read(id, 0)
 }
 
+/** Returns what the save keeps for one of the player's stats, or its `start`, before any modifier or rounding. */
+export function keptValue(state: GameState, game: Game, id: string): number {
+  return state.stats[id] ?? statOf(game, id)?.start ?? 0
+}
+
+/**
+ * Returns how much of one of the player's stats a cost can take now, down to the stat's `min`.
+ *
+ * A modifier can lower it and never raise it: a boost isn't there to be taken, and a drain leaves the player less to
+ * spend than is kept.
+ */
+export function payable(state: GameState, game: Game, id: string, cx: FeatureContext): number {
+  const def = statOf(game, id)
+  const reads = statValue(state, game, id, undefined, cx)
+  const has = def?.derive === undefined ? Math.min(reads, rounded(state, game, id, def, keptValue(state, game, id), cx)) : reads
+  return has - statMin(state, game, id, cx)
+}
+
 /**
  * A value as the stat's `round` reads it: rounded, then held to the range,
  * so a stat with a fractional `min` or `max` never reads past it. As it is
@@ -649,6 +667,7 @@ export const stats = defineFeature<StatsShape>({
         ...(stat.min !== undefined ? [{ amount: stat.min }] : []),
         ...(stat.max !== undefined ? [{ amount: stat.max }] : []),
         { when: stat.visible },
+        ...(stat.levels?.notice !== undefined ? [{ tokens: stat.levels.notice }] : []),
         { ui: stat.ui, on: 'stat', id: stat.id },
       ])
     }

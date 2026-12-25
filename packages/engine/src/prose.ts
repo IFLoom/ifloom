@@ -1,7 +1,7 @@
 import { customValue } from './custom.ts'
 import { holds } from './condition.ts'
 import { GAME_ID } from './plugin.ts'
-import { BARE_NAME, KV_NAME, PLUGIN_NAME, TOKEN, V_NAME, argPattern, bindArgs, phraseArgs, phraseRows } from './features/phrases.ts'
+import { BARE_NAME, KV_NAME, PLUGIN_NAME, TOKEN, V_NAME, argPattern, bindArgs, phraseArgs, phraseRows, tokenArgs } from './features/phrases.ts'
 import type { Game, ProseStore } from './game.ts'
 import { storylineOf } from './storylines.ts'
 import type { GameState } from './types.ts'
@@ -147,17 +147,6 @@ function readKv(state: GameState, game: Game, key: string, of: string | undefine
   const owner = ownerOf(state, of)
   if (owner === undefined) return state.kv[key]
   return hasEntity(state, game, owner) ? entityKv(state, game, owner)[key] : undefined
-}
-
-/** Returns a value token's arguments (`channel=texts count=2`) as an object. Numbers and `true` or `false` are read as such. */
-export function tokenArgs(text: string | undefined): Record<string, string | number | boolean> {
-  const out: Record<string, string | number | boolean> = {}
-  for (const pair of (text ?? '').trim().split(/\s+/).filter(Boolean)) {
-    const at = pair.indexOf('=')
-    const raw = pair.slice(at + 1)
-    out[pair.slice(0, at)] = raw === 'true' ? true : raw === 'false' ? false : raw.trim() !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw
-  }
-  return out
 }
 
 /**

@@ -332,3 +332,86 @@ describe('the flow checks', () => {
     )
   })
 })
+
+describe('a flow whose conditions change behind the player', () => {
+  const next = decide('next', [choice('go', 'Go on', { then: [text('You go on.')] })])
+  const asked = { kv: 'asked' } as const
+  const ask = (extra?: Parameters<typeof decide>[2]) =>
+    decide('ask', [choice('name', 'Ask her name', { effects: [{ kv: 'asked', to: true }], then: [text('"Ava," she says.')] })], extra)
+
+  const scene = (body: SceneDef['body']): Content => ({
+    introScene: 'cafe',
+    scenes: [{ id: 'cafe', body, choices: [{ id: 'leave', label: 'Leave', effects: [{ scene: null }] }] }],
+    minigames: [
+      { id: 'hoops', start: 'throw', states: { throw: { on: [{ input: 'throw', go: 'done' }] }, done: { final: { effects: [{ kv: 'asked', to: true }] } } } },
+    ],
+  })
+  const loaded = (body: SceneDef['body']) => {
+    const { game, problems } = loadGame([scene(body)], { id: 'cafe', title: 'Café' })
+    expect(problems.map(describeProblem)).toEqual([])
+    return game
+  }
+  /** The choices offered after each pick, and what the scene reads as at the end. */
+  const playing = (body: SceneDef['body'], ...picks: string[]) => {
+    const game = loaded(body)
+    let state = startingState(game)
+    const offered = picks.map((id) => {
+      const done = apply(state, game, { type: 'choose', id })
+      expect(done.reason).toBeUndefined()
+      state = done.state
+      return view(state, game).scene.choices.map((entry) => entry.id)
+    })
+    return { offered, read: read(view(state, game).scene.beats) }
+  }
+  const whole = ['> Ask her name', '"Ava," she says.', '> Go on', 'You go on.', 'You sit.']
+
+  it('goes on from a decision its own choice hides, and still shows the answer', () => {
+    expect(playing([ask({ when: { not: asked } }), next, text('You sit.')], 'name', 'go')).toEqual({ offered: [['go'], ['leave']], read: whole })
+  })
+
+  it('goes on from a decision in a section or a case its choice shuts', () => {
+    expect(playing([when({ not: asked }, [ask()]), next, text('You sit.')], 'name', 'go')).toEqual({ offered: [['go'], ['leave']], read: whole })
+    expect(playing([{ cases: [when({ not: asked }, [ask()]), text('She nods.')] }, next, text('You sit.')], 'name', 'go')).toEqual({
+      offered: [['go'], ['leave']],
+      read: whole,
+    })
+  })
+
+  it('goes on when a later choice hides an earlier decision', () => {
+    const first = decide('first', [choice('hello', 'Say hello')], { when: { not: asked } })
+    expect(playing([first, ask(), next], 'hello', 'name', 'go').offered).toEqual([['name'], ['go'], ['leave']])
+  })
+
+  it('doesn’t go back to a decision that is offered only since', () => {
+    const late = decide('late', [choice('again', 'Say her name')], { when: asked })
+    expect(playing([late, ask(), next], 'name', 'go').offered).toEqual([['go'], ['leave']])
+  })
+
+  it('goes on from a minigame that shuts its own section', () => {
+    const game = loaded([when({ not: asked }, [minigame('hoops'), text('You put the hoops back.')]), next])
+    const thrown = apply(startingState(game), game, { type: 'minigame', input: 'throw' })
+    expect(thrown.reason).toBeUndefined()
+    expect(view(thrown.state, game).scene.choices.map((entry) => entry.id)).toEqual(['go'])
+    expect(thrown.state.flow).toMatchObject({ path: [{ minigame: 'hoops' }], waiting: null })
+    expect(read(view(thrown.state, game).scene.beats)).toEqual(['You put the hoops back.'])
+    const gone = play(thrown.state, game, choose('go'))
+    expect(view(gone, game).scene.choices.map((entry) => entry.id)).toEqual(['leave'])
+  })
+
+  it('loads a visit into a scene that has changed since, leaving out a step with no place', () => {
+    const at = (path: NonNullable<GameState['flow']>['path'], body: SceneDef['body']) => {
+      const game = loaded(body)
+      const scene = view({ ...startingState(game), flow: { scene: 'cafe', path, waiting: null } }, game).scene
+      return { offered: scene.choices.map((entry) => entry.id), read: read(scene.beats) }
+    }
+    // A choice taken out, with its jump.
+    expect(at([{ chose: 'gone' }, { point: 'top' }, { chose: 'name' }], [point('top'), ask(), next])).toEqual({
+      offered: ['go'],
+      read: ['> Ask her name', '"Ava," she says.'],
+    })
+    // A decision added above where the player stands.
+    expect(at([{ chose: 'name' }], [decide('new', [choice('hi', 'Say hi')]), ask(), next]).offered).toEqual(['go'])
+    // Two decisions that changed places, both answered.
+    expect(at([{ chose: 'name' }, { chose: 'go' }], [next, ask(), text('You sit.')]).offered).toEqual(['leave'])
+  })
+})

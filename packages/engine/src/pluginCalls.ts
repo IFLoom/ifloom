@@ -1,5 +1,5 @@
 /**
- * A plugin's calls, declared once: each condition, effect and command it
+ * A plugin's calls, declared once: each condition, effect, command and value it
  * offers, by name, with the arguments content writes for it. From that one
  * declaration the plugin gets the type content is checked against (its
  * registries extend `ConditionsOf`, `EffectsOf` and `CommandsOf`), typed
@@ -101,6 +101,8 @@ export type CallShapes = {
   effects?: Readonly<Record<string, ArgShape>>
   /** The arguments of each of the plugin's commands, by name. */
   commands?: Readonly<Record<string, ArgShape>>
+  /** The arguments of each of the plugin's values, by name. */
+  values?: Readonly<Record<string, ArgShape>>
 }
 
 /** A function that writes one call in the short form from its arguments, such as `{ 'places/at': { location } }`. */
@@ -118,9 +120,16 @@ export type CallWriter<Name extends string, S extends ArgShape> = ([RequiredKeys
   read(args: unknown): ArgsOut<S>
 }
 
+/** A function that writes a reference to one value from its arguments, such as `{ value: 'jobs/rank', with: { job } }`. */
+export type ValueWriter<Name extends string, S extends ArgShape> = ([RequiredKeys<S>] extends [never]
+  ? (args?: ArgsIn<S>) => { value: Name; with?: ArgsIn<S> }
+  : (args: ArgsIn<S>) => { value: Name; with: ArgsIn<S> }) &
+  Pick<CallWriter<Name, S>, 'call' | 'args' | 'read'>
+
 type Table<D extends CallShapes, T extends keyof CallShapes> = NonNullable<D[T]>
 
 type Writers<Id extends string, T> = { readonly [K in keyof T & string]: T[K] extends ArgShape ? CallWriter<`${Id}/${K}`, T[K]> : never }
+type ValueWriters<Id extends string, T> = { readonly [K in keyof T & string]: T[K] extends ArgShape ? ValueWriter<`${Id}/${K}`, T[K]> : never }
 
 /**
  * A plugin's calls as `defineCalls` declares them, with a {@link CallWriter} for each, by table, such as
@@ -135,6 +144,8 @@ export type PluginCalls<Id extends string = string, D extends CallShapes = CallS
   readonly effects: Writers<Id, Table<D, 'effects'>>
   /** The writers of the plugin's commands, by name. */
   readonly commands: Writers<Id, Table<D, 'commands'>>
+  /** The writers of the plugin's values, by name. */
+  readonly values: ValueWriters<Id, Table<D, 'values'>>
 }
 
 /** Any plugin's {@link PluginCalls}, with each call's full name and arguments, by table. */
@@ -147,6 +158,8 @@ export type AnyCalls = {
   readonly effects: Readonly<Record<string, { readonly call: string; readonly args: ArgShape }>>
   /** The plugin's commands, by name. */
   readonly commands: Readonly<Record<string, { readonly call: string; readonly args: ArgShape }>>
+  /** The plugin's values, by name. */
+  readonly values: Readonly<Record<string, { readonly call: string; readonly args: ArgShape }>>
 }
 
 type ShapesOf<C, T extends keyof CallShapes> = C extends PluginCalls<string, infer D> ? Table<D, T> : {}
@@ -175,7 +188,7 @@ export type CommandsOf<C> = RegistryOf<C, 'commands'>
 export type CallArgs<C, T extends keyof CallShapes> = { [K in keyof ShapesOf<C, T>]: ShapesOf<C, T>[K] extends ArgShape ? ArgsOut<ShapesOf<C, T>[K]> : never }
 
 /**
- * Returns the {@link PluginCalls} declaration of a plugin's conditions, effects and commands, each by name with its
+ * Returns the {@link PluginCalls} declaration of a plugin's conditions, effects, commands and values, each by name with its
  * arguments built from `arg`.
  *
  * A plugin calls it once, and its helpers, the content checker and its registries read that one declaration.
@@ -199,11 +212,19 @@ export function defineCalls<Id extends string, const D extends CallShapes>(id: I
     Object.fromEntries(
       Object.entries(shapes[table] ?? {}).map(([name, shape]) => {
         const call = `${id}/${name}`
-        const write = (args?: Record<string, unknown>) => ({ [call]: args === undefined && optionalOnly(shape) ? true : (args ?? true) })
+        const short = (args?: Record<string, unknown>) => ({ [call]: args === undefined && optionalOnly(shape) ? true : (args ?? true) })
+        const value = (args?: Record<string, unknown>) => ({ value: call, ...(args ? { with: args } : {}) })
+        const write = table === 'values' ? value : short
         return [name, Object.assign(write, { call, args: shape, read: (args: unknown) => readArgs(shape, args) })]
       }),
     )
-  return { id, conditions: writers('conditions'), effects: writers('effects'), commands: writers('commands') } as unknown as PluginCalls<Id, D>
+  return {
+    id,
+    conditions: writers('conditions'),
+    effects: writers('effects'),
+    commands: writers('commands'),
+    values: writers('values'),
+  } as unknown as PluginCalls<Id, D>
 }
 
 /** Does every argument of this shape let content leave it out? */
@@ -233,6 +254,8 @@ export function readArgs(shape: ArgShape, args: unknown): Record<string, unknown
 /**
  * Returns the checker's references for content's arguments to a call of a shape. They report an argument left out,
  * one of the wrong shape and one the call doesn't take, then the references each argument makes.
+ *
+ * An argument that is `'$'` isn't known until play, so it's only looked up as an entity.
  */
 export function argReferences(shape: ArgShape, args: unknown, game: Game, call: string): Reference[] {
   const given = isArgs(args) ? args : {}
@@ -253,6 +276,10 @@ export function argReferences(shape: ArgShape, args: unknown, game: Game, call: 
       if (!one.isOptional) out.push({ problem: `${name} needs "${key}"` })
       continue
     }
+    if (value === UNKNOWN) {
+      out.push(...one.refs(one.read(value), game).filter((ref) => ('entity' in ref && ref.entity === UNKNOWN) || ('someone' in ref && ref.someone === UNKNOWN)))
+      continue
+    }
     if (!one.fits(value)) {
       out.push({ problem: `${name}'s "${key}" must be ${one.kind}; this one is ${JSON.stringify(value)}` })
       continue
@@ -260,6 +287,22 @@ export function argReferences(shape: ArgShape, args: unknown, game: Game, call: 
     out.push(...one.refs(one.read(value), game))
   }
   return out
+}
+
+/** What content writes for an entity it doesn't know yet, `CURRENT` in `entities.ts`, and what the checker puts for a phrase's argument. */
+const UNKNOWN = '$'
+
+/**
+ * Returns a prose token's arguments as the checker reads them. A token's `2024` is read as a number, so one that names
+ * something is put back as text where only text fits.
+ */
+export function proseArgs(shape: ArgShape, args: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(args).map(([key, value]) => {
+      const one = Object.hasOwn(shape, key) ? shape[key] : undefined
+      return [key, one && !one.fits(value) && one.fits(String(value)) ? String(value) : value]
+    }),
+  )
 }
 
 /** Returns the first argument content wrote for a call of a shape that doesn't fit, with the shape it must have, or undefined when all fit. */

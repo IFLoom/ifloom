@@ -6,6 +6,7 @@ import { definePlugin, defineRules } from '../../src/plugin.ts'
 import { arg, defineCalls, defineData, list, type CommandsOf, type ConditionsOf, type EffectsOf } from '../../src/pluginCalls.ts'
 import type { CommandRef, ConditionRegistry, EffectRef } from '../../src/calls.ts'
 import type { Condition } from '../../src/types.ts'
+import { fillTokens } from '../../src/prose.ts'
 import { translatableFields } from '../../src/words.ts'
 import { begin, fixture } from '../fixtures/town.ts'
 import type { Game } from '../../src/game.ts'
@@ -197,6 +198,86 @@ describe('a plugin’s calls, declared once', () => {
         commands: { two: { run: (state) => state } },
       }),
     ).toThrow('"odd/three" is implemented but not declared')
+  })
+})
+
+describe('a plugin’s values, declared as its calls are', () => {
+  const VALUES = defineCalls('tally', {
+    values: {
+      stamps: { card: arg.entry(DATA.cards), of: arg.entity().optional(), times: arg.number().optional(1) },
+      total: {},
+    },
+  })
+  const tally = definePlugin<null, unknown, typeof VALUES>({
+    id: 'tally',
+    version: 1,
+    calls: VALUES,
+    values: {
+      stamps: (_state, { card, times }) => {
+        expectTypeOf(card).toEqualTypeOf<string>()
+        expectTypeOf(times).toEqualTypeOf<number>()
+        return `${card} ${times}`
+      },
+      total: () => 3,
+    },
+  })
+  const plugins = [loyalty, tally]
+  const data = { loyalty: { cards: [...cards, { id: '2024', name: 'Old card', stamps: 1 }] } }
+  const problemsOf = (extra: Partial<Game>) => checkGame(game({ plugins, data, ...extra })).problems.map((problem) => `${problem.where}: ${problem.what}`)
+
+  it('writes a reference to one, and hands it its arguments read', () => {
+    expect(VALUES.values.stamps({ card: 'cafe' })).toEqual({ value: 'tally/stamps', with: { card: 'cafe' } })
+    expect(VALUES.values.total()).toEqual({ value: 'tally/total' })
+    const g = game({ plugins, data })
+    expect(fillTokens(begin(g), g, '{{tally/stamps card=cafe}}, {{tally/stamps card=2024 times=2}}')).toBe('cafe 1, 2024 2')
+  })
+
+  it('checks its arguments wherever it is asked: a condition, an amount and a token', () => {
+    const wrong = { value: 'tally/stamps', with: { crad: 'cafe' } }
+    const said = ['"tally/stamps" takes no "crad"; it takes "card", "of", "times"', '"tally/stamps" needs "card"']
+    const problems = problemsOf({
+      actions: [
+        { id: 'condition', label: 'A', when: { ...wrong, is: 'x' } },
+        { id: 'amount', label: 'B', effects: [{ stat: 'coins', by: wrong }] },
+        { id: 'names', label: 'C', when: { value: 'tally/stamps', with: { card: 'cafe', of: 'shop:none' }, is: 'x' } },
+        { id: 'right', label: 'D', when: { ...VALUES.values.stamps({ card: 'cafe' }), is: 'x' } },
+      ],
+    })
+    for (const where of ['condition', 'amount'])
+      expect(problems.filter((line) => line.startsWith(`action ${where}:`))).toEqual(said.map((what) => `action ${where}: ${what}`))
+    const token = (text: string) =>
+      checkGame(game({ plugins, data, scenes: [{ id: 'hall', body: [{ text }], choices: [] }] }))
+        .problems.filter((problem) => problem.where.startsWith('scene hall'))
+        .map((problem) => problem.what)
+    expect(token('{{tally/stamps crad=cafe}}')).toEqual(said)
+    expect(token('{{tally/stamps card=gold}}')).toEqual(['unknown card "gold"'])
+    // An id that reads as a number is still an id.
+    expect(token('{{tally/stamps card=2024 times=2}} {{tally/total}}')).toEqual([])
+    expect(problems).toContain('action names: unknown kind "shop"')
+    expect(problems.filter((line) => line.startsWith('action right:'))).toEqual([])
+  })
+
+  it('checks a phrase’s arguments by name only, as their values are known in play', () => {
+    const phrases = {
+      mine: {
+        args: ['which'],
+        rows: [{ when: { value: 'tally/stamps', with: { card: '$which' }, is: 'x' }, text: '{{tally/stamps card=$which}}' }, { text: 'none' }],
+      },
+    }
+    expect(problemsOf({ phrases: { mine: phrases.mine as never } }).filter((line) => line.startsWith('phrase'))).toEqual([])
+    const asked = problemsOf({
+      phrases: { mine: phrases.mine as never },
+      actions: [{ id: 'a', label: 'A', when: { value: 'game/mine', with: { wich: 'cafe' }, is: 'x' } }],
+    })
+    expect(asked).toContain('action a: mine takes which, not wich')
+  })
+
+  it('refuses a plugin that leaves one undeclared', () => {
+    const calls = defineCalls('odd', { values: { one: {} } })
+    // @ts-expect-error `two` isn't declared
+    expect(() => definePlugin<null, unknown, typeof calls>({ id: 'odd', version: 1, calls, values: { one: () => 1, two: () => 2 } })).toThrow(
+      '"odd/two" is implemented but not declared in its calls\' values',
+    )
   })
 })
 

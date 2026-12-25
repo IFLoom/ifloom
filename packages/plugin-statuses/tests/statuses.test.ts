@@ -97,9 +97,8 @@ describe('timed statuses', () => {
     expect(view(state, g).statsById.energy.value).toBe(60)
     // A derived stat reads the changed value.
     expect(statValue(state, g, 'stamina')).toBe(120)
-    // A cost is checked against what the stat reads.
-    expect(whyNot(state, g, { type: 'action', id: 'climb' })).toBeUndefined()
-    expect(whyNot(freshState(g), g, { type: 'action', id: 'climb' })).toBeTruthy()
+    // A cost is taken from the kept value, so the boost doesn't pay for the climb.
+    expect(whyNot(state, g, { type: 'action', id: 'climb' })).toBeTruthy()
     // Effects write the kept value underneath.
     const tired = run(state, g, 'tire')
     expect(tired.stats.energy).toBe(40)

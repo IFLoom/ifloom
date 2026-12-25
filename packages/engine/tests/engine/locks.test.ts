@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { actionBlocked } from '../../src/action.ts'
 import { lockedBy, lockedOut } from '../../src/locks.ts'
+import type { Lock } from '../../src/features/locks.ts'
+import type { Game } from '../../src/game.ts'
 import { apply } from '../../src/reduce.ts'
 import { view } from '../../src/view.ts'
+import { checkGame } from '../../src/check.ts'
+import { definePlugin } from '../../src/plugin.ts'
 import { activities, begin, fixture } from '../fixtures/town.ts'
 
 describe('locks', () => {
@@ -52,5 +56,39 @@ describe('locks', () => {
     const tidy = activities.find((activity) => activity.id === 'tidy')!
     expect(actionBlocked(state, game, rest)).toBe('Not yet.')
     expect(actionBlocked(state, game, tidy)).toBeUndefined()
+  })
+
+  it('are reported for a command or an effect they name that could never match', () => {
+    const never = { any: [] }
+    const stall = definePlugin({
+      id: 'stall',
+      version: 1,
+      cooperates: ['kites'],
+      effects: { open: (state) => state },
+      macros: { trade: () => [{ stat: 'coins', by: 1 }] },
+      commands: { buy: { run: (state) => state } },
+    })
+    const found = (lock: Partial<Lock>, extra: Partial<Game> = {}) =>
+      checkGame({ ...fixture(), rules: undefined, plugins: [stall], ...extra, locks: [{ id: 'l', when: never, deny: [], reason: 'No.', ...lock }] })
+        .problems.filter((problem) => problem.where === 'lock l')
+        .map((problem) => problem.what)
+    expect(found({ deny: ['*', 'action', 'custom', 'choose', 'stall/buy', 'stall/*'], except: ['input', 'stall/buy'], effect: 'turn' })).toEqual([])
+    expect(found({ effect: 'stall/open' })).toEqual([])
+    // A partner the game doesn't have can be named: there's nothing of its to stop.
+    expect(found({ deny: ['kites/*', 'kites/fly'], effect: 'kites/lift' })).toEqual([])
+    expect(found({ deny: ['stal/*', 'stall/by', 'stal/buy', 'chose' as never, 'game/*'], except: ['game/rest'], effect: 'trun' })).toEqual([
+      'deny: the game has no plugin "stal"',
+      'deny: no plugin command named "stall/by"',
+      'deny: no plugin command named "stal/buy"; the game has no plugin "stal"',
+      'deny: unknown command type "chose"',
+      'deny: the game has no rules',
+      'except: no game command named "game/rest"',
+      'effect: no effect has the key "trun"',
+    ])
+    expect(found({ deny: ['game/*'] }, { rules: {} })).toEqual([])
+    expect(found({ effect: 'stall/opne' })).toEqual(['effect: no plugin effect named "stall/opne"'])
+    // A lock sees what these stand for, so naming one would stop nothing.
+    expect(found({ effect: 'stall/trade' })).toEqual(['effect: "stall/trade" is a macro, read as the effects it stands for, so name one of those'])
+    expect(found({ effect: 'cases' })).toEqual(['effect: a cases effect is read as the effects of the case that holds, so name one of those'])
   })
 })

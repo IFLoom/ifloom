@@ -5,13 +5,14 @@
  * cost, effects or `once` is run by the `action` command, by its id.
  */
 import { reasonOf, stringOf } from '../strings.ts'
+import { bothOf } from './phrases.ts'
 import type { ActionDef, Blocked, Game, Once, Reason } from '../game.ts'
 import type { Command, Condition, Effect, GameState } from '../types.ts'
 import { commandOf } from '../calls.ts'
 import type { Reference } from '../references.ts'
 import { byId, defineFeature, listWords, mergedById, type CommandContext, type FeatureContext } from './feature.ts'
 import { lockedBy } from './locks.ts'
-import { clampStat, lackingLine, statOf, statValue } from './stats.ts'
+import { clampStat, keptValue, lackingLine, payable, statOf } from './stats.ts'
 
 /** A cost a choice or an action declares in its `cost`, the stats it spends. The engine refuses it while the player has too little of one. */
 export type ActionCost = {
@@ -89,7 +90,7 @@ export function onceSpent(state: GameState, key: string, once: Once | undefined)
  *
  * @remarks
  * The checks run in the order the player would notice them: an open scene, its `when`, a lock, its own `blocked`,
- * its `once`, its cost, then the command it sends.
+ * its `once`, then the command it sends. The engine checks the cost after these, with the sent command's.
  */
 export function actionBlocked(
   state: GameState,
@@ -106,17 +107,15 @@ export function actionBlocked(
     if (cx.holds(state, game, entry.when)) return reasonOf(game, entry.reason)
   }
   if (onceSpent(state, id, action.once)) return reasonOf(game, action.once!.reason ?? { string: 'done' })
-  const short = costRefusal(state, game, action.cost, cx)
-  if (short) return short
   if (action.command && commandOf(action.command).type === 'choose') return stringOf(game, 'notOnOffer')
   const sends = sent(action, id)
   return sends && cx.whyNotCommand ? deeper(() => cx.whyNotCommand!(state, game, sends)) : undefined
 }
 
-/** Returns the reason a cost can't be paid now, for the first stat the player has too little of. Undefined when it can be paid. */
+/** Returns the reason a cost can't be paid now, for the first stat it can't all be taken from. Undefined when it can be paid. */
 export function costRefusal(state: GameState, game: Game, cost: ActionCost | undefined, cx: FeatureContext): string | undefined {
   for (const [stat, amount] of Object.entries(cost?.stats ?? {})) {
-    if (amount > 0 && statValue(state, game, stat, undefined, cx) < amount) {
+    if (amount > 0 && payable(state, game, stat, cx) < amount) {
       return cost?.reasons?.[stat] ?? lackingLine(game, stat, amount)
     }
   }
@@ -129,15 +128,24 @@ export function payCost(state: GameState, game: Game, cost: ActionCost, cx: Feat
   for (const [id, amount] of Object.entries(cost.stats ?? {})) {
     // A derived stat is never written; the loader reports one spent.
     if (!amount || statOf(game, id)?.derive !== undefined) continue
-    const value = clampStat(next, game, id, (next.stats[id] ?? 0) - amount, cx)
+    const value = clampStat(next, game, id, keptValue(next, game, id) - amount, cx)
     next = { ...next, stats: { ...next.stats, [id]: value } }
   }
   return next
 }
 
+/** Returns two costs as one, each stat's amounts added up. The first's stats are listed first, and its reasons win. */
+export function addCosts(first: ActionCost | undefined, second: ActionCost | undefined): ActionCost {
+  const stats = { ...first?.stats }
+  for (const [id, amount] of Object.entries(second?.stats ?? {})) stats[id] = (stats[id] ?? 0) + amount
+  return { stats, reasons: { ...second?.reasons, ...first?.reasons } }
+}
+
 /** Returns a cost as the stat effects it applies, so guards, prices and locks see it. */
 export const costEffects = (cost: ActionCost | undefined): Effect[] =>
-  Object.entries(cost?.stats ?? {}).map(([stat, amount]): Effect => ({ stat, by: -amount }))
+  Object.entries(cost?.stats ?? {})
+    .filter(([, amount]) => amount)
+    .map(([stat, amount]): Effect => ({ stat, by: -amount }))
 
 /**
  * The command an action sends, if it sends one that isn't a choice, nor the
@@ -174,26 +182,31 @@ export const actions = defineFeature<ActionsShape>({
         if (!action) return stringOf(game, 'noSuchAction')
         return actionBlocked(state, game, action, cx, command.id)
       },
-      // Counted first when it's once a turn, then its command, its cost and its effects, in that order.
+      // Its cost is taken already. Counted first when it's once a turn, then its command, then its effects.
       run: (state, command, game, cx) => {
-        const action = cx.actionOf(state, game, command.id)!
+        // As it was offered: a plugin may offer it only while the player has what it costs.
+        const action = cx.actionOf(cx.rendered.state, game, command.id)!
         const counted = action.once ? countedOnce(state, command.id) : state
         const sends = sent(action, command.id)
         const ran = sends ? deeper(() => cx.runCommand(counted, game, sends)) : counted
-        const paid = payCost(ran, game, action.cost ?? {}, cx)
-        return cx.runEffects(paid, game, cx.buildEffects(game, action.effects ?? []), false)
+        return cx.runEffects(ran, game, cx.buildEffects(game, action.effects ?? []))
       },
       effectsOf: (state, command, game, cx) => {
         const action = cx.actionOf(state, game, command.id)
         if (!action) return []
         const sends = sent(action, command.id)
-        return [
-          ...(sends ? deeper(() => cx.effectsOfCommand(state, game, sends)) : []),
-          ...costEffects(action.cost),
-          ...cx.buildEffects(game, action.effects ?? []),
-        ]
+        return [...(sends ? deeper(() => cx.effectsOfCommand(state, game, sends)) : []), ...cx.buildEffects(game, action.effects ?? [])]
       },
-      spends: (command, game, state, cx) => cx.actionOf(state, game, command.id)?.cost?.stats,
+      cost: (state, command, game, cx) => {
+        const action = cx.actionOf(state, game, command.id)
+        const sends = action && sent(action, command.id)
+        return sends
+          ? addCosts(
+              action.cost,
+              deeper(() => cx.billOf(state, game, sends)),
+            )
+          : action?.cost
+      },
       references: (command) => [{ action: command.id }],
     },
   },
@@ -245,8 +258,8 @@ export const actions = defineFeature<ActionsShape>({
  */
 export function actionReferences(action: ActionDef): Reference[] {
   return [
-    { words: action.label, field: 'label' },
-    ...(action.labels ?? []).flatMap((entry) => [{ words: entry.label, field: 'label' }, { when: entry.when }]),
+    { words: action.label, field: 'label', shownWhen: action.when },
+    ...(action.labels ?? []).flatMap((entry) => [{ words: entry.label, field: 'label', shownWhen: bothOf(action.when, entry.when) }, { when: entry.when }]),
     { when: action.when },
     ...(action.blocked ?? []).flatMap((entry): Reference[] => [{ when: entry.when }, { reason: entry.reason }]),
     { reason: action.once?.reason },

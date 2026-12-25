@@ -16,10 +16,12 @@
  * plugin's context does. That keeps the registry free of import cycles. Core
  * features aren't plugins: see ADR 0007.
  */
+import type { ActionCost } from './actions.ts'
 import type { EffectRef } from '../custom.ts'
 import type { ActionDef, CarryOver, Game } from '../game.ts'
 import type { SceneDef, RenderedScene } from '../scene.ts'
 import type { StatModifier } from '../plugin.ts'
+import type { During } from '../during.ts'
 import type { Profile } from '../profile.ts'
 import type { Reference } from '../references.ts'
 import type { EntityRef } from '../entities.ts'
@@ -30,8 +32,8 @@ import type { WordPart, WordWalk } from '../words.ts'
 export type FeatureContext = {
   /** Returns true when a condition holds, as `holds` does. */
   holds: (state: GameState, game: Game, condition: Condition | undefined) => boolean
-  /** Applies effects and returns the next state. While `ending` is true, a `turn` effect does nothing. */
-  runEffects: (state: GameState, game: Game, effects: readonly Effect[], ending: boolean) => GameState
+  /** Applies effects and returns the next state. */
+  runEffects: (state: GameState, game: Game, effects: readonly Effect[]) => GameState
   /** Runs every `onTurn` hook, the game's then each plugin's, as a turn ends. `before` is the state the turn ended on. */
   turnHooks: (state: GameState, game: Game, before: GameState) => GameState
   /** Runs every `onTurnDone` hook, the game's then each plugin's, once the `onTurn` hooks have run. */
@@ -72,8 +74,11 @@ export type FeatureContext = {
   owned: (state: GameState, game: Game, ref: EntityRef, of?: string, via?: string) => number
 }
 
-/** A feature's context while effects apply. `ending` is true while a turn is ending. */
-export type EffectContext = FeatureContext & { ending: boolean }
+/**
+ * A feature's context while effects apply. Each helper that runs effects, hooks or a receiver passes on what is already
+ * running, which is in `during`.
+ */
+export type EffectContext = FeatureContext & { during: During }
 
 /**
  * The open scene, rendered at most once however many questions one state is asked. `scene()` renders it the first
@@ -82,6 +87,8 @@ export type EffectContext = FeatureContext & { ending: boolean }
  * `screen` makes one and shares it between every choice.
  */
 export type Rendering = {
+  /** The state it renders. While a command runs, the state the command was allowed in, before its cost was taken. */
+  state: GameState
   /** Returns the open scene rendered, the same rendering each time. Undefined when no scene is open. */
   scene: () => RenderedScene | undefined
 }
@@ -93,9 +100,11 @@ export type Rendering = {
 export type CommandContext = FeatureContext & {
   /** The open scene, rendered once for this command. */
   rendered: Rendering
-  /** Returns the reason another command would be refused in this state, as `whyNot` does. */
+  /** Returns the reason another command would be refused in this state, its cost aside: the engine checks the whole bill once. */
   whyNotCommand: (state: GameState, game: Game, command: Command) => string | undefined
-  /** Returns the effects another command would apply in this state, as `effectsOf` does. */
+  /** Returns everything another command costs, with what the command it sends costs. */
+  billOf: (state: GameState, game: Game, command: Command) => ActionCost
+  /** Returns the effects another command would apply in this state, without its cost. */
   effectsOfCommand: (state: GameState, game: Game, command: Command) => Effect[]
   /** Runs another command in this state as the reducer runs one it allows, without the steps after a command. */
   runCommand: (state: GameState, game: Game, command: Command) => GameState
@@ -136,14 +145,17 @@ export type EffectEntry<E> = {
 export type CommandEntry<C> = {
   /** Returns the reason the player reads when the command can't be done now. Undefined when it can, and it's asked after locks and guards. */
   whyNot: (state: GameState, command: C, game: Game, cx: CommandContext) => string | undefined
-  /** Returns the state after the command runs. */
+  /** Returns the state after the command runs. The engine has taken its cost already, and `cx.rendered.state` is the state before. */
   run: (state: GameState, command: C, game: Game, cx: CommandContext) => GameState
-  /** Returns the effects running the command would apply, for locks, guards and prices to see. None if left out. */
+  /** Returns the effects running the command would apply, its cost left out, for locks, guards and prices to see. None if left out. */
   effectsOf?: (state: GameState, command: C, game: Game, cx: CommandContext) => Effect[]
   /** Returns true when no lock or plugin guard stops the command. False if left out. */
   ignoresLocks?: (command: C, game: Game) => boolean
-  /** Returns the stats the command spends, by id, for its button's price. None if left out. */
-  spends?: (command: C, game: Game, state: GameState, cx: FeatureContext) => Record<string, number> | undefined
+  /**
+   * Returns what the command costs, with what any command it sends costs. None if left out. The engine shows it as the
+   * price, refuses the command when it can't be paid, and takes it before the command runs.
+   */
+  cost?: (state: GameState, command: C, game: Game, cx: CommandContext) => ActionCost | undefined
   /** Returns the references the command makes, for the content checker. */
   references: (command: C) => Reference[]
 }

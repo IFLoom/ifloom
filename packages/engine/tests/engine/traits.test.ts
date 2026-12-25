@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { describeProblem } from '../../src/check.ts'
-import { setTraitState, declaredTrait, declaredWithTrait, traitState, type TraitDef } from '../../src/entities.ts'
+import { setTraitState, declaredTrait, declaredWithTrait, traitState, withTrait, type TraitDef } from '../../src/entities.ts'
 import { startingState, loadState } from '../../src/intake.ts'
 import { loadGame, type Content, type Pack } from '../../src/loader.ts'
 import { definePlugin } from '../../src/plugin.ts'
@@ -80,6 +80,18 @@ describe('traits', () => {
     expect(loadGame([clothes, once, twice], base).problems.map(describeProblem)).toEqual([
       'twice · trait "closet/hangs" on "clothing:hat" · declared twice, in once and twice',
     ])
+  })
+
+  it('list who has one: the declared still in the game, in content order, then those made in play', () => {
+    const { game } = loadGame([{ ...clothes, traits: { warm: { 'clothing:hat': 1, 'clothing:scarf': 2 } } }], base)
+    const state = applyEffects(startingState(game), game, [
+      { create: 'clothing', like: 'clothing:hat', with: { id: 'cap' } },
+      { create: 'clothing', with: { id: 'sock', name: 'Sock' } },
+      { create: 'clothing', with: { id: 'mitten', name: 'Mitten', traits: { warm: 3 } } },
+      { remove: 'clothing:coat' },
+    ])
+    expect(withTrait(state, game, 'warm')).toEqual(['clothing:scarf', 'clothing:hat', 'clothing:cap', 'clothing:mitten'])
+    expect(withTrait(state, game, 'cosy')).toEqual(['clothing:scarf', 'clothing:hat', 'clothing:cap', 'clothing:sock', 'clothing:mitten'])
   })
 
   it('are checked by the plugin that declares them, and pinned on where they came from', () => {

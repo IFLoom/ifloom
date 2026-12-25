@@ -64,9 +64,9 @@ type ActionDef = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -530,9 +530,9 @@ type ButtonDef = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -801,9 +801,9 @@ type Choice = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. The choice's limit of once a game or once a turn. See `Once`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -1564,8 +1564,8 @@ Function. Explained in [Actions](/docs/reference/actions#effectsof).
 Returns the effects a command would apply, worked out before it runs. Plugins' guards and prices, and locks on an
 effect, read them.
 
-An action gives its cost as stat effects, then its effects. A choice gives its effects, and a plugin command gives
-its `effectsOf`. Any other command gives none.
+The whole cost comes first, as stat effects, with the cost of a command it sends. Then an action or a choice gives its
+own effects and the sent command's, and a plugin command gives its `effectsOf`. Any other command gives none.
 
 ```ts shape
 import { effectsOf, type Game } from '@ifloom/engine'
@@ -1997,9 +1997,9 @@ type FlowChoice = {
 | `labels` | `{ when?:` [`Condition`](#condition)`; label: string }[]` | yes |  | The button's words that depend on the state, such as "Not today" before you have bought it and "Right." after. The first entry whose `when` holds wins, and `label` is the fallback. |
 | `when` | [`Condition`](#condition) | yes |  | The condition under which the choice or action is offered and can be taken. Always, if left out. |
 | `blocked` | [`Blocked[]`](#blocked) | yes |  | The rules that refuse it for now. The first entry whose `when` holds greys the button out with its reason, or leaves it off with `hide`. |
-| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine checks them before it runs, lists them on the button and pays them after its command. |
+| `cost` | [`ActionCost`](#actioncost) | yes |  | The stats it spends. The engine adds what its command costs, lists the total on the button, and checks and takes it before anything runs. |
 | `effects` | [`EffectRef[]`](#effectref) | yes |  | The effects it applies after its cost, in order. A plugin's or the game's effect in the short form does computed work. |
-| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command spends. |
+| `command` | [`CommandRef`](#commandref) | yes |  | The command the choice or action sends first, a plugin's in the short form or one of the engine's, but never `choose`. The button is refused with that command's reason while the command would be. An example is `{ 'devices/open': { id: 'messages' } }`. The button's price includes what the command costs. |
 | `once` | [`Once`](#once) | yes |  | The limit of once a game (`{ per: 'game' }`) or once a turn (`{ per: 'turn' }`), counted in `state.chosen`. Once spent, a choice stays on screen and pays nothing more, and an action is refused, both with `reason`. The choice's limit of once a game or once a turn. See `Once`. |
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
@@ -2267,9 +2267,9 @@ type GameRules<S = any> = {
   audio?: ((state: GameState, context: PluginContext<S>) => Record<string, string | null> | undefined)
   scene?: ((state: GameState, context: PluginContext<S>) => RoomScene | undefined)
   action?: ((state: GameState, id: string, context: PluginContext<S>) => ButtonDef | undefined)
+  values?: Record<string, (state: GameState, args: PluginArgs, context: PluginContext<S>) => string | number>
   label?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   start?: ((game: Game) => S)
-  values?: Record<string, (state: GameState, args: PluginArgs, context: PluginContext<S>) => string | number>
   shapes?: ShapeTable
   calls?: AnyCalls
   macros?: Record<string, Macro<S, PluginArgs>>
@@ -2300,9 +2300,9 @@ type GameRules<S = any> = {
 | `audio` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => Record<string, string \| null> \|…` | yes |  | Returns the tracks the plugin plays on background channels, by channel, such as a location's ambience. Null silences a channel, and the first plugin that names a channel wins it. A plugin's track is below an open scene's and an `audio` effect's, and above the game's default. A channel left out is the next plugin's, then the default's. |
 | `scene` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`RoomScene`](/docs/api/engine-plugin#roomscene) `\| undefined)` | yes |  | Returns the `RoomScene` the screen shows while no scene is open, such as a location's description or a dashboard's heading. The first plugin that answers fills it. With none, the room shows the game's title and its actions. |
 | `action` | `((state:` [`GameState`](#gamestate)`, id: string, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`ButtonDef`](#buttondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
+| `values` | `Record<string, (state:` [`GameState`](#gamestate)`, args:` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string…` | yes |  | The plugin's values, words and numbers content reads by name with arguments, as a condition is asked. Prose prints one as `{{id/name channel=texts}}`, and an `Amount` reads one as `{ value: 'id/name', with }`. |
 | `label` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `start` | `((game:` [`Game`](#game)`) => S)` | yes |  | Returns the plugin's state in a new game. A plugin with no state leaves it out. |
-| `values` | `Record<string, (state:` [`GameState`](#gamestate)`, args:` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string…` | yes |  | The plugin's values, words and numbers content reads by name with arguments, as a condition is asked. Prose prints one as `{{id/name channel=texts}}`, and an `Amount` reads one as `{ value: 'id/name', with }`. |
 | `shapes` | [`ShapeTable`](/docs/api/engine-plugin#shapetable) | yes |  | The shapes of the plugin's state, data lists and traits, made from their types. A save or a mod that doesn't fit is refused, rather than loaded to crash later. Without it, the plugin's own parts go unchecked. |
 | `calls` | [`AnyCalls`](/docs/api/engine-plugin#anycalls) | yes |  | The declaration of the plugin's conditions, effects and commands, each with the arguments it takes, from `defineCalls`. Every declared call needs an implementation, and every implementation a declaration. The implementations get their arguments read by it. The content checker reports a call that leaves an argument out, gets one wrong or names something the game lacks, and a translation reaches the words in a call's arguments. |
 | `macros` | `Record<string,` [`Macro`](/docs/api/engine-plugin#macro)`<S,` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`>>` | yes |  | The plugin's macros, effects that stand for other effects, by name without the prefix. A name is an effect's or a macro's, never both. Content calls one as any effect. It returns the effects it stands for, worked out from the state, so a button's price and the guards see what it would do. See `Macro`. |
@@ -2310,7 +2310,7 @@ type GameRules<S = any> = {
 | `statModifiers` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => readonly` [`StatModifier[]`](/docs/api/engine-plugin#statmodifier) `\| undefined)` | yes |  | Returns the changes to what the player's stats read now, worked out from the plugin's state, such as a timed boost. It must not read stats itself, or it reads itself. Nothing is written into the state. Every reading of the stat (conditions, derived stats, costs, the view) sees the changed value, and `stat` effects still write the kept value underneath. |
 | `onTurn` | `((state:` [`GameState`](#gamestate)`, context:` [`TurnContext`](/docs/api/engine-plugin#turncontext)`<S>) =>` [`GameState`](#gamestate)`)` | yes |  | The hook run at the end of a turn, once the counter has moved on and `resets` are back. It returns the next state, and the hooks run in order, the game's first. `context.before` is the state as the turn ended, and a `turn` effect applied through `context.apply` does nothing. |
 | `onTurnDone` | `((state:` [`GameState`](#gamestate)`, context:` [`TurnContext`](/docs/api/engine-plugin#turncontext)`<S>) =>` [`GameState`](#gamestate)`)` | yes |  | The hook run once every `onTurn` has run, so it sees their changes, such as the calendar's new day. It returns the next state and runs in the same order and context as `onTurn`. |
-| `onStat` | `((before:` [`GameState`](#gamestate)`, after:` [`GameState`](#gamestate)`, stat: string, by: number, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<…` | yes |  | The hook run when a `stat` effect changes one of the player's stats. `before` is the state before it, `after` the state with it, and `by` how far it moved. Return `before` to undo the change, `after` to keep it, or `after` with more changes. The hooks run in order, the game's first, each seeing what the one before returned. |
+| `onStat` | `((before:` [`GameState`](#gamestate)`, after:` [`GameState`](#gamestate)`, stat: string, by: number, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<…` | yes |  | The hook run when a `stat` effect changes one of the player's stats. `before` is the state before it, `after` the state with it, and `by` how far it moved. Return `before` to undo the change, `after` to keep it, or `after` with more changes. The hooks run in order, the game's first, each seeing what the one before returned. A hook isn't asked about the changes it makes itself with `context.apply`, though another's hook is. |
 | `onCommand` | `((before:` [`GameState`](#gamestate)`, after:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`GameState`](#gamestate)`)` | yes |  | The hook run after every command that took, with the state before and the state after. It returns the next state, and its context is the state after. |
 | `guard` | `((state:` [`GameState`](#gamestate)`, asked:` [`Asked`](/docs/api/engine-plugin#asked)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`Refusal`](/docs/api/engine-plugin#refusal) `\| undefined)` | yes |  | Returns a `Refusal` for a command, given the effects it would apply, or undefined to let it through. The engine asks it after the locks, of every command but the ones that ignore locks. |
 | `price` | `((state:` [`GameState`](#gamestate)`, asked:` [`Asked`](/docs/api/engine-plugin#asked)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string[] \| undefined)` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the button's command and the effects it would apply, as it asks `guard`. |
@@ -6387,7 +6387,7 @@ The reducer refuses a command with this reason, and the view greys out its butto
 and the rule behind it can't disagree, and every refusal is a sentence the player can read.
 
 The engine checks in the order the player would notice: the core's refusals such as a lock first, then the plugins'
-guards, then the command's own needs.
+guards, then the command's own needs, then its cost.
 
 ```ts shape
 import { whyNot, type Game } from '@ifloom/engine'

@@ -340,6 +340,10 @@ function phraseWords(game: Game, walk: WordWalk) {
   }
 }
 
+/** The condition one of a button's `labels` shows under: the button's own and the label's. */
+export const bothOf = (button: Condition | undefined, label: Condition | undefined): Condition | undefined =>
+  button && label ? { all: [button, label] } : (button ?? label)
+
 /** The phrases feature, which merges phrases and checks the tokens in prose. */
 export const phrases = defineFeature<PhrasesShape>({
   name: 'phrases',

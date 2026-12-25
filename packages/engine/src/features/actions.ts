@@ -5,6 +5,7 @@
  * cost, effects or `once` is run by the `action` command, by its id.
  */
 import { reasonOf, stringOf } from '../strings.ts'
+import { bothOf } from './phrases.ts'
 import type { ActionDef, Blocked, Game, Once, Reason } from '../game.ts'
 import type { Command, Condition, Effect, GameState } from '../types.ts'
 import { commandOf } from '../calls.ts'
@@ -236,10 +237,6 @@ export const actions = defineFeature<ActionsShape>({
     return { action: (ref) => (ref.action.includes('/') || ids.has(ref.action) ? [] : [`unknown action "${ref.action}"`]) }
   },
 })
-
-/** The condition one of a button's `labels` shows under: the button's own and the label's. */
-export const bothOf = (button: Condition | undefined, label: Condition | undefined): Condition | undefined =>
-  button && label ? { all: [button, label] } : (button ?? label)
 
 /**
  * Returns the references an action makes, for the content checker. They cover its words, conditions, effects, command

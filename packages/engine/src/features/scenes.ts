@@ -9,11 +9,12 @@ import type { Reference } from '../references.ts'
 import type { Block, Choice, SceneDef } from '../scene.ts'
 import type { Condition, GameState, Range } from '../types.ts'
 import { emphasis, INLINE_MARKUP, inlineMarkup } from '../sceneBody.ts'
+import { bothOf } from './phrases.ts'
 import { commandOf } from '../calls.ts'
 import { byId, defineFeature, lastWins, once, together, type FeatureContext, type PackMerge, type ResolveTools } from './feature.ts'
 import type { WordWalk } from '../words.ts'
 import { inRange, wanted } from '../range.ts'
-import { bothOf, costEffects, costRefusal, payCost } from './actions.ts'
+import { costEffects, costRefusal, payCost } from './actions.ts'
 import { everyBlock, flowBlockReferences, jumpOf, sceneChoices, stepped, withoutJump } from './flows.ts'
 
 /**

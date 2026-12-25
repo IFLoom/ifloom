@@ -715,7 +715,9 @@ export type FrozenReference =
    * before schema 25. `oldKey` is where a choice with no label read its
    * words then, reported when the game's prose has it.
    */
-  | { words: string | undefined; field: string; oldKey?: string }
+  | { words: string | undefined; field: string; oldKey?: string; shownWhen?: Condition }
+  /** Words whose tokens are filled, and no other markup. */
+  | { tokens: string; shownWhen?: Condition }
   /** Something content writes the way an older schema did, with how to write it now. */
   | { outdated: string }
   /** Something a plugin's own rule finds wrong, as it reads: `{ problem: 'count must be a whole number, 1 or more' }`. */

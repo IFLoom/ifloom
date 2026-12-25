@@ -70,6 +70,13 @@ export type PhrasesShape = {
     phrases?: Phrases
   }
   lists: 'phrase'
+  references: {
+    /**
+     * Words that fill tokens but no other markup, such as a name or a notice, whose tokens the checker reads. `shownWhen`
+     * is the condition they show under, if any.
+     */
+    tokens: { tokens: string; shownWhen?: Condition }
+  }
 }
 
 /**
@@ -333,6 +340,10 @@ function phraseWords(game: Game, walk: WordWalk) {
   }
 }
 
+/** The condition one of a button's `labels` shows under: the button's own and the label's. */
+export const bothOf = (button: Condition | undefined, label: Condition | undefined): Condition | undefined =>
+  button && label ? { all: [button, label] } : (button ?? label)
+
 /** The phrases feature, which merges phrases and checks the tokens in prose. */
 export const phrases = defineFeature<PhrasesShape>({
   name: 'phrases',
@@ -381,5 +392,6 @@ export const phrases = defineFeature<PhrasesShape>({
       })
     }
   },
+  resolve: (game, tools) => ({ tokens: (ref, where) => tokenProblems(game, ref.tokens, where, tools, ref.shownWhen) }),
   markup: (game, text, where, tools, shownWhen) => tokenProblems(game, text, where, tools, shownWhen),
 })

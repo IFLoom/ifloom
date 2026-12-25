@@ -72,7 +72,8 @@ A plugin builds these in its `references`, a trait's `references`, an argument's
 | `{ entity }` | An entity by reference, such as `'food:apple'`, that content or a plugin's `entities` declares. `'$'` and `'food:*'` pass once the kind exists. |
 | `{ setting, is }` | A play setting, and a value it has to be able to take. |
 | `{ prose }`, `{ variants }` | A prose key that needs words, or a variants list that needs lines. |
-| `{ words, field, oldKey }` | Words written in place in the field `field`, reported when they are a prose key the game has, since a field of words never reads one. |
+| `{ words, field, oldKey }` | Words written in place in the field `field`, reported when they are a prose key the game has, since a field of words never reads one. Their tokens are read as `{ tokens }`'s are. |
+| `{ tokens, shownWhen }` | Words that fill [tokens](/docs/reference/prose#tokens) and no other markup, such as a name or a notice, and the condition they show under. |
 | `{ outdated }` | Content written in a form the engine no longer reads, reported with the way to write it now. |
 | `{ value, with }` | A [value](/docs/reference/custom#values), the game's own (`game/…`) or a plugin's, and the arguments it's asked with. |
 | `{ named, name }` | A command or an effect by its name alone, as a [lock](/docs/reference/locks#checks) names what it stops. |
@@ -292,7 +293,7 @@ The checker reads [inline actions and tooltips](/docs/reference/prose#inline-act
 | `[[act:…]] or [[tip:…]] is not closed with "]]", or is missing its ":"` | The checker can't find the markup's end. |
 | `[[act]] and [[tip]] are shown as written in a "> " line; use them in narration or a spoken line` | A thought holds inline markup. |
 
-The checker reads the [tokens](/docs/reference/prose#tokens) in every line of prose, every block of words and every phrase's row, and reports them where the line is:
+The checker reads the [tokens](/docs/reference/prose#tokens) in every line of prose, every block of words and every phrase's row, and in the other words that fill them: a label of a choice, an action, a reply or a minigame, an entity's name and description, a notice, and a checkpoint's name. It reports them where the words are:
 
 | Problem | Cause |
 |---|---|
@@ -302,7 +303,7 @@ The checker reads the [tokens](/docs/reference/prose#tokens) in every line of pr
 | `mood.word takes who` | A phrase's token leaves out an argument the phrase declares in [`args`](/docs/reference/phrases#args). |
 | `mood.word takes who, not whom` | A phrase's token passes an argument the phrase doesn't take. A phrase with no `args` gives `weather takes no arguments, not who`. |
 
-One token gives a warning instead, in `warnings`. `{{…}} may be unset, and then prints nothing; give it words to show until then, as {{…|…}}` warns about a bare token with no fallback that names a kv key the game's `kv` doesn't start, or a phrase with no row that always fits. A line whose block shows only under a `kv` or `roll` condition on that key, such as `when: { kv: 'playerName' }`, isn't warned about.
+One token gives a warning instead, in `warnings`. `{{…}} may be unset, and then prints nothing; give it words to show until then, as {{…|…}}` warns about a bare token with no fallback that names a kv key the game's `kv` doesn't start, or a phrase with no row that always fits. A line whose block, choice or action shows only under a `kv` or `roll` condition on that key, such as `when: { kv: 'playerName' }`, isn't warned about.
 
 ### traits
 

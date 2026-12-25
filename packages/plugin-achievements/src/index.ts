@@ -25,6 +25,7 @@ import {
   type EffectsOf,
   type PluginProblem,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /**
  * A count towards an achievement, an achievement's `progress`. The player's progress is `value` out of `target`.
@@ -233,6 +234,7 @@ function achievementsPlugin(): DefinedPlugin<AchievementsState, AchievementsView
   return definePlugin<AchievementsState, AchievementsView, typeof CALLS>({
     id: ID,
     version: 1,
+    shapes: SHAPES,
     calls: CALLS,
     data: DATA,
     start: emptyState,

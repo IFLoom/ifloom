@@ -45,6 +45,7 @@ import {
   type PluginProblem,
   type Reference,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /** A channel the game declares in `data.messages.channels`, such as texts, email or the doormat. */
 export type Channel = {
@@ -388,6 +389,7 @@ function messagesPlugin(): DefinedPlugin<MessagesState, MessagesView> {
   const plugin = definePlugin<MessagesState, MessagesView, typeof CALLS>({
     id: ID,
     version: 1,
+    shapes: SHAPES,
     calls: CALLS,
     data: DATA,
     // Senders are the cast's characters when the game has the cast: a name and a face.

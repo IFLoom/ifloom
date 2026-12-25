@@ -21,6 +21,7 @@ import {
   type StatModifier,
   type TurnContext,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /** The rule for applying a status that is already active. `'refresh'` starts its turns again, and `'stack'` adds another stack. */
 export type Reapply = 'refresh' | 'stack'
@@ -272,6 +273,7 @@ function statusesPlugin(): DefinedPlugin<StatusesState, StatusesView> {
   return definePlugin<StatusesState, StatusesView, typeof CALLS>({
     id: ID,
     version: 2,
+    shapes: SHAPES,
     migrations: {
       // Version 1 kept the turns left on each stack, counted down as each turn ended.
       1: (old, { fill }) => {

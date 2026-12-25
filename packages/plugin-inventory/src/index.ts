@@ -63,6 +63,7 @@ import {
   type InventoryState,
   type Placement,
 } from './held.ts'
+import { SHAPES } from './shapes.ts'
 
 export { canHold, heldBy, heldCount, holderOf, holdersOf, type Holder, type InventoryState, type Placement } from './held.ts'
 
@@ -328,6 +329,7 @@ function inventoryPlugin(options: InventoryOptions = {}): DefinedPlugin<Inventor
   return definePlugin<InventoryState, InventoryView, typeof CALLS>({
     id: ID,
     version: 1,
+    shapes: SHAPES,
     start: () => ({ held: {} }),
     calls: CALLS,
     data: DATA,

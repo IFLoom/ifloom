@@ -18,7 +18,7 @@ import { PLUGIN_NAMES, firstPartyPlugins } from './first-party.ts'
 /** Every member a plugin may have, by role. A new member needs a role here, and the ADR's say-so. */
 const MEMBERS = {
   // Who it is, and its state.
-  identity: ['id', 'version', 'start', 'migrations', 'cooperates'],
+  identity: ['id', 'version', 'start', 'shapes', 'migrations', 'cooperates'],
   // What it keeps for others to give, take and ask about (`receive`, `release`, `owned`), and what a New Game+ keeps.
   keeps: ['receiver', 'carry'],
   // How content and command logs written for an older version are carried forward.
@@ -118,6 +118,7 @@ describe('the plugin shape (ADR 0009)', () => {
     const rules: Record<keyof GameRules, 'hook' | 'provider' | 'table' | 'upgrade' | 'identity' | 'declares' | 'checks'> = {
       migrations: 'upgrade',
       start: 'identity',
+      shapes: 'identity',
       traits: 'declares',
       calls: 'declares',
       references: 'checks',

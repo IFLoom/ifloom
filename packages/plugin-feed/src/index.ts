@@ -39,6 +39,7 @@ import {
   type EffectsOf,
   type Reference,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /** A feed the game declares in `data.feed.feeds`, such as a social app, a notice board or a paper. Posts name it in their `feed`. */
 export type FeedDef = {
@@ -273,6 +274,7 @@ function feedPlugin(): DefinedPlugin<FeedState, FeedsView> {
   return definePlugin<FeedState, FeedsView, typeof CALLS>({
     id: ID,
     version: 1,
+    shapes: SHAPES,
     calls: CALLS,
     data: DATA,
     // Posters are the cast's characters when the game has the cast: a name and a face.

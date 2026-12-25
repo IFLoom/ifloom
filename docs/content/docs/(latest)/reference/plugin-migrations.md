@@ -200,6 +200,6 @@ The engine's [saves strings](/docs/reference/strings#saves) word a save that a p
 
 ## Caveats
 
-- Every change to the shape of a plugin's state needs a version bump and a step, or the game refuses older saves with `pluginUnreadable`.
+- Every change to the shape of a plugin's state needs a version bump and a step. Without the bump, a plugin with [`shapes`](/docs/reference/plugin-api#shapes) refuses older saves as damaged. Without the step, the game refuses them with `pluginUnreadable`.
 - A content step can run on a pack whose version is a guess, so it rewrites only the old shape.
 - A command step gets every command in the log, not only the plugin's own.

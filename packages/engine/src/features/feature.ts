@@ -106,14 +106,12 @@ export type StateField<T> = {
   /** Returns the field's value in a new game. `undefined` leaves the field out. */
   start: (game: Game, options: StartOptions) => T
   /**
-   * Returns the field's value for a loaded state that lacks it (or has null). It runs after the engine's own steps
+   * Returns the field's value for a loaded state that lacks it. It runs after the engine's own steps
    * and before the plugins' and the game's.
    *
    * Left out, the field is never filled, and a step or a fill rule owns it.
    */
   load?: () => T
-  /** Returns true when a loaded value can be kept. A value that is there and not null is kept if left out. */
-  keeps?: (value: unknown) => boolean
 }
 
 /** A feature's kind of condition, with how it holds, how it explains itself and what it names. */

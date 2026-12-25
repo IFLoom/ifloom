@@ -3,7 +3,9 @@ import type { SaveDriver } from './drivers.ts'
 import type { Game } from './game.ts'
 import { pluginOf, pluginLabel, pluginSaveName } from './plugin.ts'
 import type { GameState } from './types.ts'
-import { loadState } from './intake.ts'
+import { damageIn, loadState } from './intake.ts'
+import { misfitOf, type Shape } from './fits.ts'
+import { SHAPES } from './shapes.ts'
 import { fail, ok, type Result } from './result.ts'
 import type { CommandLog } from './runner.ts'
 
@@ -99,7 +101,11 @@ export type SaveExtra = {
 export interface Saves {
   /** The driver that keeps the saves. */
   readonly driver: SaveDriver
-  /** Writes a state to a slot and returns the save's {@link SaveMeta}. It fails with the `notSaved` string if the driver fails. */
+  /**
+   * Writes a state to a slot and returns the save's {@link SaveMeta}. It fails with the `notSaved` string if the driver fails.
+   *
+   * It also refuses a state that couldn't be loaded again, such as one with a stat that isn't a number.
+   */
   write(slot: string, state: GameState, extra?: SaveExtra): Promise<Result<SaveMeta>>
   /**
    * Writes a state to a new slot and returns the save's {@link SaveMeta}, with the slot it chose. It fails as `write` does.
@@ -137,7 +143,9 @@ function isSaveFile(data: unknown): data is { ifloom: 1; meta: SaveMeta; state: 
 /** Whether a save file's `log` can be played: a start state and a list of commands. */
 function isLog(data: unknown): data is CommandLog {
   const log = data as Partial<CommandLog> | null | undefined
-  return Boolean(log && typeof log === 'object' && log.start && Array.isArray(log.commands))
+  return Boolean(
+    log && typeof log === 'object' && log.start && Array.isArray(log.commands) && log.commands.every((command) => typeof command?.type === 'string'),
+  )
 }
 
 /** Returns a state as the save file a store writes, with what the save records about itself. Internal. */
@@ -172,8 +180,19 @@ export function saves(game: Game, driver: SaveDriver): Saves {
   const prefix = `${game.id}.save.`
   const key = (slot: string) => `${prefix}${slot}`
 
-  /** Read a save file's text: carried forward, checked against this game. */
-  function read(text: string): Result<LoadedSave> {
+  /**
+   * What a save says about itself, with any detail that's missing or damaged worked out again from its state. They only
+   * describe the save, so a good state is never refused over them.
+   */
+  function detailsOf(given: Record<string, unknown>, state: GameState): SaveMeta {
+    if (misfitOf(SHAPES, given, 'meta', { type: 'SaveMeta' }) === undefined) return given as SaveMeta
+    const { has = {} } = SHAPES.types.SaveMeta as { has?: Record<string, Shape> }
+    const fitting = Object.entries(given).filter(([key, value]) => has[key] && misfitOf(SHAPES, value, key, has[key]) === undefined)
+    return { ...saveFile(game, '', state, { savedAt: 0 }).meta, ...Object.fromEntries(fitting) }
+  }
+
+  /** Read a save file's text, from a slot or a player's own file: carried forward, checked against this game. */
+  function read(text: string, slot?: string): Result<LoadedSave> {
     let data: unknown
     try {
       data = JSON.parse(text)
@@ -185,14 +204,20 @@ export function saves(game: Game, driver: SaveDriver): Saves {
     const loaded = loadState(data.state, game)
     if (!loaded.ok) return loaded
     const state = loaded.value
-    // Only mods, which the player adds and can add back. An unlocked pack comes back with its code, and a save
-    // from before content and packs were split also lists the game's own files, which the player can't fix.
-    const missingPacks = (data.meta.packs ?? []).filter((id) => id.startsWith('mod:') && !(game.packs ?? []).includes(id))
-    const missingPlugins = Object.keys(data.meta.plugins ?? {}).filter((id) => !pluginOf(game, id))
     // A save from before game versions says nothing of one: it was version 1.
     const recorded = (data.state as { gameVersion?: number }).gameVersion
-    const meta: SaveMeta = { ...data.meta, gameVersion: data.meta.gameVersion ?? recorded ?? 1 }
+    const meta = detailsOf({ ...data.meta, gameVersion: data.meta.gameVersion ?? recorded ?? 1, ...(slot === undefined ? {} : { slot }) }, state)
+    // Only mods, which the player adds and can add back. An unlocked pack comes back with its code, and a save
+    // from before content and packs were split also lists the game's own files, which the player can't fix.
+    const missingPacks = meta.packs.filter((id) => id.startsWith('mod:') && !(game.packs ?? []).includes(id))
+    const missingPlugins = Object.keys(meta.plugins).filter((id) => !pluginOf(game, id))
     return ok({ meta, state, missingPacks, missingPlugins, ...(isLog(data.log) ? { log: data.log } : {}) })
+  }
+
+  /** Why a state can't be written: one that wouldn't load again, from a fault in the game's code or a plugin's. */
+  function unwritable(state: GameState): Result<never> | undefined {
+    const damage = damageIn(state, game)
+    return damage === undefined ? undefined : fail(stringOf(game, 'notSaved'), new Error(damage))
   }
 
   /** Run a step on the driver: its answer, or a failure in the game's words with the driver's error as its cause. */
@@ -208,12 +233,16 @@ export function saves(game: Game, driver: SaveDriver): Saves {
     driver,
     write: (slot, state, extra = {}) =>
       attempt('notSaved', async () => {
+        const refused = unwritable(state)
+        if (refused) return refused
         const file = saveFile(game, slot, state, extra)
         await driver.set(key(slot), JSON.stringify(file))
         return ok(file.meta)
       }),
     writeNew: (state, extra = {}) =>
       attempt('notSaved', async () => {
+        const refused = unwritable(state)
+        if (refused) return refused
         // A longer number is a name of the game's own, too big to count on from.
         const numbers = (await driver.keys(prefix)).map((k) => k.slice(prefix.length)).filter((slot) => /^\d{1,15}$/.test(slot))
         // A slot another tab takes between the look and the write is passed over for the next.
@@ -225,7 +254,7 @@ export function saves(game: Game, driver: SaveDriver): Saves {
     read: (slot) =>
       attempt('notLoaded', async () => {
         const text = await driver.get(key(slot))
-        return text === null ? ok(null) : read(text)
+        return text === null ? ok(null) : read(text, slot)
       }),
     list: () =>
       attempt('notListed', async () => {
@@ -234,8 +263,9 @@ export function saves(game: Game, driver: SaveDriver): Saves {
         for (const k of await driver.keys(prefix)) {
           const text = await driver.get(k)
           if (text === null) continue
-          const loaded = read(text)
-          if (!loaded.ok) broken.push({ slot: k.slice(prefix.length), broken: loaded.reason, ...(loaded.cause === undefined ? {} : { cause: loaded.cause }) })
+          const slot = k.slice(prefix.length)
+          const loaded = read(text, slot)
+          if (!loaded.ok) broken.push({ slot, broken: loaded.reason, ...(loaded.cause === undefined ? {} : { cause: loaded.cause }) })
           else out.push(loaded.value.meta)
         }
         return ok([...out.sort((a, b) => b.savedAt - a.savedAt), ...broken.sort((a, b) => a.slot.localeCompare(b.slot))])
@@ -246,6 +276,6 @@ export function saves(game: Game, driver: SaveDriver): Saves {
         return ok(undefined)
       }),
     exportSlot: (slot) => attempt('notExported', async () => ok(await driver.get(key(slot)))),
-    importText: read,
+    importText: (text) => read(text),
   }
 }

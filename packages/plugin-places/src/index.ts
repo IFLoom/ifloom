@@ -65,6 +65,7 @@ import {
   type Reference,
   type TraitDef,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /**
  * The data of the `places/location` trait, which makes an entity a location the player can be at. The location's
@@ -503,6 +504,7 @@ function placesPlugin(options: PlacesOptions = {}): DefinedPlugin<PlacesState, P
     id: ID,
     calls: CALLS,
     version: 1,
+    shapes: SHAPES,
     traits: [locationTrait, liesTrait],
     strings: {
       noSuchPlace: 'There is no such place.',

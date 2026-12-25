@@ -13,6 +13,7 @@ import type { SceneUi, Ui } from './features/ui.ts'
 import { styledBeats, type SceneBeat } from './sceneBody.ts'
 import { blockBeats } from './beats.ts'
 import type { MigrationTools } from './intake.ts'
+import type { ShapeTable } from './fits.ts'
 import type { CommandStep, ContentStep } from './upgrade.ts'
 import { callShape, readArgs, unfitArg, type AnyCalls, type CallArgs, type PluginData } from './pluginCalls.ts'
 import { stringOf } from './strings.ts'
@@ -141,6 +142,11 @@ export type Plugin<S = any, V = unknown> = {
   version: number
   /** Returns the plugin's state in a new game. A plugin with no state leaves it out. */
   start?: (game: Game) => S
+  /**
+   * The shape of the plugin's state, made from its type. A save whose state doesn't fit is refused, rather than loaded
+   * to crash later. Without it, the plugin's state goes unchecked.
+   */
+  shapes?: ShapeTable
   /**
    * The plugin's state migrations, one step per version, keyed by the version each upgrades from. A save whose state
    * has no route forward is refused.

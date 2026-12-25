@@ -2361,7 +2361,7 @@ Const. Explained in [Components](/docs/reference/react/components#savesmenu).
 Renders the save and load menu as the `saves` part from `useSaves`. It needs a runner made with `saves`.
 
 It lists every slot newest first, to load, overwrite, delete or export as a file, and each save that can't be read,
-to delete. It has buttons for a new slot and for importing a file. While the game's `saveable` refuses saving, the
+to export or delete. It has buttons for a new slot and for importing a file. While the game's `saveable` refuses saving, the
 Save buttons are disabled with the reason. It says when a loaded save was made with packs or plugins this game
 doesn't have.
 
@@ -2400,7 +2400,7 @@ type SavesState = {
 | `available` | `boolean` |  |  | True when the runner has saves. It's false when the runner was made without `saves`, and there's nothing to list. |
 | `saving` | [`SavingView`](/docs/api/engine#savingview) |  |  | The game's answer to saving now, from `view.saving`, with the reason when it refuses. Loading is always allowed. |
 | `slots` | [`SaveMeta[]`](/docs/api/engine#savemeta) |  |  | Every save that can be read, newest first, from the runner's snapshot. |
-| `broken` | [`BrokenSave[]`](/docs/api/engine#brokensave) |  |  | The saves that exist but can't be read, each with the reason. They can only be deleted. |
+| `broken` | [`BrokenSave[]`](/docs/api/engine#brokensave) |  |  | The saves that exist but can't be read, each with the reason. They can be exported or deleted. |
 | `save` | `(name?: string) => Promise<boolean>` |  |  | Saves in a new slot, the next free number, with the player's `name` for it if given. |
 | `overwrite` | `(slot: string) => Promise<boolean>` |  |  | Saves over an existing slot. |
 | `load` | `(slot: string) => Promise<boolean>` |  |  | Loads a slot. |

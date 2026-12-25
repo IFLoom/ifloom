@@ -163,7 +163,7 @@ export const changes = defineFeature<ChangesShape>({
     for (const id of stats ?? []) if (!statOf(game, id)) tools.problem({ list: 'changes' }, 'changes', `stats names "${id}", which is no stat`)
   },
   state: {
-    changes: { start: () => [], load: () => [], keeps: (value) => Array.isArray(value) },
+    changes: { start: () => [], load: () => [] },
   },
   afterCommand: {
     at: 'afterPlugins',

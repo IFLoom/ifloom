@@ -13,7 +13,7 @@ export type SavesState = {
   saving: SavingView
   /** Every save that can be read, newest first, from the runner's snapshot. */
   slots: SaveMeta[]
-  /** The saves that exist but can't be read, each with the reason. They can only be deleted. */
+  /** The saves that exist but can't be read, each with the reason. They can be exported or deleted. */
   broken: BrokenSave[]
   /** Saves in a new slot, the next free number, with the player's `name` for it if given. */
   save: (name?: string) => Promise<boolean>
@@ -199,7 +199,7 @@ function SavesMenuImpl({ className, onLoaded }: { className?: string; onLoaded?:
             </li>
           ))}
           {saves.broken.map((save) => (
-            <BrokenSlot key={save.slot} save={save} onRemove={(slot) => void saves.remove(slot)} />
+            <BrokenSlot key={save.slot} save={save} onExport={(slot) => void saves.exportFile(slot)} onRemove={(slot) => void saves.remove(slot)} />
           ))}
         </ul>
       ) : (
@@ -209,12 +209,13 @@ function SavesMenuImpl({ className, onLoaded }: { className?: string; onLoaded?:
   )
 }
 
-/** A save that can't be read: what's wrong with it, and a button to delete it. */
-export function BrokenSlot({ save, onRemove }: { save: BrokenSave; onRemove: (slot: string) => void }) {
+/** A save that can't be read: what's wrong with it, and buttons to keep its file and to delete it. */
+export function BrokenSlot({ save, onExport, onRemove }: { save: BrokenSave; onExport: (slot: string) => void; onRemove: (slot: string) => void }) {
   const words = useWords()
   const slot = usePart('save-slot', 'flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-2')
   const name = usePart('save-name', 'font-medium')
   const details = usePart('save-details', 'text-xs text-muted-foreground')
+  const outlineButton = usePart('button', buttonVariants({ size: 'sm', variant: 'outline' }))
   const ghostButton = usePart('button', buttonVariants({ size: 'sm', variant: 'ghost' }))
   return (
     <li {...slot} data-save-slot={save.slot} data-broken>
@@ -222,6 +223,9 @@ export function BrokenSlot({ save, onRemove }: { save: BrokenSave; onRemove: (sl
         <p {...name}>{words('brokenSave')}</p>
         <p {...details}>{save.broken}</p>
       </div>
+      <button {...outlineButton} onClick={() => onExport(save.slot)}>
+        {words('exportSave')}
+      </button>
       <button {...ghostButton} onClick={() => onRemove(save.slot)}>
         {words('remove')}
       </button>
@@ -233,7 +237,7 @@ export function BrokenSlot({ save, onRemove }: { save: BrokenSave; onRemove: (sl
  * Renders the save and load menu as the `saves` part from `useSaves`. It needs a runner made with `saves`.
  *
  * It lists every slot newest first, to load, overwrite, delete or export as a file, and each save that can't be read,
- * to delete. It has buttons for a new slot and for importing a file. While the game's `saveable` refuses saving, the
+ * to export or delete. It has buttons for a new slot and for importing a file. While the game's `saveable` refuses saving, the
  * Save buttons are disabled with the reason. It says when a loaded save was made with packs or plugins this game
  * doesn't have.
  */

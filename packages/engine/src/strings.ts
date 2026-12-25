@@ -101,6 +101,8 @@ export const STRINGS = {
   otherGame: 'That save belongs to another game ({game}).',
   /** The refusal of a save from an engine version too old for the engine's steps to carry forward. */
   saveTooOld: 'That save is from a version this game cannot read.',
+  /** The refusal of a save with a part missing or of the wrong kind, such as a file edited by hand or cut short. */
+  saveDamaged: 'That save is damaged, so it cannot be loaded.',
   /** The refusal of a save made with a newer version of the plugin `{plugin}`. */
   pluginNewer: 'That save was made with a newer version of {plugin}.',
   /** The refusal of a save made with a newer version of the game. */

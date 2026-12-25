@@ -98,6 +98,7 @@ The lines that say why a [save](/docs/reference/saves) can't be made, read or li
 | `notASave` | `That is not a save file.` refuses an imported file or state that isn't a save. |
 | `otherGame` | `That save belongs to another game ({game}).` refuses a save made by another game. |
 | `saveTooOld` | `That save is from a version this game cannot read.` refuses a save too old for the engine to carry forward. |
+| `saveDamaged` | `That save is damaged, so it cannot be loaded.` refuses a save with a part missing or of the wrong kind. |
 | `gameNewer` | `That save was made with a newer version of this game.` refuses a save from a newer game. |
 | `pluginNewer` | `That save was made with a newer version of {plugin}.` refuses a save from a newer plugin. |
 | `pluginUnreadable` | `That save's {plugin} is from a version this game cannot read.` refuses a save whose plugin state its migrations can't carry forward. |

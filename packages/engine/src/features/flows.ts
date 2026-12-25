@@ -474,7 +474,6 @@ export const flowsFeature = defineFeature<FlowsShape>({
     flow: {
       start: () => null,
       load: () => null,
-      keeps: (value) => value === null || (typeof value === 'object' && Array.isArray((value as FlowState).path)),
     },
   },
   effects: {

@@ -6,7 +6,7 @@ Generated from the source of `@ifloom/engine/plugin` and its TSDoc by `npm run a
 
 - Functions: [`actionReferences`](#actionreferences), [`anyOf`](#anyof), [`bindCurrent`](#bindcurrent), [`defineCalls`](#definecalls), [`defineData`](#definedata), [`definePlugin`](#defineplugin), [`defineRules`](#definerules), [`defineTraitKind`](#definetraitkind), [`entityUi`](#entityui), [`everyEntity`](#everyentity), [`hasEntity`](#hasentity), [`list`](#list), [`lockedOut`](#lockedout), [`lockOn`](#lockon), [`panelOf`](#panelof), [`parseBeats`](#parsebeats), [`pictureView`](#pictureview), [`priceView`](#priceview), [`renderAction`](#renderaction), [`setTraitState`](#settraitstate), [`speakerOf`](#speakerof), [`styledBeats`](#styledbeats), [`traitState`](#traitstate)
 - Constants: [`arg`](#arg-1)
-- Types: [`AnyCalls`](#anycalls), [`Arg`](#arg), [`ArgIn`](#argin), [`ArgOut`](#argout), [`ArgShape`](#argshape), [`ArgsIn`](#argsin), [`ArgsOut`](#argsout), [`Asked`](#asked), [`CallArgs`](#callargs), [`CallForm`](#callform), [`CallIn`](#callin), [`CallShapes`](#callshapes), [`CallTable`](#calltable), [`CallWriter`](#callwriter), [`CheckTools`](#checktools), [`CommandsOf`](#commandsof), [`CommandStep`](#commandstep), [`ConditionsOf`](#conditionsof), [`ContentReferences`](#contentreferences), [`ContentStep`](#contentstep), [`ContentTools`](#contenttools), [`DataList`](#datalist), [`DefinedPlugin`](#definedplugin), [`EffectsOf`](#effectsof), [`ListSpec`](#listspec), [`Lock`](#lock), [`LockTarget`](#locktarget), [`Macro`](#macro), [`PackContext`](#packcontext), [`Plugin`](#plugin), [`PluginArgs`](#pluginargs), [`PluginCalls`](#plugincalls), [`PluginCommand`](#plugincommand), [`PluginContext`](#plugincontext), [`PluginData`](#plugindata), [`PluginDef`](#plugindef), [`PluginEntry`](#pluginentry), [`PluginProblem`](#pluginproblem), [`PluginReferences`](#pluginreferences), [`PluginSlice`](#pluginslice), [`QueryAnswer`](#queryanswer), [`QueryArgs`](#queryargs), [`RawCall`](#rawcall), [`RawCommand`](#rawcommand), [`Receiver`](#receiver), [`Reference`](#reference), [`Refusal`](#refusal), [`RoomScene`](#roomscene), [`RulesDef`](#rulesdef), [`SpeakerFinder`](#speakerfinder), [`StatModifier`](#statmodifier), [`TraitDef`](#traitdef), [`TraitEntityDef`](#traitentitydef), [`TraitKind`](#traitkind), [`TraitKindSpec`](#traitkindspec), [`TraitTools`](#traittools), [`TurnContext`](#turncontext), [`WrittenAs`](#writtenas)
+- Types: [`AnyCalls`](#anycalls), [`Arg`](#arg), [`ArgIn`](#argin), [`ArgOut`](#argout), [`ArgShape`](#argshape), [`ArgsIn`](#argsin), [`ArgsOut`](#argsout), [`Asked`](#asked), [`CallArgs`](#callargs), [`CallForm`](#callform), [`CallIn`](#callin), [`CallShapes`](#callshapes), [`CallTable`](#calltable), [`CallWriter`](#callwriter), [`CheckTools`](#checktools), [`CommandsOf`](#commandsof), [`CommandStep`](#commandstep), [`ConditionsOf`](#conditionsof), [`ContentReferences`](#contentreferences), [`ContentStep`](#contentstep), [`ContentTools`](#contenttools), [`DataList`](#datalist), [`DefinedPlugin`](#definedplugin), [`EffectsOf`](#effectsof), [`ListSpec`](#listspec), [`Lock`](#lock), [`LockTarget`](#locktarget), [`Macro`](#macro), [`PackContext`](#packcontext), [`Plugin`](#plugin), [`PluginArgs`](#pluginargs), [`PluginCalls`](#plugincalls), [`PluginCommand`](#plugincommand), [`PluginContext`](#plugincontext), [`PluginData`](#plugindata), [`PluginDef`](#plugindef), [`PluginEntry`](#pluginentry), [`PluginProblem`](#pluginproblem), [`PluginReferences`](#pluginreferences), [`PluginSlice`](#pluginslice), [`QueryAnswer`](#queryanswer), [`QueryArgs`](#queryargs), [`RawCall`](#rawcall), [`RawCommand`](#rawcommand), [`Receiver`](#receiver), [`Reference`](#reference), [`Refusal`](#refusal), [`RoomScene`](#roomscene), [`RulesDef`](#rulesdef), [`Shape`](#shape), [`ShapeTable`](#shapetable), [`SpeakerFinder`](#speakerfinder), [`StatModifier`](#statmodifier), [`TraitDef`](#traitdef), [`TraitEntityDef`](#traitentitydef), [`TraitKind`](#traitkind), [`TraitKindSpec`](#traitkindspec), [`TraitTools`](#traittools), [`TurnContext`](#turncontext), [`WrittenAs`](#writtenas)
 
 ## actionReferences
 
@@ -559,6 +559,7 @@ type DefinedPlugin<S, V = unknown> = {
   id: string
   version: number
   start?: ((game: Game) => S)
+  shapes?: ShapeTable
   migrations?: Record<number, (state: unknown, tools: MigrationTools) => unknown>
   contentVersion?: number
   contentMigrations?: Record<number, ContentStep>
@@ -605,6 +606,7 @@ type DefinedPlugin<S, V = unknown> = {
 | `id` | `string` |  |  | The plugin's id, the prefix on everything it adds. It holds letters, digits and `-`. |
 | `version` | `number` |  |  | The version of the plugin's state's shape. Bump it when the shape changes, and add the step that carries the previous version forward to `migrations`. |
 | `start` | `((game:` [`Game`](/docs/api/engine#game)`) => S)` | yes |  | Returns the plugin's state in a new game. A plugin with no state leaves it out. |
+| `shapes` | [`ShapeTable`](#shapetable) | yes |  | The shape of the plugin's state, made from its type. A save whose state doesn't fit is refused, rather than loaded to crash later. Without it, the plugin's state goes unchecked. |
 | `migrations` | `Record<number, (state: unknown, tools:` [`MigrationTools`](/docs/api/engine#migrationtools)`) => unknown>` | yes |  | The plugin's state migrations, one step per version, keyed by the version each upgrades from. A save whose state has no route forward is refused. Each step gets the plugin's old state and the same `MigrationTools` a game's migration gets, and returns the plugin's new state. |
 | `contentVersion` | `number` | yes |  | The version of the shape of the content and packs written for the plugin, its `data`, calls' arguments, strings and traits. 1 if left out. Bump it when that shape changes, and add the step that carries a pack of the previous version forward to `contentMigrations`. Packs record the version they were written for in `plugins`. |
 | `contentMigrations` | `Record<number,` [`ContentStep`](#contentstep)`>` | yes |  | The plugin's content migrations, one step per content version, keyed by the version each upgrades from. A version with no step changed nothing a pack holds. `upgradePack` runs them on every pack the game loads, mods included, after the engine's own steps for the same schema. See `ContentStep` and `ContentTools`. |
@@ -972,6 +974,7 @@ type Plugin<S = any, V = unknown> = {
   id: string
   version: number
   start?: (game: Game) => S
+  shapes?: ShapeTable
   migrations?: Record<number, (state: unknown, tools: MigrationTools) => unknown>
   contentVersion?: number
   contentMigrations?: Record<number, ContentStep>
@@ -1016,6 +1019,7 @@ type Plugin<S = any, V = unknown> = {
 | `id` | `string` |  |  | The plugin's id, the prefix on everything it adds. It holds letters, digits and `-`. |
 | `version` | `number` |  |  | The version of the plugin's state's shape. Bump it when the shape changes, and add the step that carries the previous version forward to `migrations`. |
 | `start` | `(game:` [`Game`](/docs/api/engine#game)`) => S` | yes |  | Returns the plugin's state in a new game. A plugin with no state leaves it out. |
+| `shapes` | [`ShapeTable`](#shapetable) | yes |  | The shape of the plugin's state, made from its type. A save whose state doesn't fit is refused, rather than loaded to crash later. Without it, the plugin's state goes unchecked. |
 | `migrations` | `Record<number, (state: unknown, tools:` [`MigrationTools`](/docs/api/engine#migrationtools)`) => unknown>` | yes |  | The plugin's state migrations, one step per version, keyed by the version each upgrades from. A save whose state has no route forward is refused. Each step gets the plugin's old state and the same `MigrationTools` a game's migration gets, and returns the plugin's new state. |
 | `contentVersion` | `number` | yes |  | The version of the shape of the content and packs written for the plugin, its `data`, calls' arguments, strings and traits. 1 if left out. Bump it when that shape changes, and add the step that carries a pack of the previous version forward to `contentMigrations`. Packs record the version they were written for in `plugins`. |
 | `contentMigrations` | `Record<number,` [`ContentStep`](#contentstep)`>` | yes |  | The plugin's content migrations, one step per content version, keyed by the version each upgrades from. A version with no step changed nothing a pack holds. `upgradePack` runs them on every pack the game loads, mods included, after the engine's own steps for the same schema. See `ContentStep` and `ContentTools`. |
@@ -1200,6 +1204,7 @@ type PluginDef<S, V, C extends AnyCalls> = {
   commandVersion?: number
   commandMigrations?: Record<number, CommandStep>
   carry?: ((fresh: GameState, from: GameState, context: PluginContext<S>) => GameState)
+  shapes?: ShapeTable
   queries?: Record<string, (state: GameState, args: PluginArgs, context: PluginContext<S>) => unknown>
   statModifiers?: ((state: GameState, context: PluginContext<S>) => readonly StatModifier[] | undefined)
   onTurn?: ((state: GameState, context: TurnContext<S>) => GameState)
@@ -1243,6 +1248,7 @@ type PluginDef<S, V, C extends AnyCalls> = {
 | `commandVersion` | `number` | yes |  | The version of the plugin's commands' arguments, which command logs record. 1 if left out. Bump it when a command is renamed or its arguments change, and add the step to `commandMigrations`, so an old log still replays. |
 | `commandMigrations` | `Record<number,` [`CommandStep`](#commandstep)`>` | yes |  | The plugin's command migrations, one step per command version, keyed by the version each upgrades from. `replay` runs an older log's commands through them. See `CommandStep`. |
 | `carry` | `((fresh:` [`GameState`](/docs/api/engine#gamestate)`, from:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`GameState`](/docs/api/engine#gamestate)`)` | yes |  | Returns a New Game+'s state with what the plugin carries from the game before laid over it, such as the things the player kept. The plugin starts fresh if left out. `fresh` is the new game's state so far, and `context.get(from)` reads the old game's slice. `context.set` writes the new one, and the plugin may copy an entity made in play with `writeEntity`. |
+| `shapes` | [`ShapeTable`](#shapetable) | yes |  | The shape of the plugin's state, made from its type. A save whose state doesn't fit is refused, rather than loaded to crash later. Without it, the plugin's state goes unchecked. |
 | `queries` | `Record<string, (state:` [`GameState`](/docs/api/engine#gamestate)`, args:` [`PluginArgs`](#pluginargs)`, context:` [`PluginContext`](#plugincontext)`<S>) => unknown>` | yes |  | The plugin's queries, answers other plugins ask for by name without importing it, such as `context.query('calendar/whenNext', { when })`. A query answers what a condition's yes or no can't, such as a location, a time or a list. |
 | `statModifiers` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => readonly` [`StatModifier[]`](#statmodifier) `\| undefined)` | yes |  | Returns the changes to what the player's stats read now, worked out from the plugin's state, such as a timed boost. It must not read stats itself, or it reads itself. Nothing is written into the state. Every reading of the stat (conditions, derived stats, costs, the view) sees the changed value, and `stat` effects still write the kept value underneath. |
 | `onTurn` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`TurnContext`](#turncontext)`<S>) =>` [`GameState`](/docs/api/engine#gamestate)`)` | yes |  | The hook run at the end of a turn, once the counter has moved on and `resets` are back. It returns the next state, and the hooks run in order, the game's first. `context.before` is the state as the turn ended, and a `turn` effect applied through `context.apply` does nothing. |
@@ -1598,6 +1604,7 @@ type RulesDef<S, C extends AnyCalls> = {
   start?: ((game: Game) => S)
   values?: Record<string, (state: GameState, args: PluginArgs, context: PluginContext<S>) => string | number>
   migrations?: Record<number, (state: GameState, tools: MigrationTools) => GameState>
+  shapes?: ShapeTable
   queries?: Record<string, (state: GameState, args: PluginArgs, context: PluginContext<S>) => unknown>
   statModifiers?: ((state: GameState, context: PluginContext<S>) => readonly StatModifier[] | undefined)
   onTurn?: ((state: GameState, context: TurnContext<S>) => GameState)
@@ -1629,6 +1636,7 @@ type RulesDef<S, C extends AnyCalls> = {
 | `start` | `((game:` [`Game`](/docs/api/engine#game)`) => S)` | yes |  | Returns the plugin's state in a new game. A plugin with no state leaves it out. |
 | `values` | `Record<string, (state:` [`GameState`](/docs/api/engine#gamestate)`, args:` [`PluginArgs`](#pluginargs)`, context:` [`PluginContext`](#plugincontext)`<S>) => string…` | yes |  | The plugin's values, words and numbers content reads by name with arguments, as a condition is asked. Prose prints one as `{{id/name channel=texts}}`, and an `Amount` reads one as `{ value: 'id/name', with }`. |
 | `migrations` | `Record<number, (state:` [`GameState`](/docs/api/engine#gamestate)`, tools:` [`MigrationTools`](/docs/api/engine#migrationtools)`) =>` [`GameState`](/docs/api/engine#gamestate)`>` | yes |  | The game's save migrations, keyed by the game `version` each upgrades from, so step 1 takes a version-1 save to version 2. A version with no step is carried forward unchanged. They run on the whole state when an older save loads, after the engine's and plugins' own migrations. |
+| `shapes` | [`ShapeTable`](#shapetable) | yes |  | The shape of the plugin's state, made from its type. A save whose state doesn't fit is refused, rather than loaded to crash later. Without it, the plugin's state goes unchecked. |
 | `queries` | `Record<string, (state:` [`GameState`](/docs/api/engine#gamestate)`, args:` [`PluginArgs`](#pluginargs)`, context:` [`PluginContext`](#plugincontext)`<S>) => unknown>` | yes |  | The plugin's queries, answers other plugins ask for by name without importing it, such as `context.query('calendar/whenNext', { when })`. A query answers what a condition's yes or no can't, such as a location, a time or a list. |
 | `statModifiers` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => readonly` [`StatModifier[]`](#statmodifier) `\| undefined)` | yes |  | Returns the changes to what the player's stats read now, worked out from the plugin's state, such as a timed boost. It must not read stats itself, or it reads itself. Nothing is written into the state. Every reading of the stat (conditions, derived stats, costs, the view) sees the changed value, and `stat` effects still write the kept value underneath. |
 | `onTurn` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`TurnContext`](#turncontext)`<S>) =>` [`GameState`](/docs/api/engine#gamestate)`)` | yes |  | The hook run at the end of a turn, once the counter has moved on and `resets` are back. It returns the next state, and the hooks run in order, the game's first. `context.before` is the state as the turn ended, and a `turn` effect applied through `context.apply` does nothing. |
@@ -1657,6 +1665,36 @@ function setTraitState(state: GameState, game: Game, ref: string, id: string, ne
 ```
 
 Uses: [`GameState`](/docs/api/engine#gamestate), [`Game`](/docs/api/engine#game).
+
+## Shape
+
+Type.
+
+The shape of a value, as data. A named shape is `{ type }`, found in its table's `types`.
+
+```ts shape
+import type { Shape } from '@ifloom/engine/plugin'
+type Shape = 'any' | 'string' | 'number' | 'boolean' | 'null' | { is: string | number | boolean } | { type: string } | { oneOf: Shape[] } | { list: Shape } | { tuple: Shape[] } | { has?: Record<string, Shape>; may?: Record<string, Shape>; each?: Shape }
+```
+
+## ShapeTable
+
+Type.
+
+A package's shapes, made from its types by `npm run shapes`.
+
+```ts shape
+import type { ShapeTable } from '@ifloom/engine/plugin'
+type ShapeTable = {
+  state: Shape
+  types: Record<string, Shape>
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `state` | [`Shape`](#shape) |  |  | The shape of the state the package keeps in a save. |
+| `types` | `Record<string,` [`Shape`](#shape)`>` |  |  | The named shapes, which refer to each other by name. |
 
 ## SpeakerFinder
 

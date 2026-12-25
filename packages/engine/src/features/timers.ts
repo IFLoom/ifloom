@@ -196,7 +196,6 @@ export const timers = defineFeature<TimersShape>({
     timers: {
       start: () => ({}),
       load: () => ({}),
-      keeps: (value) => typeof value === 'object' && value !== null && !Array.isArray(value),
     },
   },
   conditions: {

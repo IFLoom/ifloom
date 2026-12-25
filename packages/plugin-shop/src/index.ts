@@ -63,6 +63,7 @@ import {
   type Reference,
   type TraitDef,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /** The data of the `shop/sellable` trait, a thing's price wherever a vendor sells it without a price of its own. */
 export type Sellable = {
@@ -642,6 +643,7 @@ function shopPlugin(options: ShopOptions = {}): DefinedPlugin<ShopState, ShopVie
   return definePlugin<ShopState, ShopView, typeof CALLS>({
     id: ID,
     version: 1,
+    shapes: SHAPES,
     calls: CALLS,
     start: emptyState,
     cooperates: ['calendar', 'places'],

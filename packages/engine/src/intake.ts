@@ -11,6 +11,8 @@ import { pluginContext, pluginsOf, type PluginSlice } from './plugin.ts'
 import { SAVE_VERSION, type GameState, type StartOptions } from './types.ts'
 import { hash } from './random.ts'
 import { runChain } from './chain.ts'
+import { misfitOf } from './fits.ts'
+import { SHAPES } from './shapes.ts'
 import { featureContext } from './core.ts'
 import type { StateField } from './features/feature.ts'
 import { carrySteps, featureFields, fillSteps, loadSteps, startSteps, type FeatureFill } from './features/registry.ts'
@@ -95,6 +97,22 @@ const OLDEST = 1
  */
 const STEPS: Record<number, (state: Saved, game: Game) => Saved> = {}
 
+/**
+ * Where a state doesn't have the shape its types say, for a developer to read, such as `state.stats.coins needs a
+ * number`: the engine's own fields, then each plugin's state at the plugin's version now. Undefined when it fits, so
+ * everything after can trust it.
+ */
+export function damageIn(state: unknown, game?: Game): string | undefined {
+  const own = misfitOf(SHAPES, state, 'state')
+  if (own || !game) return own
+  for (const plugin of pluginsOf(game)) {
+    const slice = (state as GameState).plugins[plugin.id]
+    const found = plugin.shapes && slice && misfitOf(plugin.shapes, slice.state, `state.plugins.${plugin.id}.state`)
+    if (found) return found
+  }
+  return undefined
+}
+
 /** The engine's steps, then each field's load default. It fails when the save's version can't be read, or a step throws. */
 function carryEngine(data: Saved, game: Game): Result<GameState> {
   const version = typeof data.version === 'number' ? data.version : 0
@@ -106,9 +124,7 @@ function carryEngine(data: Saved, game: Game): Result<GameState> {
   let next = (state.version === SAVE_VERSION ? state : { ...state, version: SAVE_VERSION }) as Record<string, unknown>
   for (const [key, field] of Object.entries(FIELDS) as [string, Field<keyof GameState>][]) {
     if (!field.load) continue
-    const value = next[key]
-    if (field.keeps ? field.keeps(value) : value !== undefined && value !== null) continue
-    next = { ...next, [key]: field.load() }
+    if (next[key] === undefined) next = { ...next, [key]: field.load() }
   }
   return ok(next as unknown as GameState)
 }
@@ -226,15 +242,24 @@ function fillGame(state: GameState, game: Game): GameState {
  * A migration that throws is such a failure, with the error as its `cause`.
  *
  * It runs the engine's own steps and each field's load default, then the plugins' migrations, then the game's
- * migrations, and last fills in the values the game declares and the save lacks.
+ * migrations, and last fills in the values the game declares and the save lacks. It checks the state's shape before
+ * each one's migrations read it and once they're done, and refuses one with a damaged part whole.
  */
 export function loadState(raw: unknown, game: Game): Result<GameState> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fail(stringOf(game, 'notASave'))
   const engine = carryEngine(raw as Saved, game)
   if (!engine.ok) return engine
+  const damaged = (found: string) => fail(stringOf(game, 'saveDamaged'), new Error(found))
+  // Only the engine's fields yet: a plugin's state may be in an older version's shape.
+  const before = damageIn(engine.value)
+  if (before) return damaged(before)
   const plugged = carryPlugins(engine.value, game)
   if (!plugged.ok) return plugged
+  const between = damageIn(plugged.value, game)
+  if (between) return damaged(between)
   const carried = carryGame(plugged.value, game)
   if (!carried.ok) return carried
+  const after = carried.value === plugged.value ? undefined : damageIn(carried.value, game)
+  if (after) return damaged(after)
   return ok(fillGame(carried.value, game))
 }

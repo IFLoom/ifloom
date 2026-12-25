@@ -56,7 +56,7 @@ export function endTurn(state: GameState, game: Game, cx: FeatureContext, before
 export const turns = defineFeature<TurnsShape>({
   name: 'turns',
   state: {
-    turn: { start: () => 0, load: () => 0, keeps: (value) => typeof value === 'number' },
+    turn: { start: () => 0, load: () => 0 },
   },
   conditions: {
     turn: {

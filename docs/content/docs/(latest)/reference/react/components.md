@@ -711,7 +711,7 @@ Parts: `menu` (with `data-menu`), `menu-button`, `dialog`, `dialog-overlay`, `di
 
 `SavesMenu` renders the save and load screen over the runner's [`saves`](/docs/reference/runner#saves), and nothing when it has none. Its props are in [`SavesMenu`](/docs/api/react#savesmenu).
 
-**Save in a new slot** (`ui.saveNew`) writes the next numbered slot, and **Import a save file** (`ui.importSave`) plays on from a `.json` file. Each slot, newest first, has **Load**, **Save**, **Export** and **Delete**, and export downloads `<game>-<slot>.json`. A save that can't be read is listed last with its reason and a **Delete** button. Saving over a slot gives it the default name, [`meta.when`](/docs/reference/saves#savemeta) or `Turn N`.
+**Save in a new slot** (`ui.saveNew`) writes the next numbered slot, and **Import a save file** (`ui.importSave`) plays on from a `.json` file. Each slot, newest first, has **Load**, **Save**, **Export** and **Delete**, and export downloads `<game>-<slot>.json`. A save that can't be read is listed last with its reason, **Export** and **Delete**. Saving over a slot gives it the default name, [`meta.when`](/docs/reference/saves#savemeta) or `Turn N`.
 
 While the game's [`saveable`](/docs/reference/game#saveable) refuses, the Save buttons are greyed out with the reason from [`view.saving`](/docs/reference/view#savingview), and the menu carries `data-saving="blocked"`. A save made with mods or plugins this game lacks still loads, with a line naming them. `onLoaded` runs after a load or an import.
 
@@ -721,7 +721,7 @@ Parts: `saves` (with `data-saves`), `saves-actions`, `save-slot` (with `data-sav
 
 `useSaves` returns the save slots from the running game and the functions [`SavesMenu`](#savesmenu) uses on them, for a save screen of your own. The fields are in [`SavesState`](/docs/api/react#savesstate).
 
-`available` is `false` when the runner has no `saves`, and then nothing does anything. Each function resolves to whether it worked, and `message` says why the last one failed. While `saving.allowed` is `false`, `save` and `overwrite` are refused with the reason. `broken` lists the saves that can't be read, which only `remove` takes.
+`available` is `false` when the runner has no `saves`, and then nothing does anything. Each function resolves to whether it worked, and `message` says why the last one failed. While `saving.allowed` is `false`, `save` and `overwrite` are refused with the reason. `broken` lists the saves that can't be read, which only `exportFile` and `remove` take.
 
 ```tsx
 import { useSaves } from '@ifloom/react'

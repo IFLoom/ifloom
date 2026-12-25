@@ -25,6 +25,7 @@
     "docs:build": "node scripts/site.ts check",
     "docs:links": "node scripts/site.ts links",
     "api-docs": "node scripts/api-docs.ts",
+    "shapes": "node scripts/shapes.ts",
     "changeset": "changeset",
     "release:version": "node scripts/release-version.ts",
     "release:publish": "node scripts/release-publish.ts"

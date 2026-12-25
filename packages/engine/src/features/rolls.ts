@@ -139,7 +139,6 @@ export const rolls = defineFeature<RollsShape>({
     rolls: {
       start: () => ({ made: 0, last: [], latest: {} }),
       load: () => ({ made: 0, last: [], latest: {} }),
-      keeps: (value) => typeof value === 'object' && value !== null && typeof (value as RollsState).made === 'number',
     },
   },
   conditions: {

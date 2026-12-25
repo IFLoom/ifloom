@@ -504,7 +504,7 @@ function LoadPageImpl({ className }: { className?: string }) {
             </li>
           ))}
           {saves.broken.map((save) => (
-            <BrokenSlot key={save.slot} save={save} onRemove={(slot) => void saves.remove(slot)} />
+            <BrokenSlot key={save.slot} save={save} onExport={(slot) => void saves.exportFile(slot)} onRemove={(slot) => void saves.remove(slot)} />
           ))}
         </ul>
       ) : (

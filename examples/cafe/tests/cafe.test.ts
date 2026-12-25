@@ -127,6 +127,23 @@ describe('The Corner Café', () => {
     expect(state.notices.map((notice) => notice.title)).not.toContain('There is less in the till than a month ago.')
   })
 
+  it('sells to the regulars that leaflets bring in, a street at a time', () => {
+    const state = play(open(), act('hire'), { type: 'choose', id: 'nobody' })
+    const street = (now: GameState, id: string) =>
+      view(now, game)
+        .entities.find((kind) => kind.id === 'street')!
+        .entries.find((entry) => entry.id === id)!
+    const told = play(state, street(state, 'mill').actions[0]!.command)
+    expect([street(told, 'mill').stats[0]!.value, street(told, 'high').stats[0]!.value]).toEqual([10, 0])
+    expect(told.stats.coins).toBe(state.stats.coins! - 8)
+    expect([street(told, 'mill').actions[0]!.disabled, street(told, 'high').actions[0]!.disabled]).toEqual([
+      'That street has had this week’s leaflets.',
+      undefined,
+    ])
+    // One more cover for every ten regulars.
+    expect(play(told, act('end-week')).stats.coins).toBeGreaterThan(play(state, act('end-week')).stats.coins! - 8)
+  })
+
   it('reads reputation in levels, and says when word gets round', () => {
     expect(view(open(), game).statsById.reputation.level).toEqual({ level: 0, name: null, next: 40, progress: 0.5 })
     let state = play(open(), act('hire'), { type: 'choose', id: 'dev' })

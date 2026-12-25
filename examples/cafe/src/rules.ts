@@ -19,10 +19,15 @@ function total(state: GameState, game: Game, kind: string, stat: string): number
 /** The week's sums: worked out from the state, so they are the game's own code. */
 export const rules: GameRules = {
   macros: {
-    // Each dish somebody can cook sells by its price and quality, and the kitchen's skill decides how many go out.
+    // Each dish somebody can cook sells by its price and quality. The kitchen's skill, the café's name in town and its
+    // regulars decide how many go out.
     takings: (state, _args, { game }): EffectRef[] => {
       if (entitiesOf(state, game, 'staff').length === 0) return []
-      const covers = 10 + total(state, game, 'staff', 'skill') * 2 + Math.floor((state.stats.reputation ?? 0) / 5)
+      const covers =
+        10 +
+        total(state, game, 'staff', 'skill') * 2 +
+        Math.floor((state.stats.reputation ?? 0) / 5) +
+        Math.floor(total(state, game, 'street', 'regulars') / 10)
       const perCover = entitiesOf(state, game, 'dish')
         .filter((ref) => linkedTo(state, game, 'cooks', ref, 'toward').length > 0)
         .reduce((sum, ref) => sum + statValue(state, game, 'price', ref) * statValue(state, game, 'quality', ref), 0)

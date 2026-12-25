@@ -229,6 +229,30 @@
     --speech: oklch(0.78 0.1 var(--ifloom-speaker-hue));
   }
 
+  /*
+   * A map's regions: from pale to deep by `--ifloom-region-share`, in the
+   * primary colour or in the hue of whoever holds it.
+   */
+  [data-part="region"],
+  [data-region-hue] {
+    --region: var(--primary);
+  }
+  [data-region-hue] {
+    --region: oklch(0.58 0.15 var(--ifloom-region-hue));
+  }
+  .dark [data-region-hue] {
+    --region: oklch(0.7 0.14 var(--ifloom-region-hue));
+  }
+  [data-part="region"] {
+    fill: color-mix(in oklab, var(--region) calc(12% + var(--ifloom-region-share, 0) * 78%), var(--card));
+  }
+  rect[data-region-hue] {
+    fill: var(--region);
+  }
+  [data-part="region-swatch"] {
+    background: var(--region);
+  }
+
   [data-transition-in] {
     animation-duration: var(--ifloom-transition-ms, 300ms);
     animation-timing-function: ease-out;

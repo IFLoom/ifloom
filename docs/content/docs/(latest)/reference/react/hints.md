@@ -19,7 +19,8 @@ A ui hint is a `ui` field content writes on a scene, a choice, a block, a stat, 
 | [`group`](#group) | On an action, the heading the room's actions list it under. |
 | [`fold`](#fold) | On a section, the words the player opens and shuts its beats by. |
 | [`display`](#display) | On a stat, a number, a bar or pips. |
-| [`hue`](#hue) | On an entity or a kind, the colour of their spoken lines. |
+| [`hue`](#hue) | On an entity or a kind, the colour of their spoken lines, and of what they hold on a map. |
+| [`region`](#region) | On an entity, its outline on a map. |
 | [`settings`](#settings) | On the game, the ui settings the React UI applies itself. |
 
 Importing `@ifloom/react` anywhere in a game types these hints, so `ui: { display: 'dial' }` on a stat is a type error. A hint the React UI doesn't know still compiles, so another UI or a mod can add its own, and [`checkUiHints`](#checkuihints) reports one the types let through. Prose holds [inline pieces](#inlineui) too, `[[ui:name|words|arg]]`, which the React UI renders by name.
@@ -244,6 +245,23 @@ import { cast } from '@ifloom/plugin-cast'
 export const ava = cast.person({ id: 'ava', name: 'Ava', ui: { hue: 20 }, home: 'park', talk: 'ava.hi' })
 ```
 
+A [`RegionMap`](/docs/reference/react/components#regionmap) colours a region by the `hue` of whoever holds it.
+
+## region
+
+`region` on an [entity](/docs/reference/entities#entitydef) is its outline on a [`RegionMap`](/docs/reference/react/components#regionmap), as the data of an SVG path. It's drawn in a box 100 wide and 100 high, which stretches to the map's shape, so a point is a percentage across and down. Its value is a [`Region`](/docs/api/react#region).
+
+The entity's name goes in the middle of the outline. To move it, such as for an L-shaped region, give the point as `label`:
+
+```ts
+import type { EntityDef } from '@ifloom/engine'
+
+export const streets: EntityDef[] = [
+  { id: 'high', of: 'street', name: 'High Street', ui: { region: 'M4 6 L48 4 L50 38 L6 42 Z' } },
+  { id: 'yard', of: 'street', name: 'The Yard', ui: { region: { path: 'M50 0 H100 V100 H80 V20 H50 Z', label: [88, 60] } } },
+]
+```
+
 ## settings
 
 `settings` on the game names the [ui settings](/docs/reference/settings) the React UI applies itself, by each setting's id. The settings page renders them as it renders any other.
@@ -321,6 +339,7 @@ The engine's [content checker](/docs/reference/checks) only makes sure a hint is
 - a reveal `delay` that isn't whole milliseconds
 - a `display` other than `'number'`, `'bar'` and `'pips'`, or pips on a range over 20
 - a `hue` outside 0 to 360
+- a `region` that isn't SVG path data, or whose `label` isn't a point from 0 to 100
 - a block's `dice` that isn't a roll's key, or a block's `timer` that isn't one of the game's timers
 - a `settings` key other than `textSize` and `images`, a `textSize` that isn't a ui `choice` setting with options the styles size, or an `images` that isn't a ui `toggle`
 - an inline piece whose name is neither built in, nor a plugin UI's, nor in `inline`, a `modal` with no prose key or a missing one, an `image` with no path, and either with more than two arguments

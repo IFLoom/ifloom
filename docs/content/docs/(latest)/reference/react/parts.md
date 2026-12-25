@@ -272,6 +272,19 @@ The [`GameMenu`](/docs/reference/react/components#gamemenu) and the dialogs it o
 | `entity-actions` | Its actions, when it has any. |
 | `entity-desc` | Its description, when it has one. |
 | `entity-value` | One of its stats. |
+| `entity-card` | One entity on its own, as [`EntityCard`](/docs/reference/react/components#entitycard) renders it. Carries `data-entity`. |
+| `entity-stats` | The stats on that card. |
+| `region-map` | A [`RegionMap`](/docs/reference/react/components#regionmap), with its buttons, key and card. Carries `data-kind`. |
+| `region-map-tools` | Its buttons, to zoom and to show a list. |
+| `region-map-view` | The box the map is in, with its `aspect-ratio`. |
+| `region` | One region, an SVG `path`. Carries `data-region`, `data-holder`, `--ifloom-region-share` and `--ifloom-region-hue`. |
+| `region-hatch` | The hatch over a contested region. Carries `data-contested`. |
+| `region-outline` | The line around the region chosen, over the others, and around the one in focus with `data-focused`. |
+| `region-label` | A region's name on the map. |
+| `region-key` | The list of who each colour is. |
+| `region-key-entry` | One of them. |
+| `region-swatch` | Their colour. |
+| `region-hint` | The line asking for a choice, while none is made. |
 | `inputs` | The inputs on offer: in a scene, between its words and its choices, or outside one from `InputFields`. |
 | `input` | One input. Carries `data-input`. |
 | `input-label` | Its label. |

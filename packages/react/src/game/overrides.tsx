@@ -20,7 +20,8 @@ import type { MediaViewer } from './viewer.tsx'
 import type { ChoiceButton, ChoiceList, PriceTag } from './choices.tsx'
 import type { Notice, Notices } from './notices.tsx'
 import type { Picture } from './picture.tsx'
-import type { EntityTable } from './entities.tsx'
+import type { EntityCard, EntityTable } from './entities.tsx'
+import type { RegionMap } from './map.tsx'
 import type { InputField, InputFields } from './inputs.tsx'
 import type { Backlog } from './backlog.tsx'
 import type { SavesMenu } from './saves.tsx'
@@ -206,6 +207,20 @@ export const PART_KEYS = [
   'entity-actions',
   'entity-desc',
   'entity-value',
+  'entity-card',
+  'entity-stats',
+  // A map of regions
+  'region-map',
+  'region-map-tools',
+  'region-map-view',
+  'region',
+  'region-hatch',
+  'region-outline',
+  'region-label',
+  'region-key',
+  'region-key-entry',
+  'region-swatch',
+  'region-hint',
   'inputs',
   'input',
   'input-label',
@@ -370,6 +385,10 @@ export interface OverridableComponents {
   PanelHost: Override<PropsOf<typeof PanelHost>>
   /** The replacement for `EntityTable`. */
   EntityTable: Override<PropsOf<typeof EntityTable>>
+  /** The replacement for `EntityCard`. */
+  EntityCard: Override<PropsOf<typeof EntityCard>>
+  /** The replacement for `RegionMap`. */
+  RegionMap: Override<PropsOf<typeof RegionMap>>
   /** The replacement for `InputFields`. */
   InputFields: Override<PropsOf<typeof InputFields>>
   /** The replacement for `InputField`. */

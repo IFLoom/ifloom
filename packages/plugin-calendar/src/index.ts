@@ -32,6 +32,7 @@ import {
   type PluginContext,
   type PluginProblem,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /** A period of the day, one entry of `CalendarOptions.periods`. A bare string in `periods` is a period with only an id. */
 export type PeriodDef = {
@@ -271,6 +272,7 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
   return definePlugin<CalendarState, CalendarView, typeof CALLS>({
     id: ID,
     version: 2,
+    shapes: SHAPES,
     migrations: {
       // Version 1 counted days from 0.
       1: (old) => {

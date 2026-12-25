@@ -16,7 +16,7 @@ The save format hasn't changed since version 1, so the engine has no steps yet. 
 
 ## Fields with a load default
 
-A field the state gains without a change of shape has a load default and no step. A save that lacks one of these fields gets its default, whatever its version. A field such as `minigame`, `panel` or `flow` loads as `null`, and a list or a record loads empty.
+A field the state gains without a change of shape has a load default and no step. A save that lacks one of these fields gets its default, whatever its version. A field that's there with the wrong kind of value is damage, and the save is refused. A field such as `minigame`, `panel` or `flow` loads as `null`, and a list or a record loads empty.
 
 A save made before the game added a setting gets each missing `play` setting's default when it loads, in a game with no `version`. A game with a `version` fills settings in its own steps instead.
 

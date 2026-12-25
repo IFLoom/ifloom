@@ -2272,6 +2272,7 @@ type GameRules<S = any> = {
   values?: Record<string, (state: GameState, args: PluginArgs, context: PluginContext<S>) => string | number>
   label?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   start?: ((game: Game) => S)
+  shapes?: ShapeTable
   calls?: AnyCalls
   macros?: Record<string, Macro<S, PluginArgs>>
   queries?: Record<string, (state: GameState, args: PluginArgs, context: PluginContext<S>) => unknown>
@@ -2304,6 +2305,7 @@ type GameRules<S = any> = {
 | `values` | `Record<string, (state:` [`GameState`](#gamestate)`, args:` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string…` | yes |  | The plugin's values, words and numbers content reads by name with arguments, as a condition is asked. Prose prints one as `{{id/name channel=texts}}`, and an `Amount` reads one as `{ value: 'id/name', with }`. |
 | `label` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `start` | `((game:` [`Game`](#game)`) => S)` | yes |  | Returns the plugin's state in a new game. A plugin with no state leaves it out. |
+| `shapes` | [`ShapeTable`](/docs/api/engine-plugin#shapetable) | yes |  | The shape of the plugin's state, made from its type. A save whose state doesn't fit is refused, rather than loaded to crash later. Without it, the plugin's state goes unchecked. |
 | `calls` | [`AnyCalls`](/docs/api/engine-plugin#anycalls) | yes |  | The declaration of the plugin's conditions, effects and commands, each with the arguments it takes, from `defineCalls`. Every declared call needs an implementation, and every implementation a declaration. The implementations get their arguments read by it. The content checker reports a call that leaves an argument out, gets one wrong or names something the game lacks, and a translation reaches the words in a call's arguments. |
 | `macros` | `Record<string,` [`Macro`](/docs/api/engine-plugin#macro)`<S,` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`>>` | yes |  | The plugin's macros, effects that stand for other effects, by name without the prefix. A name is an effect's or a macro's, never both. Content calls one as any effect. It returns the effects it stands for, worked out from the state, so a button's price and the guards see what it would do. See `Macro`. |
 | `queries` | `Record<string, (state:` [`GameState`](#gamestate)`, args:` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => unknown>` | yes |  | The plugin's queries, answers other plugins ask for by name without importing it, such as `context.query('calendar/whenNext', { when })`. A query answers what a condition's yes or no can't, such as a location, a time or a list. |
@@ -2972,7 +2974,8 @@ with a reason the player can read when it can't be.
 A migration that throws is such a failure, with the error as its `cause`.
 
 It runs the engine's own steps and each field's load default, then the plugins' migrations, then the game's
-migrations, and last fills in the values the game declares and the save lacks.
+migrations, and last fills in the values the game declares and the save lacks. It checks the state's shape before
+each one's migrations read it and once they're done, and refuses one with a damaged part whole.
 
 ```ts shape
 import { loadState, type Game } from '@ifloom/engine'
@@ -4734,7 +4737,7 @@ type Saves = {
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `driver` | [`SaveDriver`](#savedriver) |  |  | The driver that keeps the saves. |
-| `write` | `(slot: string, state:` [`GameState`](#gamestate)`, extra?:` [`SaveExtra`](#saveextra) `\| undefined) => Promise<`[`Result`](#result)`<…` |  |  | Writes a state to a slot and returns the save's `SaveMeta`. It fails with the `notSaved` string if the driver fails. |
+| `write` | `(slot: string, state:` [`GameState`](#gamestate)`, extra?:` [`SaveExtra`](#saveextra) `\| undefined) => Promise<`[`Result`](#result)`<…` |  |  | Writes a state to a slot and returns the save's `SaveMeta`. It fails with the `notSaved` string if the driver fails. It also refuses a state that couldn't be loaded again, such as one with a stat that isn't a number. |
 | `writeNew` | `(state:` [`GameState`](#gamestate)`, extra?:` [`SaveExtra`](#saveextra) `\| undefined) => Promise<`[`Result`](#result)`<`[`SaveMeta`](#savemeta)`>>` |  |  | Writes a state to a new slot and returns the save's `SaveMeta`, with the slot it chose. It fails as `write` does. The slot is one more than the highest numbered slot the driver holds as it writes, `'1'` with none. It never replaces a save, not even one that can't be read or one another tab wrote a moment ago. |
 | `read` | `(slot: string) => Promise<`[`Result`](#result)`<`[`LoadedSave`](#loadedsave) `\| null>>` |  |  | Returns the save in a slot, carried forward and checked against this game, or null when the slot is empty. A failure gives the reason the save can't be read, or the `notLoaded` string if the driver fails. |
 | `list` | `() => Promise<`[`Result`](#result)`<`[`SaveListing[]`](#savelisting)`>>` |  |  | Returns the game's saves, newest first, then any that can't be read as `BrokenSave`s, by slot. It fails with the `notListed` string if the driver fails. Tell the two apart with `'broken' in entry`. A broken save can still be removed. |
@@ -5618,6 +5621,7 @@ const STRINGS: {
   notASave: 'That is not a save file.'
   otherGame: 'That save belongs to another game ({game}).'
   saveTooOld: 'That save is from a version this game cannot read.'
+  saveDamaged: 'That save is damaged, so it cannot be loaded.'
   pluginNewer: 'That save was made with a newer version of {plugin}.'
   gameNewer: 'That save was made with a newer version of this game.'
   pluginUnreadable: 'That save\'s {plugin} is from a version this game cannot read.'
@@ -5675,6 +5679,7 @@ const STRINGS: {
 | `notASave` | `'That is not a save file.'` |  |  | The refusal of an imported file or a state that isn't a save. |
 | `otherGame` | `'That save belongs to another game ({game}).'` |  |  | The refusal of a save made by another game, with `{game}` that game's id. |
 | `saveTooOld` | `'That save is from a version this game cannot read.'` |  |  | The refusal of a save from an engine version too old for the engine's steps to carry forward. |
+| `saveDamaged` | `'That save is damaged, so it cannot be loaded.'` |  |  | The refusal of a save with a part missing or of the wrong kind, such as a file edited by hand or cut short. |
 | `pluginNewer` | `'That save was made with a newer version of {plugin}.'` |  |  | The refusal of a save made with a newer version of the plugin `{plugin}`. |
 | `gameNewer` | `'That save was made with a newer version of this game.'` |  |  | The refusal of a save made with a newer version of the game. |
 | `pluginUnreadable` | `'That save\'s {plugin} is from a version this game cannot read.'` |  |  | The refusal of a save whose state for the plugin `{plugin}` its migrations can't carry forward. |
@@ -5737,6 +5742,7 @@ type Strings = {
   notASave?: string
   otherGame?: string
   saveTooOld?: string
+  saveDamaged?: string
   pluginNewer?: string
   gameNewer?: string
   pluginUnreadable?: string

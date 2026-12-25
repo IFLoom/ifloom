@@ -40,6 +40,7 @@ export type {
   TurnContext,
 } from './plugin.ts'
 export { definePlugin, defineRules } from './plugin.ts'
+export type { Shape, ShapeTable } from './fits.ts'
 export type { RulesDef } from './plugin.ts'
 
 // A plugin's calls, data lists and trait kinds, declared once

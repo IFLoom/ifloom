@@ -78,7 +78,6 @@ export const panels = defineFeature<PanelsShape>({
     panel: {
       start: () => null,
       load: () => null,
-      keeps: (value) => value === null || (typeof value === 'object' && typeof (value as OpenPanel).panel === 'string'),
     },
   },
   effects: {

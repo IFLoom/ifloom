@@ -481,7 +481,7 @@ function checkMinigame(minigame: MinigameDef, declaredAnywhere: ReadonlySet<stri
 export const minigames = defineFeature<MinigamesShape>({
   name: 'minigames',
   state: {
-    minigame: { start: () => null, load: () => null, keeps: (value) => value === null || typeof value === 'object' },
+    minigame: { start: () => null, load: () => null },
   },
   effects: {
     minigame: {

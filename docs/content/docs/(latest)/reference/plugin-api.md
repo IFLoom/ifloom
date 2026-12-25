@@ -31,7 +31,7 @@ Every field but `id` and `version` is optional, and nothing is nested. The field
 - **Tables** of functions content calls by name: `conditions`, [`effects`](#effects), [`macros`](/docs/reference/custom#macros), [`commands`](#plugincommand), [`queries`](/docs/reference/plugin-queries#queries) and [`values`](/docs/reference/custom#values).
 - **Data**: [`calls` and `data`](/docs/reference/plugin-calls), [`content`](/docs/reference/plugin-views#content), [`traits`](/docs/reference/plugin-views#traits), [`strings`](#strings), [`cooperates`](/docs/reference/plugin-queries#cooperates), [`references`](/docs/reference/plugin-checks#pluginreferences-calltable-and-contentreferences) and [`check`](/docs/reference/plugin-checks#check).
 - **Keeping** things for content to give, take and ask about: [`receiver`](#receiver), and [`carry`](#carry) for what a New Game+ keeps.
-- **Versions** and their steps: [`version` and `migrations`](/docs/reference/plugin-migrations#migrations), [`contentVersion` and `contentMigrations`](/docs/reference/plugin-migrations#contentversion-and-contentmigrations), and [`commandVersion` and `commandMigrations`](/docs/reference/plugin-migrations#commandversion-and-commandmigrations).
+- **Versions** and their steps: [`version` and `migrations`](/docs/reference/plugin-migrations#migrations), with [`shapes`](#shapes) to check a loaded state, [`contentVersion` and `contentMigrations`](/docs/reference/plugin-migrations#contentversion-and-contentmigrations), and [`commandVersion` and `commandMigrations`](/docs/reference/plugin-migrations#commandversion-and-commandmigrations).
 
 Each hook and provider runs over one list: the game's own `rules` first, then the plugins in the order `game.plugins` lists them, each given the state the one before it returned. Every function gets the state, what content passed it, and a [`PluginContext`](#plugincontext).
 
@@ -88,6 +88,22 @@ A save records each plugin's version in [`meta.plugins`](/docs/reference/saves#s
 Returns the plugin's state in a new game, from the game. [`startingState`](/docs/reference/commands#startingstate) calls it, and so does [`loadState`](/docs/reference/saves#loadstate) for a save made before the game had the plugin. A plugin with no state leaves it out, and its `slice` is then `undefined`.
 
 The state must be plain JSON, because the save keeps it.
+
+### shapes
+
+The shape of the plugin's state, as a [`ShapeTable`](/docs/api/engine-plugin#shapetable). `loadState` checks a save's state for the plugin against it, once its migrations have run, and refuses a save that doesn't fit. Each first-party plugin has one, made from its state's type. A plugin without `shapes` works the same, and its state in a damaged save goes unchecked.
+
+`state` is the [`Shape`](/docs/api/engine-plugin#shape) of the whole state, and `types` names shapes to use in more than one place, as `{ type: 'Card' }`. A field in `has` must be there, one in `may` can be left out, and `each` is the shape of every other key.
+
+```ts
+import type { ShapeTable } from '@ifloom/engine/plugin'
+
+// type LoyaltyState = { stamps: number; free?: number; cards: Record<string, Card> }
+export const SHAPES: ShapeTable = {
+  state: { has: { stamps: 'number', cards: { each: { type: 'Card' } } }, may: { free: 'number' } },
+  types: { Card: { has: { name: 'string', gold: 'boolean' } } },
+}
+```
 
 ### effects
 

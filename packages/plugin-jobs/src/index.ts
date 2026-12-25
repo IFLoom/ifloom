@@ -43,6 +43,7 @@ import {
   type PluginProblem,
   type Reference,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /** A job's shift, which the game declares in a {@link JobDef}'s `shift`. It sets what one shift costs, takes and does. */
 export type ShiftDef = {
@@ -433,6 +434,7 @@ function jobsPlugin(): DefinedPlugin<JobsState, JobsView> {
   return definePlugin<JobsState, JobsView, typeof CALLS>({
     id: ID,
     version: 1,
+    shapes: SHAPES,
     calls: CALLS,
     data: DATA,
     start: emptyState,

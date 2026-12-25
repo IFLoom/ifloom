@@ -75,6 +75,7 @@ tasks['test:all'] = {
 export default defineConfig({
   run: { tasks },
   // Oxfmt, for the code only: the docs' prose, JSON fixtures, stylesheets and HTML fixtures keep their hand-made shape.
+  // The shape tables are as `npm run shapes` writes them.
   fmt: {
     printWidth: 160,
     semi: false,
@@ -82,7 +83,7 @@ export default defineConfig({
     // Keep keys quoted as written: the plugin template's '__id__' is replaced by a name that may hold a dash.
     quoteProps: 'preserve',
     sortPackageJson: false,
-    ignorePatterns: ['**/*.md', '**/*.mdx', '**/*.json', '**/*.css', '**/*.html', '**/*.yml', '**/*.yaml', 'docs/content/**'],
+    ignorePatterns: ['**/*.md', '**/*.mdx', '**/*.json', '**/*.css', '**/*.html', '**/*.yml', '**/*.yaml', 'docs/content/**', 'packages/*/src/shapes.ts'],
   },
   lint: {
     plugins: ['typescript', 'oxc'],

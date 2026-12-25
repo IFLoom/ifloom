@@ -48,6 +48,7 @@ import {
   type PluginProblem,
 } from '@ifloom/engine/plugin'
 import { ITERATIONS, fromHex, hashOfProof, normaliseCode, proofOf, saltOf, seal, toHex, unseal } from './crypto.ts'
+import { SHAPES } from './shapes.ts'
 
 export { ITERATIONS, normaliseCode } from './crypto.ts'
 
@@ -563,6 +564,7 @@ function unlocksPlugin(): DefinedPlugin<UnlocksState, UnlocksView> {
     calls: CALLS,
     data: DATA,
     version: 1,
+    shapes: SHAPES,
     // 1 → 2: the plugin keeps the log of cheat uses too.
     start: () => ({ unlocked: [], cheated: [] }),
     strings: {

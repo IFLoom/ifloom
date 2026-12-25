@@ -20,6 +20,7 @@ import {
   type EffectsOf,
   type PluginProblem,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /** A stage the game declares in a {@link QuestDef}'s `stages`. The stage is done the first time its `done` holds after the stages before it. */
 export type QuestStage = {
@@ -291,6 +292,7 @@ function questsPlugin(): DefinedPlugin<QuestsState, QuestsView> {
   return definePlugin<QuestsState, QuestsView, typeof CALLS>({
     id: ID,
     version: 1,
+    shapes: SHAPES,
     calls: CALLS,
     data: DATA,
     start: emptyState,

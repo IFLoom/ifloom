@@ -57,6 +57,7 @@ import {
   type StatModifier,
   type TraitDef,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /** The data of the `wardrobe/wearable` trait, which makes a thing wearable in one slot. */
 export type Wearable = {
@@ -367,6 +368,7 @@ function wardrobePlugin(options: WardrobeOptions = {}): DefinedPlugin<WardrobeSt
   return definePlugin<WardrobeState, WardrobeView, typeof CALLS>({
     id: ID,
     version: 1,
+    shapes: SHAPES,
     calls: CALLS,
     data: DATA,
     traits: [wearableTrait, closetTrait, ownedTrait],

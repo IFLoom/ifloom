@@ -96,6 +96,48 @@ describe('a new save', () => {
   })
 })
 
+describe('a damaged save', () => {
+  /** A store with a good save in slot 1 and one in slot 2 whose file `damage` changed. */
+  async function withDamage(damage: (file: { meta: Record<string, unknown>; state: Record<string, unknown> }) => void) {
+    const { game } = withCafe()
+    const store = saves(game, memoryDriver())
+    await store.write('1', startingState(game), { savedAt: 2 })
+    await store.write('2', { ...startingState(game), turn: 4 }, { savedAt: 1, name: 'Mine' })
+    const key = `${game.id}.save.2`
+    const file = JSON.parse((await store.driver.get(key))!)
+    damage(file)
+    await store.driver.set(key, JSON.stringify(file))
+    return { game, store }
+  }
+
+  it('is refused whole, says where to a developer, and leaves the file and the other saves alone', async () => {
+    const { store } = await withDamage(({ state }) => (state.entities = { cat: { tom: null } }))
+    const broken = { broken: 'That save is damaged, so it cannot be loaded.', cause: new Error('state.entities.cat.tom needs an object') }
+    expect(unwrap(await store.list())).toEqual([expect.objectContaining({ slot: '1' }), { slot: '2', ...broken }])
+    const text = unwrap(await store.exportSlot('2'))!
+    expect(text).toContain('"tom":null')
+    expect(store.importText(text)).toEqual({ ok: false, reason: broken.broken, cause: broken.cause })
+  })
+
+  it('with only its details damaged loads, the details worked out again and its slot the one it’s in', async () => {
+    const { store } = await withDamage((file) => (file.meta = { game: file.meta.game, slot: '1', name: 'Mine', savedAt: 'today', packs: null }))
+    expect(unwrap(await store.list())).toEqual([
+      expect.objectContaining({ slot: '1', savedAt: 2 }),
+      expect.objectContaining({ slot: '2', name: 'Mine', savedAt: 0, turn: 4, played: 0, packs: [], plugins: {}, gameVersion: 1 }),
+    ])
+  })
+
+  it('is never written: a state that wouldn’t load again is refused as it’s saved', async () => {
+    const { game } = withCafe()
+    const store = saves(game, memoryDriver())
+    const state = { ...startingState(game), kv: { tips: NaN } }
+    const refused = { ok: false, reason: 'The game could not be saved.', cause: new Error('state.kv.tips needs another kind of value') }
+    expect(await store.write('1', state)).toEqual(refused)
+    expect(await store.writeNew(state)).toEqual(refused)
+    expect(unwrap(await store.list())).toEqual([])
+  })
+})
+
 describe('a save whose migration throws', () => {
   const cause = new Error('no diary')
   const trip = () => {

@@ -54,6 +54,7 @@ import {
   type PluginProblem,
   type Reference,
 } from '@ifloom/engine/plugin'
+import { SHAPES } from './shapes.ts'
 
 /** A contact as the cast's `cast/contacts` query answers it, asked by name: the fields the contacts list reads. */
 type Contact = { id: string; name: string; description: string | null; portrait: string | null; command: CommandRef }
@@ -337,6 +338,7 @@ function devicesPlugin(): DefinedPlugin<DevicesState, DevicesView> {
   return definePlugin<DevicesState, DevicesView, typeof CALLS>({
     id: ID,
     version: 1,
+    shapes: SHAPES,
     calls: CALLS,
     data: DATA,
     // The contacts section lists the cast's characters when the game has the cast.

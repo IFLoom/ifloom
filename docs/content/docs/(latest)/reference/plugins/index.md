@@ -17,6 +17,7 @@ Each package's page documents its factory, its content, its calls and its view.
 | [Calendar](/docs/reference/plugins/calendar) | `@ifloom/plugin-calendar` splits a day into periods and a week into days, adds sleep and an optional curfew, and sets whether a turn is a period, a day or a week. |
 | [Places](/docs/reference/plugins/places) | `@ifloom/plugin-places` adds locations with exits and actions, walking between them, things lying in them, and where the player is. |
 | [Cast](/docs/reference/plugins/cast) | `@ifloom/plugin-cast` adds characters with schedules, who is here, talking and calling, with stats such as a friendship kept on each character. |
+| [Rivals](/docs/reference/plugins/rivals) | `@ifloom/plugin-rivals` gives entities a turn of their own, such as another café or a neighbouring town, by moves with scores. |
 | [Quests](/docs/reference/plugins/quests) | `@ifloom/plugin-quests` adds quests whose stages are done by conditions, with tracking and news. |
 | [Statuses](/docs/reference/plugins/statuses) | `@ifloom/plugin-statuses` adds timed statuses that change what stats read while they last and run effects as they start, each turn and as they end. |
 | [Achievements](/docs/reference/plugins/achievements) | `@ifloom/plugin-achievements` adds achievements earned by a condition or an effect, secret ones, progress counts, and a record in the profile. |

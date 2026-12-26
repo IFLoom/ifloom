@@ -29,6 +29,7 @@ const DEFAULTS: Record<string, { component: string; hook: string; panel?: string
   messages: { component: 'MessagesSection', hook: 'useMessages' },
   journal: { component: 'JournalList', hook: 'useJournal' },
   projects: { component: 'ProjectBoard', hook: 'useProjects' },
+  rivals: { component: 'RivalList', hook: 'useRivals' },
   feed: { component: 'FeedSection', hook: 'useFeed' },
   devices: { component: 'DeviceButtons', hook: 'useDevices' },
   debug: { component: 'DebugCard', hook: 'useDebug' },

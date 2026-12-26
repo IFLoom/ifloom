@@ -445,6 +445,18 @@ From [`@ifloom/plugin-projects/react`](/docs/reference/plugins/projects#react-ui
 | `project-left` | The turns it has to go. Kit part: `note`. |
 | `project-actions` | Its buttons. Kit part: `commands`. |
 
+### Rivals
+
+From [`@ifloom/plugin-rivals/react`](/docs/reference/plugins/rivals#react-ui).
+
+| Key | Meaning |
+|---|---|
+| `rivals` | The list of what the rivals did last turn. |
+| `rival-move` | One move. Carries `data-move` and `data-rival`. Kit part: `item`. |
+| `rival-image` | The rival's picture. Kit part: `thumb`. |
+| `rival-text` | The line about the move. |
+| `rivals-empty` | The line when the player heard of nothing. Kit part: `note`. |
+
 ### Journal
 
 From [`@ifloom/plugin-journal/react`](/docs/reference/plugins/journal#react-ui).

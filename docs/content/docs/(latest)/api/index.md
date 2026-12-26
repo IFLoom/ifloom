@@ -29,6 +29,7 @@ These pages list every export of every entry point, with its signature and, for 
 | [@ifloom/plugin-places](/docs/api/plugin-places) | `@ifloom/plugin-places`, `@ifloom/plugin-places/react` | 20 |
 | [@ifloom/plugin-projects](/docs/api/plugin-projects) | `@ifloom/plugin-projects`, `@ifloom/plugin-projects/react` | 18 |
 | [@ifloom/plugin-quests](/docs/api/plugin-quests) | `@ifloom/plugin-quests`, `@ifloom/plugin-quests/react` | 15 |
+| [@ifloom/plugin-rivals](/docs/api/plugin-rivals) | `@ifloom/plugin-rivals`, `@ifloom/plugin-rivals/react` | 15 |
 | [@ifloom/plugin-shop](/docs/api/plugin-shop) | `@ifloom/plugin-shop`, `@ifloom/plugin-shop/react` | 25 |
 | [@ifloom/plugin-statuses](/docs/api/plugin-statuses) | `@ifloom/plugin-statuses`, `@ifloom/plugin-statuses/react` | 14 |
 | [@ifloom/plugin-unlocks](/docs/api/plugin-unlocks) | `@ifloom/plugin-unlocks`, `@ifloom/plugin-unlocks/react` | 38 |

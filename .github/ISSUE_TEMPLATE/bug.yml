@@ -33,6 +33,7 @@ body:
         - "@ifloom/plugin-places"
         - "@ifloom/plugin-projects"
         - "@ifloom/plugin-quests"
+        - "@ifloom/plugin-rivals"
         - "@ifloom/plugin-shop"
         - "@ifloom/plugin-statuses"
         - "@ifloom/plugin-unlocks"

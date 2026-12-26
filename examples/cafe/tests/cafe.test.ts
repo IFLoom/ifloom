@@ -175,6 +175,29 @@ describe('The Corner Café', () => {
     expect(view(over, game).plugins.journal!.entries[0]!.title).toBe(came ? 'A stall on Mill Lane' : 'Rained off')
   })
 
+  it('has a rival across the road, which opens after a month and goes after the regulars', () => {
+    let state = play(open(), act('hire'), { type: 'choose', id: 'nobody' })
+    const heard = () => view(state, game).plugins.rivals!.last.map((one) => one.text)
+    for (let week = 0; week < 3; week += 1) {
+      state = play(state, act('lunch'), act('end-week'))
+      expect(heard()).toEqual([])
+    }
+    // Nobody to poach, so all it can do is do itself up.
+    state = play(state, act('lunch'), act('end-week'))
+    expect(heard()).toEqual(['The Copper Kettle has new chairs again.'])
+    const regulars = () => entitiesOf(state, game, 'street').reduce((sum, ref) => sum + statValue(state, game, 'regulars', ref), 0)
+    for (const id of ['mill', 'high', 'green']) state = play(state, { type: 'action', id: 'leaflet', of: `street:${id}` })
+    let poached = 0
+    for (let week = 0; week < 6; week += 1) {
+      const before = regulars()
+      state = play(state, act('lunch'), act('end-week'))
+      const buns = heard()[0]!.includes('free buns')
+      if (buns) poached += 1
+      expect(regulars() < before).toBe(buns)
+    }
+    expect(poached).toBeGreaterThan(0)
+  })
+
   it('reads reputation in levels, and says when word gets round', () => {
     expect(view(open(), game).statsById.reputation.level).toEqual({ level: 0, name: null, next: 40, progress: 0.5 })
     let state = play(open(), act('hire'), { type: 'choose', id: 'dev' })

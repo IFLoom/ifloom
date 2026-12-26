@@ -364,20 +364,55 @@ export function formulaStats(formula: Formula): string[] {
   return []
 }
 
+/** The ways a stat's `round` can round, every one of `StatRound`. */
+const ROUNDS: Record<StatRound, true> = { none: true, floor: true, round: true, ceil: true }
+
+/** A value from content in a problem, as it's written. */
+const written = (value: unknown): string => JSON.stringify(value) ?? String(value)
+
+/** What's wrong with the shape of a formula, wherever it's nested. Content without types can write anything here. */
+function formulaProblems(formula: unknown): string[] {
+  if (typeof formula === 'number' && Number.isFinite(formula)) return []
+  if (typeof formula === 'string' && formula) return []
+  if (typeof formula === 'object' && formula !== null) {
+    const has = formula as Record<string, unknown>
+    if ('scale' in has) return [...formulaProblems(has.scale), ...(typeof has.by === 'number' ? [] : ['derive has a { scale } with no number in by'])]
+    if ('clamp' in has) {
+      const ends = (['min', 'max'] as const).filter((end) => has[end] !== undefined && typeof has[end] !== 'number')
+      return [...formulaProblems(has.clamp), ...ends.map((end) => `derive has a { clamp } whose ${end} isn't a number`)]
+    }
+    for (const list of ['sum', 'product', 'min', 'max']) if (Array.isArray(has[list])) return has[list].flatMap(formulaProblems)
+    if ('stat' in has)
+      return [`derive names a stat by its id alone, "${String(has.stat)}", and reads only stats with the same owner; this one is ${written(formula)}`]
+  }
+  return [
+    `derive is made of numbers, stat ids, { sum }, { product }, { min } and { max } of a list, { scale, by } and { clamp, min, max }; this one has ${written(formula)}`,
+  ]
+}
+
 /**
- * Returns the problems with the game's derived stats and levels, each with where it is, such as `stat brains`.
+ * Returns the problems with the game's derived stats, rounding and levels, each with where it is, such as `stat brains`.
  *
- * It reports a formula that names an unknown stat or another owner's, a cycle, a derived stat that is spendable or
+ * It reports a `round` there isn't, a formula that isn't one, a formula that names an unknown stat or another owner's, a cycle, a derived stat that is spendable or
  * has a start, and levels out of order or outside the stat's range.
  */
 export function statProblems(game: Game): { where: string; what: string }[] {
   const out: { where: string; what: string }[] = []
   const stats = game.stats ?? []
   const byId = new Map(stats.map((stat) => [stat.id, stat]))
+  // The stats whose formula can't be read, so nothing is asked of what it names.
+  const broken = new Set<string>()
   for (const stat of stats) {
     const where = `stat ${stat.id}`
+    if (stat.round !== undefined && !Object.hasOwn(ROUNDS, stat.round))
+      out.push({ where, what: `round is ${Object.keys(ROUNDS).join(', ')}; this one is ${written(stat.round)}` })
+    const malformed = stat.derive === undefined ? [] : formulaProblems(stat.derive)
+    if (malformed.length) {
+      broken.add(stat.id)
+      out.push(...malformed.map((what) => ({ where, what })))
+    }
     if (stat.derive !== undefined) {
-      for (const id of formulaStats(stat.derive)) {
+      for (const id of malformed.length ? [] : formulaStats(stat.derive)) {
         const used = byId.get(id)
         if (!used) out.push({ where, what: `derive reads unknown stat "${id}"` })
         else if (used.of !== stat.of)
@@ -406,7 +441,7 @@ export function statProblems(game: Game): { where: string; what: string }[] {
   const reported = new Set<string>()
   const visit = (id: string, path: string[]): void => {
     const def = byId.get(id)
-    if (def?.derive === undefined) return
+    if (def?.derive === undefined || broken.has(id)) return
     const at = path.indexOf(id)
     if (at >= 0) {
       const cycle = path.slice(at)

@@ -5500,6 +5500,7 @@ type StatDef = {
   lacking?: StatWords
   format?: StatWords
   derive?: Formula
+  share?: number
   levels?: StatLevels
   round?: StatRound
   ui?: Ui<StatUi>
@@ -5520,6 +5521,7 @@ type StatDef = {
 | `lacking` | [`StatWords`](#statwords) | yes |  | The refusal when a cost needs more than the player has, with `{n}` for the amount. Without it the engine says "Not enough" and the label. It's one line (`'Not enough on you.'`, `'Need {n} energy.'`) or one for 1 and one for any other amount, as `format` takes. |
 | `format` | [`StatWords`](#statwords) | yes |  | The stat's value written for the player, with `{n}` for the number, such as `'£{n}'` or `'{n} energy'`. The bare number if left out. For words that change with the number, give one for 1 and one for any other, `{ one: '{n} coin', other: '{n} coins' }`. |
 | `derive` | [`Formula`](#formula) | yes |  | The formula the stat is worked out from instead of being kept, such as `{ sum: ['strength', 'agility'] }`. A derived stat is read like any stat and never written, and the loader reports a `stat` effect on one. |
+| `share` | `number` | yes |  | The total an entity's links split between them, for a stat kept on a link, such as 100 for who holds how much of a street. Raising one share takes from the others in proportion to what they hold, and lowering one gives it back. A share runs from 0 to the total, so it takes no `min`, `max`, `start` or `derive`. With any `round` but `'none'` the shares are whole numbers that still add up. |
 | `levels` | [`StatLevels`](#statlevels) | yes |  | The levels the stat passes as it grows. None if left out. |
 | `round` | [`StatRound`](#statround) | yes |  | The stat's rounding when it's read, `'floor'`, `'round'` or `'ceil'` to a whole number, or `'none'`. `'none'` if left out. It applies last, after `derive` and any plugin's modifiers, and the value is then held to the range. The kept value underneath is never rounded. |
 | `ui` | [`Ui`](#ui)`<`[`StatUi`](#statui)`>` | yes |  | The stat's ui hints, carried to its view as written. |

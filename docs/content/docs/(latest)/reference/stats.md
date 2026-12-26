@@ -57,7 +57,7 @@ The other fields work on an entity's stat as follows:
 - **`listed: false`** keeps the stat out of every entity's `stats` in the view.
 - **`spendable`** does nothing, because an action's `cost` spends only the player's stats.
 
-`of` can name a [link](/docs/reference/links) instead, for a number about two entities, such as how much one trusts another. Then each link of that sort has the stat, and content reads and changes it with `of` as one end and `toward` as the other.
+`of` can name a [link](/docs/reference/links) instead, for a number about two entities, such as how much one trusts another. Then each link of that sort has the stat, and content reads and changes it with `of` as one end and `toward` as the other. A [`share`](/docs/reference/links#shares) on one splits a total between an entity's links.
 
 ```ts
 import type { StatDef } from '@ifloom/engine'

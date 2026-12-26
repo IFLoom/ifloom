@@ -7,7 +7,7 @@ A stat is a number the game keeps for the player, such as coins, energy or charm
 In the showcase: `examples/showcase/src/world/stats.ts`, which declares coins and energy with words and a refusal line, charm, and a friendship kept on each character.
 
 ```ts
-import { clampStat, lackingLine, statHistory, statLevel, statOf, statValue, type Formula, type StatDef, type StatLevels, type StatRound, type StatWords } from '@ifloom/engine'
+import { clampStat, formatStat, lackingLine, statHistory, statLevel, statOf, statValue, type Formula, type StatDef, type StatLevels, type StatRound, type StatWords } from '@ifloom/engine'
 ```
 
 ## StatDef
@@ -86,7 +86,7 @@ An [amount](/docs/reference/amounts) reads the past with `ago`. `ago: 1` is what
 
 The stat's [view](/docs/reference/view#statview) has the values in `history`, oldest first, and [`statHistory`](#stathistory) gives them to code. An entity's stat and a [link](/docs/reference/links)'s keep one for each owner, and an entity that leaves the game takes its own with it.
 
-Every value is in the save, so keep a history for the few stats you compare or chart. One stat on 26 entities for 52 turns adds about 4 KB.
+Every value is in the save, so keep a history for the few stats you compare or chart. One stat on 26 entities for 52 turns adds about 4 KB. [Render charts and boards](/docs/how-to/render/charts-and-boards) renders one as a line.
 
 ### StatWords
 
@@ -242,6 +242,16 @@ import { statValue } from '@ifloom/engine'
 
 statValue(state, game, 'energy')
 statValue(state, game, 'friendship', 'character:ava')
+```
+
+### formatStat
+
+Returns a number written with a stat's [`format`](#statwords), such as a past value, or the bare number for a stat with none. Every parameter is in [`formatStat`](/docs/api/engine#formatstat).
+
+```ts given
+import { formatStat, statHistory, statOf } from '@ifloom/engine'
+
+statHistory(state, game, 'coins').map((value) => formatStat(statOf(game, 'coins'), value)) // ['£120', '£160']
 ```
 
 ### statHistory

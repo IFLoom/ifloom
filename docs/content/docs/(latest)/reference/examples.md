@@ -102,4 +102,5 @@ The Corner Café, in `examples/cafe`, is a management game where a turn is a wee
 | [Triggers](/docs/reference/triggers) | `src/world/triggers.ts` watches the till and the staff, and gives a good review once when two of the staff are happy. |
 | [The React UI](/docs/reference/react) | `src/layout.tsx` puts the staff and the menu in the story with `EntityTable`, which shows the raise each of the staff can be given. |
 | [A map](/docs/reference/react/components#regionmap) | `src/world/streets.ts` outlines the streets nearby and puts leaflets through the doors of each, and `src/layout.tsx` renders them with `RegionMap`, by how many regulars they have. |
+| [A chart and a board](/docs/how-to/render/charts-and-boards) | `src/world/stats.ts` keeps half a year of the till, and `src/layout.tsx` renders it with `StatChart`, and who cooks what with `LinkBoard`. |
 | [The game module](/docs/reference/cli) | `src/game.ts` starts the playtest with the opening scene closed, using `probe`. |

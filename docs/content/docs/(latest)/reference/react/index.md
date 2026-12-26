@@ -148,6 +148,10 @@ export const words: Content = {
 | `ui.zoomIn`, `ui.zoomOut`, `ui.showList`, `ui.showMap` | `Zoom in`, `Zoom out`, `Show as a list` and `Show the map`, a [`RegionMap`](/docs/reference/react/components#regionmap)'s buttons. |
 | `ui.regionHint` | `Choose a place on the map.`, under a map with nothing chosen. |
 | `ui.regionNobody`, `ui.regionContested` | `nobody`, and `contested, {first}, {second}`, in a region's screen-reader label. |
+| `ui.chartNow`, `ui.chartLast`, `ui.chartAgo` | `now`, `last turn` and `{n} turns ago`, on a [`StatChart`](/docs/reference/react/components#statchart). |
+| `ui.chartUp`, `ui.chartDown`, `ui.chartSame` | `up {by} from {when}`, `down {by} from {when}` and `the same as {when}`, after each line's value. |
+| `ui.showNumbers`, `ui.showChart` | `Show the numbers` and `Show the chart`, its button. |
+| `ui.boardHint` | `Choose a card to see more.`, under a [`LinkBoard`](/docs/reference/react/components#linkboard) with nothing chosen. |
 | `ui.notices`, `ui.unread` | `Notices` and `Unread`, the notice strip's count and its screen-reader label. |
 | `ui.noticesMore`, `ui.noticesFewer` | `+{n} more` and `Show fewer`, the button that shows or hides older notices on a phone. |
 

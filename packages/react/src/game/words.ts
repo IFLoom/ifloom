@@ -81,6 +81,17 @@ export const UI_STRINGS = {
   regionHint: 'Choose a place on the map.',
   regionNobody: 'nobody',
   regionContested: 'contested, {first}, {second}',
+  // a chart of stats
+  chartNow: 'now',
+  chartLast: 'last turn',
+  chartAgo: '{n} turns ago',
+  chartUp: 'up {by} from {when}',
+  chartDown: 'down {by} from {when}',
+  chartSame: 'the same as {when}',
+  showNumbers: 'Show the numbers',
+  showChart: 'Show the chart',
+  // a board of linked entities
+  boardHint: 'Choose a card to see more.',
 } as const
 
 /** The key of one of the React UI's own words, such as `'stats'` or `'newGame'`. */

@@ -21,6 +21,7 @@ A ui hint is a `ui` field content writes on a scene, a choice, a block, a stat, 
 | [`display`](#display) | On a stat, a number, a bar or pips. |
 | [`hue`](#hue) | On an entity or a kind, the colour of their spoken lines, and of what they hold on a map. |
 | [`region`](#region) | On an entity, its outline on a map. |
+| [`at`](#at) | On an entity, where its card is on a board of linked entities. |
 | [`settings`](#settings) | On the game, the ui settings the React UI applies itself. |
 
 Importing `@ifloom/react` anywhere in a game types these hints, so `ui: { display: 'dial' }` on a stat is a type error. A hint the React UI doesn't know still compiles, so another UI or a mod can add its own, and [`checkUiHints`](#checkuihints) reports one the types let through. Prose holds [inline pieces](#inlineui) too, `[[ui:name|words|arg]]`, which the React UI renders by name.
@@ -245,7 +246,7 @@ import { cast } from '@ifloom/plugin-cast'
 export const ava = cast.person({ id: 'ava', name: 'Ava', ui: { hue: 20 }, home: 'park', talk: 'ava.hi' })
 ```
 
-A [`RegionMap`](/docs/reference/react/components#regionmap) colours a region by the `hue` of whoever holds it.
+A [`RegionMap`](/docs/reference/react/components#regionmap) colours a region by the `hue` of whoever holds it, and a [`LinkBoard`](/docs/reference/react/components#linkboard) edges a card with it.
 
 ## region
 
@@ -260,6 +261,16 @@ export const streets: EntityDef[] = [
   { id: 'high', of: 'street', name: 'High Street', ui: { region: 'M4 6 L48 4 L50 38 L6 42 Z' } },
   { id: 'yard', of: 'street', name: 'The Yard', ui: { region: { path: 'M50 0 H100 V100 H80 V20 H50 Z', label: [88, 60] } } },
 ]
+```
+
+## at
+
+`at` on an [entity](/docs/reference/entities#entitydef) is the middle of its card on a [`LinkBoard`](/docs/reference/react/components#linkboard), as `[across, down]` in percent. A card without one goes round a circle.
+
+```ts
+import type { EntityDef } from '@ifloom/engine'
+
+export const ana: EntityDef = { id: 'ana', of: 'staff', name: 'Ana', ui: { at: [20, 35] } }
 ```
 
 ## settings

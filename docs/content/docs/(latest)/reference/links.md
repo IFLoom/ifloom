@@ -166,7 +166,7 @@ Each entity in [`view.entities`](/docs/reference/view#entitiesview-and-entityvie
 
 An entity the view doesn't list, because of its kind's [`listed`](/docs/reference/entities#listed) or its own `visible`, is left out here too, so a link never gives away someone the player hasn't met.
 
-The React UI's [`EntityTable`](/docs/reference/react/components#entitytable) shows them under the entity's name, and its [`RegionMap`](/docs/reference/react/components#regionmap) colours each region by who has most of a link's stat. A link's stat tracked in [`changes`](/docs/reference/changes) is in `view.changes` with both names.
+The React UI's [`EntityTable`](/docs/reference/react/components#entitytable) shows them under the entity's name, and its [`RegionMap`](/docs/reference/react/components#regionmap) colours each region by who has most of a link's stat. Its [`LinkBoard`](/docs/reference/react/components#linkboard) joins linked entities with lines. A link's stat tracked in [`changes`](/docs/reference/changes) is in `view.changes` with both names.
 
 ## Functions
 

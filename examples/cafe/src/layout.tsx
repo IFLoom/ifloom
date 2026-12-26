@@ -4,6 +4,7 @@ import {
   Game,
   GameMenu,
   InputFields,
+  LinkBoard,
   Notices,
   Overlay,
   PanelHost,
@@ -12,6 +13,7 @@ import {
   Scene,
   Section,
   Sidebar,
+  StatChart,
   StatList,
   Story,
   Title,
@@ -34,10 +36,16 @@ export function Layout() {
         <Section id="stats" title={words('stats')} collapsible open>
           <StatList />
         </Section>
+        <Section id="till" title="The till" collapsible open>
+          <StatChart stats={['coins']} />
+        </Section>
       </Sidebar>
       <Story>
         <Scene />
         <EntityTable kinds={['staff', 'dish']} />
+        <Section id="cooks" title="Who cooks what" collapsible>
+          <LinkBoard kinds={['staff', 'dish']} links={['cooks']} stat="practice" />
+        </Section>
         <Section id="streets" title="The neighbourhood" collapsible open>
           <RegionMap kind="street" by={{ stat: 'regulars' }} aspect="3/2" />
         </Section>

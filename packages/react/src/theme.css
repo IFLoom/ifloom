@@ -71,6 +71,15 @@
   --speech: oklch(0.45 0.08 250);
   --player-speech: oklch(0.45 0.08 150);
   --price: oklch(0.5 0.1 60);
+  /* A chart's lines, in this order: neighbours stay apart for colour-blind players. */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-8: #ec4647;
 }
 
 .dark {
@@ -97,6 +106,14 @@
   --speech: oklch(0.75 0.08 250);
   --player-speech: oklch(0.75 0.08 150);
   --price: oklch(0.78 0.1 70);
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
 }
 
 @theme inline {
@@ -251,6 +268,18 @@
   }
   [data-part="region-swatch"] {
     background: var(--region);
+  }
+  [data-part="link-board-card"][data-region-hue]:not([aria-pressed="true"]) {
+    border-color: var(--region);
+  }
+
+  /* A chart's line, its dot and its key take the colour of its place in the list. */
+  [data-chart-line] {
+    stroke: var(--chart);
+  }
+  [data-chart-dot],
+  [data-part="stat-chart-swatch"] {
+    background: var(--chart);
   }
 
   [data-transition-in] {

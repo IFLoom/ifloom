@@ -115,7 +115,7 @@ Holds while the clock is earlier than a moment: a `day`, counting from 1, and a 
 { 'calendar/before': { day: 1, period: 'evening' } } // calendar.before(1, 'evening')
 ```
 
-`day` is an [`Amount`](/docs/reference/amounts#amount), so it can be a day kept during play, as `calendar.before({ kv: 'backOn' })`.
+`day` is an [`Amount`](/docs/reference/amounts#amount), so it can be a day kept during play, as `calendar.before({ kv: 'backOn' })`, or today, as `calendar.before({ value: 'calendar/day' }, 'evening')`, for a [stretch of any day](/docs/how-to/set-up-the-clock#hold-for-a-stretch-of-the-day).
 
 ### calendar/after
 
@@ -143,7 +143,7 @@ With the default `turn: 'day'` and five periods, a pass ends one turn for each n
 
 A button whose effects pass time carries a note in its [`price.notes`](/docs/reference/view#price) saying where the clock will be: `until evening` the same day, `until tomorrow morning` the next, and `until Wednesday afternoon` further on.
 
-While the curfew binds, the calendar's [`guard`](/docs/reference/plugin-api#guard) refuses a command whose passes, from [`effectsOf`](/docs/reference/actions#effectsof), add up past the day's last period. The refusal is soft, `That would run past dawn.`, so the button stays pressable and carries the line as its `warning`, and the engine refuses it all the same. At night, `calendar.pass(1)` is allowed and `calendar.pass(3)` isn't. The guard never refuses [`calendar/sleep`](#calendarsleep).
+While the curfew binds, the calendar's [`guard`](/docs/reference/plugin-api#guard) refuses a command whose passes, from [`effectsOf`](/docs/reference/actions#effectsof), add up past the day's last period. The refusal is soft, `That would run past dawn.`, so the button stays pressable and carries the line as its `warning`, and the engine refuses it all the same. At night, `calendar.pass(1)` is allowed and `calendar.pass(3)` isn't. The guard never refuses [`calendar/sleep`](#calendarsleep) or [`calendar/wake`](#calendarwake), so an activity can [end in bed](/docs/how-to/set-up-the-clock#cut-an-activity-short-at-bedtime) when the day runs out.
 
 A [lock with `effect`](/docs/reference/locks#lock) set to `'calendar/pass'` stops every command that passes time, bed included. It doesn't stop a `{ turn: true }` effect, and `effect: 'turn'` doesn't stop `calendar/pass`, because the turns a pass ends are applied inside it.
 

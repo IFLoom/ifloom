@@ -9,9 +9,11 @@
  * project ends as its last turn does, on a draw seeded by the save and the
  * project's own number, so waiting or reordering can't change it.
  *
- * A project's fields can ask who is on it with `projects.onThis('$')`. The
- * people being asked about are put in the plugin's state while a field is read
- * or its effects run, and taken out again, so a save never holds them.
+ * A project's `turns`, `chance` and effects can ask who is on it with
+ * `projects.onThis('$')`. The people being asked about are put in the plugin's
+ * state while one is read or run, and taken out again, so a save never holds
+ * them. Before anyone can be chosen there is no one to ask about, so the
+ * checker reports it in `when`, `blocked`, `on` and `who`.
  */
 import {
   amountOf,
@@ -48,7 +50,9 @@ import {
   defineData,
   definePlugin,
   hasEntity,
+  isSelected,
   list,
+  panelOf,
   priceView,
   renderAction,
   selectedEntities,
@@ -233,7 +237,16 @@ export type ProjectUnderWay = {
 }
 
 /** The projects as the player sees them, in `view.plugins.projects`. */
-export type ProjectsView = {
+export type ProjectsView = ProjectsPanel & {
+  /**
+   * The projects on the open `projects` panel, or null while it's closed. What's on offer is left out while one is being
+   * planned.
+   */
+  panel: ProjectsPanel | null
+}
+
+/** The projects to show, all of them in {@link ProjectsView} and those on the open panel in its `panel`. */
+export type ProjectsPanel = {
   /** The projects on offer, in the order declared. */
   offers: ProjectOffer[]
   /** The project being planned, or null. */
@@ -330,10 +343,12 @@ function bound(state: GameState, game: Game, def: ProjectDef, on: string | undef
 /** The state while a project's fields are read, with the people on it for `projects/onThis`. */
 const asking = (state: GameState, who: readonly string[], context: Context): GameState => context.set({ ...context.get(state), asked: [...who] }, state)
 
-/** The state with nobody asked about, as a save keeps it. */
-function asked(state: GameState, context: Context): GameState {
-  const { asked: _, ...rest } = context.get(state)
-  return context.set(rest, state)
+/** A project's effects run with its people asked about, then whoever was before: one that ends a turn can end another project on the way. */
+function applied(state: GameState, effects: readonly EffectRef[], who: readonly string[], context: Context): GameState {
+  const before = context.get(state).asked
+  const next = context.apply([...effects], asking(state, who, context))
+  const { asked: _, ...rest } = context.get(next)
+  return context.set({ ...rest, ...(before === undefined ? {} : { asked: before }) }, next)
 }
 
 const isBusy = (slice: ProjectsState, ref: string): boolean => slice.running.some((one) => one.who.includes(ref))
@@ -389,14 +404,16 @@ function planRefusal(state: GameState, id: string, on: string | undefined, conte
   const { game } = context
   const declared = projectOf(game, id)
   if (!declared) return { reason: stringOf(game, 'projects/unknown'), hide: true }
-  const covered = declared.on === undefined ? on === undefined : on !== undefined && selectedEntities(state, game, declared.on).includes(on as EntityRef)
+  const covered = declared.on === undefined ? on === undefined : on !== undefined && isSelected(state, game, declared.on, on as EntityRef)
   return covered ? refusalOn(state, declared, on, context) : { reason: stringOf(game, 'projects/notHere'), hide: true }
 }
 
 /** The same, on a target its `on` covers. */
 function refusalOn(state: GameState, declared: ProjectDef, on: string | undefined, context: Context): { reason: string; hide?: boolean } | undefined {
   const { game } = context
-  const def = bound(state, game, declared, on)
+  // Asked of every target each time the view is made, so only the parts it reads are bound.
+  const { id, name, turns, on: select, when, blocked } = declared
+  const def = bound(state, game, { id, name, turns, on: select, when, blocked }, on)
   if (!holds(state, game, def.when)) return { reason: stringOf(game, 'projects/notHere'), hide: true }
   for (const entry of def.blocked ?? []) if (holds(state, game, entry.when)) return { reason: reasonOf(game, entry.reason), hide: entry.hide }
   if (isRunning(context.get(state), declared.id, on)) return { reason: stringOf(game, 'projects/underWay') }
@@ -448,14 +465,22 @@ function begun(state: GameState, planned: Planned, context: Context): GameState 
   const n = slice.started + 1
   const running = [...slice.running, { n, project: def.id, ...(on === undefined ? {} : { on }), who, turns, left: turns, chance }]
   const next = context.set({ ...slice, plan: null, running, started: n }, state)
-  return def.starts?.length ? asked(context.apply(def.starts, asking(next, who, context)), context) : next
+  return def.starts?.length ? applied(next, def.starts, who, context) : next
 }
 
-/** The count of how a project on a target has ended, one higher. */
-function counted(ended: ProjectsState['ended'], { project, on }: RunningProject, how: 'done' | 'failed'): ProjectsState['ended'] {
-  const at = ended.findIndex((one) => one.project === project && one.on === on)
-  if (at === -1) return [...ended, { project, ...(on === undefined ? {} : { on }), done: 0, failed: 0, [how]: 1 }]
-  return ended.map((one, index) => (index === at ? { ...one, [how]: one[how] + 1 } : one))
+/**
+ * The count of how a project on a target has ended, one higher. Targets that have left the game are counted together,
+ * under the project alone, so a game that keeps making new ones keeps a short list.
+ */
+function counted(state: GameState, game: Game, ended: ProjectsState['ended'], over: RunningProject, how: 'done' | 'failed'): ProjectsState['ended'] {
+  const all = new Map<string, ProjectsState['ended'][number]>()
+  for (const { project, on, done, failed } of [...ended, { project: over.project, on: over.on, done: 0, failed: 0, [how]: 1 }]) {
+    const at = on !== undefined && hasEntity(state, game, on) ? on : undefined
+    const key = `${project} ${at ?? ''}`
+    const was = all.get(key) ?? { project, ...(at === undefined ? {} : { on: at }), done: 0, failed: 0 }
+    all.set(key, { ...was, done: was.done + done, failed: was.failed + failed })
+  }
+  return [...all.values()]
 }
 
 /** A project over: its outcome's effects while its people are still on it, then they're free and the player is told. */
@@ -465,10 +490,10 @@ function finished(state: GameState, one: RunningProject, how: 'done' | 'failed' 
   let next = state
   if (declared && how !== 'gone') {
     const who = one.who.filter((ref) => hasEntity(state, game, ref))
-    next = asked(context.apply(bound(state, game, declared, one.on)[how] ?? [], asking(state, who, context)), context)
+    next = applied(state, bound(state, game, declared, one.on)[how] ?? [], who, context)
   }
   const slice = context.get(next)
-  const ended = how === 'gone' ? slice.ended : counted(slice.ended, one, how)
+  const ended = how === 'gone' ? slice.ended : counted(next, game, slice.ended, one, how)
   next = context.set({ ...slice, running: slice.running.filter((other) => other.n !== one.n), ended }, next)
   const title = declared ? stringOf(game, `projects/${how}`, { title: titleOf(state, game, declared, one.on) }) : ''
   return title.trim() ? notify(next, { id: `project.${one.n}`, title, tag: `project-${how}` }) : next
@@ -528,7 +553,7 @@ function projectsView(state: GameState, context: Context): ProjectsView {
     ]
   })
   const planned = plannedOf(state, context)
-  return {
+  const all: ProjectsPanel = {
     offers,
     plan: planned
       ? {
@@ -569,6 +594,8 @@ function projectsView(state: GameState, context: Context): ProjectsView {
       ]
     }),
   }
+  const open = panelOf(state, game)?.panel === PANEL
+  return { ...all, panel: open ? { ...all, offers: all.plan ? [] : offers } : null }
 }
 
 /** What a project names, for the checker, with any entity of its target's kind in. */
@@ -709,6 +736,11 @@ function projectsPlugin(): DefinedPlugin<ProjectsState, ProjectsView> {
         if (typeof def.chance === 'number' && !(def.chance >= 0 && def.chance <= 100)) problem('chance must be from 0 to 100')
         const { min = 1, max } = def.who ?? {}
         if (typeof min === 'number' && typeof max === 'number' && max < min) problem(`who takes at most ${max} and at least ${min}`)
+        // Nobody is on it yet when these are asked, so it would never hold.
+        for (const field of ['on', 'who', 'when', 'blocked'] as const) {
+          if (JSON.stringify(def[field] ?? null).includes(CALLS.conditions.onThis.call))
+            problem(`its ${field} can't ask who is on it: nobody is until it starts`)
+        }
         const as = typeof def.on === 'object' ? def.on.as : undefined
         for (const field of ['name', 'description'] as const) {
           if (as !== undefined && def[field]?.includes(`$${as}`)) problem(`its ${field} can't use $${as}: it's shown before a target is chosen`)

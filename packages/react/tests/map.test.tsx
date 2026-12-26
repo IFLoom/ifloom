@@ -41,7 +41,10 @@ function town(streets: Partial<Record<'high' | 'mill' | 'canal', EntityDef['ui']
           },
           { id: 'canal', of: 'street', name: 'Canal Row', links: { custom: ['baker'] }, ui: streets.canal },
         ],
-        actions: [{ id: 'sweep', each: 'street', label: 'Sweep it', effects: [{ stat: 'mood', of: '$', by: 5 }] }],
+        actions: [
+          { id: 'sweep', each: 'street', label: 'Sweep it', effects: [{ stat: 'mood', of: '$', by: 5 }] },
+          { id: 'shut', effects: [{ remove: 'shop:baker' }] },
+        ],
       },
     ],
     { id: 'town', title: 'Town' },
@@ -139,6 +142,40 @@ describe('RegionMap', () => {
     drag()
     expect(svg.getAttribute('viewBox')).toBe('0 0 100 100')
     expect(region('high').getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('hides a name that would cover another, but never the one chosen', () => {
+    // Every name in one spot, and no layout in this DOM to say so.
+    const real = HTMLElement.prototype.getBoundingClientRect
+    HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 60, 12)
+    try {
+      const region = draw({}, town({ high: { region: { path: 'M0 0 L50 0 L50 50 Z', label: [80, 20] } } }))
+      const hidden = () => [...document.querySelectorAll('[data-crowded]')].map((one) => one.textContent)
+      expect(hidden()).toHaveLength(1)
+      for (const [id, other] of [
+        ['high', 'Mill Lane'],
+        ['mill', 'High Street'],
+      ] as const) {
+        fireEvent.click(region(id))
+        expect(hidden()).toEqual([other])
+      }
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = real
+    }
+  })
+
+  it('keeps each holder’s colour as others leave, and says what pale and deep mean', () => {
+    const game = town()
+    const runner = createRunner(game, startingState(game))
+    render(<GameShell runner={runner} layout={storyOf(<RegionMap kind="street" by={{ link: 'custom', stat: 'share' }} />)} />)
+    const grocer = () => css(document.querySelector('[data-region="street:mill"]')!, 'hue')
+    const before = grocer()
+    act(() => void runner.apply({ type: 'action', id: 'shut' }))
+    expect(grocer()).toBe(before)
+    expect([...document.querySelectorAll('[data-part="region-key-entry"]')].map((one) => one.textContent)).toEqual(['Grocer'])
+    cleanup()
+    draw({ by: { stat: 'mood' } })
+    expect([...document.querySelectorAll('[data-part="region-key-entry"]')].map((one) => one.textContent)).toEqual(['Mood', '0', '100'])
   })
 
   it('has its outlines checked', () => {

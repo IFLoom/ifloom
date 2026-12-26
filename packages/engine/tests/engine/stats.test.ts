@@ -72,6 +72,10 @@ describe('stats', () => {
   it('writes 1 and any other number in their own words, when the stat gives both', () => {
     const coins = { id: 'coins', label: 'Coins', format: { one: '{n} coin', other: '{n} coins' }, lacking: { one: 'Need {n} coin.', other: 'Need {n} coins.' } }
     expect([0, 1, 2].map((n) => formatStat(coins, n))).toEqual(['0 coins', '1 coin', '2 coins'])
+    // What adding up tenths gives.
+    expect([0.1 + 0.2, 0.7 + 0.1 + 0.2 - 1e-16, 63.19999999999999].map((n) => formatStat(coins, n))).toEqual(['0.3 coins', '1 coin', '63.2 coins'])
+    expect(formatStat(undefined, 37.300000000000004)).toBe('37.3')
+    expect(formatStat(undefined, 1234567890)).toBe('1234567890')
     const game: Game = { ...fixture(), stats: [coins] }
     expect([1, 3].map((n) => lackingLine(game, 'coins', n))).toEqual(['Need 1 coin.', 'Need 3 coins.'])
   })

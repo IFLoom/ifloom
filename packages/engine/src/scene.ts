@@ -317,7 +317,7 @@ export function renderScene(scene: SceneDef, state: GameState, runtime: SceneRun
     },
   })
 
-  const offered: readonly Choice[] = stop.at === 'decide' ? stop.choices : stop.at === 'end' ? scene.choices : []
+  const offered: readonly Choice[] = stop.at === 'decide' ? stop.choices : stop.at === 'end' ? (scene.choices ?? []) : []
   const choices: SceneChoice[] = []
   for (const choice of offered) {
     const visible = holds(state, game, choice.when) && !choice.blocked?.some((entry) => entry.hide && holds(state, game, entry.when))

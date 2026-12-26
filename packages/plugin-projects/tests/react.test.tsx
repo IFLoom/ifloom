@@ -15,12 +15,14 @@ const town: Content = {
   data: { projects: { projects: [{ id: 'stall', name: 'A stall', who: { of: 'staff', max: 1 }, chance: 60, turns: 2 }] } },
 }
 
-function drawn(...commands: CommandRef[]) {
+const drawn = (...commands: CommandRef[]) => board({}, ...commands)
+
+function board(props: { offers?: boolean }, ...commands: CommandRef[]) {
   const { game } = loadGame([town], { id: 'town', title: 'Town', plugins: [projects()] })
   const runner = createRunner(game, play(freshState(game), game, ...commands))
   return renderToString(
     <GameProvider runner={runner} plugins={[projectsUi]}>
-      <ProjectBoard />
+      <ProjectBoard {...props} />
     </GameProvider>,
   )
 }
@@ -36,6 +38,11 @@ describe('the React UI', () => {
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1)
     expect(html).toContain('Dev · There’s no room for anyone else.')
     expect(html).not.toContain('Plan it')
+  })
+
+  it('leaves out what is on offer when told to, and then shows only once something is planned', () => {
+    expect(board({ offers: false })).toBe('')
+    expect(board({ offers: false }, projects.plan('stall'))).toContain('60% chance')
   })
 
   it('shows what is under way', () => {

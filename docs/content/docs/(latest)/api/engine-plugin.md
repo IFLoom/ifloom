@@ -4,7 +4,7 @@ description: "Every export of @ifloom/engine/plugin, the entry for writing a plu
 ---
 Generated from the source of `@ifloom/engine/plugin` and its TSDoc by `npm run api-docs`. Each export links to the page that explains it, where one does.
 
-- Functions: [`actionReferences`](#actionreferences), [`actionsOn`](#actionson), [`anyOf`](#anyof), [`bindAnySelected`](#bindanyselected), [`bindCurrent`](#bindcurrent), [`bindSelected`](#bindselected), [`defineCalls`](#definecalls), [`defineData`](#definedata), [`definePlugin`](#defineplugin), [`defineRules`](#definerules), [`defineTraitKind`](#definetraitkind), [`entityUi`](#entityui), [`everyEntity`](#everyentity), [`hasEntity`](#hasentity), [`list`](#list), [`lockedOut`](#lockedout), [`lockOn`](#lockon), [`panelOf`](#panelof), [`parseBeats`](#parsebeats), [`pictureView`](#pictureview), [`priceView`](#priceview), [`renderAction`](#renderaction), [`selectedEntities`](#selectedentities), [`selectionReferences`](#selectionreferences), [`setTraitState`](#settraitstate), [`speakerOf`](#speakerof), [`styledBeats`](#styledbeats), [`traitState`](#traitstate)
+- Functions: [`actionReferences`](#actionreferences), [`actionsOn`](#actionson), [`anyOf`](#anyof), [`bindAnySelected`](#bindanyselected), [`bindCurrent`](#bindcurrent), [`bindSelected`](#bindselected), [`defineCalls`](#definecalls), [`defineData`](#definedata), [`definePlugin`](#defineplugin), [`defineRules`](#definerules), [`defineTraitKind`](#definetraitkind), [`entityUi`](#entityui), [`everyEntity`](#everyentity), [`hasEntity`](#hasentity), [`isSelected`](#isselected), [`list`](#list), [`lockedOut`](#lockedout), [`lockOn`](#lockon), [`panelOf`](#panelof), [`parseBeats`](#parsebeats), [`pictureView`](#pictureview), [`priceView`](#priceview), [`renderAction`](#renderaction), [`selectedEntities`](#selectedentities), [`selectionReferences`](#selectionreferences), [`setTraitState`](#settraitstate), [`speakerOf`](#speakerof), [`styledBeats`](#styledbeats), [`traitState`](#traitstate)
 - Constants: [`arg`](#arg-1), [`ENGINE_SHAPES`](#engine_shapes)
 - Types: [`AnyCalls`](#anycalls), [`Arg`](#arg), [`ArgIn`](#argin), [`ArgOut`](#argout), [`ArgShape`](#argshape), [`ArgsIn`](#argsin), [`ArgsOut`](#argsout), [`Asked`](#asked), [`CallArgs`](#callargs), [`CallForm`](#callform), [`CallIn`](#callin), [`CallShapes`](#callshapes), [`CallTable`](#calltable), [`CallWriter`](#callwriter), [`CheckTools`](#checktools), [`CommandsOf`](#commandsof), [`CommandStep`](#commandstep), [`ConditionsOf`](#conditionsof), [`ContentReferences`](#contentreferences), [`ContentStep`](#contentstep), [`ContentTools`](#contenttools), [`DataList`](#datalist), [`DefinedPlugin`](#definedplugin), [`EffectsOf`](#effectsof), [`ListSpec`](#listspec), [`Lock`](#lock), [`LockTarget`](#locktarget), [`Macro`](#macro), [`PackContext`](#packcontext), [`Plugin`](#plugin), [`PluginArgs`](#pluginargs), [`PluginCalls`](#plugincalls), [`PluginCommand`](#plugincommand), [`PluginContext`](#plugincontext), [`PluginData`](#plugindata), [`PluginDef`](#plugindef), [`PluginEntry`](#pluginentry), [`PluginProblem`](#pluginproblem), [`PluginReferences`](#pluginreferences), [`PluginSlice`](#pluginslice), [`QueryAnswer`](#queryanswer), [`QueryArgs`](#queryargs), [`RawCall`](#rawcall), [`RawCommand`](#rawcommand), [`Receiver`](#receiver), [`Reference`](#reference), [`Refusal`](#refusal), [`RoomScene`](#roomscene), [`RulesDef`](#rulesdef), [`RunContext`](#runcontext), [`Shape`](#shape), [`ShapeTable`](#shapetable), [`SpeakerFinder`](#speakerfinder), [`StatModifier`](#statmodifier), [`TraitDef`](#traitdef), [`TraitEntityDef`](#traitentitydef), [`TraitKind`](#traitkind), [`TraitKindSpec`](#traitkindspec), [`TraitTools`](#traittools), [`TurnContext`](#turncontext), [`ValueWriter`](#valuewriter), [`WrittenAs`](#writtenas)
 
@@ -283,7 +283,7 @@ Uses: [`Condition`](/docs/api/engine#condition), [`EffectRef`](/docs/api/engine#
 
 ## bindSelected
 
-Function. Explained in [Entities](/docs/reference/entities#selectedentities-and-bindselected).
+Function. Explained in [Entities](/docs/reference/entities#selectedentities-isselected-and-bindselected).
 
 Returns content bound to one entity a selection picked, with it in place of `'$'` and of the `$name` the selection's
 `as` gives.
@@ -824,6 +824,22 @@ function hasEntity(state: GameState, game: Game | undefined, ref: string): boole
 ```
 
 Uses: [`GameState`](/docs/api/engine#gamestate), [`Game`](/docs/api/engine#game).
+
+## isSelected
+
+Function. Explained in [Entities](/docs/reference/entities#selectedentities-isselected-and-bindselected).
+
+Returns true when a selection picks this entity now.
+
+It costs less than looking for the entity in `selectedEntities`, since the others are looked at only when the
+selection orders or takes.
+
+```ts shape
+import { isSelected } from '@ifloom/engine/plugin'
+function isSelected(state: GameState, game: Game, select: string | Select, ref: EntityRef): boolean
+```
+
+Uses: [`GameState`](/docs/api/engine#gamestate), [`Game`](/docs/api/engine#game), [`Select`](/docs/api/engine#select), [`EntityRef`](/docs/api/engine#entityref).
 
 ## list
 
@@ -1766,7 +1782,7 @@ type RunContext<S = any> = {
 
 ## selectedEntities
 
-Function. Explained in [Entities](/docs/reference/entities#selectedentities-and-bindselected).
+Function. Explained in [Entities](/docs/reference/entities#selectedentities-isselected-and-bindselected).
 
 Returns the entities a selection picks now, a kind's id or a `Select`, in the game's order or the selection's own.
 A plugin calls it for a selection in its own content.

@@ -443,7 +443,9 @@ From [`@ifloom/plugin-projects/react`](/docs/reference/plugins/projects#react-ui
 | `project-chance` | The chance with those chosen so far. |
 | `project-meter` | How far along one under way is. Fill it with `> span`. Kit part: `meter`. |
 | `project-left` | The turns it has to go. Kit part: `note`. |
-| `project-actions` | Its buttons. Kit part: `commands`. |
+| `project-actions` | The row with its buttons. Kit part: `commands`. |
+| `project-target` | A button for an entity it can be done on. |
+| `project-cancel` | The button that calls off one under way. |
 
 ### Rivals
 

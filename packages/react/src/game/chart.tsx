@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } f
 import { formatStat, statOf, type StatView, type View } from '@ifloom/engine'
 import { Button } from '../components/ui/button.tsx'
 import { useGame } from './context.tsx'
+import { hueGiven } from './hue.ts'
 import { overridable, usePart } from './overrides.tsx'
 import { useWords, type Say } from './words.ts'
 
@@ -10,6 +11,9 @@ import { useWords, type Say } from './words.ts'
  *
  * `of` is an entity, and with `toward` the stat is the one on its link to that other entity. `label` names the line, and
  * it's the stat's own label if left out.
+ *
+ * An entity with a `ui.hue` gives its line that colour, as on a `RegionMap`, unless another line has it too. The rest
+ * take the theme's chart colours, by their place in the list.
  */
 export type ChartLine = string | { stat: string; of?: string; toward?: string; label?: string }
 
@@ -36,7 +40,14 @@ export type StatChartProps = {
 /** As many lines as there are colours that stay apart, `--chart-1` to `--chart-8`. */
 const MOST_LINES = 8
 
-type Line = { id: string; label: string; values: number[]; say: (value: number) => string }
+type Line = {
+  id: string
+  label: string
+  /** Its place in the list, which keeps its colour when another line goes. */ at: number
+  hues: (number | undefined)[]
+  values: number[]
+  say: (value: number) => string
+}
 
 /** The stat a line names, from the view, so one the player can't see is left out. */
 function statFor(view: View, line: ChartLine): { stat: StatView; label: string } | undefined {
@@ -64,8 +75,9 @@ function ticks(low: number, high: number): number[] {
   return Array.from({ length: last - first + 1 }, (_, n) => Number(((first + n) * step).toPrecision(12)))
 }
 
-/** When a point was: now, last turn, or so many turns ago. */
-function whenOf(words: Say, ago: number): string {
+/** When a point was: now, last turn, so many turns ago, or what the game started with, before its first turn. */
+function whenOf(words: Say, ago: number, turn: number): string {
+  if (ago > turn) return words('chartStart')
   return ago === 0 ? words('chartNow') : ago === 1 ? words('chartLast') : words('chartAgo', { n: ago })
 }
 
@@ -91,7 +103,7 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
   const table = usePart('stat-chart-table', 'w-full border-collapse text-xs tabular-nums')
   const button = usePart('button', '')
 
-  const lines = stats.flatMap((line): Line[] => {
+  const lines = stats.flatMap((line, place): Line[] => {
     const found = statFor(view, line)
     if (!found?.stat.history) return []
     const { stat, label } = found
@@ -100,6 +112,9 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
       {
         id: typeof line === 'string' ? line : [line.stat, line.of, line.toward].join(' '),
         label,
+        at: place,
+        // The far end first: one entity's links are told apart by who they're to.
+        hues: typeof line === 'string' ? [] : [line.toward, line.of].map((ref) => (ref === undefined ? undefined : hueGiven(view, ref))),
         values: [...stat.history!, stat.value],
         say: (value) => formatStat(def, value),
       },
@@ -116,14 +131,20 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
   const left = (ago: number) => ((back - ago) / back) * 100
   const top = (value: number) => (1 - Math.min(1, Math.max(0, (value - low) / (high - low || 1)))) * 100
   const valueAt = (line: Line, ago: number): number | undefined => line.values[line.values.length - 1 - ago]
-  const colour = (index: number): CSSProperties => ({ '--chart': `var(--chart-${index + 1})` }) as CSSProperties
+  const colour = (index: number): { 'style': CSSProperties; 'data-chart-hue'?: string } => {
+    const { hues, at: place } = drawn[index]!
+    const hue = hues.find((one, end) => one !== undefined && drawn.every((line, other) => other === index || line.hues[end] !== one))
+    return hue === undefined
+      ? { style: { '--chart': `var(--chart-${(place % MOST_LINES) + 1})` } as CSSProperties }
+      : { 'style': { '--ifloom-chart-hue': hue } as CSSProperties, 'data-chart-hue': '' }
+  }
   // What a turn did is in the value it ended on, so this turn's is at now.
   const noted = marks.map((mark) => ({ ...mark, ago: view.turn - mark.turn })).filter(({ ago }) => ago >= 0 && ago <= back)
 
   /** What a line did over the chart, such as "up £40 from 4 turns ago". */
   const moved = ({ values, say }: Line): string => {
     const by = Math.round((values.at(-1)! - values[0]!) * 100) / 100
-    const when = whenOf(words, values.length - 1)
+    const when = whenOf(words, values.length - 1, view.turn)
     if (!by) return words('chartSame', { when })
     return words(by > 0 ? 'chartUp' : 'chartDown', { by: say(Math.abs(by)), when })
   }
@@ -147,7 +168,7 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
       <ul {...key}>
         {drawn.map((line, index) => (
           <li key={line.id} {...entry} data-stat={line.id}>
-            <span {...swatch} style={colour(index)} aria-hidden />
+            <span {...swatch} {...colour(index)} aria-hidden />
             <span>
               {line.label} <strong>{line.say(line.values.at(-1)!)}</strong> <span {...change}>{moved(line)}</span>
             </span>
@@ -170,7 +191,7 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
             {Array.from({ length: back + 1 }, (_, ago) => (
               <tr key={ago} className="border-t">
                 <th scope="row" className="py-0.5 text-left font-normal">
-                  {whenOf(words, ago)}
+                  {whenOf(words, ago, view.turn)}
                 </th>
                 {drawn.map((line) => {
                   const value = valueAt(line, ago)
@@ -219,7 +240,7 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
                     strokeLinejoin="round"
                     strokeLinecap="round"
                     data-chart-line=""
-                    style={colour(index)}
+                    {...colour(index)}
                   />
                 ))}
               </svg>
@@ -230,13 +251,14 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
                     key={line.id}
                     className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background"
                     data-chart-dot=""
-                    style={{ ...colour(index), left: `${left(shown ?? 0)}%`, top: `${top(value)}%` }}
+                    {...colour(index)}
+                    style={{ ...colour(index).style, left: `${left(shown ?? 0)}%`, top: `${top(value)}%` }}
                   />
                 )
               })}
-              {noted.map((mark) => (
+              {noted.map((mark, index) => (
                 <span
-                  key={`${mark.turn} ${mark.label}`}
+                  key={index}
                   className="pointer-events-none absolute bottom-0 size-2 -translate-x-1/2 translate-y-1/2 rotate-45 border border-background bg-foreground"
                   data-chart-mark={mark.turn}
                   style={{ left: `${left(mark.ago)}%` }}
@@ -248,26 +270,26 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
                   role="status"
                   style={left(shown) > 50 ? { right: `calc(${100 - left(shown)}% + 0.5rem)` } : { left: `calc(${left(shown)}% + 0.5rem)` }}
                 >
-                  <span className="text-muted-foreground">{whenOf(words, shown)}</span>
+                  <span className="text-muted-foreground">{whenOf(words, shown, view.turn)}</span>
                   {drawn.map((line, index) => {
                     const value = valueAt(line, shown)
                     return value === undefined ? null : (
                       <span key={line.id} className="flex items-center gap-1.5">
-                        <span {...swatch} style={colour(index)} aria-hidden />
+                        <span {...swatch} {...colour(index)} aria-hidden />
                         <strong>{line.say(value)}</strong> {line.label}
                       </span>
                     )
                   })}
                   {noted
                     .filter((mark) => mark.ago === shown)
-                    .map((mark) => (
-                      <span key={mark.label}>{mark.label}</span>
+                    .map((mark, index) => (
+                      <span key={index}>{mark.label}</span>
                     ))}
                 </div>
               )}
             </div>
             <div {...span} aria-hidden>
-              <span>{whenOf(words, back)}</span>
+              <span>{whenOf(words, back, view.turn)}</span>
               <span>{words('chartNow')}</span>
             </div>
           </div>
@@ -275,9 +297,9 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
       )}
       {noted.length ? (
         <ul {...notes}>
-          {noted.map((mark) => (
-            <li key={`${mark.turn} ${mark.label}`}>
-              {whenOf(words, mark.ago)}: {mark.label}
+          {noted.map((mark, index) => (
+            <li key={index}>
+              {whenOf(words, mark.ago, view.turn)}: {mark.label}
             </li>
           ))}
         </ul>

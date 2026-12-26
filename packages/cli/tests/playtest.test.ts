@@ -285,3 +285,20 @@ describe('snapshot', () => {
     expect(room.body).toBe('A hall.')
   })
 })
+
+it("counts what a turn's end did in that turn's numbers, the last one's too", () => {
+  const { game } = loadGame(
+    [
+      {
+        stats: [{ id: 'coins', label: 'Coins', start: 100, max: 999 }],
+        actions: [{ id: 'work', label: 'Work', effects: [{ stat: 'coins', by: 10 }, { turn: true }] }],
+      },
+    ],
+    { id: 'work', title: 'Work' },
+  )
+  const result = playtest(game, startingState(game), () => ({ type: 'action', id: 'work' }), { turns: 2, metrics: { coins: 'coins' } })
+  expect(result.turns.map((turn) => [turn.turn, turn.metrics.coins, turn.stats.coins])).toEqual([
+    [1, 110, 110],
+    [2, 120, 120],
+  ])
+})

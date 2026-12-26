@@ -2,7 +2,7 @@
  * Links between entities: which there are now, from content and what play changed, and the stats on each. Only reads and
  * writes of the state are here. The conditions, effects and checks are in `features/links.ts`.
  */
-import { bindEntity, hasEntity, ownerOf, parseRef, type EntityDef, type EntityRef } from './entities.ts'
+import { bindEntity, bindOwner, hasEntity, ownerOf, parseRef, type EntityDef, type EntityRef } from './entities.ts'
 import type { Condition } from './condition.ts'
 import type { Game } from './game.ts'
 import type { GameState, Stats } from './types.ts'
@@ -97,7 +97,7 @@ function declared(game: Game): Declared {
 }
 
 /** The two ends in the order the save keys them: as they are, or for a two-way link the same from either end. */
-const keyed = (link: LinkDef, of: EntityRef, toward: EntityRef): [EntityRef, EntityRef] => (link.both && toward < of ? [toward, of] : [of, toward])
+export const keyed = (link: LinkDef, of: EntityRef, toward: EntityRef): [EntityRef, EntityRef] => (link.both && toward < of ? [toward, of] : [of, toward])
 
 /** What play did to one link: its record, null when play parted it, or undefined when it's as content has it. */
 function recordOf(state: GameState, link: LinkDef, of: EntityRef, toward: EntityRef): LinkState | null | undefined {
@@ -198,9 +198,9 @@ export function endsOf(state: GameState, of: string | undefined, toward: string 
   return near !== undefined && far !== undefined ? [near, far] : undefined
 }
 
-/** Content about one link, with `'$'` as its near end and `'$toward'` as its far end. */
+/** Content about one link, with `'$'` and `'$of'` as its near end and `'$toward'` as its far end. */
 export function bindLink<T>(value: T, of: EntityRef, toward: EntityRef): T {
-  return bindEntity(bindEntity(value, of), toward, { as: 'toward', words: parseRef(toward)?.id ?? toward })
+  return bindEntity(bindOwner(value, of), toward, { as: 'toward', words: parseRef(toward)?.id ?? toward })
 }
 
 /** Returns what's wrong with the ends content gives a link. `'$'`, a `$name`, `'you'` and an end left out pass. */

@@ -37,15 +37,15 @@ export type PlaytestOptions = {
 }
 
 /**
- * One turn's numbers in a playtest, taken as the turn ended. They hold the player's stats and the number of entities of
+ * One turn's numbers in a playtest, taken once it had ended, with everything its end did. They hold the player's stats and the number of entities of
  * each listed kind.
  */
 export type TurnMetrics = {
   /** The turn's number, counting from 1. */
   turn: number
-  /** The player's stats and, by kind id, the number of entities of each listed kind, as the turn ended. */
+  /** The player's stats and, by kind id, the number of entities of each listed kind, once the turn had ended. */
   stats: Record<string, number>
-  /** The run's `metrics` by name, as the turn ended. */
+  /** The run's `metrics` by name, once the turn had ended. */
   metrics: Record<string, number>
   /** The ids of the scenes the turn opened, in order. */
   scenes: string[]
@@ -208,7 +208,9 @@ function exitsOn(screen: View): RenderedChoice[] {
 
 /** A plugin's command that gives up what the player has, such as quitting a job or selling a thing: the explorer leaves those be. */
 function givesUp(command: Command): boolean {
-  return command.type === 'custom' && /\/(quit|sell|drop|give)$/.test(command.name)
+  if (command.type !== 'custom') return false
+  // Calling off something under way names it; dropping a plan that isn't doesn't.
+  return /\/(quit|sell|drop|give)$/.test(command.name) || (command.name.endsWith('/cancel') && command.with?.id !== undefined)
 }
 
 /** A command that goes to bed: the calendar's, asked for by name so nothing needs importing. */
@@ -386,7 +388,8 @@ export function playtest(game: Game, start: GameState, policy: Policy = explorer
   const told = new Set<string>()
   // Each screen, state and command this turn, and how often it has come round.
   const rounds = new Map<string, number>()
-  const close = (turn: number) => {
+  /** A turn's row, with the numbers in the state it left. */
+  const close = (turn: number, state: GameState) => {
     // The player's stats, then how many of each kind of entity the view lists now, as a player sees them. A kind that's
     // never listed, such as the places' `location` or the shop's `vendor`, is the plugin's bookkeeping, not a number to
     // watch, and a kind listed by a condition counts only the entities it lists.
@@ -443,13 +446,13 @@ export function playtest(game: Game, start: GameState, policy: Policy = explorer
       finished = { turn: state.turn + 1, scene: out.state.sceneId ?? state.sceneId }
     }
     if (out.state.turn !== state.turn) {
-      close(state.turn)
+      close(state.turn, out.state)
       rounds.clear()
     }
     state = out.state
   }
   // The turn it stopped in, unless that is only the start of the turn after the last one it was asked for.
-  if (state.turn - start.turn < turns) close(state.turn)
+  if (state.turn - start.turn < turns) close(state.turn, state)
   return { transcript: lines.join('\n\n'), turns: metrics, refusals, finished, state }
 }
 

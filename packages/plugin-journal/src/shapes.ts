@@ -11,6 +11,6 @@ export const SHAPES: ShapeTable = {
     "JournalEntryDef": {"has":{"id":"string","text":"string"},"may":{"title":"string","args":{"list":"string"},"tag":"string","weight":"number","image":"string"}},
     "JournalState": {"has":{"written":{"list":{"type":"WrittenEntry"}},"dropped":{"each":"number"}}},
     "JournalTagDef": {"has":{"id":"string","name":"string"},"may":{"keep":"number"}},
-    "WrittenEntry": {"has":{"entry":"string","turn":"number"},"may":{"day":"number","period":"string","with":{"each":{"oneOf":["number","string"]}},"names":{"each":"string"}}},
+    "WrittenEntry": {"has":{"n":"number","entry":"string","turn":"number"},"may":{"day":"number","period":"string","with":{"each":{"oneOf":["number","string"]}},"names":{"each":"string"}}},
   },
 }

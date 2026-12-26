@@ -260,20 +260,30 @@
   .dark [data-region-hue] {
     --region: oklch(0.7 0.14 var(--ifloom-region-hue));
   }
+  [data-part="region-swatch"][data-shade] {
+    --region: var(--primary);
+    background: color-mix(in oklab, var(--region) calc(12% + var(--ifloom-region-share, 0) * 78%), var(--card));
+  }
   [data-part="region"] {
     fill: color-mix(in oklab, var(--region) calc(12% + var(--ifloom-region-share, 0) * 78%), var(--card));
   }
   rect[data-region-hue] {
     fill: var(--region);
   }
-  [data-part="region-swatch"] {
+  [data-part="region-swatch"]:not([data-shade]) {
     background: var(--region);
   }
   [data-part="link-board-card"][data-region-hue]:not([aria-pressed="true"]) {
     border-color: var(--region);
   }
 
-  /* A chart's line, its dot and its key take the colour of its place in the list. */
+  /* A chart's line, its dot and its key take the colour of its place in the list, or its entity's hue, as a region does. */
+  [data-chart-hue] {
+    --chart: oklch(0.58 0.15 var(--ifloom-chart-hue));
+  }
+  .dark [data-chart-hue] {
+    --chart: oklch(0.7 0.14 var(--ifloom-chart-hue));
+  }
   [data-chart-line] {
     stroke: var(--chart);
   }

@@ -21,6 +21,16 @@ export function selectedEntities(state: GameState, game: Game, select: string | 
 }
 
 /**
+ * Returns true when a selection picks this entity now.
+ *
+ * It costs less than looking for the entity in `selectedEntities`, since the others are looked at only when the
+ * selection orders or takes.
+ */
+export function isSelected(state: GameState, game: Game, select: string | Select, ref: EntityRef): boolean {
+  return entities.selects(state, game, asSelect(select), ref, featureContext())
+}
+
+/**
  * Returns content bound to one entity a selection picked, with it in place of `'$'` and of the `$name` the selection's
  * `as` gives.
  *

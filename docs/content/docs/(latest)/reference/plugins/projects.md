@@ -103,7 +103,7 @@ Who a project can take, a [selection](/docs/reference/entities#select) with a `m
 | `projects/done` | A project has come off. |
 | `projects/failed` | A project has failed. |
 
-`projects/onThis` means something only inside a project's own `turns`, `chance`, `starts`, `done` and `failed`, and holds for no one anywhere else. While the player plans, it holds for those chosen so far. Use it for the odds, since `projects/busy` would count people who are out on something else.
+`projects/onThis` means something only inside a project's own `turns`, `chance`, `starts`, `done` and `failed`, and holds for no one anywhere else. The checker reports it in `when`, `blocked`, `on` and `who`, which are asked before anyone is chosen. While the player plans, it holds for those chosen so far. Use it for the odds, since `projects/busy` would count people who are out on something else.
 
 The last three take a `project`, an `on` for one target, and a range for how many times, and each is optional. With no range, once is enough.
 
@@ -133,6 +133,8 @@ import { projects } from '@ifloom/plugin-projects'
 export const plan: ActionDef = { id: 'plan-stall', each: 'street', label: 'Plan a stall', command: projects.plan('stall', '$') }
 ```
 
+With many targets, a button on each reads better than a list of them all. The [`ProjectBoard`](#projectboard) then takes `offers={false}`.
+
 ## State
 
 ### ProjectsState
@@ -148,6 +150,8 @@ One project in `running`, with its people, its turns to go and the chance it was
 ### ProjectsView
 
 The projects as the player sees them, in `view.plugins.projects`. Every field is in [`ProjectsView`](/docs/api/plugin-projects#projectsview). [Render projects](/docs/how-to/render/things-plugins#render-projects) renders this view in Plain JS, React and Vue.
+
+`panel` holds what the open `projects` [panel](/docs/reference/panels) shows, a [`ProjectsPanel`](/docs/api/plugin-projects#projectspanel), and it's `null` while the panel is closed. It leaves out what's on offer while one is being planned.
 
 ### ProjectOffer
 
@@ -193,7 +197,7 @@ The buttons and the refusals are the plugin's own [strings](/docs/reference/stri
 
 Renders the projects under way, then the one being planned, or the ones on offer while nothing is planned. Its signature is in [`ProjectBoard`](/docs/api/plugin-projects#projectboard).
 
-`title={false}` leaves its heading off. It renders nothing in a game without the plugin. A game replaces it as `ProjectBoard` in [`components`](/docs/reference/react/components#components). Its parts are under [Projects](/docs/reference/react/parts#projects).
+`title={false}` leaves its heading off. `offers={false}` leaves out what's on offer, for a game that plans each project from a button elsewhere, and the board then shows only while something is planned or under way. It renders nothing in a game without the plugin. A game replaces it as `ProjectBoard` in [`components`](/docs/reference/react/components#components). Its parts are under [Projects](/docs/reference/react/parts#projects).
 
 ### ProjectsSection
 

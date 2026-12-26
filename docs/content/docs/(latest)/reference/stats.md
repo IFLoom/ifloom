@@ -136,7 +136,7 @@ The `derive` field, which works a stat out from other stats each time it's read 
 
 Formulas nest, and they don't round. A derived stat is held to its own range after the formula, 0 to 100 unless it declares another, so a formula that comes out at 140 reads 100. Every reader goes through [`statValue`](#statvalue), including conditions, cost checks and the view. A derived stat is never in `state.stats`, so code that reads `state.stats.service` gets `undefined`.
 
-A derived stat with `of` is worked out for each entity, from that entity's stats: a bare id is that entity's, and `'$'` outside a selection is the entity. Inside a total, a bare id is the player's, as in any amount. A derived stat is never written, so a `stat` effect on it does nothing, a cost can't spend it, and it takes no `start`.
+A derived stat with `of` is worked out for each entity, from that entity's stats: a bare id is that entity's, and `'$'` outside a selection is the entity. Inside one, where `'$'` is someone else, it's `'$of'`, as in `{ count: 'street', where: { stat: 'custom', of: '$', toward: '$of', gte: 50 } }`. A `min`, a `max` and a `visible` can use both too. Inside a total, a bare id is the player's, as in any amount. A derived stat is never written, so a `stat` effect on it does nothing, a cost can't spend it, and it takes no `start`.
 
 ```ts
 import type { StatDef } from '@ifloom/engine'
@@ -208,7 +208,7 @@ statOf(game, 'coins')?.label // 'Coins'
 
 ### clampStat
 
-Returns a value held between a stat's `min` and `max`, each worked out against the state. Every parameter is in [`clampStat`](/docs/api/engine#clampstat).
+Returns a value held between a stat's `min` and `max`, each worked out against the state. For an entity's stat it takes the entity as `of`, and for a link's the other end as `toward`. Every parameter is in [`clampStat`](/docs/api/engine#clampstat).
 
 The range is 0 to 100 for a stat that declares neither bound, or isn't declared. Effects and costs both go through it. A moving ceiling that drops doesn't pull the stat down until something next changes it.
 

@@ -39,12 +39,18 @@ export function statLevel(
   return stats.statLevel(state, game, id, of, featureContext(), toward)
 }
 
-/** Returns the highest value a stat can reach now. The engine works out its declared `max` when that is an amount. */
-export function statMax(state: GameState, game: Game, id: string): number {
-  return stats.statMax(state, game, id, featureContext())
+/**
+ * Returns the highest value a stat can reach now. The engine works out its declared `max` when that is an amount, for
+ * the entity in `of`, or the link from it to `toward`.
+ */
+export function statMax(state: GameState, game: Game, id: string, of?: string, toward?: string): number {
+  return stats.statMax(state, game, id, featureContext(), of, toward)
 }
 
-/** Returns `value` held to the stat's declared range. The range is 0 to 100 unless the stat declares one. */
-export function clampStat(state: GameState, game: Game, id: string, value: number): number {
-  return stats.clampStat(state, game, id, value, featureContext())
+/**
+ * Returns `value` held to the stat's declared range, as it is for the entity in `of`, or the link from it to `toward`.
+ * The range is 0 to 100 unless the stat declares one.
+ */
+export function clampStat(state: GameState, game: Game, id: string, value: number, of?: string, toward?: string): number {
+  return stats.clampStat(state, game, id, value, featureContext(), of, toward)
 }

@@ -113,7 +113,7 @@ describe('a rival’s turn', () => {
     const state = play(freshState(game), game, turn)
     expect(rivalsOf(state, game)).toEqual([])
     expect(linkedTo(state, game, 'serves', 'cafe:kettle')).toEqual([])
-    expect(heard(state, game)).toEqual([])
+    expect(heard(state, game)).toEqual(['The Kettle closes.'])
     expect(heard(play(state, game, turn), game)).toEqual([])
   })
 })
@@ -155,4 +155,22 @@ describe('checks', () => {
   it('lists the game’s moves', () => {
     expect(rivalMovesOf(load([])).map((move) => move.id)).toEqual(['posters', 'rest'])
   })
+})
+
+it('tells the player of a move that took away what it was made on, by its name', () => {
+  const close: RivalMoveDef = { id: 'close', each: { of: 'street', as: 'street' }, score: 1, effects: [{ remove: '$street' }], text: '$rival closes $street.' }
+  const game = load([cafe('kettle', 'The Kettle', { moves: ['close'], choose: 'best' })], [close])
+  const made = play(freshState(game), game, turn)
+  expect(heard(made, game)).toEqual(['The Kettle closes Mill Lane.'])
+  // One made in play has its name nowhere else once it's gone.
+  const { game: lanes } = loadGame(
+    [
+      town([cafe('kettle', 'The Kettle', { moves: ['close'], choose: 'best' })], [close]),
+      { actions: [{ id: 'build', effects: [{ remove: 'street:mill' }, { remove: 'street:high' }, { create: 'street', with: { name: 'New Row' } }] }] },
+    ],
+    { id: 'town', title: 'Town', plugins: [rivals()] },
+  )
+  const gone = play(freshState(lanes), lanes, { type: 'action', id: 'build' }, turn)
+  expect(heard(gone, lanes)).toEqual(['The Kettle closes New Row.'])
+  expect(view(gone, lanes).plugins.rivals!.last[0]!.on?.name).toBe('New Row')
 })

@@ -16,9 +16,16 @@ export function shareTotal(game: Game, def: StatDef | undefined): number | undef
   return link && !link.both ? def.share : undefined
 }
 
-/** Shares scaled to add up to the total, or all equal when none of them holds anything. */
+/** Close enough to be the same number, after the arithmetic. */
+const NEAR = 1e-9
+
+/**
+ * Shares scaled to add up to the total, or all equal when none of them holds anything. Those that add up already are
+ * left as they are, so a share set to 1 reads 1.
+ */
 function scaled(kept: readonly number[], total: number): number[] {
   const sum = kept.reduce((a, b) => a + b, 0)
+  if (sum > 0 && Math.abs(sum - total) < NEAR) return [...kept]
   return kept.map((share) => (sum > 0 ? (share / sum) * total : total / kept.length))
 }
 
@@ -59,9 +66,6 @@ function split(state: GameState, game: Game, link: LinkDef, of: EntityRef, stat:
   )
   return new Map(ends.map((end, at) => [end, shares[at]!]))
 }
-
-/** Close enough to be the same number, after the arithmetic. */
-const NEAR = 1e-9
 
 /**
  * Returns shares as whole numbers that still add up to the total. Each is rounded down, and what's left goes one each to

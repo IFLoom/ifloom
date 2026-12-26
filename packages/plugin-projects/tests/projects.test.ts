@@ -220,3 +220,62 @@ describe('checks', () => {
     expect([projectOf(game, 'paint')?.name, projectOf(game, 'nope')]).toEqual(['Paint the front', undefined])
   })
 })
+
+describe('a project beside others', () => {
+  const lesson: ProjectDef = {
+    id: 'lesson',
+    name: 'A lesson',
+    who: { of: 'staff' },
+    turns: 2,
+    starts: [{ turn: true }, { each: { of: 'staff', where: projects.onThis('$') }, effects: [{ stat: 'morale', of: '$', by: -10 }] }],
+  }
+
+  it('still knows who is on it once a turn it ended has finished another', () => {
+    const game = load(lesson, { ...paint, who: { of: 'staff' } })
+    const state = play(
+      freshState(game),
+      game,
+      projects.plan('paint'),
+      projects.pick('staff:dev'),
+      projects.start(),
+      projects.plan('lesson'),
+      projects.pick('staff:ana'),
+      projects.start(),
+    )
+    expect(holds(state, game, projects.done({ project: 'paint' }))).toBe(true)
+    expect([statValue(state, game, 'morale', 'staff:ana'), statValue(state, game, 'morale', 'staff:dev')]).toEqual([40, 50])
+    expect(slice(state).asked).toBeUndefined()
+  })
+
+  it('counts the targets that have gone together, so the list stays short', () => {
+    const quick: ProjectDef = { id: 'sweep', name: 'Sweep', on: { of: 'street', as: 'street' }, turns: 1, done: [{ remove: '$street' }] }
+    const game = load(quick)
+    let state = freshState(game)
+    for (const street of ['street:mill', 'street:high']) state = play(state, game, projects.plan('sweep', street), projects.start(), turn)
+    expect(slice(state).ended).toEqual([{ project: 'sweep', done: 2, failed: 0 }])
+    expect(holds(state, game, projects.done({ project: 'sweep', gte: 2 }))).toBe(true)
+  })
+
+  it('reports a field that asks who is on it before anyone is', () => {
+    const problems = loadGame([town, { data: { projects: { projects: [{ ...paint, when: projects.onThis('staff:ana') }] } } }], {
+      id: 'town',
+      title: 'Town',
+      plugins: [projects()],
+    }).problems
+    expect(problems.map((one) => one.what).join()).toContain("its when can't ask who is on it")
+  })
+})
+
+it('puts the projects on its panel while that is open, without the offers once one is planned', () => {
+  const game = loadChecked([town, { actions: [{ id: 'open', effects: [projects.open()] }], data: { projects: { projects: [paint] } } }], {
+    id: 'town',
+    title: 'Town',
+    plugins: [projects()],
+  })
+  const start = freshState(game)
+  expect(shown(start, game).panel).toBeNull()
+  const open = play(start, game, { type: 'action', id: 'open' })
+  expect(shown(open, game).panel?.offers.map((offer) => offer.id)).toEqual(['paint'])
+  const planned = shown(play(open, game, projects.plan('paint')), game)
+  expect([planned.panel?.offers, planned.panel?.plan?.id, planned.offers.length]).toEqual([[], 'paint', 1])
+})

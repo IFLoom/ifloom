@@ -9,7 +9,7 @@
  * - Building its view: `renderAction` for a ready button, `priceView`,
  *   `pictureView`, `panelOf`, `styledBeats`, `parseBeats`, `speakerOf` and
  *   `entityUi`.
- * - Selections in its own content: `selectedEntities`, `bindSelected`, `bindAnySelected`
+ * - Selections in its own content: `selectedEntities`, `isSelected`, `bindSelected`, `bindAnySelected`
  *   and `selectionReferences`.
  * - A trait's own state on each entity: `traitState` and `setTraitState`.
  * - Locks, the references its content names, `bindCurrent` and `anyOf`, and the steps
@@ -84,7 +84,7 @@ export { speakerOf } from './speakers.ts'
 export { anyOf, bindCurrent, entityUi, everyEntity, hasEntity, setTraitState, traitState } from './entities.ts'
 
 // Selections in its own content
-export { bindAnySelected, bindSelected, selectedEntities, selectionReferences } from './selections.ts'
+export { bindAnySelected, bindSelected, isSelected, selectedEntities, selectionReferences } from './selections.ts'
 
 // Locks and what its content names
 export type { Lock, LockTarget } from './locks.ts'

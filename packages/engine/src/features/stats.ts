@@ -3,10 +3,10 @@
  * stats worked out from others, and levels, shown or hidden. The engine has no
  * stats of its own; a game declares every one it uses.
  */
-import { stringOf } from '../strings.ts'
+import { asWords, stringOf } from '../strings.ts'
 import type { Game } from '../game.ts'
-import { anyOf, bindEntity, entitiesOf, entityOf, entityStat, hasEntity, ofKind, ownerOf, statOwnerProblem, writeEntity, type EntityRef } from '../entities.ts'
-import { bindLink, endProblems, endsOf, isLinked, linkedTo, linkOf, linkStat, writeLinkStats, type LinkDef } from '../links.ts'
+import { anyOf, bindOwner, entitiesOf, entityOf, entityStat, hasEntity, ofKind, ownerOf, statOwnerProblem, writeEntity, type EntityRef } from '../entities.ts'
+import { bindLink, endProblems, endsOf, isLinked, keyed, linkedTo, linkOf, linkStat, writeLinkStats, type LinkDef } from '../links.ts'
 import { notify } from '../notices.ts'
 import type { Amount, AmountSource, Condition, GameState, Range, StatKey, Stats } from '../types.ts'
 import type { StatModifier } from '../plugin.ts'
@@ -309,12 +309,11 @@ export function statValue(state: GameState, game: Game, id: string, whose: strin
     const def = statOf(game, key)
     let value: number
     if (def?.derive === undefined) value = kept(key) ?? def?.start ?? 0
-    else value = derived(state, game, key, def.derive, read, amount, cx)
+    else value = derived(state, game, key, def.derive, read, amount, cx, whose)
     if (modifiers.length) value = modified(state, game, key, value, modifiers, cx)
-    return rounded(state, game, key, def, value, cx)
+    return rounded(state, game, key, def, value, cx, whose)
   }
-  // In an entity's formula, `'$'` outside a selection is that entity.
-  const amount = (part: Amount): number => cx.amount(state, game, of === undefined ? part : bindEntity(part, of))
+  const amount = (part: Amount): number => cx.amount(state, game, aboutOwner(state, game, id, part, whose))
   return read(id)
 }
 
@@ -330,15 +329,32 @@ function derived(
   read: (id: string) => number,
   amount: (amount: Amount) => number,
   cx: FeatureContext,
+  of?: string,
+  toward?: string,
 ): number {
   const value = once(`derive ${key}`, 0, () => evaluate(formula, read, amount))
-  return clampStat(state, game, key, value, cx)
+  return clampStat(state, game, key, value, cx, of, toward)
 }
 
-/** A link's stat as play reads it. In a derived one, `'$'` and `'$toward'` are the link's ends. */
+/**
+ * What a stat's own fields ask of its owner, bound to them: `'$'` and `'$of'` are the entity, or a link's near end with
+ * `'$toward'` its far one. A two-way link's ends are in the order the save keys them, so its stats read the same from
+ * either.
+ */
+function aboutOwner<T>(state: GameState, game: Game, id: string, value: T, of: string | undefined, toward?: string): T {
+  const link = linkOf(game, statOf(game, id)?.of)
+  if (link) {
+    const ends = endsOf(state, of, toward)
+    return ends ? bindLink(value, ...keyed(link, ...ends)) : value
+  }
+  const owner = ownerOf(state, of)
+  return owner === undefined ? value : bindOwner(value, owner)
+}
+
+/** A link's stat as play reads it. */
 function linkValue(state: GameState, game: Game, link: LinkDef, id: string, ends: [EntityRef, EntityRef] | undefined, cx: FeatureContext): number {
   if (!ends || !isLinked(state, game, link, ...ends)) return 0
-  const amount = (part: Amount): number => cx.amount(state, game, bindLink(part, ...ends))
+  const amount = (part: Amount): number => cx.amount(state, game, aboutOwner(state, game, id, part, ...ends))
   const read = (key: string): number => {
     const def = statOf(game, key)
     const total = shareTotal(game, def)
@@ -346,8 +362,10 @@ function linkValue(state: GameState, game: Game, link: LinkDef, id: string, ends
       return sharesOf(state, game, link, ends[0], key, total, (def?.round ?? 'none') !== 'none').get(ends[1]) ?? 0
     }
     const value =
-      def?.derive === undefined ? (linkStat(state, game, link, ...ends, key) ?? def?.start ?? 0) : derived(state, game, key, def.derive, read, amount, cx)
-    return rounded(state, game, key, def, value, cx)
+      def?.derive === undefined
+        ? (linkStat(state, game, link, ...ends, key) ?? def?.start ?? 0)
+        : derived(state, game, key, def.derive, read, amount, cx, ...ends)
+    return rounded(state, game, key, def, value, cx, ...ends)
   }
   return read(id)
 }
@@ -386,10 +404,10 @@ export function payable(state: GameState, game: Game, id: string, cx: FeatureCon
  * so a stat with a fractional `min` or `max` never reads past it. As it is
  * for `'none'`.
  */
-function rounded(state: GameState, game: Game, key: string, def: StatDef | undefined, value: number, cx: FeatureContext): number {
+function rounded(state: GameState, game: Game, key: string, def: StatDef | undefined, value: number, cx: FeatureContext, of?: string, toward?: string): number {
   const how = def?.round ?? 'none'
   if (how === 'none') return value
-  return clampStat(state, game, key, Math[how](value), cx)
+  return clampStat(state, game, key, Math[how](value), cx, of, toward)
 }
 
 /**
@@ -442,7 +460,7 @@ export function statLevel(
   const name = def.levels.names?.[level] ?? null
   const next = level < at.length ? at[level] : null
   if (next === null) return { level, name, next, progress: 1 }
-  const from = level === 0 ? statMin(state, game, id, cx) : at[level - 1]
+  const from = level === 0 ? statMin(state, game, id, cx, of, toward) : at[level - 1]
   const progress = next > from ? Math.max(0, Math.min(1, (value - from) / (next - from))) : 0
   return { level, name, next, progress }
 }
@@ -452,7 +470,7 @@ function historyKey(state: GameState, game: Game, def: StatDef, whose: string | 
   const link = linkOf(game, def.of)
   if (!link) return ownerOf(state, whose) ?? 'player'
   const ends = endsOf(state, whose, toward)
-  return ends && (link.both ? [...ends].sort() : ends).join(' ')
+  return ends && keyed(link, ...ends).join(' ')
 }
 
 /** Returns what a stat read as each past turn began, oldest first and this turn's last. Empty for one that keeps no history. */
@@ -461,6 +479,33 @@ export function statHistory(state: GameState, game: Game, id: string, whose?: st
   if (def?.history === undefined || !isThere(state, game, id, whose, toward)) return []
   const key = historyKey(state, game, def, whose, toward)
   return (key !== undefined && state.history?.[id]?.[key]) || []
+}
+
+/** The state without the past the keys `gone` picks, of the stats `on` picks. */
+function withoutPast(state: GameState, on: (stat: string) => boolean, gone: (key: string) => boolean): GameState {
+  const past = Object.entries(state.history ?? {})
+  if (!past.some(([stat, kept]) => on(stat) && Object.keys(kept).some(gone))) return state
+  const left = past.map(([stat, kept]) => [stat, on(stat) ? Object.fromEntries(Object.entries(kept).filter(([key]) => !gone(key))) : kept])
+  return { ...state, history: Object.fromEntries(left) as GameState['history'] }
+}
+
+/** Returns the state with nothing kept of an entity's past or its links', for one that's gone. One made again starts its own. */
+export function dropHistory(state: GameState, ref: string): GameState {
+  return withoutPast(
+    state,
+    () => true,
+    (key) => key.split(' ').includes(ref),
+  )
+}
+
+/** Returns the state with nothing kept of one link's past, for two that have parted. */
+export function dropLinkHistory(state: GameState, game: Game, link: LinkDef, of: EntityRef, toward: EntityRef): GameState {
+  const key = keyed(link, of, toward).join(' ')
+  return withoutPast(
+    state,
+    (stat) => statOf(game, stat)?.of === link.id,
+    (one) => one === key,
+  )
 }
 
 /**
@@ -560,17 +605,32 @@ function formulaAmounts(formula: Formula): Amount[] {
   return AMOUNT_KEYS.some((key) => key in has) ? [formula as Amount] : []
 }
 
-/** Returns the ids of the stats an amount reads, whoever's they are. A stat read by a condition or a value inside isn't among them. */
+/** The ids of the stats the conditions and amounts in a selection read, however deep. What a plugin's own call reads isn't known here. */
+function askedStats(node: unknown): string[] {
+  if (Array.isArray(node)) return node.flatMap(askedStats)
+  if (typeof node !== 'object' || node === null) return []
+  const { stat, level, ago, ...rest } = node as Record<string, unknown>
+  return [
+    ...[stat, level].filter((id): id is string => typeof id === 'string' && ago === undefined),
+    ...Object.entries(rest).flatMap(([key, child]) => (key.includes('/') || key === 'with' ? [] : askedStats(child))),
+  ]
+}
+
+/** Returns the ids of the stats an amount reads, whoever's they are, those its selections ask about included. A value's own aren't known here. */
 function amountStats(amount: unknown): string[] {
   if (typeof amount === 'string') return [amount]
   if (typeof amount !== 'object' || amount === null) return []
   const has = amount as Record<string, unknown>
   // Its past is kept, so reading that never comes back round.
   if (typeof has.stat === 'string') return has.ago === undefined ? [has.stat] : []
-  if ('kv' in has || 'value' in has || 'count' in has) return []
-  return ['sum', 'product', 'min', 'max', 'scale', 'clamp', 'total', 'average', 'highest', 'lowest', 'weight'].flatMap((key) =>
-    Array.isArray(has[key]) ? has[key].flatMap(amountStats) : amountStats(has[key]),
-  )
+  if ('kv' in has || 'value' in has) return []
+  if ('count' in has) return askedStats([has.count, has.where])
+  return [
+    ...['sum', 'product', 'min', 'max', 'scale', 'clamp', 'total', 'average', 'highest', 'lowest', 'weight'].flatMap((key) =>
+      Array.isArray(has[key]) ? has[key].flatMap(amountStats) : amountStats(has[key]),
+    ),
+    ...askedStats([has.over, has.where]),
+  ]
 }
 
 /**
@@ -654,6 +714,9 @@ export function statProblems(game: Game): { where: string; what: string }[] {
 /** The bounds and derived stats being worked out now, so one that reads itself back stops instead of going round. */
 const working = new Set<string>()
 
+/** Returns true while a stat is being worked out, when one that comes back to itself reads a stand-in, so nothing read is worth keeping. */
+export const workingOut = (): boolean => working.size > 0
+
 /** What `work` returns, or `fallback` when `key` is already being worked out further up. */
 function once(key: string, fallback: number, work: () => number): number {
   if (working.has(key)) return fallback
@@ -666,7 +729,7 @@ function once(key: string, fallback: number, work: () => number): number {
 }
 
 /** A stat's bound worked out: as written for a number, else its `Amount` read now, with `fallback` while it is already being read. */
-function bound(state: GameState, game: Game, id: string, which: 'min' | 'max', fallback: number, cx: FeatureContext): number {
+function bound(state: GameState, game: Game, id: string, which: 'min' | 'max', fallback: number, cx: FeatureContext, of?: string, toward?: string): number {
   const def = statOf(game, id)
   const total = shareTotal(game, def)
   if (total !== undefined) return which === 'min' ? 0 : total
@@ -677,24 +740,24 @@ function bound(state: GameState, game: Game, id: string, which: 'min' | 'max', f
   if (typeof amount === 'object' && 'value' in amount && !cx.customValue(game, amount.value)) return fallback
   const key = `${which} ${id}`
   return once(key, fallback, () => {
-    const value = cx.amount(state, game, amount)
+    const value = cx.amount(state, game, aboutOwner(state, game, id, amount, of, toward))
     return Number.isFinite(value) ? value : fallback
   })
 }
 
-/** Returns a stat's highest value now, its `max` worked out when it's an `Amount`. 100 when the stat sets none. */
-export function statMax(state: GameState, game: Game, id: string, cx: FeatureContext): number {
-  return bound(state, game, id, 'max', 100, cx)
+/** Returns a stat's highest value now, its `max` worked out for its owner when it's an `Amount`. 100 when the stat sets none. */
+export function statMax(state: GameState, game: Game, id: string, cx: FeatureContext, of?: string, toward?: string): number {
+  return bound(state, game, id, 'max', 100, cx, of, toward)
 }
 
-/** Returns a stat's lowest value now, its `min` worked out when it's an `Amount`. 0 when the stat sets none. */
-export function statMin(state: GameState, game: Game, id: string, cx: FeatureContext): number {
-  return bound(state, game, id, 'min', 0, cx)
+/** Returns a stat's lowest value now, its `min` worked out for its owner when it's an `Amount`. 0 when the stat sets none. */
+export function statMin(state: GameState, game: Game, id: string, cx: FeatureContext, of?: string, toward?: string): number {
+  return bound(state, game, id, 'min', 0, cx, of, toward)
 }
 
 /** Returns a value held to the stat's range, 0 to 100 unless the stat sets `min` or `max`. */
-export function clampStat(state: GameState, game: Game, id: string, value: number, cx: FeatureContext): number {
-  return Math.max(statMin(state, game, id, cx), Math.min(statMax(state, game, id, cx), value))
+export function clampStat(state: GameState, game: Game, id: string, value: number, cx: FeatureContext, of?: string, toward?: string): number {
+  return Math.max(statMin(state, game, id, cx, of, toward), Math.min(statMax(state, game, id, cx, of, toward), value))
 }
 
 /** Returns the refusal for a cost the player can't cover, from the stat's `lacking`, else the `notEnough` string with the stat's label in lower case. */
@@ -706,7 +769,7 @@ export function lackingLine(game: Game, id: string, amount: number): string {
 
 /** Returns a value written for the player with the stat's `format`. The bare number when the stat has no format. */
 export function formatStat(def: StatDef | undefined, value: number): string {
-  return def?.format ? counted(def.format, value) : String(value)
+  return def?.format ? counted(def.format, value) : asWords(value)
 }
 
 /**
@@ -724,8 +787,8 @@ export type StatWords = string | { one: string; other: string }
 
 /** A stat's words for a number, with `{n}` filled in. */
 function counted(words: StatWords, n: number): string {
-  const text = typeof words === 'string' ? words : n === 1 ? words.one : words.other
-  return text.replaceAll('{n}', String(n))
+  const text = typeof words === 'string' ? words : asWords(n) === '1' ? words.one : words.other
+  return text.replaceAll('{n}', asWords(n))
 }
 
 /** Returns a stat as the player sees it, the player's or with `of` an entity's, and with `toward` the link's between the two. */
@@ -736,8 +799,8 @@ export function statView(state: GameState, game: Game, stat: StatDef, of: string
     key: stat.id,
     label: stat.label,
     value,
-    min: statMin(state, game, stat.id, cx),
-    max: statMax(state, game, stat.id, cx),
+    min: statMin(state, game, stat.id, cx, of, toward),
+    max: statMax(state, game, stat.id, cx, of, toward),
     text: formatStat(stat, value),
     ...(level ? { level } : {}),
     ...(stat.history !== undefined ? { history: statHistory(state, game, stat.id, of, toward) } : {}),
@@ -787,12 +850,12 @@ function writeStat(
     const total = shareTotal(game, statOf(game, key))
     if (total !== undefined) return writeShare(state, game, link, ...ends, key, total, to)
     const was = linkStat(state, game, link, ...ends, key) ?? statOf(game, key)?.start ?? 0
-    return writeLinkStats(state, game, link, ...ends, { [key]: clampStat(state, game, key, to(was), cx) })
+    return writeLinkStats(state, game, link, ...ends, { [key]: clampStat(state, game, key, to(was), cx, ...ends) })
   }
   if (of !== undefined) {
     const entity = entityOf(state, game, of)
     if (!entity) return state
-    const value = clampStat(state, game, key, to(entityStat(state, game, of, key) ?? statOf(game, key)?.start ?? 0), cx)
+    const value = clampStat(state, game, key, to(entityStat(state, game, of, key) ?? statOf(game, key)?.start ?? 0), cx, of)
     return writeEntity(state, of, { ...entity, stats: { ...entity.stats, [key]: value } })
   }
   const was = state.stats[key] ?? 0
@@ -924,13 +987,13 @@ export const stats = defineFeature<StatsShape>({
       const source = { list: 'stat', id: stat.id }
       const where = `stat ${stat.id}`
       const link = linkOf(game, stat.of)
-      // A formula and a `visible` are asked of each owner: any entity of the kind, or any link's two ends.
+      // A formula, a range and a `visible` are asked of each owner: any entity of the kind, or any link's two ends.
       const ofAny = <T>(value: T): T =>
-        link ? bindLink(value, anyOf(link.from), anyOf(link.to)) : stat.of === undefined ? value : bindEntity(value, anyOf(stat.of))
+        link ? bindLink(value, anyOf(link.from), anyOf(link.to)) : stat.of === undefined ? value : bindOwner(value, anyOf(stat.of))
       if (stat.of !== undefined && !link && !kindIds.has(stat.of)) tools.problem(source, where, `belongs to unknown kind "${stat.of}"`)
       tools.check(source, where, [
-        ...(stat.min !== undefined ? [{ amount: stat.min }] : []),
-        ...(stat.max !== undefined ? [{ amount: stat.max }] : []),
+        ...(stat.min !== undefined ? [{ amount: ofAny(stat.min) }] : []),
+        ...(stat.max !== undefined ? [{ amount: ofAny(stat.max) }] : []),
         ...(stat.derive !== undefined
           ? formulaAmounts(stat.derive).map((amount) => ({
               within: 'derive',

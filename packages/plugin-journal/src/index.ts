@@ -14,8 +14,8 @@
 import {
   amountOf,
   artSrc,
-  entityName,
   fillArgs,
+  namesOfMade,
   inRange,
   stringOf,
   type Condition,
@@ -30,7 +30,6 @@ import {
   defineCalls,
   defineData,
   definePlugin,
-  hasEntity,
   list,
   type ArgsIn,
   type ConditionsOf,
@@ -75,6 +74,8 @@ export type JournalTagDef = {
 
 /** An entry as a save keeps it, in the order written. Its words stay in content. */
 export type WrittenEntry = {
+  /** The entry's number, counting every entry ever written from 1. */
+  n: number
   /** The entry's id in `data.journal.entries`. */
   entry: string
   /** The turn the entry was written in, from 0. */
@@ -196,19 +197,24 @@ function dateNow({ query }: PluginContext<JournalState>): { day?: number; period
   return now ? { day: now.day, period: now.period } : {}
 }
 
-/** Is this argument an entity content doesn't declare, so its name goes when it does? */
-const madeInPlay = (state: GameState, game: Game, value: string | number): value is string =>
-  typeof value === 'string' && hasEntity(state, game, value) && !(game.entities ?? []).some((entity) => `${entity.of}:${entity.id}` === value)
-
-/** Arguments as the save keeps them: an amount becomes the number it is now, and the rest stay. */
+/** Arguments as the save keeps them: an amount becomes the number it is now, `'you'` whoever is played now, and the rest stay. */
 function kept(state: GameState, game: Game, args: WordArgs): Record<string, string | number> {
-  return Object.fromEntries(Object.entries(args).map(([name, value]) => [name, typeof value === 'object' ? amountOf(state, game, value) : value]))
+  return Object.fromEntries(
+    Object.entries(args).map(([name, value]) => [
+      name,
+      typeof value === 'object' ? amountOf(state, game, value) : value === 'you' ? (state.you ?? 'player') : value,
+    ]),
+  )
 }
 
 /** The journal with an entry added, and the oldest of its tag dropped past what the tag keeps. */
 function added(record: JournalState, note: WrittenEntry, game: Game): JournalState {
-  const tagOf = (entry: string) => DATA.entries.get(game, entry)?.tag
-  const tag = tagOf(note.entry)
+  // Those content no longer has are a list of their own: they show nothing, so they take no room from the ones that do.
+  const tagOf = (entry: string) => {
+    const def = DATA.entries.get(game, entry)
+    return def ? def.tag : null
+  }
+  const tag = tagOf(note.entry) ?? undefined
   const written = [...record.written, note]
   const keep = Math.max(1, Math.floor(DATA.tags.get(game, tag)?.keep ?? KEPT))
   let over = written.filter((one) => tagOf(one.entry) === tag).length - keep
@@ -237,22 +243,15 @@ function count(state: GameState, asked: Asked, record: JournalState, game: Game)
 }
 
 /** An entry in words, or undefined when content no longer has it. */
-function shown(state: GameState, note: WrittenEntry, key: string, context: PluginContext<JournalState>): JournalEntry | undefined {
+function shown(state: GameState, note: WrittenEntry, context: PluginContext<JournalState>): JournalEntry | undefined {
   const { game } = context
   const def = DATA.entries.get(game, note.entry)
   if (!def) return undefined
   const args = note.with ?? {}
-  const gone: Record<string, string> = {}
-  for (const [name, value] of Object.entries(args)) {
-    if (typeof value !== 'string' || hasEntity(state, game, value)) continue
-    // One made in play left its name in the save; one content declares still has its there.
-    if (note.names?.[name] !== undefined) gone[name] = note.names[name]
-    else if ((game.entities ?? []).some((entity) => `${entity.of}:${entity.id}` === value)) gone[name] = entityName(state, game, value)
-  }
-  const say = (text: string) => fillArgs(state, game, text, args, gone)
+  const say = (text: string) => fillArgs(state, game, text, args, note.names)
   const { day, period, turn } = note
   return {
-    key,
+    key: String(note.n),
     id: def.id,
     title: def.title === undefined ? null : say(def.title),
     text: say(def.text),
@@ -304,10 +303,10 @@ function journalPlugin(): DefinedPlugin<JournalState, JournalView> {
         const { slice, set, game } = context
         if (!DATA.entries.get(game, entry)) return state
         const values = args ? kept(state, game, args) : {}
-        const names = Object.fromEntries(
-          Object.entries(values).flatMap(([name, value]) => (madeInPlay(state, game, value) ? [[name, entityName(state, game, value)]] : [])),
-        )
+        const names = namesOfMade(state, game, values)
         const note: WrittenEntry = {
+          // One more than were ever written, so no two are the same, and none changes as others are dropped.
+          n: slice.written.length + Object.values(slice.dropped).reduce((sum, n) => sum + n, 0) + 1,
           entry,
           turn: state.turn,
           ...dateNow(context),
@@ -326,10 +325,8 @@ function journalPlugin(): DefinedPlugin<JournalState, JournalView> {
     },
     view: (state, context): JournalView => {
       const { slice, game } = context
-      // Counted from the first ever written, so an entry keeps its key when older ones are dropped.
-      const before = Object.values(slice.dropped).reduce((sum, n) => sum + n, 0)
       return {
-        entries: slice.written.flatMap((note, at) => shown(state, note, String(before + at), context) ?? []).reverse(),
+        entries: slice.written.flatMap((note) => shown(state, note, context) ?? []).reverse(),
         tags: journalTagsOf(game).map(({ id, name }) => ({ id, name })),
       }
     },

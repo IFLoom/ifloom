@@ -85,6 +85,7 @@ export const UI_STRINGS = {
   chartNow: 'now',
   chartLast: 'last turn',
   chartAgo: '{n} turns ago',
+  chartStart: 'the start',
   chartUp: 'up {by} from {when}',
   chartDown: 'down {by} from {when}',
   chartSame: 'the same as {when}',

@@ -5,8 +5,9 @@
  */
 import { anyOf } from '../entities.ts'
 import { givenProblems } from '../givenLinks.ts'
-import { bindLink, endProblems, endsOf, isLinked, linkOf, setLinked, type LinkDef, type LinkState } from '../links.ts'
+import { bindLink, endProblems, endsOf, givenEnds, isLinked, linkOf, setLinked, type LinkDef, type LinkState } from '../links.ts'
 import { holdShares } from '../shares.ts'
+import { dropLinkHistory } from './stats.ts'
 import { byId, defineFeature, listWords, mergedById } from './feature.ts'
 
 /** The links feature's state, condition, effect, content key and reference, as types. */
@@ -74,8 +75,9 @@ export const links = defineFeature<LinksShape>({
         const ends = endsOf(state, effect.of, effect.toward)
         if (!link || !ends) return state
         const made = setLinked(state, game, link, ...ends, effect.to)
-        // Nothing to hold when it did nothing, or parted them.
-        return made === state || !effect.to ? made : setLinked(holdShares(state, game, link, ends[0]), game, link, ...ends, true)
+        if (made === state) return state
+        // Parted, its past goes with it. Made, the shares beside it are held as they were.
+        return !effect.to ? dropLinkHistory(made, game, link, ...ends) : setLinked(holdShares(state, game, link, ends[0]), game, link, ...ends, true)
       },
       references: (effect) => [
         { link: effect.link, of: effect.of, toward: effect.toward },
@@ -114,6 +116,24 @@ export const links = defineFeature<LinksShape>({
     for (const entity of game.entities ?? []) {
       const ref = `${entity.of}:${entity.id}`
       for (const what of givenProblems(game, entity.of, ref, entity.links)) tools.problem({ list: 'entity', id: ref }, `entity ${ref}`, what)
+    }
+    // One link has one set of stats: written from both ends, the two have to say the same.
+    for (const link of all.filter((one) => one.both)) {
+      const seen = new Map<string, Readonly<Record<string, number>>>()
+      for (const entity of (game.entities ?? []).filter((one) => one.of === link.from && one.links?.[link.id])) {
+        const ref = `${entity.of}:${entity.id}`
+        for (const [far, stats] of givenEnds(link, entity.links![link.id]!)) {
+          for (const [stat, value] of Object.entries(seen.get(`${far} ${ref}`) ?? {})) {
+            if (stats[stat] !== undefined && stats[stat] !== value)
+              tools.problem(
+                { list: 'entity', id: ref },
+                `entity ${ref}`,
+                `link "${link.id}" with ${far} starts "${stat}" at ${stats[stat]}, and ${value} from the other end`,
+              )
+          }
+          seen.set(`${ref} ${far}`, stats)
+        }
+      }
     }
   },
   resolve: (game) => ({

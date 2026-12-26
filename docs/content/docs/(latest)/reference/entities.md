@@ -12,7 +12,7 @@ In the showcase: `examples/showcase/src/world/things.ts`, which declares clothin
 import { PLAYER, YOU, declaredTrait, declaredWithTrait, entitiesOf, entityDescription, entityImage, entityKv, entityName, entityOf, entityTags, isUnique, ownedCount, parseRef, protagonist, receiversOf, receiveThing, releaseThing, resolveYou, traitOf, withTrait, writeEntity } from '@ifloom/engine'
 import type { EntityDef, EntityState, KindDef, Played, Select, Someone, TraitData, TraitRegistry, TraitSource, TraitTable } from '@ifloom/engine'
 import {
-  anyOf, bindAnySelected, bindCurrent, bindSelected, everyEntity, hasEntity, selectedEntities, selectionReferences, setTraitState, traitState,
+  anyOf, bindAnySelected, bindCurrent, bindSelected, everyEntity, hasEntity, isSelected, selectedEntities, selectionReferences, setTraitState, traitState,
 } from '@ifloom/engine/plugin'
 ```
 
@@ -400,9 +400,11 @@ import { bindCurrent } from '@ifloom/engine/plugin'
 holds(state, game, bindCurrent({ stat: 'morale', of: '$', gte: 75 }, 'staff:ana'))
 ```
 
-### selectedEntities and bindSelected
+### selectedEntities, isSelected and bindSelected
 
 `selectedEntities` returns the entities a [selection](#select) picks now, and `bindSelected` returns content with one of them put in. Every parameter is in [`selectedEntities`](/docs/api/engine-plugin#selectedentities) and [`bindSelected`](/docs/api/engine-plugin#bindselected).
+
+`isSelected` returns whether a selection picks one entity, which costs less than finding it in the whole list. A plugin asks it before a command acts on the entity the command names. Every parameter is in [`isSelected`](/docs/api/engine-plugin#isselected).
 
 A plugin calls them when its own content has a selection, as an [action's `each`](/docs/reference/actions#each) does. `bindSelected` puts the entity in place of `'$'` and of the name the selection's `as` gives, such as `$street`. In words the player reads, `$street` becomes the entity's name.
 

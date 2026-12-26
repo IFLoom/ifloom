@@ -12,7 +12,7 @@
  */
 import type { Game } from '../game.ts'
 import type { EntityRef } from '../entities.ts'
-import { bindCurrent, entitiesOf, entityText, hasEntity, parseRef } from '../entities.ts'
+import { bindOwner, entitiesOf, entityText, hasEntity, parseRef } from '../entities.ts'
 import { bindLink, isLinked, linkedTo, type LinkDef } from '../links.ts'
 import { shareTotal } from '../shares.ts'
 import type { Command, GameState } from '../types.ts'
@@ -123,7 +123,7 @@ export function statChanges(before: GameState, after: GameState, game: Game, cx:
   const add = (id: string, of: EntityRef | undefined, toward?: EntityRef) => {
     if (!tracked.has(id)) return
     const def = statOf(game, id)
-    if (!def || !cx.holds(after, game, toward ? bindLink(def.visible, of!, toward) : of ? bindCurrent(def.visible, of) : def.visible)) return
+    if (!def || !cx.holds(after, game, toward ? bindLink(def.visible, of!, toward) : of ? bindOwner(def.visible, of) : def.visible)) return
     const from = statValue(before, game, id, of, cx, toward)
     const to = statValue(after, game, id, of, cx, toward)
     if (from === to || !Number.isFinite(from) || !Number.isFinite(to)) return

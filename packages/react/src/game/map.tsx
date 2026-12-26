@@ -1,5 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
-import type { EntityView, StatView } from '@ifloom/engine'
+import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { formatStat, statOf, type EntityView, type StatView } from '@ifloom/engine'
 import { Button } from '../components/ui/button.tsx'
 import { assetUrl } from './assets.ts'
 import { useGame } from './context.tsx'
@@ -21,7 +21,10 @@ export type RegionMapProps = {
    * the most of it. Every region looks the same if left out.
    */
   by?: { stat: string; link?: string }
-  /** The lead under which a region is contested, in the link's stat, and is hatched in the runner-up's colour. 10 if left out. */
+  /**
+   * The lead under which a region is contested, in the link's stat, and is hatched in the runner-up's colour. A tenth of
+   * the stat's range if left out.
+   */
   contested?: number
   /** The map's shape, as CSS writes an aspect ratio. `'1/1'` if left out. */
   aspect?: string
@@ -57,8 +60,29 @@ function zoomed(from: Window, zoom: number, [across, down]: [number, number] = [
   return held({ x: from.x + shift * across, y: from.y + shift * down, zoom: next })
 }
 
-function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, className }: RegionMapProps) {
-  const { view } = useGame()
+/** Room kept between two labels, in pixels. */
+const GAP = 2
+
+/**
+ * The labels to leave out, so that none covers another: each is kept in turn unless it would lie over one kept before
+ * it. The one chosen comes first, then the widest regions, whose labels have most room. Zooming in brings the rest back.
+ */
+function crowdedOut(labels: ReadonlyMap<string, HTMLElement>, first: readonly (string | null)[], sizes: Readonly<Record<string, number>>): string[] {
+  const rank = (ref: string) => (first.includes(ref) ? Infinity : (sizes[ref] ?? 0))
+  const kept: DOMRect[] = []
+  const out: string[] = []
+  for (const [ref, element] of [...labels].sort(([a], [b]) => rank(b) - rank(a))) {
+    const box = element.getBoundingClientRect()
+    const over = kept.some((one) => box.left < one.right + GAP && one.left < box.right + GAP && box.top < one.bottom + GAP && one.top < box.bottom + GAP)
+    // Outside a browser nothing has a size, and nothing is over anything.
+    if (box.width && over) out.push(ref)
+    else kept.push(box)
+  }
+  return out.sort()
+}
+
+function RegionMapImpl({ kind, by, contested, aspect = '1/1', background, className }: RegionMapProps) {
+  const { view, runner } = useGame()
   const words = useWords()
   const id = useId()
   const motion = useMotion()
@@ -68,11 +92,17 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
   const [asList, setAsList] = useState(false)
   const [on, setOn] = useState<Window>(WHOLE)
   const [centres, setCentres] = useState<Record<string, readonly [number, number]>>({})
+  const [sizes, setSizes] = useState<Record<string, number>>({})
+  const [crowded, setCrowded] = useState<readonly string[]>([])
+  // The sizes of the map and its labels, empty while the map is folded away.
+  const [laidOut, setLaidOut] = useState('')
   const paths = useRef(new Map<string, SVGPathElement>())
+  const labels = useRef(new Map<string, HTMLElement>())
   const box = useRef<HTMLDivElement>(null)
   // Pointers down on the map, and whether the press has become a drag, which chooses nothing.
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const dragged = useRef(false)
+  const settled = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const map = usePart('region-map', 'flex flex-col gap-3 text-sm', className)
   const tools = usePart('region-map-tools', 'flex flex-wrap gap-1.5')
@@ -97,16 +127,35 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
     return [typeof spec === 'string' ? { entry, path: spec, at: undefined } : { entry, path: spec.path, at: spec.label }]
   })
   const outlines = regions.map(({ entry, path }) => `${entry.ref} ${path}`).join('\n')
-  // A label goes in the middle of its region's box, unless content places it: only the browser can measure a path.
+  // A label goes in the middle of its region's box, unless content places it: only the browser can measure a path, and
+  // only once it's on show.
+  const onShow = laidOut !== ''
   useLayoutEffect(() => {
     const found: Record<string, readonly [number, number]> = {}
+    const size: Record<string, number> = {}
     for (const [ref, element] of paths.current) {
       if (typeof element.getBBox !== 'function') continue
       const { x, y, width, height } = element.getBBox()
+      if (!width && !height) continue
       found[ref] = [x + width / 2, y + height / 2]
+      size[ref] = width * height
     }
     setCentres(found)
-  }, [outlines, asList])
+    setSizes(size)
+  }, [outlines, asList, onShow])
+  // How many labels fit depends on the map's size and on theirs, which the page or a font that loads late can change.
+  const names = regions.map(({ entry }) => entry.name).join('\n')
+  useEffect(() => {
+    if (!box.current || typeof ResizeObserver === 'undefined') return
+    const all = [box.current, ...labels.current.values()]
+    const watch = new ResizeObserver(() => setLaidOut(box.current?.offsetWidth ? all.map((one) => `${one.offsetWidth}x${one.offsetHeight}`).join(' ') : ''))
+    for (const one of all) watch.observe(one)
+    return () => watch.disconnect()
+  }, [asList, entries.length === 0, names, centres, on])
+  useLayoutEffect(() => {
+    const out = crowdedOut(labels.current, [chosen, focused], sizes)
+    setCrowded((before) => (before.join('\n') === out.join('\n') ? before : out))
+  }, [centres, sizes, on, laidOut, chosen, focused, names, asList])
   if (!entries.length) return null
 
   const holding = (entry: EntityView): Held => {
@@ -125,13 +174,13 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
       .sort((a, b) => b.has.value - a.has.value)
     const [first, second] = ends
     if (!first) return { share: 0, words: words('regionNobody') }
-    const close = second && first.has.value - second.has.value < contested ? second : undefined
+    const close = second && first.has.value - second.has.value < (contested ?? (first.has.max - first.has.min) / 10) ? second : undefined
     const says = (end: typeof first) => `${end.name} ${end.has.text}`
     return {
-      hue: hueOf(view, first.ref),
+      hue: hueOf(view, runner.game, first.ref),
       share: shareOf(first.has),
       holder: first.ref,
-      ...(close ? { rival: { hue: hueOf(view, close.ref) } } : {}),
+      ...(close ? { rival: { hue: hueOf(view, runner.game, close.ref) } } : {}),
       words: close ? words('regionContested', { first: says(first), second: says(close) }) : says(first),
     }
   }
@@ -140,7 +189,16 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
   const holders =
     by?.link === undefined
       ? []
-      : [...new Map(entries.flatMap((entry) => entry.links.find((link) => link.id === by.link)?.entries ?? []).map((far) => [far.ref, far.name] as const))]
+      : [
+          ...new Map(
+            entries
+              .flatMap((entry) => entry.links.find((link) => link.id === by.link)?.entries ?? [])
+              .filter((far) => far.stats.some((one) => one.key === by.stat && one.value > one.min))
+              .map((far) => [far.ref, far.name] as const),
+          ),
+        ]
+  // Else what pale and deep stand for, from the lowest the stat goes to the highest.
+  const shade = by && by.link === undefined ? entries.flatMap((entry) => entry.stats).find((one) => one.key === by.stat) : undefined
   const card = entries.find((entry) => entry.ref === chosen)
 
   /** Where a pointer is, as shares of the map's width and height. */
@@ -149,6 +207,7 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
     return [(x - left) / (width || 1), (y - top) / (height || 1)]
   }
   const down = (event: PointerEvent) => {
+    clearTimeout(settled.current)
     if (!pointers.current.size) dragged.current = false
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
@@ -174,7 +233,12 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
     }
     pointers.current.set(event.pointerId, now)
   }
-  const up = (event: PointerEvent) => void pointers.current.delete(event.pointerId)
+  const up = (event: PointerEvent) => {
+    pointers.current.delete(event.pointerId)
+    // The click a drag ends with comes straight after. One later is a new one, as a screen reader sends with no press.
+    clearTimeout(settled.current)
+    if (dragged.current) settled.current = setTimeout(() => (dragged.current = false), 100)
+  }
 
   const span = 100 / on.zoom
   /** A point of the drawing as a place on the map, in percent, or undefined when it's out of sight. */
@@ -277,7 +341,18 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
             {all.map(({ entry, centre }) => {
               const at = shownAt(centre)
               return at ? (
-                <span key={entry.ref} {...label} style={at} aria-hidden>
+                <span
+                  key={entry.ref}
+                  ref={(element) => {
+                    if (element) labels.current.set(entry.ref, element)
+                    else labels.current.delete(entry.ref)
+                  }}
+                  {...label}
+                  data-crowded={crowded.includes(entry.ref) ? '' : undefined}
+                  // Hidden and not left out, so it can still be measured.
+                  style={crowded.includes(entry.ref) ? { ...at, visibility: 'hidden' } : at}
+                  aria-hidden
+                >
                   {entry.name}
                 </span>
               ) : null
@@ -287,8 +362,19 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
             <ul {...key}>
               {holders.map(([ref, name]) => (
                 <li key={ref} {...keyEntry}>
-                  <span {...swatch} data-region-hue="" style={{ '--ifloom-region-hue': hueOf(view, ref) } as CSSProperties} aria-hidden />
+                  <span {...swatch} data-region-hue="" style={{ '--ifloom-region-hue': hueOf(view, runner.game, ref) } as CSSProperties} aria-hidden />
                   {name}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {shade && regions.length ? (
+            <ul {...key}>
+              <li {...keyEntry}>{shade.label}</li>
+              {[0, 1].map((share) => (
+                <li key={share} {...keyEntry}>
+                  <span {...swatch} data-shade="" style={{ '--ifloom-region-share': share } as CSSProperties} aria-hidden />
+                  {formatStat(statOf(runner.game, shade.key), share ? shade.max : shade.min)}
                 </li>
               ))}
             </ul>

@@ -9,6 +9,7 @@ import {
   AS_NAME,
   bindCurrent,
   bindEntity,
+  bindOwner,
   createdRecord,
   dropRecord,
   entitiesOf,
@@ -48,7 +49,7 @@ import { byId, defineFeature, type EffectContext, type FeatureCheckTools, type F
 import type { WordShape, WordWalk } from '../words.ts'
 import { inRange, wanted } from '../range.ts'
 import { drawnFields, drawnReferences, type DrawnValue, type FileDraw, type JoinDraw, type PoolDraw, type RandomDraw } from './pools.ts'
-import { statOf, statView, type StatView } from './stats.ts'
+import { dropHistory, statOf, statView, workingOut, type StatView } from './stats.ts'
 import { artSrc, spokenIds } from '../sceneBody.ts'
 
 /** An entity as the player sees it, in an {@link EntitiesView}'s `entries`. */
@@ -88,6 +89,8 @@ export type LinksView = {
   id: string
   /** The link's label, for a heading. */
   label: string
+  /** True for a two-way link, which each of its two entities lists. Left out for one that goes one way. */
+  both?: true
   /** The entities at the other end that the player can see, content's links first and then those made in play. */
   entries: LinkedView[]
 }
@@ -344,7 +347,23 @@ export function selected(state: GameState, game: Game, select: Select, cx: Featu
 export function selects(state: GameState, game: Game, select: Select, ref: EntityRef, cx: FeatureContext): boolean {
   if (!hasEntity(state, game, ref)) return false
   const alone = select.highest === undefined && select.lowest === undefined && select.take === undefined
-  return (alone ? selectedOf([ref], state, game, select, cx) : selected(state, game, select, cx)).includes(ref)
+  return alone ? selectedOf([ref], state, game, select, cx).length > 0 : pickedOf(state, game, select, cx).has(ref)
+}
+
+/** Who each selection that orders or takes picks in a state, which never changes in place. */
+const picked = new WeakMap<GameState, WeakMap<Game, WeakMap<Select, ReadonlySet<EntityRef>>>>()
+
+/** Everyone a selection picks, worked out once for a state: a view asks about each of them, for every button. */
+function pickedOf(state: GameState, game: Game, select: Select, cx: FeatureContext): ReadonlySet<EntityRef> {
+  // Inside a stat that is being worked out, one that reads itself has a stand-in for its value.
+  if (workingOut()) return new Set(selected(state, game, select, cx))
+  let games = picked.get(state)
+  if (!games) picked.set(state, (games = new WeakMap()))
+  let selects = games.get(game)
+  if (!selects) games.set(game, (selects = new WeakMap()))
+  let found = selects.get(select)
+  if (!found) selects.set(select, (found = new Set(selected(state, game, select, cx))))
+  return found
 }
 
 /** Those of `refs` a selection covers, in its order and no more than it takes. */
@@ -413,8 +432,7 @@ function drawnFrom(state: GameState, game: Game, select: DrawnSelect, cx: Featur
 /** Returns a `count` condition's selection, its kind or its `Select`. Its own `where` and the condition's must both hold. */
 export function countSelect(condition: EntitiesShape['conditions']['count']): Select {
   if (typeof condition.count === 'string') return { of: condition.count, where: condition.where }
-  const both = [condition.count.where, condition.where].filter((when): when is Condition => when !== undefined)
-  return { ...condition.count, where: both.length > 1 ? { all: both } : both[0] }
+  return { ...condition.count, where: bothWheres(condition.count.where, condition.where) }
 }
 
 /** Returns the number of distinct entities a `count` condition counts. */
@@ -553,10 +571,25 @@ function createdOne(state: GameState, effect: EntitiesShape['effects']['create']
   return made({ ...state, created: { ...state.created, [kind]: n } }, `#${n}`)
 }
 
+/**
+ * The state with everything the core keeps about an entity gone: its record, its links, its past and the count of each
+ * action done on it. One made again under the same id is new.
+ */
+function forgotten(state: GameState, ref: string): GameState {
+  const left = dropHistory(dropLinks(dropRecord(state, ref), ref), ref)
+  const done = Object.entries(left.chosen ?? {}).filter(([key]) => !key.startsWith(`${ref}#`))
+  return done.length === Object.keys(left.chosen ?? {}).length ? left : { ...left, chosen: Object.fromEntries(done) }
+}
+
 /** What an `each` runs over, as a `Select`, with its `where`. */
 function eachSelect(effect: EntitiesShape['effects']['each']): DrawnSelect {
-  const select = typeof effect.each === 'string' ? { of: effect.each } : { ...effect.each }
-  return effect.where !== undefined ? { ...select, where: effect.where } : select
+  const select: DrawnSelect = typeof effect.each === 'string' ? { of: effect.each } : effect.each
+  return { ...select, where: bothWheres(select.where, effect.where) }
+}
+
+/** Two `where`s as one, the selection's own and the one beside it. */
+function bothWheres(own: Condition | undefined, beside: Condition | undefined): Condition | undefined {
+  return own !== undefined && beside !== undefined ? { all: [own, beside] } : (own ?? beside)
 }
 
 /** The kinds the game declares, with the ones its plugins bring. */
@@ -757,7 +790,7 @@ export const entities = defineFeature<EntitiesShape>({
         const ref = effect.remove
         if (!hasEntity(state, game, ref)) return state
         // A protagonist removed is played no more. What plugins keep about it is theirs to forget.
-        const gone = dropLinks(dropRecord(state.you === ref ? { ...state, you: null } : state, ref), ref)
+        const gone = forgotten(state.you === ref ? { ...state, you: null } : state, ref)
         // A declared one stays gone: nothing in the save says it was ever there otherwise.
         return entityDef(game, ref) && !(gone.removed ?? []).includes(ref) ? { ...gone, removed: [...(gone.removed ?? []), ref] } : gone
       },
@@ -906,7 +939,7 @@ export const entities = defineFeature<EntitiesShape>({
               image: image === undefined ? null : artSrc(image),
               tags: entityTags(state, game, ref),
               flags: Object.fromEntries(Object.entries(kind.flags ?? {}).map(([name, when]) => [name, holdsFor(when, ref)])),
-              stats: stats.filter((stat) => holdsFor(stat.visible, ref)).map((stat) => statView(state, game, stat, ref, cx)),
+              stats: stats.filter((stat) => cx.holds(state, game, bindOwner(stat.visible, ref))).map((stat) => statView(state, game, stat, ref, cx)),
               kv: entityKv(state, game, ref),
               links: linksView(state, game, ref, cx),
               actions: shown.entityActions[ref] ?? [],
@@ -944,6 +977,7 @@ function linksView(state: GameState, game: Game, ref: EntityRef, cx: FeatureCont
       return {
         id: link.id,
         label: link.label!,
+        ...(link.both ? { both: true as const } : {}),
         entries: linkedTo(state, game, link.id, ref)
           .filter((far) => shows(link, far))
           .map((far) => ({

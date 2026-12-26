@@ -23,7 +23,7 @@ npx ifloom playtest
 npx ifloom playtest --turns 30 --out playtest/month.txt
 ```
 
-It writes every screen with the command taken on it to `playtest.txt`, and one row of numbers per turn to `playtest.txt.metrics`: each stat as the turn ended, a count of each listed kind of entity, the scenes entered and the commands refused. Then it prints the numbers and each refusal with its turn and reason. It exits with `1` if any command was refused, since that's a button the game offered and then wouldn't do.
+It writes every screen with the command taken on it to `playtest.txt`, and one row of numbers per turn to `playtest.txt.metrics`: each stat once the turn had ended, with everything its end did, a count of each listed kind of entity, the scenes entered and the commands refused. Then it prints the numbers and each refusal with its turn and reason. It exits with `1` if any command was refused, since that's a button the game offered and then wouldn't do.
 
 ## Read the transcript
 

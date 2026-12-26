@@ -114,7 +114,7 @@ A [trigger](/docs/reference/triggers) with it can answer a rival's move with a s
 
 ### RivalsState and MadeMove
 
-`RivalsState` is what a save keeps at `state.plugins.rivals`, the moves made as the last turn ended in `last`, each a `MadeMove`. Every field is in [`RivalsState`](/docs/api/plugin-rivals#rivalsstate) and [`MadeMove`](/docs/api/plugin-rivals#mademove). The next turn's moves replace them.
+`RivalsState` is what a save keeps at `state.plugins.rivals`, the moves made as the last turn ended in `last`, each a `MadeMove`. Every field is in [`RivalsState`](/docs/api/plugin-rivals#rivalsstate) and [`MadeMove`](/docs/api/plugin-rivals#mademove). The next turn's moves replace them. A `MadeMove` keeps the name of an entity made in play, so a move that removes its target can still be told.
 
 ## View
 

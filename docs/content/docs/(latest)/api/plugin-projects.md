@@ -7,7 +7,7 @@ Generated from the source of `@ifloom/plugin-projects` and `@ifloom/plugin-proje
 ## @ifloom/plugin-projects
 
 - Functions: [`projectOf`](#projectof), [`projects`](#projects), [`projectsOf`](#projectsof)
-- Types: [`ProjectDef`](#projectdef), [`ProjectEntity`](#projectentity), [`ProjectOffer`](#projectoffer), [`ProjectPeople`](#projectpeople), [`ProjectPerson`](#projectperson), [`ProjectPlan`](#projectplan), [`ProjectsState`](#projectsstate), [`ProjectsView`](#projectsview), [`ProjectUnderWay`](#projectunderway), [`RunningProject`](#runningproject)
+- Types: [`ProjectDef`](#projectdef), [`ProjectEntity`](#projectentity), [`ProjectOffer`](#projectoffer), [`ProjectPeople`](#projectpeople), [`ProjectPerson`](#projectperson), [`ProjectPlan`](#projectplan), [`ProjectsPanel`](#projectspanel), [`ProjectsState`](#projectsstate), [`ProjectsView`](#projectsview), [`ProjectUnderWay`](#projectunderway), [`RunningProject`](#runningproject)
 
 ### ProjectDef
 
@@ -246,6 +246,27 @@ function projectsOf(game: Game): ProjectDef[]
 
 Uses: [`Game`](/docs/api/engine#game), [`ProjectDef`](#projectdef).
 
+### ProjectsPanel
+
+Type.
+
+The projects to show, all of them in `ProjectsView` and those on the open panel in its `panel`.
+
+```ts shape
+import type { ProjectsPanel } from '@ifloom/plugin-projects'
+type ProjectsPanel = {
+  offers: ProjectOffer[]
+  plan: ProjectPlan | null
+  running: ProjectUnderWay[]
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `offers` | [`ProjectOffer[]`](#projectoffer) |  |  | The projects on offer, in the order declared. |
+| `plan` | [`ProjectPlan`](#projectplan) `\| null` |  |  | The project being planned, or null. |
+| `running` | [`ProjectUnderWay[]`](#projectunderway) |  |  | The projects under way, in the order started. |
+
 ### ProjectsState
 
 Type. Explained in [Projects](/docs/reference/plugins/projects#projectsstate).
@@ -283,6 +304,7 @@ type ProjectsView = {
   offers: ProjectOffer[]
   plan: ProjectPlan | null
   running: ProjectUnderWay[]
+  panel: ProjectsPanel | null
 }
 ```
 
@@ -291,6 +313,7 @@ type ProjectsView = {
 | `offers` | [`ProjectOffer[]`](#projectoffer) |  |  | The projects on offer, in the order declared. |
 | `plan` | [`ProjectPlan`](#projectplan) `\| null` |  |  | The project being planned, or null. |
 | `running` | [`ProjectUnderWay[]`](#projectunderway) |  |  | The projects under way, in the order started. |
+| `panel` | [`ProjectsPanel`](#projectspanel) `\| null` |  |  | The projects on the open `projects` panel, or null while it's closed. What's on offer is left out while one is being planned. |
 
 ### ProjectUnderWay
 
@@ -364,15 +387,17 @@ type RunningProject = {
 
 Const. Explained in [Projects](/docs/reference/plugins/projects#projectboard).
 
-Renders the projects under way, then the one being planned, or the ones on offer while nothing is. `title={false}`
-leaves the heading off.
+Renders the projects under way, then the one being planned, or the ones on offer while nothing is.
+
+`title={false}` leaves the heading off, and `offers={false}` the list of what's on offer, for a game that starts each
+from somewhere else, such as a button on each street.
 
 A plan shows who could go, each a button to press, and the chance as people are chosen. A refused button shows the
 engine's reason. It renders nothing in a game without the plugin.
 
 ```ts shape
 import { ProjectBoard } from '@ifloom/plugin-projects/react'
-const ProjectBoard: ComponentType<{ className?: string; title?: string | false; }>
+const ProjectBoard: ComponentType<{ className?: string; title?: string | false; offers?: boolean; }>
 ```
 
 ### PROJECTS_WORDS

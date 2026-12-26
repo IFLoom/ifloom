@@ -54,6 +54,8 @@ declare module '@ifloom/react' {
     'project-person': true
     'project-targets': true
     'project-actions': true
+    'project-target': true
+    'project-cancel': true
   }
 }
 
@@ -106,7 +108,7 @@ function Offer({ offer }: { offer: ProjectOffer }) {
       ) : (
         <div {...targets}>
           {offer.targets.map((target) => (
-            <Pick key={target.ref} choice={target.plan} part="project-actions" />
+            <Pick key={target.ref} choice={target.plan} part="project-target" />
           ))}
         </div>
       )}
@@ -114,10 +116,11 @@ function Offer({ offer }: { offer: ProjectOffer }) {
   )
 }
 
-/** A small button for one entity, with the reason beside its name while it's refused. */
-function Pick({ choice, part, picked }: { choice: ProjectPlan['start']; part: 'project-person' | 'project-actions'; picked?: boolean }) {
+/** A small button, for one entity or to call a project off, with the reason beside its name while it's refused. */
+function Pick({ choice, part, picked }: { choice: ProjectPlan['start']; part: 'project-person' | 'project-target' | 'project-cancel'; picked?: boolean }) {
   const { send } = usePlugin(PROJECTS)
-  const button = usePart(part, buttonVariants({ size: 'sm', variant: picked ? 'default' : 'outline' }))
+  const variant = part === 'project-cancel' ? 'ghost' : picked ? 'default' : 'outline'
+  const button = usePart(part, `${buttonVariants({ size: 'sm', variant })}${part === 'project-cancel' ? ' self-start' : ''}`)
   return (
     <button type="button" {...button} aria-pressed={picked} disabled={Boolean(choice.disabled)} onClick={() => send(choice.command)}>
       {choice.disabled ? `${choice.label} · ${choice.disabled}` : choice.label}
@@ -165,11 +168,10 @@ function Plan({ plan }: { plan: ProjectPlan }) {
 
 /** A project under way: who's on it, how far along it is, and a button to call it off. */
 function UnderWay({ project }: { project: ProjectUnderWay }) {
-  const { words, send } = usePlugin(PROJECTS)
+  const { words } = usePlugin(PROJECTS)
   const { card, details } = useCard()
   const left = useKitPart('note', 'project-left')
   const meter = useKitPart('meter', 'project-meter')
-  const cancel = usePart('project-actions', `${buttonVariants({ size: 'sm', variant: 'ghost' })} self-start`)
   const facts = [...project.who.map((one) => one.name), ...(project.chance === null ? [] : [words('projectChance', { n: project.chance })])]
   return (
     <li {...card} data-project={project.id} data-running="">
@@ -179,21 +181,21 @@ function UnderWay({ project }: { project: ProjectUnderWay }) {
         <span style={{ width: `${Math.round((100 * (project.turns - project.left)) / project.turns)}%` }} />
       </div>
       <p {...left}>{project.left <= 1 ? words('projectLastTurn') : words('projectLeft', { n: project.left })}</p>
-      <button type="button" {...cancel} disabled={Boolean(project.cancel.disabled)} onClick={() => send(project.cancel.command)}>
-        {project.cancel.label}
-      </button>
+      <Pick choice={project.cancel} part="project-cancel" />
     </li>
   )
 }
 
-function ProjectBoardImpl({ className, title }: { className?: string; title?: string | false }) {
+function ProjectBoardImpl({ className, title, offers: listed = true }: { className?: string; title?: string | false; offers?: boolean }) {
   const { words } = usePlugin(PROJECTS)
   const view = useProjects()
   const board = usePart('projects', 'flex flex-col gap-3', className)
   const heading = useKitPart('heading', 'projects-title')
   const empty = useKitPart('note', 'projects-empty')
   if (!view) return null
-  const { offers, plan, running } = view
+  const { plan, running } = view
+  const offers = listed ? view.offers : []
+  if (!listed && !plan && !running.length) return null
   return (
     <section {...board} data-projects>
       {title === false ? null : <h3 {...heading}>{title ?? words('projects')}</h3>}
@@ -218,8 +220,10 @@ function ProjectBoardImpl({ className, title }: { className?: string; title?: st
 }
 
 /**
- * Renders the projects under way, then the one being planned, or the ones on offer while nothing is. `title={false}`
- * leaves the heading off.
+ * Renders the projects under way, then the one being planned, or the ones on offer while nothing is.
+ *
+ * `title={false}` leaves the heading off, and `offers={false}` the list of what's on offer, for a game that starts each
+ * from somewhere else, such as a button on each street.
  *
  * A plan shows who could go, each a button to press, and the chance as people are chosen. A refused button shows the
  * engine's reason. It renders nothing in a game without the plugin.

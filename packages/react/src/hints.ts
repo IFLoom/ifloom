@@ -10,6 +10,8 @@
  * - `ui.reveal` on a block: the block waits, then comes in.
  * - `ui.display` on a stat: a number, a bar or pips.
  * - `ui.hue` on an entity or a kind: the colour of their spoken lines.
+ *   A map and a board tell them apart by it too.
+ * - `ui.region` on an entity: its outline on a `RegionMap`.
  * - `ui.dice` on a block: the roll under that key is drawn here, as dice that
  *   tumble and settle before the block comes in.
  * - `ui.timer` on a block: the timer by that id counts down here, after the
@@ -64,6 +66,14 @@ export type Reveal = {
 /** The value of a stat's `ui.display` hint, which renders it as its number, a bar from `min` to `max`, or pips, one per point. */
 export type StatDisplay = 'number' | 'bar' | 'pips'
 
+/**
+ * The value of an entity's `ui.region` hint, its outline on a `RegionMap`.
+ *
+ * It's SVG path data drawn in a box 100 wide and 100 high, whatever shape the map is. With `label`, the entity's name
+ * goes at that point, across and down, and not in the middle of the outline.
+ */
+export type Region = string | { path: string; label?: readonly [number, number] }
+
 declare module '@ifloom/engine' {
   interface SceneUi {
     /** The transitions this scene, or this location's room, comes on screen and goes off with. The game's `ui.transition` if left out. */
@@ -109,8 +119,10 @@ declare module '@ifloom/engine' {
     display?: StatDisplay
   }
   interface EntityUi {
-    /** The colour of the entity's spoken lines, as a hue from 0 to 360. */
+    /** The colour of the entity's spoken lines, and of what it holds on a map, as a hue from 0 to 360. */
     hue?: number
+    /** The entity's outline on a `RegionMap`, such as `'M10 10 L40 12 L38 45 Z'`. */
+    region?: Region
   }
   interface InlineUi {
     /**
@@ -323,6 +335,20 @@ export const UI_HINTS: readonly UiHint[] = [
     name: 'hue',
     on: ['entity'],
     check: (hue) => (typeof hue === 'number' && hue >= 0 && hue <= 360 ? undefined : 'ui.hue is a number from 0 to 360'),
+  },
+  {
+    name: 'region',
+    on: ['entity'],
+    check: (region) => {
+      const spec = isRecord(region) ? region : { path: region }
+      const out: string[] = []
+      if (typeof spec.path !== 'string' || !/^\s*M[\d\s,.eE+\-MLHVCSQTAZ]*$/i.test(spec.path))
+        out.push('ui.region is an SVG path in a box 100 by 100, such as "M10 10 L40 12 L38 45 Z", or { path, label }')
+      const label = spec.label
+      if (label !== undefined && !(Array.isArray(label) && label.length === 2 && label.every((at) => typeof at === 'number' && at >= 0 && at <= 100)))
+        out.push('ui.region label is a point [across, down], each from 0 to 100')
+      return out
+    },
   },
   {
     name: 'transitionNames',

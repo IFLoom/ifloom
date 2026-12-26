@@ -145,6 +145,9 @@ export const words: Content = {
 | `ui.diceRolled` | `Rolled {dice}: {faces}, total {total}.`, what a screen reader hears for a roll. |
 | `ui.diceRolledPassed`, `ui.diceRolledFailed` | `Needed {against}: passed.` and `Needed {against}: failed.`, after it. |
 | `ui.diceDismiss` | `Dismiss the roll`, the [`DiceOverlay`](/docs/reference/react/components#diceoverlay)'s close button. |
+| `ui.zoomIn`, `ui.zoomOut`, `ui.showList`, `ui.showMap` | `Zoom in`, `Zoom out`, `Show as a list` and `Show the map`, a [`RegionMap`](/docs/reference/react/components#regionmap)'s buttons. |
+| `ui.regionHint` | `Choose a place on the map.`, under a map with nothing chosen. |
+| `ui.regionNobody`, `ui.regionContested` | `nobody`, and `contested, {first}, {second}`, in a region's screen-reader label. |
 | `ui.notices`, `ui.unread` | `Notices` and `Unread`, the notice strip's count and its screen-reader label. |
 | `ui.noticesMore`, `ui.noticesFewer` | `+{n} more` and `Show fewer`, the button that shows or hides older notices on a phone. |
 

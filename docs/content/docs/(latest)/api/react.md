@@ -6,8 +6,8 @@ Generated from the source of `@ifloom/react` and its TSDoc by `npm run api-docs`
 
 - Components: [`DefaultLayout`](#defaultlayout), [`GameProvider`](#gameprovider), [`GameShell`](#gameshell), [`InlineImage`](#inlineimage), [`InlineMail`](#inlinemail), [`InlineModal`](#inlinemodal), [`InlineMono`](#inlinemono), [`InlineProp`](#inlineprop), [`InlineTrigger`](#inlinetrigger), [`KeepPicturesOn`](#keeppictureson), [`Plugins`](#plugins), [`StatGauge`](#statgauge), [`UiProvider`](#uiprovider), [`WithPages`](#withpages)
 - Functions: [`assetUrl`](#asseturl), [`checkUiHints`](#checkuihints), [`mountGame`](#mountgame), [`poweredByIFLoom`](#poweredbyifloom), [`TextSize`](#textsize), [`useAudio`](#useaudio), [`useBacklog`](#usebacklog), [`useClock`](#useclock), [`useGame`](#usegame), [`useHolds`](#useholds), [`useMinigame`](#useminigame), [`useMods`](#usemods), [`useMotion`](#usemotion), [`usePage`](#usepage), [`usePart`](#usepart), [`usePicturesShown`](#usepicturesshown), [`usePluginUis`](#usepluginuis), [`useProfile`](#useprofile), [`useReducedMotion`](#usereducedmotion), [`useSaves`](#usesaves), [`useScene`](#usescene), [`useSetting`](#usesetting), [`useTimer`](#usetimer), [`useTimers`](#usetimers), [`useWords`](#usewords)
-- Constants: [`Backlog`](#backlog), [`Beat`](#beat), [`BeatGroup`](#beatgroup), [`ChangeItem`](#changeitem), [`Changes`](#changes), [`ChoiceButton`](#choicebutton), [`ChoiceList`](#choicelist), [`Clock`](#clock), [`Countdown`](#countdown), [`CreditsPage`](#creditspage), [`DiceOverlay`](#diceoverlay), [`DiceRoll`](#diceroll), [`EntityTable`](#entitytable), [`Fold`](#fold), [`Game`](#game), [`GameMenu`](#gamemenu), [`GatePage`](#gatepage), [`Hotspot`](#hotspot), [`InlineAction`](#inlineaction), [`InputField`](#inputfield), [`InputFields`](#inputfields), [`LayeredPicture`](#layeredpicture), [`LoadPage`](#loadpage), [`MediaViewer`](#mediaviewer), [`MinigameCard`](#minigamecard), [`ModManager`](#modmanager), [`Notice`](#notice), [`Notices`](#notices), [`NoticeStrip`](#noticestrip), [`Overlay`](#overlay), [`PanelHost`](#panelhost), [`Picture`](#picture), [`PriceTag`](#pricetag), [`RoomActions`](#roomactions), [`SavesMenu`](#savesmenu), [`Scene`](#scene), [`SceneHeader`](#sceneheader), [`Section`](#section), [`SettingsPage`](#settingspage), [`Sidebar`](#sidebar), [`SplashPage`](#splashpage), [`StatList`](#statlist), [`Story`](#story), [`TEXT_SIZES`](#text_sizes), [`Timers`](#timers), [`Tip`](#tip), [`Title`](#title), [`TitlePage`](#titlepage), [`TRANSITIONS`](#transitions), [`Video`](#video), [`When`](#when)
-- Types: [`BehaviourOptions`](#behaviouroptions), [`CheckUiOptions`](#checkuioptions), [`Classes`](#classes), [`ClockState`](#clockstate), [`Components`](#components), [`CountdownProps`](#countdownprops), [`DiceRollProps`](#dicerollprops), [`GameContextValue`](#gamecontextvalue), [`GameProps`](#gameprops), [`GameProviderProps`](#gameproviderprops), [`GameShellProps`](#gameshellprops), [`GateOptions`](#gateoptions), [`InlineComponent`](#inlinecomponent), [`InlineComponents`](#inlinecomponents), [`InlineProps`](#inlineprops), [`KeyOptions`](#keyoptions), [`MediaViewerProps`](#mediaviewerprops), [`MinigameControls`](#minigamecontrols), [`ModsOption`](#modsoption), [`ModsState`](#modsstate), [`MountOptions`](#mountoptions), [`NoticesProps`](#noticesprops), [`OverridableComponents`](#overridablecomponents), [`Page`](#page), [`PageDef`](#pagedef), [`PagesOptions`](#pagesoptions), [`PageState`](#pagestate), [`PanelComponent`](#panelcomponent), [`PartKey`](#partkey), [`PartNames`](#partnames), [`PluginSectionComponent`](#pluginsectioncomponent), [`PluginSpot`](#pluginspot), [`Reveal`](#reveal), [`RevealBeat`](#revealbeat), [`RevealGroup`](#revealgroup), [`RevealPoint`](#revealpoint), [`SavesState`](#savesstate), [`Say`](#say), [`SceneRolls`](#scenerolls), [`SceneTiming`](#scenetiming), [`ScreenTransition`](#screentransition), [`SectionProps`](#sectionprops), [`SidebarProps`](#sidebarprops), [`SplashCard`](#splashcard), [`SplashOptions`](#splashoptions), [`StatDisplay`](#statdisplay), [`StoryProps`](#storyprops), [`StyleOptions`](#styleoptions), [`Transition`](#transition), [`TransitionName`](#transitionname), [`UiOptions`](#uioptions), [`UiStringKey`](#uistringkey), [`VideoProps`](#videoprops), [`ViewerMedia`](#viewermedia), [`Words`](#words)
+- Constants: [`Backlog`](#backlog), [`Beat`](#beat), [`BeatGroup`](#beatgroup), [`ChangeItem`](#changeitem), [`Changes`](#changes), [`ChoiceButton`](#choicebutton), [`ChoiceList`](#choicelist), [`Clock`](#clock), [`Countdown`](#countdown), [`CreditsPage`](#creditspage), [`DiceOverlay`](#diceoverlay), [`DiceRoll`](#diceroll), [`EntityCard`](#entitycard), [`EntityTable`](#entitytable), [`Fold`](#fold), [`Game`](#game), [`GameMenu`](#gamemenu), [`GatePage`](#gatepage), [`Hotspot`](#hotspot), [`InlineAction`](#inlineaction), [`InputField`](#inputfield), [`InputFields`](#inputfields), [`LayeredPicture`](#layeredpicture), [`LoadPage`](#loadpage), [`MediaViewer`](#mediaviewer), [`MinigameCard`](#minigamecard), [`ModManager`](#modmanager), [`Notice`](#notice), [`Notices`](#notices), [`NoticeStrip`](#noticestrip), [`Overlay`](#overlay), [`PanelHost`](#panelhost), [`Picture`](#picture), [`PriceTag`](#pricetag), [`RegionMap`](#regionmap), [`RoomActions`](#roomactions), [`SavesMenu`](#savesmenu), [`Scene`](#scene), [`SceneHeader`](#sceneheader), [`Section`](#section), [`SettingsPage`](#settingspage), [`Sidebar`](#sidebar), [`SplashPage`](#splashpage), [`StatList`](#statlist), [`Story`](#story), [`TEXT_SIZES`](#text_sizes), [`Timers`](#timers), [`Tip`](#tip), [`Title`](#title), [`TitlePage`](#titlepage), [`TRANSITIONS`](#transitions), [`Video`](#video), [`When`](#when)
+- Types: [`BehaviourOptions`](#behaviouroptions), [`CheckUiOptions`](#checkuioptions), [`Classes`](#classes), [`ClockState`](#clockstate), [`Components`](#components), [`CountdownProps`](#countdownprops), [`DiceRollProps`](#dicerollprops), [`GameContextValue`](#gamecontextvalue), [`GameProps`](#gameprops), [`GameProviderProps`](#gameproviderprops), [`GameShellProps`](#gameshellprops), [`GateOptions`](#gateoptions), [`InlineComponent`](#inlinecomponent), [`InlineComponents`](#inlinecomponents), [`InlineProps`](#inlineprops), [`KeyOptions`](#keyoptions), [`MediaViewerProps`](#mediaviewerprops), [`MinigameControls`](#minigamecontrols), [`ModsOption`](#modsoption), [`ModsState`](#modsstate), [`MountOptions`](#mountoptions), [`NoticesProps`](#noticesprops), [`OverridableComponents`](#overridablecomponents), [`Page`](#page), [`PageDef`](#pagedef), [`PagesOptions`](#pagesoptions), [`PageState`](#pagestate), [`PanelComponent`](#panelcomponent), [`PartKey`](#partkey), [`PartNames`](#partnames), [`PluginSectionComponent`](#pluginsectioncomponent), [`PluginSpot`](#pluginspot), [`Region`](#region), [`RegionMapProps`](#regionmapprops), [`Reveal`](#reveal), [`RevealBeat`](#revealbeat), [`RevealGroup`](#revealgroup), [`RevealPoint`](#revealpoint), [`SavesState`](#savesstate), [`Say`](#say), [`SceneRolls`](#scenerolls), [`SceneTiming`](#scenetiming), [`ScreenTransition`](#screentransition), [`SectionProps`](#sectionprops), [`SidebarProps`](#sidebarprops), [`SplashCard`](#splashcard), [`SplashOptions`](#splashoptions), [`StatDisplay`](#statdisplay), [`StoryProps`](#storyprops), [`StyleOptions`](#styleoptions), [`Transition`](#transition), [`TransitionName`](#transitionname), [`UiOptions`](#uioptions), [`UiStringKey`](#uistringkey), [`VideoProps`](#videoprops), [`ViewerMedia`](#viewermedia), [`Words`](#words)
 
 ## assetUrl
 
@@ -399,6 +399,19 @@ type Classes = {
   'entity-actions'?: string | ((defaults: string) => string)
   'entity-desc'?: string | ((defaults: string) => string)
   'entity-value'?: string | ((defaults: string) => string)
+  'entity-card'?: string | ((defaults: string) => string)
+  'entity-stats'?: string | ((defaults: string) => string)
+  'region-map'?: string | ((defaults: string) => string)
+  'region-map-tools'?: string | ((defaults: string) => string)
+  'region-map-view'?: string | ((defaults: string) => string)
+  region?: string | ((defaults: string) => string)
+  'region-hatch'?: string | ((defaults: string) => string)
+  'region-outline'?: string | ((defaults: string) => string)
+  'region-label'?: string | ((defaults: string) => string)
+  'region-key'?: string | ((defaults: string) => string)
+  'region-key-entry'?: string | ((defaults: string) => string)
+  'region-swatch'?: string | ((defaults: string) => string)
+  'region-hint'?: string | ((defaults: string) => string)
   'input-label'?: string | ((defaults: string) => string)
   'input-field'?: string | ((defaults: string) => string)
   'input-options'?: string | ((defaults: string) => string)
@@ -665,6 +678,8 @@ type Components = {
   ModManager?: Override<{ className?: string; }> | undefined
   PanelHost?: Override<object> | undefined
   EntityTable?: Override<{ kinds?: string[]; className?: string; }> | undefined
+  EntityCard?: Override<{ entity: EntityView; className?: string; }> | undefined
+  RegionMap?: Override<RegionMapProps> | undefined
   InputFields?: Override<{ className?: string; }> | undefined
   InputField?: Override<{ input: InputView; }> | undefined
   Picture?: Override<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { 'data-part'?: string; }> | undefined
@@ -723,6 +738,8 @@ Plugins add fields of their own to it, which their pages list.
 | `ModManager` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }> \| undefined` | yes |  | The replacement for `ModManager`. |
 | `PanelHost` | [`Override`](/docs/api/react-kit#override)`<object> \| undefined` | yes |  | The replacement for `PanelHost`. |
 | `EntityTable` | [`Override`](/docs/api/react-kit#override)`<{ kinds?: string[]; className?: string; }> \| undefined` | yes |  | The replacement for `EntityTable`. |
+| `EntityCard` | [`Override`](/docs/api/react-kit#override)`<{ entity:` [`EntityView`](/docs/api/engine#entityview)`; className?: string; }> \| undefined` | yes |  | The replacement for `EntityCard`. |
+| `RegionMap` | [`Override`](/docs/api/react-kit#override)`<`[`RegionMapProps`](#regionmapprops)`> \| undefined` | yes |  | The replacement for `RegionMap`. |
 | `InputFields` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }> \| undefined` | yes |  | The replacement for `InputFields`. |
 | `InputField` | [`Override`](/docs/api/react-kit#override)`<{ input:` [`InputView`](/docs/api/engine#inputview)`; }> \| undefined` | yes |  | The replacement for `InputField`. |
 | `Picture` | [`Override`](/docs/api/react-kit#override)`<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { '…` | yes |  | The replacement for `Picture`. |
@@ -857,6 +874,20 @@ type DiceRollProps = {
 | `roll` | [`Roll`](/docs/api/engine#roll) |  |  | The roll to render, from `view.rolls`, with its dice, each die's face and its total. |
 | `animate` | `boolean` | yes |  | True to let the dice tumble before they settle. True if left out, and the `motion` option or a player's reduced-motion setting turns it off either way. |
 | `className` | `string` | yes |  | Classes added to the `dice` part's own. |
+
+## EntityCard
+
+Const. Explained in [Components](/docs/reference/react/components#entitycard).
+
+Renders one entity from `view.entities` as a card, with its picture, description, stats, links and a button for each
+of its actions.
+
+```ts shape
+import { EntityCard } from '@ifloom/react'
+const EntityCard: ComponentType<{ entity: EntityView; className?: string; }>
+```
+
+Uses: [`EntityView`](/docs/api/engine#entityview).
 
 ## EntityTable
 
@@ -1744,6 +1775,8 @@ type OverridableComponents = {
   ModManager: Override<{ className?: string; }>
   PanelHost: Override<object>
   EntityTable: Override<{ kinds?: string[]; className?: string; }>
+  EntityCard: Override<{ entity: EntityView; className?: string; }>
+  RegionMap: Override<RegionMapProps>
   InputFields: Override<{ className?: string; }>
   InputField: Override<{ input: InputView; }>
   Picture: Override<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { 'data-part'?: string; }>
@@ -1802,6 +1835,8 @@ Plugins add fields of their own to it, which their pages list.
 | `ModManager` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }>` |  |  | The replacement for `ModManager`. |
 | `PanelHost` | [`Override`](/docs/api/react-kit#override)`<object>` |  |  | The replacement for `PanelHost`. |
 | `EntityTable` | [`Override`](/docs/api/react-kit#override)`<{ kinds?: string[]; className?: string; }>` |  |  | The replacement for `EntityTable`. |
+| `EntityCard` | [`Override`](/docs/api/react-kit#override)`<{ entity:` [`EntityView`](/docs/api/engine#entityview)`; className?: string; }>` |  |  | The replacement for `EntityCard`. |
+| `RegionMap` | [`Override`](/docs/api/react-kit#override)`<`[`RegionMapProps`](#regionmapprops)`>` |  |  | The replacement for `RegionMap`. |
 | `InputFields` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }>` |  |  | The replacement for `InputFields`. |
 | `InputField` | [`Override`](/docs/api/react-kit#override)`<{ input:` [`InputView`](/docs/api/engine#inputview)`; }>` |  |  | The replacement for `InputField`. |
 | `Picture` | [`Override`](/docs/api/react-kit#override)`<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { '…` |  |  | The replacement for `Picture`. |
@@ -2100,6 +2135,19 @@ type PartKey =
   | 'entity-actions'
   | 'entity-desc'
   | 'entity-value'
+  | 'entity-card'
+  | 'entity-stats'
+  | 'region-map'
+  | 'region-map-tools'
+  | 'region-map-view'
+  | 'region'
+  | 'region-hatch'
+  | 'region-outline'
+  | 'region-label'
+  | 'region-key'
+  | 'region-key-entry'
+  | 'region-swatch'
+  | 'region-hint'
   | 'input-label'
   | 'input-field'
   | 'input-options'
@@ -2264,6 +2312,65 @@ const PriceTag: ComponentType<{ price: Price; className?: string; }>
 ```
 
 Uses: [`Price`](/docs/api/engine#price).
+
+## Region
+
+Type.
+
+The value of an entity's `ui.region` hint, its outline on a `RegionMap`.
+
+It's SVG path data drawn in a box 100 wide and 100 high, whatever shape the map is. With `label`, the entity's name
+goes at that point, across and down, and not in the middle of the outline.
+
+```ts shape
+import type { Region } from '@ifloom/react'
+type Region = string | { path: string; label?: readonly [ number, number ] }
+```
+
+## RegionMap
+
+Const. Explained in [Components](/docs/reference/react/components#regionmap).
+
+Renders a listed kind's entities as regions of a map, each outlined by its `ui.region` hint. Choosing one shows its
+`EntityCard` under the map, with its stats, links and actions.
+
+`by` colours the regions by a stat, or by who has most of a link's stat. Each region is a button that says its name
+and what colours it, and the player can zoom, drag and swap the map for an `EntityTable`. What they've chosen isn't in
+the save.
+
+```ts shape
+import { RegionMap } from '@ifloom/react'
+const RegionMap: ComponentType<RegionMapProps>
+```
+
+Uses: [`RegionMapProps`](#regionmapprops).
+
+## RegionMapProps
+
+Type.
+
+The props of `RegionMap`.
+
+```ts shape
+import type { RegionMapProps } from '@ifloom/react'
+type RegionMapProps = {
+  kind: string
+  by?: { stat: string; link?: string }
+  contested?: number
+  aspect?: string
+  background?: string
+  className?: string
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `kind` | `string` |  |  | The listed kind whose entities are the regions, by id. Each with a `ui.region` is on the map. |
+| `by` | `{ stat: string; link?: string }` | yes |  | The number that colours each region. `{ stat }` is a stat of its own, from pale to deep. With `link`, a sort of link from the kind, it's that link's stat, and the region takes the colour of whoever has the most of it. Every region looks the same if left out. |
+| `contested` | `number` | yes |  | The lead under which a region is contested, in the link's stat, and is hatched in the runner-up's colour. 10 if left out. |
+| `aspect` | `string` | yes |  | The map's shape, as CSS writes an aspect ratio. `'1/1'` if left out. |
+| `background` | `string` | yes |  | A picture under the regions, stretched to fill the map. |
+| `className` | `string` | yes |  | Classes added to the `region-map` part. |
 
 ## Reveal
 
@@ -3064,6 +3171,13 @@ type UiStringKey =
   | 'diceDismiss'
   | 'noticesMore'
   | 'noticesFewer'
+  | 'zoomIn'
+  | 'zoomOut'
+  | 'showList'
+  | 'showMap'
+  | 'regionHint'
+  | 'regionNobody'
+  | 'regionContested'
 ```
 
 ## useAudio

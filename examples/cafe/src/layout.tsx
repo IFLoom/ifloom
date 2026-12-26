@@ -7,6 +7,7 @@ import {
   Notices,
   Overlay,
   PanelHost,
+  RegionMap,
   RoomActions,
   Scene,
   Section,
@@ -19,8 +20,8 @@ import {
 
 /**
  * The café's layout: the books in the story, where the eye goes. The staff
- * and the menu (`EntityTable`) sit over the week's buttons; the side column
- * keeps the title, the week, the menu and the takings.
+ * and the menu (`EntityTable`) and the streets nearby (`RegionMap`) sit over
+ * the week's buttons; the side column keeps the title, the week, the menu and the takings.
  */
 export function Layout() {
   const words = useWords()
@@ -36,7 +37,10 @@ export function Layout() {
       </Sidebar>
       <Story>
         <Scene />
-        <EntityTable />
+        <EntityTable kinds={['staff', 'dish']} />
+        <Section id="streets" title="The neighbourhood" collapsible open>
+          <RegionMap kind="street" by={{ stat: 'regulars' }} aspect="3/2" />
+        </Section>
         <RoomActions />
         <InputFields />
       </Story>

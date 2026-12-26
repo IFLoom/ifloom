@@ -221,7 +221,7 @@ The keys never fire while the player types in a field, holds Ctrl, Alt, Meta or 
 
 Each replacement renders everywhere the UI renders that component, with the same props plus `Default`, the built-in one. These are the names:
 
-- **Layout**: `Game`, `Sidebar`, `Story`, `Overlay`, `Section`, `When`, `Title`, `Clock`, `StatList`, `RoomActions`, `EntityTable` and `Icon`.
+- **Layout**: `Game`, `Sidebar`, `Story`, `Overlay`, `Section`, `When`, `Title`, `Clock`, `StatList`, `RoomActions`, `EntityTable`, `EntityCard`, `RegionMap` and `Icon`.
 - **Scene**: `Scene`, `Beat`, `SceneHeader`, `BeatGroup`, `Fold`, `InlineAction`, `Tip`, `ChoiceList`, `ChoiceButton`, `PriceTag`, `InputFields`, `InputField`, `Picture`, `Video`, `LayeredPicture`, `Hotspot` and `MediaViewer`.
 - **Around the story**: `Notices`, `Notice`, `NoticeStrip`, `MinigameCard`, `DiceRoll`, `DiceOverlay`, `Countdown`, `Timers`, `Changes`, `ChangeItem` and `PanelHost`.
 - **Menu and pages**: `GameMenu`, `SavesMenu`, `Backlog`, `ModManager`, `TitlePage`, `SettingsPage`, `LoadPage`, `CreditsPage` and `GatePage`.
@@ -655,6 +655,44 @@ import { EntityTable } from '@ifloom/react'
 ```
 
 Parts: `entities` (with `data-kind`), `entity-heading`, `entity-table`, `entity-columns`, `entity-column`, `entity-row` (with `data-entity`), `entity-name`, `entity-image`, `entity-desc`, `entity-links` (with `data-link`), `entity-link-stat`, `entity-actions` and `entity-value`.
+
+### EntityCard
+
+`EntityCard` renders one entity from `view.entities` as a card: its picture, name, description, stats and [links](/docs/reference/links), then a button for each of its [actions](/docs/reference/actions#each). Its props are in [`EntityCard`](/docs/api/react#entitycard).
+
+```tsx
+import { EntityCard, useGame } from '@ifloom/react'
+
+export function Manager() {
+  const { view } = useGame()
+  const manager = view.entities.flatMap((kind) => kind.entries).find((entry) => entry.ref === 'staff:ana')
+  return manager ? <EntityCard entity={manager} /> : null
+}
+```
+
+Parts: `entity-card` (with `data-entity`), `entity-name`, `entity-image`, `entity-desc`, `entity-stats`, `stat-label`, `entity-value`, `entity-links`, `entity-link-stat` and `entity-actions`.
+
+### RegionMap
+
+`RegionMap` renders a listed kind's entities as regions of a map, each outlined by its [`region`](/docs/reference/react/hints#region) hint. Choosing one shows its [`EntityCard`](#entitycard) under the map, with its actions. Its props are in [`RegionMapProps`](/docs/api/react#regionmapprops).
+
+```tsx
+import { RegionMap } from '@ifloom/react'
+
+export const streets = <RegionMap kind="street" by={{ stat: 'regulars' }} aspect="3/2" />
+export const districts = <RegionMap kind="district" by={{ link: 'support', stat: 'share' }} background="map/sea.webp" />
+```
+
+`by` says what colours a region:
+
+- **`{ stat }`** is a stat of the entity's own. The region goes from pale at the stat's `min` to deep at its `max`, in the theme's `--primary`.
+- **`{ link, stat }`** is a stat on each [link](/docs/reference/links) from the entity, such as each party's share of a district. The region takes the [`hue`](/docs/reference/react/hints#hue) of the entity with the most of it, deeper the more it has. An entity with no `hue` is given one. When the runner-up is within `contested`, 10 if left out, the region is hatched in the runner-up's colour. A key under the map names each colour. The link goes `from` the map's kind and has a `label`, since the view lists only those.
+
+The outlines and the `background` picture stretch to the map's `aspect`, square if left out. The player zooms with the buttons or two fingers, and drags the map once it's zoomed in. They can swap the map for an [`EntityTable`](#entitytable) of the same kind, which also lists any entity with no outline. The region they've chosen and the zoom are the UI's own, never in the save. It renders nothing when the kind has no entities.
+
+Each region is a button in the tab order, whose name says what the colour does, such as "Mill Lane: contested, Grocer 52%, Baker 45%". A change of colour fades, unless the player asks for less motion. The words are `ui.zoomIn`, `ui.zoomOut`, `ui.showList`, `ui.showMap`, `ui.regionHint`, `ui.regionNobody` and `ui.regionContested`.
+
+Parts: `region-map` (with `data-kind`), `region-map-tools`, `region-map-view`, `region` (with `data-region`, and `data-holder` for whoever has the most), `region-hatch`, `region-outline` (around the one chosen, and the one in focus with `data-focused`), `region-label`, `region-key`, `region-key-entry`, `region-swatch`, `region-hint` and `button`. A stylesheet reads `--ifloom-region-share`, from 0 to 1, and `--ifloom-region-hue` on each region.
 
 ## Inputs
 

@@ -73,6 +73,14 @@ export const UI_STRINGS = {
   noticesMore: '+{n} more',
   noticesFewer: 'Show fewer',
   unread: 'Unread',
+  // a map of regions
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  showList: 'Show as a list',
+  showMap: 'Show the map',
+  regionHint: 'Choose a place on the map.',
+  regionNobody: 'nobody',
+  regionContested: 'contested, {first}, {second}',
 } as const
 
 /** The key of one of the React UI's own words, such as `'stats'` or `'newGame'`. */

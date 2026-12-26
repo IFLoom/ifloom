@@ -76,6 +76,8 @@ const TARGETS = [
   'cases',
   // a plugin's or the game's value by name, for the value condition only
   'value',
+  // a sort of link between two entities
+  'link',
   // a thing someone has, across the plugins that keep things
   'owned',
   // effects named by what they do to their target
@@ -95,6 +97,8 @@ const TARGETS = [
 const DETAILS = [
   // whose, or of which kind
   'of',
+  // the entity at the other end of a link
+  'toward',
   // which plugin that keeps things, for receive, release and owned
   'via',
   // what a thing is made like, and what a selection picks by

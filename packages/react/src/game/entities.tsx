@@ -15,6 +15,8 @@ function EntityTableImpl({ kinds, className }: { kinds?: string[]; className?: s
   const name = usePart('entity-name', 'py-1 pr-3 font-medium')
   const image = usePart('entity-image', 'mr-2 inline-block size-8 rounded object-cover align-middle')
   const description = usePart('entity-desc', 'block text-xs font-normal text-muted-foreground')
+  const links = usePart('entity-links', 'block text-xs font-normal text-muted-foreground')
+  const linkedStat = usePart('entity-link-stat', 'tabular-nums')
   const actions = usePart('entity-actions', 'flex flex-wrap gap-1.5 py-1')
   const value = usePart('entity-value', 'py-1 pl-3 text-right tabular-nums')
   const shown = view.entities.filter((kind) => (!kinds || kinds.includes(kind.id)) && kind.entries.length)
@@ -45,6 +47,22 @@ function EntityTableImpl({ kinds, className }: { kinds?: string[]; className?: s
                       {entry.image ? <Picture {...image} src={entry.image} alt="" /> : null}
                       {entry.name}
                       {entry.description ? <span {...description}>{entry.description}</span> : null}
+                      {entry.links
+                        .filter((link) => link.entries.length)
+                        .map((link) => (
+                          <span key={link.id} {...links} data-link={link.id}>
+                            {link.label}:{' '}
+                            {link.entries.map((far, index) => (
+                              <span key={far.ref} data-toward={far.ref}>
+                                {index ? ', ' : null}
+                                {far.name}
+                                {far.stats.length ? (
+                                  <span {...linkedStat}> ({far.stats.map((stat) => `${stat.label.toLowerCase()} ${stat.text}`).join(', ')})</span>
+                                ) : null}
+                              </span>
+                            ))}
+                          </span>
+                        ))}
                       {entry.actions.length ? (
                         <div {...actions}>
                           {entry.actions.map((action) => (
@@ -71,7 +89,7 @@ function EntityTableImpl({ kinds, className }: { kinds?: string[]; className?: s
 
 /**
  * Renders the listed entities in `view.entities` as a table per kind, one row each, with the entity's picture,
- * description, stats and actions. It renders nothing when every kind is empty.
+ * description, links, stats and actions. It renders nothing when every kind is empty.
  *
  * `kinds` limits it to the kinds given by id, and every listed kind shows if left out.
  */

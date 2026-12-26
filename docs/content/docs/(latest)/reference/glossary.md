@@ -152,6 +152,10 @@ The words on a button or a field. A thing has a [name](#name) and a heading has 
 
 In the React UI, the page as a component, made of the regions `Game`, `Sidebar`, `Story` and `Overlay`. See [the React UI](/docs/reference/react).
 
+## link
+
+What joins one [entity](#entity) to another, such as a cook to a dish they can make. Content declares each sort in `links`, and a stat can be kept on each one. See [Links](/docs/reference/links).
+
 ## listed
 
 A kind's `listed`, which says whether the view shows the kind's entities: true, false or a condition with `'$'` as each entity. An entity's `visible` narrows it. A game's kinds are listed unless they say otherwise, and a plugin's aren't. See [`KindDef`](/docs/reference/entities#kinddef).

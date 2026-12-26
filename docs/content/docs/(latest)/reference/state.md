@@ -77,6 +77,12 @@ The changes play has made to the game's [entities](/docs/reference/entities), by
 
 A declared entity has no record until something changes it, so a new game starts with `{}`. An entity [created](/docs/reference/effects#create) in play keeps what it was given (its name, the entity it was made `like`, tags and trait data). A trait's data is content and never kept here. Read entities with [`entitiesOf`](/docs/reference/entities#entitiesof), [`statValue`](/docs/reference/stats#statvalue) and [`entityKv`](/docs/reference/entities#entitykv), which fall back to content.
 
+### links
+
+What play changed about the [links](/docs/reference/links) between entities, by the link's id, then the entity it goes from, then the one it goes to, as in `state.links.cooks['staff:ana']['dish:soup']`. Each is a [`LinkState`](/docs/reference/links#linkstate) with the stats play set, or `null` for a link of content's that play parted.
+
+A two-way link is kept once, under whichever reference comes first in alphabetical order. A new game starts with `{}`, and so does a save from before links. Read links with [`linkedTo`](/docs/reference/links#linkedto) and [`statValue`](/docs/reference/stats#statvalue), which fall back to content.
+
 ### you
 
 The [protagonist](/docs/reference/glossary#you) the player is playing, a unique entity's reference, or `null` for the player. The [`you`](/docs/reference/effects#you) effect sets it, and `'you'` in an `of`, a `to` or a `from` reads it. A new game starts with `null`, and a game with one protagonist never changes it.

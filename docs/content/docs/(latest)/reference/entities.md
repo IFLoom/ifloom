@@ -52,7 +52,7 @@ One entity the game declares in `entities`, there from the start of the game unt
 
 The entity's `id` is unique within its kind, and content names it `'<kind>:<id>'`, an [entity reference](/docs/reference/common#entityref). An id can't be a whole number, because the engine keeps entities in order and JavaScript puts keys that look like whole numbers first. An entity [created](/docs/reference/effects#create) without an id gets the next free number with a `#` in front (`#1`, `#2`), counted per kind in [`state.created`](/docs/reference/state#created) and never given twice.
 
-`name` and `description` are words in place, with [prose tokens](/docs/reference/prose#tokens) filled each time they're read, so `'{{partnerName}}'` shows the name the player typed. `image` goes through [`artSrc`](/docs/reference/prose#artsrc). `stats` are starting values for stats declared `of` its kind, and `kv` is its own [kv store](/docs/reference/glossary#kv) at the start. Who has it at the start is a plugin's trait, such as the inventory's `inventory/at`. `visible` is a condition asked with `'$'` as the entity, which narrows its kind's [`listed`](#listed).
+`name` and `description` are words in place, with [prose tokens](/docs/reference/prose#tokens) filled each time they're read, so `'{{partnerName}}'` shows the name the player typed. `image` goes through [`artSrc`](/docs/reference/prose#artsrc). `stats` are starting values for stats declared `of` its kind, and `kv` is its own [kv store](/docs/reference/glossary#kv) at the start. `links` are its [links](/docs/reference/links#entitylinks) to other entities. Who has it at the start is a plugin's trait, such as the inventory's `inventory/at`. `visible` is a condition asked with `'$'` as the entity, which narrows its kind's [`listed`](#listed).
 
 Entities merge by kind and id, in the order your content lists them, and a pack's entity replaces one with the same kind and id whole. A [plugin](/docs/reference/plugin-views)'s `entities` adds more once the content and packs are merged, after the game's own, and the game's wins over a plugin's with the same kind and id. Only [`loadGame`](/docs/reference/content#loadgame) asks plugins for entities.
 
@@ -139,7 +139,7 @@ export const errand: Content = {
 
 ## Select
 
-Which entities a `count` condition, an `each` effect or a [total](/docs/reference/amounts#totals) looks at, narrowed by kind, tag, trait and condition. Every field is in [`Select`](/docs/api/engine#select).
+Which entities a `count` condition, an `each` effect or a [total](/docs/reference/amounts#totals) looks at, narrowed by kind, tag, trait, [link](/docs/reference/links#select-by-link) and condition. Every field is in [`Select`](/docs/api/engine#select).
 
 Each field narrows the set. `tag` matches the kind's tags or the entity's own, and `where` is a condition asked with `'$'` as each entity, so `where: { owned: '$' }` picks the things someone has. With no field, it's every entity in the game. The entities come in the game's order, declared ones as your content lists them, then those created in play. `count` counts distinct things, so 2 apples and a scarf are 2 things. How many of each someone has is [`owned`](/docs/reference/conditions#owned), or a receiver's own value, such as `inventory/count`.
 
@@ -389,7 +389,7 @@ export const when = bindCurrent({ stat: 'morale', of: '$', gte: 75 }, anyOf('sta
 
 Returns a copy of a condition or of effects with every `'$'` set to an entity. Every parameter is in [`bindCurrent`](/docs/api/engine-plugin#bindcurrent).
 
-It replaces `'$'` where it's the value of an `of`, `entity` or `like` key, the target of a `remove`, `you`, `receive`, `release` or `owned`, or a `receive`'s `to` or a `release`'s `from`, at any depth. It also replaces every `'$'` in a call's arguments and in what a `create` is made `with`, so `{ 'game/payBonus': { of: '$' } }` is called with `args.of` set to each entity in turn. A `'$'` under any other key, such as a kv condition's `is`, stays as it is. A nested `each`'s `effects` and `where`, a nested `count`'s `where`, a nested total's amounts and a nested `create`'s `effects` keep their own `'$'`, so pass what's inside them, not the `each`, `count` or `create` itself.
+It replaces `'$'` where it's the value of an `of`, `toward`, `entity` or `like` key, the target of a `remove`, `you`, `receive`, `release` or `owned`, or a `receive`'s `to` or a `release`'s `from`, at any depth. It also replaces every `'$'` in a call's arguments and in what a `create` is made `with`, so `{ 'game/payBonus': { of: '$' } }` is called with `args.of` set to each entity in turn. A `'$'` under any other key, such as a kv condition's `is`, stays as it is. A nested `each`'s `effects` and `where`, a nested `count`'s `where`, a nested total's amounts and a nested `create`'s `effects` keep their own `'$'`, so pass what's inside them, not the `each`, `count` or `create` itself.
 
 ```ts given
 import { holds } from '@ifloom/engine'

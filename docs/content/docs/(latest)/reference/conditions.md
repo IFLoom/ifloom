@@ -152,7 +152,7 @@ A scene not yet seen, or a choice not yet chosen, fails every range, `lt` includ
 
 Tests a [stat](/docs/reference/stats) against a range. It reads the stat with [`statValue`](/docs/reference/stats#statvalue), so a derived stat is worked out and a stat the save lacks reads as its `start`.
 
-With `of`, it tests an [entity](/docs/reference/entities)'s stat: an [`EntityRef`](/docs/reference/common#entityref), `'$'` inside an `each` or a `count`'s `where`, `'you'` for the [protagonist](/docs/reference/glossary#you) or `'player'`. An entity that isn't there fails every range, `lt` included, and so does `'$'` where nothing binds it.
+With `of`, it tests an [entity](/docs/reference/entities)'s stat: an [`EntityRef`](/docs/reference/common#entityref), `'$'` inside an `each` or a `count`'s `where`, `'you'` for the [protagonist](/docs/reference/glossary#you) or `'player'`. An entity that isn't there fails every range, `lt` included, and so does `'$'` where nothing binds it. A [link](/docs/reference/links#read-and-change)'s stat has the other end in `toward`, and fails between two that aren't linked.
 
 ```ts fragment
 { stat: 'charm', gte: 6 }
@@ -173,6 +173,17 @@ In place of a kind, `count` takes a [`Select`](/docs/reference/entities#select) 
 { count: { tag: 'fruit', where: { owned: '$' } }, gte: 3 }               // three sorts of fruit on you
 { count: { of: 'food', where: { owned: '$', of: 'character:ava' } }, lt: 4 } // Ava has fewer than four sorts of food
 ```
+
+### link
+
+Holds while one [entity](/docs/reference/entities) is [linked](/docs/reference/links) to another, `of` being the end the link goes from and `toward` the other. The order makes no difference to a two-way link.
+
+```ts fragment
+{ link: 'cooks', of: 'staff:ana', toward: 'dish:soup' }   // Ana can cook the soup
+{ not: { link: 'knows', of: '$', toward: 'staff:ben' } }  // in an each: whoever doesn't know Ben
+```
+
+It fails when either isn't in the game. A selection's [`linked`](/docs/reference/links#select-by-link) finds all the entities linked to one.
 
 ### entity
 

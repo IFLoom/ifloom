@@ -201,6 +201,8 @@ export const PART_KEYS = [
   'entity-row',
   'entity-name',
   'entity-image',
+  'entity-links',
+  'entity-link-stat',
   'entity-actions',
   'entity-desc',
   'entity-value',

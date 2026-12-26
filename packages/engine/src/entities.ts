@@ -5,6 +5,7 @@ import type { Reference } from './references.ts'
 import type { KvValue, GameState, Stats } from './types.ts'
 import type { EntityUi, Ui } from './features/ui.ts'
 import type { WordShape } from './words.ts'
+import type { EntityLinks } from './links.ts'
 
 /**
  * The registry of the traits plugins declare, by trait id, with the data each takes. A plugin augments it to type
@@ -137,6 +138,8 @@ export type EntityDef = {
   stats?: Record<string, number>
   /** The entity's starting kv keys. */
   kv?: Record<string, KvValue>
+  /** The entity's starting links to others, by the link's id, such as `{ cooks: ['soup', 'toast'] }`. See `EntityLinks`. */
+  links?: EntityLinks
   /**
    * The entity's traits, by trait id, such as `{ 'laundry/washable': { temp: 30 } }`. They go over its kind's and
    * under a content `traits` row for the entity, and an object merges with its kind's field by field.
@@ -526,9 +529,9 @@ function holdsArgs(key: string): boolean {
   return key === 'with' || key.includes('/')
 }
 
-/** The fields that name an entity or someone, where `'$'` is bound: `of`, `entity` and `like`, the `remove`, `you`, `receive`, `release` and `owned` calls' own, and their `to` and `from`. */
+/** The fields that name an entity or someone, where `'$'` is bound: `of`, `toward`, `entity` and `like`, the `remove`, `you`, `receive`, `release` and `owned` calls' own, and their `to` and `from`. */
 function namesOne(node: object, key: string): boolean {
-  if (key === 'of' || key === 'entity' || key === 'like' || key === 'remove' || key === 'you') return true
+  if (key === 'of' || key === 'toward' || key === 'entity' || key === 'like' || key === 'remove' || key === 'you') return true
   if (key === 'receive' || key === 'release' || key === 'owned') return true
   return (key === 'from' || key === 'to') && ('receive' in node || 'release' in node)
 }
@@ -562,7 +565,7 @@ function namedIn(text: string, ref: string, named: NamedEntity): string {
  * Returns a condition or effects with `ref` in place of each `'$'`. What's inside a nested `each`, `count`, `create` or
  * total keeps its own `'$'`.
  *
- * It replaces `'$'` in every `of`, `entity` and `like`, in a `remove`, `you`, `receive`, `release` or `owned`'s
+ * It replaces `'$'` in every `of`, `toward`, `entity` and `like`, in a `remove`, `you`, `receive`, `release` or `owned`'s
  * target, in a `receive`'s `to` and a `release`'s `from`, and anywhere in a call's arguments or a `create`'s `with`
  * (`{ 'cast/met': { character: '$' } }`).
  */
@@ -579,6 +582,9 @@ export function bindCurrent<T extends Condition | EffectRef | readonly EffectRef
  */
 export function bindEntity<T>(value: T, ref: EntityRef, named?: NamedEntity): T {
   const whole = named && `$${named.as}`
+  /** A key of a call's arguments, which can be an entity too, as the far ends of a `create`'s `links` are. */
+  const nameOf = (key: string, inArgs: boolean, current: boolean, byName: boolean): string =>
+    inArgs && ((current && key === CURRENT) || (byName && key === whole)) ? ref : key
   /** `current` says whether `'$'` is this entity here, and `byName` whether `$name` is. */
   const walk = (node: unknown, key: string, inArgs: boolean, one: boolean, current: boolean, byName: boolean): unknown => {
     if (typeof node === 'string') {
@@ -602,7 +608,15 @@ export function bindEntity<T>(value: T, ref: EntityRef, named?: NamedEntity): T 
             return [part, part === 'as' ? inside : walk(inside, part, inArgs && !each, namesOne(child, part), current && !each, byName && !(each && takes))]
           }),
         )
-      } else out[name] = walk(child, name, (inArgs && !own) || holdsArgs(name), namesOne(node, name), current && !own, byName && !(own && takes))
+      } else
+        out[nameOf(name, inArgs, current, byName)] = walk(
+          child,
+          name,
+          (inArgs && !own) || holdsArgs(name),
+          namesOne(node, name),
+          current && !own,
+          byName && !(own && takes),
+        )
     }
     return out
   }

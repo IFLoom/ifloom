@@ -17,7 +17,7 @@ Content has no id and no schema, because the engine it is compiled with reads it
 | Key | Meaning |
 |---|---|
 | `name` | The name problems give this file, such as `story.cafe`. Problems say `content` for a file without one. |
-| `scenes`, `storylines`, `stats`, `kinds`, `actions`, `triggers`, `inputs`, `minigames`, `timers`, `settings` | Lists merged by `id`, each id declared once across the content. |
+| `scenes`, `storylines`, `stats`, `kinds`, `links`, `actions`, `triggers`, `inputs`, `minigames`, `timers`, `settings` | Lists merged by `id`, each id declared once across the content. |
 | `introScene` | The [scene](/docs/reference/scenes#scenedef) a new game opens on, given by one file. A game without one opens on its room. |
 | `player` | What the game says of the player, given by one file: `image`, the picture beside the player's own spoken lines (a path in `art/` or a URL), checked as a file. A protagonist the [`you`](/docs/reference/effects#you) effect chooses is an entity, with its own picture. |
 | `finished`, `carryOver` | The condition for a finished game and what a New Game+ keeps, each given by one file. See [`CarryOver`](/docs/reference/state#carryover). |
@@ -250,7 +250,7 @@ It also reports these problems with the content and packs themselves, which the 
 | `variants <name> · … a weight must be above 0` | A [variants member](/docs/reference/prose#variantmember) has a weight of 0 or less. |
 | `data <plugin> · the game has no plugin named "<plugin>"` | Content or a pack holds `data` for a plugin the game wasn't built with. |
 
-The declared-twice check covers every key content declares by id or key: scenes, prose keys, strings, stats, kinds, entities, `traits` rows, storylines, actions, locks with an `id`, triggers, inputs, minigames, timers, phrases, settings, kv and `resets` keys, `ui` hints, `introScene`, `finished`, `carryOver`, audio tracks, `pools`, media pools and plugin entries. Files may add to one variants name, and only the same line listed twice is reported.
+The declared-twice check covers every key content declares by id or key: scenes, prose keys, strings, stats, kinds, links, entities, `traits` rows, storylines, actions, locks with an `id`, triggers, inputs, minigames, timers, phrases, settings, kv and `resets` keys, `ui` hints, `introScene`, `finished`, `carryOver`, audio tracks, `pools`, media pools and plugin entries. Files may add to one variants name, and only the same line listed twice is reported.
 
 [`describeProblem`](/docs/reference/checks#describeproblem) prints a problem with its source in front:
 

@@ -12,7 +12,8 @@
  */
 import type { Game } from '../game.ts'
 import type { EntityRef } from '../entities.ts'
-import { entityText, hasEntity, parseRef } from '../entities.ts'
+import { bindCurrent, entityText, hasEntity, parseRef } from '../entities.ts'
+import { bindLink, isLinked } from '../links.ts'
 import type { Command, GameState } from '../types.ts'
 import { defineFeature, type FeatureContext, type PackMerge } from './feature.ts'
 import { formatStat, namesItself, statOf, statValue } from './stats.ts'
@@ -23,6 +24,8 @@ export type Change = {
   stat: string
   /** The entity the stat is kept on. Left out for the player's stat. */
   of?: EntityRef
+  /** The entity at the other end, for a stat kept on a link. */
+  toward?: EntityRef
   /** The stat's value before the command. */
   from: number
   /** The stat's value after the command. */
@@ -41,13 +44,14 @@ export type ChangeView = Change & {
    * The words to show after `text`, so the change says what moved. Left out when the stat's format already says it
    * (`+30 coins`).
    *
-   * It's the entity's name for an entity's stat (`+4 Ava`), else the stat's `label` when `text` has no words in it
+   * It's the entity's name for an entity's stat (`+4 Ava`), both names for a link's (`+4 Ava · Ben`), else the stat's
+   * `label` when `text` has no words in it
    * (`+1 Charm`, `+20% Mood`).
    */
   name?: string
 }
 
-/** The stats the game declares in `changes` for `view.changes` to track, by id. An entity stat's id covers that stat on every entity. */
+/** The stats the game declares in `changes` for `view.changes` to track, by id. An entity stat's id covers that stat on every entity, and a link's on every link. */
 export type ChangesDef = {
   /** The ids of the stats to track. */
   stats: string[]
@@ -96,33 +100,61 @@ function keptEntities(before: GameState, after: GameState): Map<EntityRef, Set<s
   return out
 }
 
+/** The links of one sort kept in either state, by their ends. */
+function keptLinks(before: GameState, after: GameState, id: string): [EntityRef, EntityRef][] {
+  const out = new Map<string, [EntityRef, EntityRef]>()
+  for (const state of [before, after])
+    for (const [of, ends] of Object.entries(state.links?.[id] ?? {}))
+      for (const toward of Object.keys(ends)) out.set(`${of} ${toward}`, [of as EntityRef, toward as EntityRef])
+  return [...out.values()]
+}
+
 /** Returns the tracked stats that moved between two states, leaving out any the player can't see. Empty when the game tracks no stats. */
 export function statChanges(before: GameState, after: GameState, game: Game, cx: FeatureContext): Change[] {
   const tracked = new Set(game.changes?.stats ?? [])
   if (!tracked.size) return []
   const out: Change[] = []
-  const add = (id: string, of: EntityRef | undefined) => {
+  const add = (id: string, of: EntityRef | undefined, toward?: EntityRef) => {
     if (!tracked.has(id)) return
     const def = statOf(game, id)
-    if (!def || !cx.holds(after, game, def.visible)) return
-    const from = statValue(before, game, id, of, cx)
-    const to = statValue(after, game, id, of, cx)
+    if (!def || !cx.holds(after, game, toward ? bindLink(def.visible, of!, toward) : of ? bindCurrent(def.visible, of) : def.visible)) return
+    const from = statValue(before, game, id, of, cx, toward)
+    const to = statValue(after, game, id, of, cx, toward)
     if (from === to || !Number.isFinite(from) || !Number.isFinite(to)) return
     const by = to - from
-    out.push({ stat: id, ...(of ? { of } : {}), from, to, by, label: def.label, text: `${by > 0 ? '+' : '-'}${formatStat(def, Math.abs(by))}` })
+    out.push({
+      stat: id,
+      ...(of ? { of } : {}),
+      ...(toward ? { toward } : {}),
+      from,
+      to,
+      by,
+      label: def.label,
+      text: `${by > 0 ? '+' : '-'}${formatStat(def, Math.abs(by))}`,
+    })
   }
   for (const stat of game.stats ?? []) if (!stat.of) add(stat.id, undefined)
   for (const [ref, keys] of keptEntities(before, after)) {
     if (!hasEntity(before, game, ref) || !hasEntity(after, game, ref)) continue
     for (const stat of game.stats ?? []) if (stat.of && keys.has(stat.id)) add(stat.id, ref)
   }
+  for (const link of before.links === after.links ? [] : (game.links ?? [])) {
+    const own = (game.stats ?? []).filter((stat) => stat.of === link.id && tracked.has(stat.id))
+    if (!own.length) continue
+    for (const [of, toward] of keptLinks(before, after, link.id)) {
+      // One the command made or parted didn't move: it came or went.
+      if (!isLinked(before, game, link, of, toward) || !isLinked(after, game, link, of, toward)) continue
+      for (const stat of own) add(stat.id, of, toward)
+    }
+  }
   return out
 }
 
 /** A change as the view shows it, with the words that say what moved. */
 function changeView(state: GameState, game: Game, change: Change, cx: FeatureContext): ChangeView {
+  const nameOf = (ref: EntityRef) => cx.fillTokens(state, game, entityText(state, game, ref, 'name') ?? parseRef(ref)?.id ?? ref)
   const name = change.of
-    ? cx.fillTokens(state, game, entityText(state, game, change.of, 'name') ?? parseRef(change.of)?.id ?? change.of)
+    ? [change.of, ...(change.toward ? [change.toward] : [])].map(nameOf).join(' · ')
     : namesItself(statOf(game, change.stat))
       ? undefined
       : change.label

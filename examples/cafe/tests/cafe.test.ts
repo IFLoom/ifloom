@@ -1,6 +1,6 @@
 /** The Corner Café, played a few weeks: the management shape needs entities, `each`, `count` and a turn. */
 import { describe, expect, it } from 'vitest'
-import { apply, entitiesOf, holds, startingState, statValue, view, type Command, type GameState } from '@ifloom/engine'
+import { apply, entitiesOf, holds, linkedTo, startingState, statValue, view, type Command, type GameState } from '@ifloom/engine'
 import { cornerCafe } from '../src/game.ts'
 
 const { game, problems } = cornerCafe()
@@ -85,10 +85,34 @@ describe('The Corner Café', () => {
   it('gives a raise to one of the staff, once a week each, from their own row', () => {
     const state = play(open(), act('hire'), { type: 'choose', id: 'dev' })
     const rows = (now: typeof state) => view(now, game).entities.find((kind) => kind.id === 'staff')!.entries
-    expect(rows(state).map((row) => row.actions.map((action) => action.label))).toEqual([['Give a raise'], ['Give a raise']])
+    expect(rows(state).map((row) => row.actions.map((action) => action.label))).toEqual([['Give a raise'], ['Give a raise', 'Teach the soup']])
     const after = play(state, rows(state)[0]!.actions[0]!.command)
     expect([statValue(after, game, 'wage', 'staff:ana'), statValue(after, game, 'wage', 'staff:#1')]).toEqual([14, 8])
     expect(rows(after).map((row) => row.actions[0]!.disabled)).toEqual(['Ana had a raise this week.', undefined])
+  })
+
+  it('sells only what someone can cook, and one cook can teach another', () => {
+    const cooks = (now: GameState, ref: string) =>
+      view(now, game)
+        .entities.find((kind) => kind.id === 'staff')!
+        .entries.find((row) => row.ref === ref)!
+        .links[0]!.entries.map((dish) => [dish.name, dish.stats[0]!.text])
+    let state = play(open(), act('hire'), { type: 'choose', id: 'dev' })
+    expect(cooks(state, 'staff:ana')).toEqual([
+      ['Cheese on toast', '9 weeks'],
+      ['Soup of the day', '6 weeks'],
+    ])
+    expect(cooks(state, 'staff:#1')).toEqual([['Cheese on toast', '0 weeks']])
+    const taught = play(state, { type: 'action', id: 'teach-soup', of: 'staff:#1' }, act('end-week'))
+    expect(cooks(taught, 'staff:#1')).toEqual([
+      ['Cheese on toast', '1 week'],
+      ['Soup of the day', '1 week'],
+    ])
+    // Untaught, Dev alone sells only the toast: 14 covers and reputation's 4, at £8 a cover, over ten.
+    state = { ...state, removed: ['staff:ana'] }
+    expect(linkedTo(state, game, 'cooks', 'dish:soup', 'toward')).toEqual([])
+    expect(apply(state, game, { type: 'action', id: 'teach-soup', of: 'staff:#1' }).reason).toBe('Nobody knows it well enough to teach.')
+    expect(play(state, act('end-week')).stats.coins).toBe(120 + Math.round((18 * 8) / 10) - 8)
   })
 
   it('reads reputation in levels, and says when word gets round', () => {

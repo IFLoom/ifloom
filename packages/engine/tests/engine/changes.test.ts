@@ -50,6 +50,30 @@ function play(state: GameState, ...commands: Command[]): GameState {
 }
 
 describe('view.changes', () => {
+  it('asks whether the player can see an entity’s stat with that entity', () => {
+    const shy: Content = {
+      name: 'shy',
+      changes: { stats: ['nerve'] },
+      kinds: [{ id: 'staff', label: 'Staff', unique: true }],
+      entities: ['ana', 'ben'].map((id) => ({ id, of: 'staff', name: id })),
+      stats: [{ id: 'nerve', label: 'Nerve', of: 'staff', visible: { kv: 'met', of: '$' } }],
+      actions: [
+        {
+          id: 'cheer',
+          label: 'Cheer',
+          effects: [
+            { kv: 'met', of: 'staff:ana', to: true },
+            { each: 'staff', effects: [{ stat: 'nerve', of: '$', by: 2 }] },
+          ],
+        },
+      ],
+    }
+    const loaded = loadGame([shy], { id: 'shy', title: 'Shy' })
+    expect(loaded.problems).toEqual([])
+    const after = apply(startingState(loaded.game), loaded.game, act('cheer')).state
+    expect(view(after, loaded.game).changes.map((change) => change.name)).toEqual(['ana'])
+  })
+
   it('lists the player’s stats the last command moved, in their own words, named when the words don’t say', () => {
     const state = play(startingState(game), act('sell'))
     expect(view(state, game).changes).toEqual([

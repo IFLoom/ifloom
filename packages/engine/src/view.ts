@@ -15,7 +15,7 @@ export type { SettingView } from './features/settings.ts'
 export type { StatView } from './features/stats.ts'
 export type { InputView } from './features/inputs.ts'
 export type { NoticeView, NoticesView } from './features/notices.ts'
-export type { EntitiesView, EntityView } from './features/entities.ts'
+export type { EntitiesView, EntityView, LinkedView, LinksView } from './features/entities.ts'
 
 /** The view's fields the core fills itself. The features' (stats, settings, audio) are in `features/`. */
 type ViewBase = {

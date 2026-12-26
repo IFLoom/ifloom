@@ -94,7 +94,9 @@
  * `downTo`, and a `to` that is an amount written as an object. The `idle` condition, a storylet
  * draw's `order` with `GameState.dealt`, and the `cases` effect. `checkpoints`, and the `load`
  * command that goes back to one. `create` draws its fields (ADR 0017): its `by`, `Game.pools` and
- * `Pack.pools`, and the `{ drawsFrom }` reference.
+ * `Pack.pools`, and the `{ drawsFrom }` reference. Links between entities: the `link` condition and
+ * effect, `toward` on a stat, `GameState.links`, `Game.links` and `Pack.links`, and the `{ link }` and
+ * `{ links }` references.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -121,6 +123,9 @@ import type {
   InputDef,
   InputView,
   KindDef,
+  EntityLinks,
+  LinkDef,
+  LinkState,
   Select,
   DrawnSelect,
   CreatedEntity,
@@ -216,8 +221,10 @@ export type FrozenCondition =
    * since" is not true of something that has not happened.
    */
   | ({ since: string; last?: boolean } & FrozenRange)
-  /** A stat: the player's, or with `of`, an entity's (`'staff:ana'`, or `'$'` in an `each` or `where`). */
-  | ({ stat: StatKey; of?: string } & FrozenRange)
+  /** A stat: the player's, or with `of`, an entity's (`'staff:ana'`, or `'$'` in an `each` or `where`), or with `toward` too, a link's. */
+  | ({ stat: StatKey; of?: string; toward?: string } & FrozenRange)
+  /** One entity is linked to another. */
+  | { link: string; of: string; toward: string }
   /**
    * How many entities of a kind there are, or with `where`, how many it holds
    * for (`'$'` in it is each one in turn). Bare, at least one:
@@ -233,7 +240,7 @@ export type FrozenCondition =
    * entity's. Bare, level 1 or more: `{ level: 'baking', gte: 2 }`. A stat
    * with no levels is always level 0.
    */
-  | ({ level: StatKey; of?: string } & FrozenRange)
+  | ({ level: StatKey; of?: string; toward?: string } & FrozenRange)
   /**
    * A storyline is open (`open: true`, the default): not closed, or closed
    * until a turn that has come. With `open: false`, that it is closed for now.
@@ -283,6 +290,8 @@ export type FrozenGameState = {
    * character, say) unless it is here: gone for good.
    */
   removed: string[]
+  /** What play changed about the links between entities, by link and then its two ends. */
+  links: Record<string, Record<string, Record<string, LinkState | null>>>
   /** The protagonist being played, or null for the player. */
   you: EntityRef | null
   storylines: Record<string, StorylineState>
@@ -352,8 +361,10 @@ export type FrozenCommand =
 
 export type FrozenEffect =
   /** Change a stat `by` an amount or put it `to` a value, held to its range: the player's, or with `of`, an entity's. */
-  | { stat: StatKey; by: Amount; upTo?: Amount; downTo?: Amount; of?: string }
-  | { stat: StatKey; to: Amount; of?: string }
+  | { stat: StatKey; by: Amount; upTo?: Amount; downTo?: Amount; of?: string; toward?: string }
+  | { stat: StatKey; to: Amount; of?: string; toward?: string }
+  /** Link one entity to another, or part them. */
+  | { link: string; of: string; toward: string; to: boolean }
   /** Set a kv key `to` a value, change its number `by` an amount, or draw it at random: the player's, or with `of`, someone else's. */
   | { kv: string; to: KvValue | Exclude<Amount, string | number>; of?: string }
   | { kv: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string }
@@ -404,6 +415,7 @@ export type FrozenEffectKey =
   | 'create'
   | 'remove'
   | 'each'
+  | 'link'
   | 'receive'
   | 'release'
   | 'you'
@@ -463,6 +475,8 @@ export type FrozenGame = {
   stats?: StatDef[]
   /** The kinds of thing the game keeps several of, each with its own stats. */
   kinds?: KindDef[]
+  /** The sorts of link between entities. */
+  links?: LinkDef[]
   /** The things of those kinds there are at the start. More can be created in play. */
   entities?: EntityDef[]
   /** Traits by id and then entity: rows given to `loadGame`, every entity's once loaded. */
@@ -534,6 +548,8 @@ export type FrozenPack = {
   stats?: StatDef[]
   /** Kinds of thing the game keeps several of. A later pack can redeclare one by id. */
   kinds?: KindDef[]
+  /** Sorts of link between entities. A later pack can redeclare one by id. */
+  links?: LinkDef[]
   /** Things of those kinds there at the start. A later pack can redeclare one by kind and id. */
   entities?: EntityDef[]
   /** Traits given to entities, by trait id and then entity, over what each declares. */
@@ -672,7 +688,7 @@ export type FrozenReference =
    * A stat, read on the player or, with `of`, on an entity (`'staff:ana'`, or
    * `'staff:*'` for any of a kind). `writes` for an effect that changes it.
    */
-  | { stat: string; of?: string; writes?: boolean }
+  | { stat: string; of?: string; toward?: string; writes?: boolean }
   /** A stat an entity of this kind is given a starting value for. */
   | { stat: string; starts: string }
   | { storyline: string }
@@ -697,6 +713,10 @@ export type FrozenReference =
   | { like: string; of?: string }
   /** Who a spoken line is under, by id: `@ava: "…"` in prose, or a `say` block's `speaker`. `'you'` and `'player'` pass. */
   | { speaker: string }
+  /** A sort of link, with the entities it's between. */
+  | { link: string; of?: string; toward?: string }
+  /** The links a `create` gives an entity of a kind. */
+  | { links: EntityLinks; starts?: string }
   /** A trait, by id. */
   | { trait: string }
   /** An action the `action` command does, by its id. */

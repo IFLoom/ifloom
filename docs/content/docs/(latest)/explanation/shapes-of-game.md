@@ -41,7 +41,7 @@ Like The Letter, it has no places, characters or clock. It adds [entities](/docs
 
 The same effects and conditions that work on the player's stats take an `of` naming an entity, so better soup is `{ stat: 'quality', by: 1, of: 'dish:soup' }`. Hiring makes a new member of staff in play with `create`, and `{ count: 'staff', gte: 4 }` says when there's no room behind the counter.
 
-A week is one action, Count the till and end the week. It runs two of the game's own macros, from `src/rules.ts`, for the takings and the wages, since summing every dish's price and every wage is code rather than data. Then `each` takes 8 morale from every member of staff, a second `each` with a `where` removes anyone below 20, and `{ turn: true }` ends the week:
+A week is one action, Count the till and end the week. It runs one of the game's own macros, from `src/rules.ts`, for the takings, since how the staff's skill and the café's name fill the tables is the game's own arithmetic. A [total](/docs/reference/amounts#totals) over the staff takes their wages. Then `each` takes 8 morale from every member of staff, a second `each` with a `where` removes anyone below 20, and `{ turn: true }` ends the week:
 
 ```ts fragment
 { each: 'staff', where: { stat: 'morale', of: '$', lt: 20 }, effects: [{ remove: '$' }] },

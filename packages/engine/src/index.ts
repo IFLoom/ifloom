@@ -88,7 +88,7 @@ export { loadState, startingState } from './intake.ts'
 
 // Conditions, and why they hold
 export type { Condition, Range } from './condition.ts'
-export type { Amount } from './types.ts'
+export type { Amount, AmountSource, Totals } from './types.ts'
 export { holds } from './condition.ts'
 export { amountOf, inRange } from './amount.ts'
 export type { Explanation } from './explain.ts'

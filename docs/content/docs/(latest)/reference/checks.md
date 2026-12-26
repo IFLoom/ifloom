@@ -245,7 +245,7 @@ A call to a plugin's condition is also checked for what the plugin's [references
 | `dice have … sides; a die needs at least 2`, `… dice; a roll throws 1 to 100` | A `roll` effect's dice are out of range, in notation or as `{ count, sides }`. |
 | `roll key "…" must be letters, digits and _, not starting with a digit, so {{key}} can show it` | The kv key a `roll` effect names isn't a plain name. |
 | `roll plus: …`, `roll against: …` | A `roll` effect's `plus` or `against` isn't an amount the engine can read. |
-| `an amount is a number, a stat id, a formula, { stat }, { kv }, { value } or { count }; …` | An [`Amount`](/docs/reference/amounts) has a shape the engine can't read. |
+| `an amount is a number, a stat id, a formula, { stat }, { kv }, { value }, { count } or { total, over }; …` | An [`Amount`](/docs/reference/amounts) has a shape the engine can't read. |
 | `unknown checkpoint "…"` | A [`load`](/docs/reference/commands#load) command names a checkpoint the game doesn't declare. |
 | `'auto' is the autosave's slot, which would write over this one; give the checkpoint another id` | A [checkpoint](/docs/reference/game#checkpoints) has the id `auto`. |
 | `a checkpoint needs a when, the moment to save at` | A checkpoint has no `when`. |

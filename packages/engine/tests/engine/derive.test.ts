@@ -149,7 +149,8 @@ describe('derived stats', () => {
     // A name every object has isn't a way to round.
     expect(problems({ round: 'toString' })).toHaveLength(1)
     expect(problems({ derive: { sum: ['baking', { stat: 'baking', of: 'staff:ana' }] } })).toEqual([
-      'derive names a stat by its id alone, "baking", and reads only stats with the same owner; this one is {"stat":"baking","of":"staff:ana"}',
+      'derive: stat "baking" is the player\'s, not staff:ana\'s',
+      'derive: unknown kind "staff"',
     ])
     for (const derive of [{ mean: ['baking'] }, { sum: 'baking' }, {}, null, '', true, [1]])
       expect(problems({ derive }), JSON.stringify(derive)).toHaveLength(1)

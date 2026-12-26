@@ -507,10 +507,16 @@ export function anyOf(kind: string): EntityRef {
   return `${kind}:*`
 }
 
-/** An `each` effect, a `count` condition or a `create`'s effects: each binds `'$'` for itself. */
-function ownsCurrent(node: object): boolean {
-  return 'count' in node || 'each' in node || 'create' in node
+/** The parts of an `each`, a `count`, a `create` or a total that `'$'` stands for something of its own in. */
+const OWN_PARTS: Record<string, readonly string[]> = {
+  each: ['effects', 'where'],
+  count: ['where'],
+  create: ['effects'],
+  over: ['total', 'average', 'highest', 'lowest', 'weight'],
 }
+
+/** The keys that hold a selection, a kind or a `Select`, whose `where` is asked with a `'$'` of its own. */
+const SELECTIONS: readonly string[] = ['each', 'count', 'over']
 
 /** Where a call's arguments are: a short call's `{ 'cast/met': { … } }`, or a long call's or a value's `with`. */
 function holdsArgs(key: string): boolean {
@@ -524,33 +530,83 @@ function namesOne(node: object, key: string): boolean {
   return (key === 'from' || key === 'to') && ('receive' in node || 'release' in node)
 }
 
+/** The fields whose text the player reads, where a `$name` on its own is the entity's name and not its reference. */
+const READ_FIELDS: readonly string[] = ['label', 'reason', 'text', 'title', 'name', 'description', 'notify']
+
+/** What a selection's `as` can be: the same as a phrase's argument, so `$name` reads the same in both. */
+export const AS_NAME = /^[A-Za-z][A-Za-z0-9_]*$/
+
+/** A selection's `as`, and the words to put where the player reads it. */
+export type NamedEntity = {
+  /** The name, without its `$`. */
+  as: string
+  /** The entity's name, for words. */
+  words: string
+}
+
+/** A string with `$name` in it: the reference inside a token, the entity's name in the words around them. */
+function namedIn(text: string, ref: string, named: NamedEntity): string {
+  const use = () => new RegExp(`\\$${named.as}(?![A-Za-z0-9_])`, 'g')
+  // A name the player typed is never read as a token or as markup.
+  const words = named.words.replaceAll('{{', '{ {').replaceAll('[[', '[ [')
+  return text
+    .split(/(\{\{[^}]*\}\})/)
+    .map((part, index) => part.replace(use(), () => (index % 2 ? ref : words)))
+    .join('')
+}
+
 /**
- * Returns a condition or effects with `ref` in place of each `'$'`. A nested `each`'s effects and a nested `count`'s
- * `where` keep their own `'$'`.
+ * Returns a condition or effects with `ref` in place of each `'$'`. What's inside a nested `each`, `count`, `create` or
+ * total keeps its own `'$'`.
  *
  * It replaces `'$'` in every `of`, `entity` and `like`, in a `remove`, `you`, `receive`, `release` or `owned`'s
  * target, in a `receive`'s `to` and a `release`'s `from`, and anywhere in a call's arguments or a `create`'s `with`
  * (`{ 'cast/met': { character: '$' } }`).
  */
 export function bindCurrent<T extends Condition | EffectRef | readonly EffectRef[] | undefined>(value: T, ref: EntityRef): T {
-  const walk = (node: unknown, inArgs: boolean): unknown => {
-    if (inArgs && node === CURRENT) return ref
-    if (Array.isArray(node)) return node.map((child) => walk(child, inArgs))
+  return bindEntity(value, ref)
+}
+
+/**
+ * Returns content with `ref` in place of each `'$'`, as `bindCurrent` does, and in place of `$name` for the name a
+ * selection gives it in `as`.
+ *
+ * A `$name` reaches inside nested selections, where `'$'` is theirs, unless one of them takes the same name. In words
+ * the player reads it's the entity's name, and inside a token its reference.
+ */
+export function bindEntity<T>(value: T, ref: EntityRef, named?: NamedEntity): T {
+  const whole = named && `$${named.as}`
+  /** `current` says whether `'$'` is this entity here, and `byName` whether `$name` is. */
+  const walk = (node: unknown, key: string, inArgs: boolean, one: boolean, current: boolean, byName: boolean): unknown => {
+    if (typeof node === 'string') {
+      if (current && node === CURRENT && (inArgs || one)) return ref
+      if (!byName || !named || !node.includes(whole!)) return node
+      return node === whole && !READ_FIELDS.includes(key) ? ref : namedIn(node, ref, named)
+    }
+    if (Array.isArray(node)) return node.map((child) => walk(child, key, inArgs, false, current, byName))
     if (node === null || typeof node !== 'object') return node
-    const out: Record<string, unknown> = {}
-    for (const [key, child] of Object.entries(node)) {
-      if (namesOne(node, key) && child === CURRENT) out[key] = ref
-      else if (ownsCurrent(node) && (key === 'effects' || key === 'where')) out[key] = child
-      // A `count`'s selection: what it names is bound, its `where` is its own.
-      else if (key === 'count' && isRecord(child)) {
-        const { where, ...picked } = child
-        out[key] = { ...(walk(picked, inArgs) as object), ...(where !== undefined ? { where } : {}) }
-      } else out[key] = walk(child, inArgs || holdsArgs(key))
+    const owner = Object.keys(OWN_PARTS).find((own) => own in node)
+    // The names the selections in this node give: one that takes this name keeps it.
+    const takes = SELECTIONS.some((own) => own in node && isRecord((node as Raw)[own]) && ((node as Raw)[own] as Raw).as === named?.as)
+    const out: Raw = {}
+    for (const [name, child] of Object.entries(node)) {
+      const own = owner !== undefined && OWN_PARTS[owner]!.includes(name)
+      if (SELECTIONS.includes(name) && isRecord(child)) {
+        // What a selection narrows by is bound, and what it asks of each entity is its own.
+        out[name] = Object.fromEntries(
+          Object.entries(child).map(([part, inside]) => {
+            const each = part === 'where'
+            return [part, part === 'as' ? inside : walk(inside, part, inArgs && !each, namesOne(child, part), current && !each, byName && !(each && takes))]
+          }),
+        )
+      } else out[name] = walk(child, name, (inArgs && !own) || holdsArgs(name), namesOne(node, name), current && !own, byName && !(own && takes))
     }
     return out
   }
-  return walk(value, false) as T
+  return walk(value, '', false, false, true, named !== undefined) as T
 }
+
+type Raw = Record<string, unknown>
 
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value)
 

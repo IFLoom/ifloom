@@ -204,7 +204,7 @@ describe('checking rolls', () => {
       'dice have 1 sides; a die needs at least 2',
       'roll key "9lives" must be letters, digits and _, not starting with a digit, so {{key}} can show it',
       'roll plus: unknown stat "strength"',
-      'roll plus: an amount is a number, a stat id, a formula, { stat }, { kv }, { value } or { count }; this one is [2]',
+      'roll plus: an amount is a number, a stat id, a formula, { stat }, { kv }, { value }, { count } or { total, over }; this one is [2]',
       'roll against: unknown stat "x"',
     ])
   })

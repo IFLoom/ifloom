@@ -96,7 +96,7 @@ The Corner Café, in `examples/cafe`, is a management game where a turn is a wee
 | [Entities made in play](/docs/reference/effects#create) | `src/story/hiring.ts` hires Dev or Fen with `create`, each with their own stats. |
 | [`each` and `remove`](/docs/reference/effects#each) | `src/world/actions.ts` tires every member of staff at the end of a week, and removes those whose morale runs out. |
 | [Actions](/docs/reference/actions) | `src/world/actions.ts` declares the week's buttons, with costs and `blocked` reasons, and ends the turn from one of them. |
-| [Macros and values](/docs/reference/custom) | `src/rules.ts` works out the takings and wages as macros and the payroll as a value, and types its calls in `EffectRegistry`. |
+| [Macros and values](/docs/reference/custom) | `src/rules.ts` works out the takings as a macro and the payroll as a value, and types its calls in `EffectRegistry`. |
 | [Stat levels](/docs/reference/stats#statlevels) | `src/world/stats.ts` shows reputation in levels, with a notice when it goes up. |
 | [Triggers](/docs/reference/triggers) | `src/world/triggers.ts` watches the till and the staff, and gives a good review once when two of the staff are happy. |
 | [The React UI](/docs/reference/react) | `src/layout.tsx` puts the staff and the menu in the story with `EntityTable`. |

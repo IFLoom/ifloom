@@ -20,6 +20,28 @@ import { COMMAND_TYPES, conditionKeys, EFFECT_KEYS, effectKeys, featureContext }
 import type { Condition, GameState } from './types.ts'
 import type { UiTarget } from './features/ui.ts'
 
+/** The parts of a condition or an effect that the checker reads on their own, so a name in one is found there. */
+const READ_APART: readonly string[] = ['all', 'any', 'not', 'when', 'where', 'cases', 'effects', 'refs']
+
+/**
+ * A `'$name'` left where an entity goes, once every selection around it has put its own in: nothing gives that name, so
+ * it would name no one.
+ */
+function strayNames(node: unknown): string[] {
+  const names = new Set<string>()
+  const walk = (value: unknown): void => {
+    if (typeof value === 'string' && /^\$[A-Za-z][A-Za-z0-9_]*$/.test(value)) names.add(value)
+    else if (Array.isArray(value)) value.forEach(walk)
+    else if (value !== null && typeof value === 'object') {
+      // An amount inside is read on its own too.
+      for (const [key, child] of Object.entries(value))
+        if (!READ_APART.includes(key) && (key === 'with' || key.includes('/') || typeof child === 'string')) walk(child)
+    }
+  }
+  walk(node)
+  return [...names].map((name) => `"${name}" names no one here: a selection around it gives the name, with as: "${name.slice(1)}"`)
+}
+
 /** Each table of calls: how the checker finds one by name, and what a problem calls it. */
 const CALLS: Record<CallTable, { noun: Parameters<typeof missingCall>[1]; has: (game: Game, name: string) => boolean }> = {
   conditions: { noun: 'condition', has: (game, name) => Boolean(customCondition(game, name)) },
@@ -318,9 +340,13 @@ export function checkContent(game: Game, probes: readonly Probe[], packOf: (sour
       withins.pop()
       return inner.map((what) => (ref.within.startsWith('in each ') && what.startsWith('in each ') ? what : `${ref.within}: ${what}`))
     }
-    if ('amount' in ref) return [...amountProblems(ref.amount), ...resolve(amountReferences(ref.amount), where)]
-    if ('when' in ref) return ref.when ? [...shapeProblems(ref.when), ...resolve(conditionReferences(ref.when), where)] : []
-    if ('effects' in ref) return [...(ref.effects ?? []).flatMap(keyProblem), ...resolve((ref.effects ?? []).flatMap(effectReferences), where)]
+    if ('amount' in ref) return [...strayNames(ref.amount), ...amountProblems(ref.amount), ...resolve(amountReferences(ref.amount), where)]
+    if ('when' in ref) return ref.when ? [...strayNames(ref.when), ...shapeProblems(ref.when), ...resolve(conditionReferences(ref.when), where)] : []
+    if ('effects' in ref)
+      return [
+        ...(ref.effects ?? []).flatMap((effect) => [...strayNames(effect), ...keyProblem(effect)]),
+        ...resolve((ref.effects ?? []).flatMap(effectReferences), where),
+      ]
     if ('command' in ref) return ref.command ? [...typeProblem(ref.command), ...resolve(commandReferences(ref.command), where)] : []
     if ('markup' in ref) return markup(ref.markup, where, ref.shownWhen)
     if ('call' in ref) return call(ref.call, ref.name, ref.with ?? {}, where)

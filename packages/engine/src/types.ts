@@ -76,11 +76,32 @@ export type StartOptions = {
 }
 
 /**
+ * A number worked out over a selection of entities, the `total`, `average`, `highest` or `lowest` of an amount with
+ * `'$'` as each one. `over` is a kind or a `Select`.
+ *
+ * `{ total: { stat: 'wage', of: '$' }, over: 'staff' }` is the week's wages. An average can `weight` each entity, as
+ * in `{ average: { stat: 'mood', of: '$' }, weight: { stat: 'people', of: '$' }, over: 'street' }`. Over nothing,
+ * each is 0.
+ */
+export type Totals =
+  | { total: Amount; over: string | Select }
+  | { average: Amount; weight?: Amount; over: string | Select }
+  | { highest: Amount; over: string | Select }
+  | { lowest: Amount; over: string | Select }
+
+/**
+ * A number an amount or a stat's formula reads from the game. It's a stat with `{ stat, of? }`, a kv key's number, a
+ * value by name, a count of entities or a total over them.
+ */
+export type AmountSource = { stat: StatKey; of?: string } | { kv: string; of?: string } | ValueRef | { count: string | Select; where?: Condition } | Totals
+
+/**
  * A number content names that the engine works out when it reads it. Read one with `amountOf`.
  *
  * An amount is a number, a stat of the player's by id, a stat with `{ stat, of? }`, a kv key's number with
  * `{ kv, of? }` (a value that is not a number counts as 0), a value by name with `{ value, with? }`, or a count of
- * entities with `{ count, where? }`, counted as the `count` condition counts. Amounts combine as a `Formula`
+ * entities with `{ count, where? }`, counted as the `count` condition counts, or a total
+ * over entities with `{ total, over }` and the rest of `Totals`. Amounts combine as a `Formula`
  * does (`sum`, `product`, `min`, `max`, `scale`, `clamp`), with any amount as a part, and `of` names the owner as it
  * does in conditions.
  *
@@ -90,10 +111,7 @@ export type StartOptions = {
 export type Amount =
   | number
   | StatKey
-  | { stat: StatKey; of?: string }
-  | { kv: string; of?: string }
-  | ValueRef
-  | { count: string | Select; where?: Condition }
+  | AmountSource
   | { sum: Amount[] }
   | { product: Amount[] }
   | { min: Amount[] }

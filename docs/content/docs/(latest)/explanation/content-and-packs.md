@@ -24,7 +24,7 @@ That rule settles a lot of small questions. A plugin's list of achievements goes
 
 Some of a game is code rather than data, such as the sum of the café's takings at the end of a week. That code goes in the base's `rules`, a plain object with the same members a plugin has: hooks the engine calls at fixed moments, and conditions, effects, macros and values that content calls by name with `game/` in front. The engine runs the rules as the first plugin, with the same context, so nothing the game writes is special.
 
-Keeping code out of content keeps content data. Content says `{ 'game/wages': true }`, and the function stays in `src/rules.ts`. A pack can call the same function by the same name, but it can't replace it, so a mod can rearrange what the game does without running code of its own. [Write your own condition, effect or macro](/docs/how-to/write-your-own-condition-or-effect) shows how.
+Keeping code out of content keeps content data. Content says `{ 'game/takings': true }`, and the function stays in `src/rules.ts`. A pack can call the same function by the same name, but it can't replace it, so a mod can rearrange what the game does without running code of its own. [Write your own condition, effect or macro](/docs/how-to/write-your-own-condition-or-effect) shows how.
 
 ## Why a game's files are content and a mod is a pack
 

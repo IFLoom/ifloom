@@ -208,7 +208,7 @@ declare module '@ifloom/engine' {
 }
 ```
 
-The game declares its own `game/…` calls by hand beside its [`rules`](/docs/reference/rules), in `src/rules.ts`, since `rules` has no `calls`. The showcase declares its `game/postLatest` this way, and the café its `game/takings` and `game/wages`:
+The game declares its own `game/…` calls by hand beside its [`rules`](/docs/reference/rules), in `src/rules.ts`, since `rules` has no `calls`. The showcase declares its `game/postLatest` this way, and the café its `game/takings`:
 
 ```ts
 import type { GameRules } from '@ifloom/engine'

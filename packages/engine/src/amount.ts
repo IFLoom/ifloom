@@ -6,11 +6,11 @@
  */
 import type { Game } from './game.ts'
 import type { Reference } from './references.ts'
-import type { Amount, Condition, GameState, Range } from './types.ts'
+import type { Amount, Condition, GameState, Range, Totals } from './types.ts'
 import { customCall } from './calls.ts'
 import { featureContext } from './core.ts'
 import type { FeatureContext } from './features/feature.ts'
-import { countSelect, counting, selectReferences } from './features/entities.ts'
+import { countSelect, counting, selectReferences, totalling, totalProblems, totalReferences, TOTALS } from './features/entities.ts'
 import { kvValue, ownerReferences } from './features/kv.ts'
 import { statValue } from './features/stats.ts'
 import { ofKind } from './entities.ts'
@@ -38,6 +38,7 @@ export function amountIn(state: GameState, game: Game, amount: Amount, cx: Featu
     return finite(typeof read === 'string' ? Number(read) : read)
   }
   if ('count' in amount) return counting(state, amount, game, cx)
+  if ('over' in amount) return totalling(state, amount, game, cx, (part) => amountIn(state, game, part, cx))
   // A formula: its strings are the player's stats, and its members can be any amount.
   const raw = amount as Raw
   for (const list of LISTS) {
@@ -62,7 +63,8 @@ export function amountIn(state: GameState, game: Game, amount: Amount, cx: Featu
  * owner that isn't there.
  *
  * An amount is a number, a stat (the player's by id, or `{ stat, of }`), a kv key's number (`{ kv, of }`), a value by
- * name (`{ value, with }`), a count of entities (`{ count }`) or a formula of these.
+ * name (`{ value, with }`), a count of entities (`{ count }`), a total over them (`{ total, over }`) or a formula of
+ * these.
  */
 export function amountOf(state: GameState, game: Game, amount: Amount): number {
   return amountIn(state, game, amount, featureContext())
@@ -102,8 +104,11 @@ export function boundReferences(condition: Condition): Reference[] {
   return bounds.map((amount) => ({ amount }))
 }
 
+/** Whether an amount is a total, or meant as one: it says what to work out over entities, or what over. */
+const isTotal = (amount: Raw): boolean => 'over' in amount || TOTALS.some((key) => key in amount)
+
 /** What an amount is, in words, for a problem: the shapes it can take. */
-const SHAPES = 'a number, a stat id, a formula, { stat }, { kv }, { value } or { count }'
+const SHAPES = 'a number, a stat id, a formula, { stat }, { kv }, { value }, { count } or { total, over }'
 
 /** Returns the problems with an amount's shape, or an empty list when it is well formed. */
 export function amountProblems(amount: unknown): string[] {
@@ -114,6 +119,7 @@ export function amountProblems(amount: unknown): string[] {
   if ('stat' in amount) return text('stat') ? [] : ['an amount { stat } names a stat by id']
   if ('kv' in amount) return text('kv') ? [] : ['an amount { kv } names a key']
   if ('value' in amount) return text('value') ? [] : ['an amount { value } names a value']
+  if (isTotal(amount)) return totalProblems(amount)
   if ('count' in amount) return typeof amount.count === 'string' || isRecord(amount.count) ? [] : ['an amount { count } names a kind or a selection']
   for (const list of LISTS) if (Array.isArray(amount[list])) return (amount[list] as unknown[]).flatMap(amountProblems)
   if ('scale' in amount) return [...amountProblems(amount.scale), ...(typeof amount.by === 'number' ? [] : ['a { scale } formula needs a number in by'])]
@@ -129,6 +135,7 @@ export function amountReferences(amount: unknown): Reference[] {
   if (typeof amount.stat === 'string') return [{ stat: amount.stat, of }, ...ofKind(of)]
   if (typeof amount.kv === 'string') return ownerReferences(of, amount.kv)
   if (typeof amount.value === 'string') return [{ value: amount.value, with: isRecord(amount.with) ? amount.with : undefined }]
+  if (isTotal(amount)) return totalReferences(amount as Totals)
   if ('count' in amount) return typeof amount.count === 'string' || isRecord(amount.count) ? selectReferences(countSelect(amount as never)) : []
   for (const list of LISTS) if (Array.isArray(amount[list])) return (amount[list] as unknown[]).flatMap(amountReferences)
   if ('scale' in amount) return amountReferences(amount.scale)

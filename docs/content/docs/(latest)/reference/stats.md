@@ -106,7 +106,8 @@ The `derive` field, which works a stat out from other stats each time it's read 
 | Kind | Meaning |
 |---|---|
 | a number | That number. |
-| a string | That stat's value, as `statValue` reads it, another derived stat included. |
+| a string | The same owner's stat, as `statValue` reads it, another derived stat included. |
+| `{ stat, of }`, `{ kv }`, `{ value }`, `{ count }`, `{ total, over }` | Anything else an [amount](/docs/reference/amounts#amount) reads, such as someone else's stat or a [total](/docs/reference/amounts#totals) over entities. |
 | `sum`, `product` | The parts added or multiplied together. An empty `sum` gives 0 and an empty `product` 1. |
 | `min`, `max` | The smallest or largest part. An empty list gives 0. |
 | `scale` | The formula times `by`, with a fraction to divide. |
@@ -114,7 +115,7 @@ The `derive` field, which works a stat out from other stats each time it's read 
 
 Formulas nest, and they don't round. A derived stat is held to its own range after the formula, 0 to 100 unless it declares another, so a formula that comes out at 140 reads 100. Every reader goes through [`statValue`](#statvalue), including conditions, cost checks and the view. A derived stat is never in `state.stats`, so code that reads `state.stats.service` gets `undefined`.
 
-A derived stat with `of` is worked out for each entity, from that entity's stats. A formula reads only stats with the same owner as its own stat. A derived stat is never written, so a `stat` effect on it does nothing, a cost can't spend it, and it takes no `start`.
+A derived stat with `of` is worked out for each entity, from that entity's stats: a bare id is that entity's, and `'$'` outside a selection is the entity. Inside a total, a bare id is the player's, as in any amount. A derived stat is never written, so a `stat` effect on it does nothing, a cost can't spend it, and it takes no `start`.
 
 ```ts
 import type { StatDef } from '@ifloom/engine'
@@ -124,6 +125,20 @@ export const skills: StatDef[] = [
   { id: 'patience', label: 'Patience', start: 6 },
   { id: 'service', label: 'Service', derive: { sum: [{ scale: { sum: ['baking', 'patience'] }, by: 0.5 }, { clamp: { sum: ['patience', -5] }, min: 0 }] } },
 ]
+```
+
+A stat worked out from every entity shows the player how the whole place is doing, with levels and a meter like any other:
+
+```ts
+import type { StatDef } from '@ifloom/engine'
+
+export const townMood: StatDef = {
+  id: 'townMood',
+  label: 'The town’s mood',
+  derive: { average: { stat: 'mood', of: '$' }, weight: { stat: 'people', of: '$' }, over: 'street' },
+  round: 'round',
+  levels: { at: [30, 60], names: ['Gloomy', 'Getting by', 'Cheerful'] },
+}
 ```
 
 ### StatLevels
@@ -230,10 +245,10 @@ The [content checker](/docs/reference/checks) reports these problems with stats:
 | A stat that isn't declared | Content names a stat no `stats` entry declares, or names it on the wrong owner, such as the player's `coins` with `of: 'staff:ana'`. |
 | `stat "…" is derived: it is worked out, never written` | A `stat` effect, a `create` effect's `stats` or an entity's `stats` writes a derived stat. |
 | `spends stat "…", which is derived and never written` | An action's `cost` spends a derived stat. |
-| `derive goes round in a cycle: service → mood → service` | Two formulas read each other. A formula that goes round reads 0 once it's 64 steps deep. |
+| `derive goes round in a cycle: service → mood → service` | Two formulas read each other, or one reads its own stat, whoever's it is. The stat reads 0 where it comes round to itself. |
 | `round is none, floor, round, ceil; this one is "down"` | A stat's `round` isn't one of those. Reading the stat would stop the game with an error. |
-| `derive is made of numbers, stat ids, …; this one has …` | A part of the formula has none of the shapes in [Formula](#formula). It would read 0. |
-| `derive names a stat by its id alone, "…", and reads only stats with the same owner; …` | A formula has a `{ stat, of }`, as an [amount](/docs/reference/amounts#amount) can. Write the id, `'baking'`. A formula can't read another owner's stat. |
+| `derive is made of amounts and { sum }, …; this one has …` | A part of the formula has none of the shapes in [Formula](#formula). It would read 0. |
+| `derive: unknown stat "…"`, `derive: stat "baking" is the player's, not staff:ana's` | An amount in the formula names something the game doesn't have, or the wrong owner. |
 | `derive has a { scale } with no number in by`, `derive has a { clamp } whose min isn't a number` | A `{ scale }` or a `{ clamp }` leaves out its number or gives something else. |
 | `levels.at needs at least one threshold` | A stat's `levels.at` is empty or missing. |
 | `levels.at must go up, each threshold above the last` | The thresholds are out of order or repeated. |

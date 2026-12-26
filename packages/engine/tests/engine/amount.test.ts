@@ -201,7 +201,7 @@ describe('checking amounts', () => {
       'action odd: unknown storyline "nobody"',
       'action odd: no game value named "game/nothing"',
       'action odd: unknown kind "ghosts"',
-      'action odd: an amount is a number, a stat id, a formula, { stat }, { kv }, { value } or { count }; this one is [3]',
+      'action odd: an amount is a number, a stat id, a formula, { stat }, { kv }, { value }, { count } or { total, over }; this one is [3]',
     ])
   })
 })

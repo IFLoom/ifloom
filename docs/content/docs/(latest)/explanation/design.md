@@ -10,7 +10,7 @@ A game in progress is one plain object, the [`GameState`](/docs/reference/state)
 
 Data can be checked before anyone plays. The [content checker](/docs/reference/glossary#content-checker) walks every scene, so an effect that opens a scene nobody declared shows up as a problem in `ifloom check`, not as a broken link on someone's screen. Data can also be shipped by someone who can't ship code. A mod is a JSON file of scenes and effects, and the game loads it without running anything from it.
 
-The cost is that content can't hold a function. When a game needs code, such as a sum over every member of staff, it puts that code in its [rules](/docs/reference/glossary#rules) and content calls it by name, `{ 'game/wages': true }`. The code stays in the game's source, and the content stays data.
+The cost is that content can't hold a function. When a game needs code, such as how many customers a week's cooking brings in, it puts that code in its [rules](/docs/reference/glossary#rules) and content calls it by name, `{ 'game/takings': true }`. The code stays in the game's source, and the content stays data.
 
 ## The same save gives the same draws
 

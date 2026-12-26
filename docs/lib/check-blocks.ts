@@ -184,6 +184,7 @@ export const ENTRIES = [
     'journal',
     'messages',
     'places',
+    'projects',
     'quests',
     'shop',
     'statuses',

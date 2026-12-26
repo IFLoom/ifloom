@@ -23,6 +23,8 @@ import {
 } from '@ifloom/plugin-jobs'
 ```
 
+A job is the player's own, worked by shifts for a wage. Work that sends other people, or that may not come off, is a [project](/docs/reference/plugins/projects), and so is a one-off gig.
+
 ## jobs
 
 The plugin's factory, which returns the plugin with the id `jobs`. It takes no options. Every field of its result is in [`jobs`](/docs/api/plugin-jobs#jobs), and its helpers are listed under [Functions](#functions).

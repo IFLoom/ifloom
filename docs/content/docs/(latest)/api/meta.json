@@ -29,6 +29,7 @@
     "plugin-journal",
     "plugin-messages",
     "plugin-places",
+    "plugin-projects",
     "plugin-quests",
     "plugin-shop",
     "plugin-statuses",

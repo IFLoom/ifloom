@@ -24,6 +24,7 @@ Each package's page documents its factory, its content, its calls and its view.
 | [Inventory](/docs/reference/plugins/inventory) | `@ifloom/plugin-inventory` adds using, dropping and giving away the things the player holds. |
 | [Shop](/docs/reference/plugins/shop) | `@ifloom/plugin-shop` adds vendors that sell things for spendable stats, with stock, restocking, selling back and seeded daily discounts. |
 | [Jobs](/docs/reference/plugins/jobs) | `@ifloom/plugin-jobs` adds jobs with hiring requirements, shifts that pay a wage, promotions, missed shifts and firing. |
+| [Projects](/docs/reference/plugins/projects) | `@ifloom/plugin-projects` adds work that takes people and time and may not come off, such as a refit or an expedition. |
 | [Wardrobe](/docs/reference/plugins/wardrobe) | `@ifloom/plugin-wardrobe` adds slots, the wearable things that go in them, and what each body has on. |
 | [Messages](/docs/reference/plugins/messages) | `@ifloom/plugin-messages` adds channels and threads of messages that arrive when the story allows, with replies that work as choices. |
 | [Feed](/docs/reference/plugins/feed) | `@ifloom/plugin-feed` adds feeds of posts, the player's own posts, likes and comments. |

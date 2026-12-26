@@ -15,6 +15,7 @@ import { jobs } from '@ifloom/plugin-jobs'
 import { journal } from '@ifloom/plugin-journal'
 import { messages } from '@ifloom/plugin-messages'
 import { places } from '@ifloom/plugin-places'
+import { projects } from '@ifloom/plugin-projects'
 import { quests } from '@ifloom/plugin-quests'
 import { shop } from '@ifloom/plugin-shop'
 import { wardrobe } from '@ifloom/plugin-wardrobe'
@@ -179,6 +180,16 @@ const core = {
 type Call = { custom: string; with?: Record<string, unknown> } | { type: 'custom'; name: string; with?: Record<string, unknown> } | Record<string, unknown>
 
 const SAMPLES: Record<string, Call> = {
+  'conditions:projects/onThis': projects.onThis('staff:ana'),
+  'conditions:projects/busy': projects.busy('staff:ana'),
+  'conditions:projects/running': projects.running({ project: 'stall', on: 'street:mill', gte: 1 }),
+  'conditions:projects/done': projects.done({ project: 'stall', on: 'street:mill', gte: 1 }),
+  'conditions:projects/failed': projects.failed({ project: 'stall', on: 'street:mill', gte: 1 }),
+  'commands:projects/plan': projects.plan('stall', 'street:mill'),
+  'commands:projects/pick': projects.pick('staff:ana'),
+  'commands:projects/drop': projects.drop('staff:ana'),
+  'commands:projects/start': projects.start(),
+  'commands:projects/cancel': projects.cancel('1'),
   'conditions:journal/wrote': journal.wrote({ entry: 'leaflets', tag: 'news', with: { street: 'street:mill' }, within: 4, gte: 2 }),
   'effects:journal/write': journal.write('leaflets', { street: 'street:mill' }),
   'conditions:achievements/earned': achievements.earned('regular'),
@@ -283,6 +294,9 @@ const SAMPLES: Record<string, Call> = {
 const PLUGIN_NOUNS = [
   // the plugins' own targets
   'achievement',
+  // a project, and the entity it's done on
+  'project',
+  'on',
   // a journal's entry, and how many turns back to look for one
   'entry',
   'within',

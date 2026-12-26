@@ -1,10 +1,10 @@
 ---
-title: "Render the inventory, shop, jobs and wardrobe"
-description: "Render the things to use and drop, a vendor's counter, a job board and what the player wears in a UI of your own."
+title: "Render the inventory, shop, jobs, projects and wardrobe"
+description: "Render the things to use and drop, a vendor's counter, a job board, projects and what the player wears in a UI of your own."
 ---
-Render the plugins that deal in [things](/docs/reference/glossary#thing) and work: what the player can use or drop from the [inventory](/docs/reference/plugins/inventory), a vendor's counter from the [shop](/docs/reference/plugins/shop), a board from [jobs](/docs/reference/plugins/jobs), and what the player wears from the [wardrobe](/docs/reference/plugins/wardrobe). Set up the runner first, as [Start your own UI](/docs/how-to/render/start) shows. In the React tabs, each plugin's UI comes from its `/react` subpath and goes in `mountGame`'s `plugins`, as [Show plugins in the React UI](/docs/how-to/react/show-plugin-uis) explains.
+Render the plugins that deal in [things](/docs/reference/glossary#thing) and work: what the player can use or drop from the [inventory](/docs/reference/plugins/inventory), a vendor's counter from the [shop](/docs/reference/plugins/shop), a board from [jobs](/docs/reference/plugins/jobs), the [projects](/docs/reference/plugins/projects) people are sent on, and what the player wears from the [wardrobe](/docs/reference/plugins/wardrobe). Set up the runner first, as [Start your own UI](/docs/how-to/render/start) shows. In the React tabs, each plugin's UI comes from its `/react` subpath and goes in `mountGame`'s `plugins`, as [Show plugins in the React UI](/docs/how-to/react/show-plugin-uis) explains.
 
-The shop's counter, the job board and the wardrobe open as [panels](/docs/reference/glossary#panel), so render each by its name from the panel part that [Render a panel](/docs/how-to/render/timers-minigames-panels#render-a-panel) builds. The Plain JS tabs here are the functions that part calls.
+The shop's counter, the job board, the projects and the wardrobe open as [panels](/docs/reference/glossary#panel), so render each by its name from the panel part that [Render a panel](/docs/how-to/render/timers-minigames-panels#render-a-panel) builds. The Plain JS tabs here are the functions that part calls.
 
 ## Render things to use and drop
 
@@ -48,6 +48,20 @@ Content opens the board with `jobs.open()`, or `jobs.open(['dogs'])` for only so
 
 Each job also has its `pay` for a shift, its `rank` while held, and `nextShift`. `nextShift.inDays` is how many days away the next shift is, 0 for today, and its `day` is the calendar's day, or the turn without a calendar. The plugin raises notices tagged `jobs` for promotions and firing. `view.plugins.jobs.jobs` lists every job, held or not, and [`useJobs`](/docs/api/plugin-jobs#usejobs) gives the jobs' view to a React component of your own.
 
+## Render projects
+
+`view.plugins.projects` holds the projects as a [`ProjectsView`](/docs/api/plugin-projects#projectsview), with those on offer in `offers`, the one being planned in `plan` and those under way in `running`. The React UI's `projectsUi` puts a Projects section in the side column, which opens the [`ProjectBoard`](/docs/api/plugin-projects#projectboard) in a dialog, and renders the `projects` panel the same way.
+
+::include[../../../../../snippets/plain/projects.ts]{meta='tab="Plain JS" tab-group="framework"'}
+
+::include[../../../../../snippets/react/mount-projects.tsx]{meta='tab="React" tab-group="framework"'}
+
+::include[../../../../../snippets/vue/Projects.vue]{meta='tab="Vue" tab-group="framework"'}
+
+An offer with no target has a `plan` button. One with targets has a button on each, whose label is the target's name, and its own `plan` is null. Planning costs nothing, so the player can look and choose **Never mind**.
+
+While `plan` is set, each of its `people` has a `choice` that takes them on or leaves them out, and `picked` says which. `plan.chance` is worked out again after each, from 0 to 100, or null when the project always comes off. Show the reason in `disabled` beside a name, since it says why that person can't go. [`useProjects`](/docs/api/plugin-projects#useprojects) gives the view to a React component of your own.
+
 ## Render what the player wears
 
 `view.plugins.wardrobe` holds what whoever you're playing wears as a [`WardrobeView`](/docs/api/plugin-wardrobe#wardrobeview), with each slot in `slots` and the things you could put on in `spare`. The React UI's `wardrobeUi` renders the `wardrobe` panel as the [`WardrobeCard`](/docs/api/plugin-wardrobe#wardrobecard), which a closet location's button opens.
@@ -62,6 +76,6 @@ Each slot has its `label`, the `name` of the thing in it or null, and a `takeOff
 
 For more on what these sections render, see:
 
-- [Inventory](/docs/reference/plugins/inventory), [Shop](/docs/reference/plugins/shop), [Jobs](/docs/reference/plugins/jobs) and [Wardrobe](/docs/reference/plugins/wardrobe).
+- [Inventory](/docs/reference/plugins/inventory), [Shop](/docs/reference/plugins/shop), [Jobs](/docs/reference/plugins/jobs), [Projects](/docs/reference/plugins/projects) and [Wardrobe](/docs/reference/plugins/wardrobe).
 - [Panels](/docs/reference/panels).
 - [Give the player things to hold and use](/docs/how-to/give-the-player-things), [Open a shop, a job board or another panel](/docs/how-to/open-a-panel) and [Let the player get dressed](/docs/how-to/dress-the-player).

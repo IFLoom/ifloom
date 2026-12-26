@@ -156,6 +156,25 @@ describe('The Corner Café', () => {
     expect(book().at(-1)).toEqual([0, 'Dev starts', 'Dev starts behind the counter, on £8 a week.'])
   })
 
+  it('sends staff out on a stall, which keeps them busy and may not come off', () => {
+    const state = play(open(), act('hire'), { type: 'choose', id: 'dev' })
+    const work = (now: GameState) => view(now, game).plugins.projects!
+    const [stall, repaint] = work(state).offers
+    const planned = play(state, stall!.targets.find((street) => street.name === 'Mill Lane')!.plan.command)
+    const ana = work(planned).plan!.people[0]!
+    expect([work(planned).plan!.chance, ana.name]).toEqual([35, 'Ana'])
+    const sent = play(planned, ana.choice.command)
+    // Ana's skill of 5, at 8 a point.
+    expect(work(sent).plan!.chance).toBe(75)
+    const out = play(sent, work(sent).plan!.start.command)
+    expect(out.stats.coins).toBe(state.stats.coins! - 20)
+    // The front needs two, and one of them is on Mill Lane.
+    expect(work(play(out, repaint!.plan!.command)).plan!.people.map((one) => one.choice.disabled)).toEqual(['Busy on something else.', undefined])
+    const over = play(out, act('end-week'))
+    const came = statValue(over, game, 'regulars', 'street:mill') === 25
+    expect(view(over, game).plugins.journal!.entries[0]!.title).toBe(came ? 'A stall on Mill Lane' : 'Rained off')
+  })
+
   it('reads reputation in levels, and says when word gets round', () => {
     expect(view(open(), game).statsById.reputation.level).toEqual({ level: 0, name: null, next: 40, progress: 0.5 })
     let state = play(open(), act('hire'), { type: 'choose', id: 'dev' })

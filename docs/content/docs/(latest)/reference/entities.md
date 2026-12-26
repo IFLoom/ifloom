@@ -11,7 +11,9 @@ In the showcase: `examples/showcase/src/world/things.ts`, which declares clothin
 ```ts
 import { PLAYER, YOU, declaredTrait, declaredWithTrait, entitiesOf, entityDescription, entityImage, entityKv, entityName, entityOf, entityTags, isUnique, ownedCount, parseRef, protagonist, receiversOf, receiveThing, releaseThing, resolveYou, traitOf, withTrait, writeEntity } from '@ifloom/engine'
 import type { EntityDef, EntityState, KindDef, Played, Select, Someone, TraitData, TraitRegistry, TraitSource, TraitTable } from '@ifloom/engine'
-import { anyOf, bindCurrent, everyEntity, hasEntity, setTraitState, traitState } from '@ifloom/engine/plugin'
+import {
+  anyOf, bindAnySelected, bindCurrent, bindSelected, everyEntity, hasEntity, selectedEntities, selectionReferences, setTraitState, traitState,
+} from '@ifloom/engine/plugin'
 ```
 
 ## KindDef
@@ -396,6 +398,41 @@ import { holds } from '@ifloom/engine'
 import { bindCurrent } from '@ifloom/engine/plugin'
 
 holds(state, game, bindCurrent({ stat: 'morale', of: '$', gte: 75 }, 'staff:ana'))
+```
+
+### selectedEntities and bindSelected
+
+`selectedEntities` returns the entities a [selection](#select) picks now, and `bindSelected` returns content with one of them put in. Every parameter is in [`selectedEntities`](/docs/api/engine-plugin#selectedentities) and [`bindSelected`](/docs/api/engine-plugin#bindselected).
+
+A plugin calls them when its own content has a selection, as an [action's `each`](/docs/reference/actions#each) does. `bindSelected` puts the entity in place of `'$'` and of the name the selection's `as` gives, such as `$street`. In words the player reads, `$street` becomes the entity's name.
+
+```ts given
+import { applyEffects, buildEffects, type EffectRef, type Select } from '@ifloom/engine'
+import { bindSelected, selectedEntities } from '@ifloom/engine/plugin'
+
+const on: Select = { of: 'street', as: 'street' }
+const effects: EffectRef[] = [{ stat: 'regulars', of: '$street', by: 5 }, { notify: 'A good week on $street.' }]
+
+let next = state
+for (const ref of selectedEntities(state, game, on)) {
+  next = applyEffects(next, game, buildEffects(game, bindSelected(next, game, effects, on, ref)))
+}
+```
+
+A selection inside the content, under `each`, `count` or `over`, keeps `'$'` for its own entities.
+
+### bindAnySelected and selectionReferences
+
+What a plugin's [`references`](/docs/reference/plugin-checks#pluginreferences-calltable-and-contentreferences) says about a selection in its content. `selectionReferences` names the selection's kind, trait and link with what its conditions and amounts name, and `bindAnySelected` puts [any entity](#anyof) of its kind into the content beside it. Every parameter is in [`bindAnySelected`](/docs/api/engine-plugin#bindanyselected) and [`selectionReferences`](/docs/api/engine-plugin#selectionreferences).
+
+```ts
+import type { EffectRef, Select } from '@ifloom/engine'
+import { bindAnySelected, selectionReferences, type Reference } from '@ifloom/engine/plugin'
+
+export const referencesOf = (on: Select, effects: EffectRef[]): Reference[] => [
+  { within: 'on', refs: selectionReferences(on) },
+  { effects: bindAnySelected(effects, on) },
+]
 ```
 
 ### everyEntity and hasEntity

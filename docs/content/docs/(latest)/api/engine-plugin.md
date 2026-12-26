@@ -4,7 +4,7 @@ description: "Every export of @ifloom/engine/plugin, the entry for writing a plu
 ---
 Generated from the source of `@ifloom/engine/plugin` and its TSDoc by `npm run api-docs`. Each export links to the page that explains it, where one does.
 
-- Functions: [`actionReferences`](#actionreferences), [`actionsOn`](#actionson), [`anyOf`](#anyof), [`bindCurrent`](#bindcurrent), [`defineCalls`](#definecalls), [`defineData`](#definedata), [`definePlugin`](#defineplugin), [`defineRules`](#definerules), [`defineTraitKind`](#definetraitkind), [`entityUi`](#entityui), [`everyEntity`](#everyentity), [`hasEntity`](#hasentity), [`list`](#list), [`lockedOut`](#lockedout), [`lockOn`](#lockon), [`panelOf`](#panelof), [`parseBeats`](#parsebeats), [`pictureView`](#pictureview), [`priceView`](#priceview), [`renderAction`](#renderaction), [`setTraitState`](#settraitstate), [`speakerOf`](#speakerof), [`styledBeats`](#styledbeats), [`traitState`](#traitstate)
+- Functions: [`actionReferences`](#actionreferences), [`actionsOn`](#actionson), [`anyOf`](#anyof), [`bindAnySelected`](#bindanyselected), [`bindCurrent`](#bindcurrent), [`bindSelected`](#bindselected), [`defineCalls`](#definecalls), [`defineData`](#definedata), [`definePlugin`](#defineplugin), [`defineRules`](#definerules), [`defineTraitKind`](#definetraitkind), [`entityUi`](#entityui), [`everyEntity`](#everyentity), [`hasEntity`](#hasentity), [`list`](#list), [`lockedOut`](#lockedout), [`lockOn`](#lockon), [`panelOf`](#panelof), [`parseBeats`](#parsebeats), [`pictureView`](#pictureview), [`priceView`](#priceview), [`renderAction`](#renderaction), [`selectedEntities`](#selectedentities), [`selectionReferences`](#selectionreferences), [`setTraitState`](#settraitstate), [`speakerOf`](#speakerof), [`styledBeats`](#styledbeats), [`traitState`](#traitstate)
 - Constants: [`arg`](#arg-1), [`ENGINE_SHAPES`](#engine_shapes)
 - Types: [`AnyCalls`](#anycalls), [`Arg`](#arg), [`ArgIn`](#argin), [`ArgOut`](#argout), [`ArgShape`](#argshape), [`ArgsIn`](#argsin), [`ArgsOut`](#argsout), [`Asked`](#asked), [`CallArgs`](#callargs), [`CallForm`](#callform), [`CallIn`](#callin), [`CallShapes`](#callshapes), [`CallTable`](#calltable), [`CallWriter`](#callwriter), [`CheckTools`](#checktools), [`CommandsOf`](#commandsof), [`CommandStep`](#commandstep), [`ConditionsOf`](#conditionsof), [`ContentReferences`](#contentreferences), [`ContentStep`](#contentstep), [`ContentTools`](#contenttools), [`DataList`](#datalist), [`DefinedPlugin`](#definedplugin), [`EffectsOf`](#effectsof), [`ListSpec`](#listspec), [`Lock`](#lock), [`LockTarget`](#locktarget), [`Macro`](#macro), [`PackContext`](#packcontext), [`Plugin`](#plugin), [`PluginArgs`](#pluginargs), [`PluginCalls`](#plugincalls), [`PluginCommand`](#plugincommand), [`PluginContext`](#plugincontext), [`PluginData`](#plugindata), [`PluginDef`](#plugindef), [`PluginEntry`](#pluginentry), [`PluginProblem`](#pluginproblem), [`PluginReferences`](#pluginreferences), [`PluginSlice`](#pluginslice), [`QueryAnswer`](#queryanswer), [`QueryArgs`](#queryargs), [`RawCall`](#rawcall), [`RawCommand`](#rawcommand), [`Receiver`](#receiver), [`Reference`](#reference), [`Refusal`](#refusal), [`RoomScene`](#roomscene), [`RulesDef`](#rulesdef), [`RunContext`](#runcontext), [`Shape`](#shape), [`ShapeTable`](#shapetable), [`SpeakerFinder`](#speakerfinder), [`StatModifier`](#statmodifier), [`TraitDef`](#traitdef), [`TraitEntityDef`](#traitentitydef), [`TraitKind`](#traitkind), [`TraitKindSpec`](#traitkindspec), [`TraitTools`](#traittools), [`TurnContext`](#turncontext), [`ValueWriter`](#valuewriter), [`WrittenAs`](#writtenas)
 
@@ -249,6 +249,20 @@ type Asked = {
 | `command` | [`Command`](/docs/api/engine#command) |  |  | The command the plugin is asked about. |
 | `effects` | `readonly` [`Effect[]`](/docs/api/engine#effect) |  |  | The effects the command would apply. |
 
+## bindAnySelected
+
+Function. Explained in [Entities](/docs/reference/entities#bindanyselected-and-selectionreferences).
+
+Returns content bound to any entity a selection could pick, `kind:*`, for the content checker. A plugin's
+`references` calls it before naming what the content names.
+
+```ts shape
+import { bindAnySelected } from '@ifloom/engine/plugin'
+function bindAnySelected<T>(value: T, select: string | Select): T
+```
+
+Uses: [`Select`](/docs/api/engine#select).
+
 ## bindCurrent
 
 Function. Explained in [Entities](/docs/reference/entities#bindcurrent).
@@ -266,6 +280,23 @@ function bindCurrent<T extends Condition | EffectRef | readonly EffectRef[] | un
 ```
 
 Uses: [`Condition`](/docs/api/engine#condition), [`EffectRef`](/docs/api/engine#effectref), [`EntityRef`](/docs/api/engine#entityref).
+
+## bindSelected
+
+Function. Explained in [Entities](/docs/reference/entities#selectedentities-and-bindselected).
+
+Returns content bound to one entity a selection picked, with it in place of `'$'` and of the `$name` the selection's
+`as` gives.
+
+A `$name` in words the player reads becomes the entity's name. Inside a selection of the content's own, under `each`,
+`count` or `over`, `'$'` stays that selection's, and the `$name` still reaches in.
+
+```ts shape
+import { bindSelected } from '@ifloom/engine/plugin'
+function bindSelected<T>(state: GameState, game: Game, value: T, select: string | Select, ref: EntityRef): T
+```
+
+Uses: [`GameState`](/docs/api/engine#gamestate), [`Game`](/docs/api/engine#game), [`Select`](/docs/api/engine#select), [`EntityRef`](/docs/api/engine#entityref).
 
 ## CallArgs
 
@@ -300,7 +331,7 @@ A call in the short form, type-checked against registry `R` when its name is dec
 import type { CallIn } from '@ifloom/engine/plugin'
 type CallIn<R> =
   | { [K in keyof R & `${string}/${string}`]: { [P in K]: R[K]; }; }[keyof R & `${string}/${string}`]
-  | PluginCall & { [K in (keyof R & `${string}/${string}`) | 'achievements/earned' | 'achievements/carried' | 'calendar/period' | 'calendar/weekday' | 'calendar/weekend' | 'calendar/day' | 'calendar/curfew' | 'calendar/date' | 'calendar/before' | 'calendar/after' | 'cast/at' | 'cast/here' | 'cast/met' | 'devices/open' | 'feed/appeared' | 'feed/posted' | 'feed/likes' | 'jobs/hired' | 'jobs/fired' | 'jobs/worked' | 'jobs/shifts' | 'journal/wrote' | 'messages/since' | 'messages/read' | 'messages/arrived' | 'messages/replied' | 'places/within' | 'places/at' | 'places/away' | 'quests/active' | 'quests/done' | 'quests/reached' | 'shop/open' | 'shop/outside' | 'shop/inStock' | 'statuses/active' | 'unlocks/has' | 'unlocks/cheated' | 'wardrobe/wearing' | 'achievements/grant' | 'calendar/pass' | 'calendar/set' | 'calendar/wake' | 'calendar/until' | 'feed/post' | 'feed/react' | 'inventory/set' | 'inventory/move' | 'jobs/hire' | 'jobs/fire' | 'journal/write' | 'messages/draw' | 'messages/due' | 'places/move' | 'places/put' | 'quests/start' | 'statuses/apply' | 'statuses/remove' | 'wardrobe/remove' | 'wardrobe/add' | 'wardrobe/store' | 'wardrobe/takeOut' | 'wardrobe/wear' | 'wardrobe/takeOff' | 'calendar/sleep' | 'cast/call' | 'cast/talk' | 'debug/kv' | 'debug/turn' | 'debug/stat' | 'debug/scene' | 'debug/go' | 'debug/held' | 'debug/time' | 'devices/home' | 'devices/close' | 'feed/seen' | 'inventory/use' | 'inventory/drop' | 'inventory/give' | 'jobs/apply' | 'jobs/work' | 'jobs/quit' | 'messages/reply' | 'places/go' | 'places/pickUp' | 'quests/seen' | 'quests/track' | 'shop/buy' | 'shop/sell' | 'unlocks/cheat' | 'unlocks/record']?: undefined; }
+  | PluginCall & { [K in (keyof R & `${string}/${string}`) | 'achievements/earned' | 'achievements/carried' | 'calendar/period' | 'calendar/weekday' | 'calendar/weekend' | 'calendar/day' | 'calendar/curfew' | 'calendar/date' | 'calendar/before' | 'calendar/after' | 'cast/at' | 'cast/here' | 'cast/met' | 'devices/open' | 'feed/appeared' | 'feed/posted' | 'feed/likes' | 'jobs/hired' | 'jobs/fired' | 'jobs/worked' | 'jobs/shifts' | 'journal/wrote' | 'messages/since' | 'messages/read' | 'messages/arrived' | 'messages/replied' | 'places/within' | 'places/at' | 'places/away' | 'projects/running' | 'projects/done' | 'projects/failed' | 'projects/onThis' | 'projects/busy' | 'quests/done' | 'quests/active' | 'quests/reached' | 'shop/open' | 'shop/outside' | 'shop/inStock' | 'statuses/active' | 'unlocks/has' | 'unlocks/cheated' | 'wardrobe/wearing' | 'achievements/grant' | 'calendar/pass' | 'calendar/set' | 'calendar/wake' | 'calendar/until' | 'feed/post' | 'feed/react' | 'inventory/set' | 'inventory/move' | 'jobs/hire' | 'jobs/fire' | 'journal/write' | 'messages/draw' | 'messages/due' | 'places/move' | 'places/put' | 'quests/start' | 'statuses/apply' | 'statuses/remove' | 'wardrobe/remove' | 'wardrobe/add' | 'wardrobe/store' | 'wardrobe/takeOut' | 'wardrobe/wear' | 'wardrobe/takeOff' | 'calendar/sleep' | 'cast/call' | 'cast/talk' | 'debug/kv' | 'debug/turn' | 'debug/stat' | 'debug/scene' | 'debug/go' | 'debug/held' | 'debug/time' | 'devices/home' | 'devices/close' | 'feed/seen' | 'inventory/drop' | 'inventory/use' | 'inventory/give' | 'jobs/apply' | 'jobs/work' | 'jobs/quit' | 'messages/reply' | 'places/go' | 'places/pickUp' | 'projects/plan' | 'projects/pick' | 'projects/drop' | 'projects/start' | 'projects/cancel' | 'quests/seen' | 'quests/track' | 'shop/buy' | 'shop/sell' | 'unlocks/cheat' | 'unlocks/record']?: undefined; }
 ```
 
 Uses: [`PluginCall`](/docs/api/engine#plugincall).
@@ -1732,6 +1763,33 @@ type RunContext<S = any> = {
 | `beats` | `(blocks: readonly` [`Block[]`](/docs/api/engine#block)`, id: string) =>` [`SceneBeat[]`](/docs/api/engine#scenebeat) |  |  | Returns blocks rendered as beats, the way a scene's body is, for a message's words, a post's or an app's. Only the blocks whose `when` holds are rendered. Words are filled in for this save, variants and pools drawn under `id` so a block's pick stays the same on every visit, spoken lines given their speakers, and bold, italics and UI pieces made spans. Inline actions and tooltips stay as plain words, since only a scene offers choices. In `view`, the reducer records the pool picks it makes. |
 | `profile` | `unknown` | yes |  | The value the plugin's own profile namespace (its id) held when the runner last read or wrote it. It is set only in `view`, when a runner with a profile builds the view. It is frozen, so read it and never change it. It is undefined in a view built by `view(state, game)` alone and while nothing is stored. Conditions, effects, commands and hooks never see it, so a replay always plays the same. |
 | `before` | [`GameState`](/docs/api/engine#gamestate) |  |  | The state the command was allowed in, before its cost was taken. Look up there what `whyNot` found, such as a good sold only while the player has 5 coins. |
+
+## selectedEntities
+
+Function. Explained in [Entities](/docs/reference/entities#selectedentities-and-bindselected).
+
+Returns the entities a selection picks now, a kind's id or a `Select`, in the game's order or the selection's own.
+A plugin calls it for a selection in its own content.
+
+```ts shape
+import { selectedEntities } from '@ifloom/engine/plugin'
+function selectedEntities(state: GameState, game: Game, select: string | Select): EntityRef[]
+```
+
+Uses: [`GameState`](/docs/api/engine#gamestate), [`Game`](/docs/api/engine#game), [`Select`](/docs/api/engine#select), [`EntityRef`](/docs/api/engine#entityref).
+
+## selectionReferences
+
+Function. Explained in [Entities](/docs/reference/entities#bindanyselected-and-selectionreferences).
+
+Returns the references a selection in a plugin's content makes, its kind, trait and link and what its conditions and amounts name.
+
+```ts shape
+import { selectionReferences } from '@ifloom/engine/plugin'
+function selectionReferences(select: string | Select): Reference[]
+```
+
+Uses: [`Select`](/docs/api/engine#select), [`Reference`](#reference).
 
 ## setTraitState
 

@@ -1,0 +1,75 @@
+{
+  "name": "@ifloom/plugin-journal",
+  "version": "0.0.0",
+  "license": "MIT",
+  "description": "A journal for IFLoom games: what happened and when, for a diary, the news or a history.",
+  "keywords": [
+    "ifloom",
+    "interactive-fiction",
+    "plugin",
+    "journal"
+  ],
+  "homepage": "https://ifloom.dev/docs/reference/plugins/journal",
+  "bugs": {
+    "url": "https://github.com/IFLoom/ifloom/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IFLoom/ifloom.git",
+    "directory": "packages/plugin-journal"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "ifloom-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "ifloom-source": "./src/react/index.tsx",
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js",
+      "default": "./dist/react/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "peerDependencies": {
+    "@ifloom/engine": "^0.5.0",
+    "@ifloom/react": "^0.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@types/react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@ifloom/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@ifloom/react": "^0.5.0",
+    "@types/react": "^19.3.0"
+  }
+}

@@ -7,7 +7,7 @@ A game's words are [written in place](/docs/reference/glossary#words-in-place), 
 In the showcase: `examples/showcase/src/story/ava.prose.ts`, which keeps Ava's lines and her small talk by key beside `story/ava.ts`.
 
 ```ts
-import { artSrc, fillTokens, inlineMarkup, mediaType, proseBeats, type BeatSize, type InlinePart, type InlineSpan, type ProseStore, type SceneBeat, type VariantMember } from '@ifloom/engine'
+import { artSrc, fillArgs, fillTokens, inlineMarkup, mediaType, proseBeats, type BeatSize, type InlinePart, type InlineSpan, type ProseStore, type SceneBeat, type VariantMember, type WordArgs } from '@ifloom/engine'
 import { parseBeats, styledBeats, type SpeakerFinder } from '@ifloom/engine/plugin'
 ```
 
@@ -241,6 +241,25 @@ import { fillTokens } from '@ifloom/engine'
 fillTokens(state, game, '{{playerName}} has been here {{kv:visits of=storyline:ava}} times.')
 // 'Sam has been here 4 times.'
 ```
+
+### fillArgs
+
+Returns a string with its `$names` put in from arguments and its [tokens](#tokens) filled, as a [phrase with arguments](/docs/reference/phrases#phrase-phraserow-and-phrasewithargs) is. Its signature is in [`fillArgs`](/docs/api/engine#fillargs).
+
+In the words, an argument that names an entity reads as the entity's name. Inside a token it's the entity's reference, so `{{kv:mood of=$who}}` reads that entity's key. A `$name` the arguments lack stays as written. The last argument, `gone`, gives the words for an argument whose entity has left the game.
+
+```ts given
+import { fillArgs } from '@ifloom/engine'
+
+fillArgs(state, game, '$who starts on £$wage a week.', { who: 'staff:ana', wage: 12 })
+// 'Ana starts on £12 a week.'
+```
+
+### WordArgs
+
+The arguments content gives a line, by name without the `$`. Its type is in [`WordArgs`](/docs/api/engine#wordargs).
+
+A string is an entity's reference or text, and a number is itself. An object is an [amount](/docs/reference/amounts#amount), such as `{ stat: 'coins' }`, which a plugin works out with [`amountOf`](/docs/reference/amounts#amountof) before it calls `fillArgs`. A plugin's call takes them with [`arg.args()`](/docs/reference/plugin-calls#arg-1).
 
 ### parseBeats
 

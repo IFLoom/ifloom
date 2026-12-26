@@ -27,6 +27,7 @@ const DEFAULTS: Record<string, { component: string; hook: string; panel?: string
   wardrobe: { component: 'WardrobeCard', hook: 'useWardrobe' },
   inventory: { component: 'InventoryCard', hook: 'useInventory' },
   messages: { component: 'MessagesSection', hook: 'useMessages' },
+  journal: { component: 'JournalList', hook: 'useJournal' },
   feed: { component: 'FeedSection', hook: 'useFeed' },
   devices: { component: 'DeviceButtons', hook: 'useDevices' },
   debug: { component: 'DebugCard', hook: 'useDebug' },

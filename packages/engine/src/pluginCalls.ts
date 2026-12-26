@@ -20,6 +20,7 @@ import type { Reference } from './references.ts'
 import type { WordPart, WordShape } from './words.ts'
 import type { EntityRef, Someone } from './entities.ts'
 import type { Amount, KvValue, Range } from './types.ts'
+import type { WordArgs } from './prose.ts'
 import type { ContentReferences, PluginEntry, PluginProblem } from './plugin.ts'
 
 /**
@@ -451,6 +452,26 @@ export const arg = {
   /** Returns an `Amount` argument, worked out when the implementation reads it with `amountOf`. The checker resolves the references it makes. */
   amount: (): Arg<Amount, Amount, false> =>
     makeArg({ kind: 'an amount', fits: isAmount, read: (value) => (isAmount(value) ? value : 0) as Amount, refs: (value) => [{ amount: value }] }, false),
+  /**
+   * Returns an argument that holds the arguments of a line, such as `with: { area: 'street:mill' }`, for `fillArgs`. The
+   * checker resolves each entity and amount in it.
+   */
+  args: (): Arg<WordArgs, WordArgs, false> =>
+    makeArg(
+      {
+        kind: 'arguments by name, such as { area: "street:mill" }',
+        fits: (value) => isArgs(value) && Object.values(value).every(isAmount),
+        read: (value) => (isArgs(value) ? Object.fromEntries(Object.entries(value).filter(([, one]) => isAmount(one))) : {}) as WordArgs,
+        // Text can have a colon in it, `10:30`, so only a kind the game has makes a reference.
+        refs: (value, game) =>
+          Object.values(value).flatMap((one): Reference[] => {
+            if (typeof one === 'number') return []
+            if (typeof one !== 'string') return [{ amount: one }]
+            return one === UNKNOWN || game.kinds?.some((kind) => one.startsWith(`${kind.id}:`)) ? [{ entity: one }] : []
+          }),
+      },
+      false,
+    ),
   /** Returns a range argument, such as `stacks: { gte: 2 }`. Its bounds are amounts, and the checker resolves the references they make. */
   range: (): Arg<Range, Range, false> =>
     makeArg(

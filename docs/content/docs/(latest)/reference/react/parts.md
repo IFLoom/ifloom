@@ -423,6 +423,21 @@ From [`@ifloom/plugin-achievements/react`](/docs/reference/plugins/achievements#
 | `achievement-progress` | The progress bar. Fill it with `> span`. Kit part: `meter`. |
 | `achievement-progress-text` | The count under it (`5 of 20`). |
 
+### Journal
+
+From [`@ifloom/plugin-journal/react`](/docs/reference/plugins/journal#react-ui).
+
+| Key | Meaning |
+|---|---|
+| `journal` | The list of entries. |
+| `journal-day` | The entries written at one time. |
+| `journal-when` | Their date. Kit part: `note`. |
+| `journal-entry` | One entry. Carries `data-entry`, and `data-tag` when it has a tag. Kit part: `item`. |
+| `journal-image` | Its picture. Kit part: `thumb`. |
+| `journal-title` | Its title. Kit part: `title`. |
+| `journal-text` | Its words. |
+| `journal-empty` | The line while nothing is written. |
+
 ### Cheats
 
 From [`@ifloom/plugin-unlocks/react`](/docs/reference/plugins/unlocks#react-ui).

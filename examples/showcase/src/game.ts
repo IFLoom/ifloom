@@ -18,6 +18,7 @@ import { quests } from '@ifloom/plugin-quests'
 import { shop } from '@ifloom/plugin-shop'
 import { wardrobe } from '@ifloom/plugin-wardrobe'
 import { inventory } from '@ifloom/plugin-inventory'
+import { journal } from '@ifloom/plugin-journal'
 import { unlocks } from '@ifloom/plugin-unlocks'
 import { devices } from '@ifloom/plugin-devices'
 import { messages } from '@ifloom/plugin-messages'
@@ -31,6 +32,7 @@ import { actions } from './world/actions.ts'
 import { phone } from './world/phone.ts'
 import { achievements as achievementsContent } from './world/achievements.ts'
 import { cheats as cheatsContent } from './world/cheats.ts'
+import { diary } from './world/diary.ts'
 import { strings } from './world/strings.ts'
 import { credits } from './world/credits.ts'
 import { movingDay } from './story/moving-day.ts'
@@ -58,6 +60,7 @@ export const content: Content[] = [
   actions,
   achievementsContent,
   cheatsContent,
+  diary,
   credits,
   movingDay,
   ava,
@@ -105,6 +108,8 @@ export function smallTown({ withDebug = false, unlocked = [], mods = [] }: { wit
         wardrobe(),
         // What you carry, used, dropped and given away: the sandwich, the paper, the shell.
         inventory(),
+        // Your diary, dated by the calendar.
+        journal(),
         // Cheats and supporter codes, for players: one code opens a cheat and a scene. The debugger below is for the developer.
         unlocks(),
         ...(withDebug ? [debug()] : []),

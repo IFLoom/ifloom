@@ -6,7 +6,7 @@ import type { Game, ProseStore } from './game.ts'
 import { storylineOf } from './storylines.ts'
 import type { GameState } from './types.ts'
 import { entityKv, entityText, hasEntity, ownerOf, parseRef, speakerRef } from './entities.ts'
-import type { KvValue } from './types.ts'
+import type { Amount, KvValue } from './types.ts'
 
 /**
  * Returns `text` with its `{{…}}` tokens filled for this state. An unset bare name prints nothing, and any other token
@@ -88,6 +88,33 @@ export function phraseText(state: GameState, game: Game, name: string, args: Rea
 }
 
 /**
+ * The arguments that stand for the `$names` in a line, by name without the `$`, such as
+ * `{ area: 'street:mill', taken: { stat: 'coins' } }`.
+ *
+ * A string is an entity or text, a number is itself, and an object is an {@link Amount}. A bare string is never a stat.
+ */
+export type WordArgs = Readonly<Record<string, Amount>>
+
+/**
+ * Returns words with each `$name` put in from `args` and their tokens filled. A plugin whose content takes arguments
+ * fills its lines with it, as a phrase with `args` is filled.
+ *
+ * In the words an entity is its name, and inside a token its reference (`{{kv:mood of=$who}}`). A name in `text` that
+ * `args` lacks stays as written. `gone` gives the words for an argument whose entity isn't in the game any more.
+ */
+export function fillArgs(
+  state: GameState,
+  game: Game,
+  text: string,
+  args: Readonly<Record<string, string | number>>,
+  gone: Readonly<Record<string, string>> = {},
+): string {
+  const names = Object.keys(args)
+  const refs = argRefs(state, game, names, args)
+  return argNames(state, game, fillTokens(state, game, argsInTokens(text, names, refs)), names, refs, gone)
+}
+
+/**
  * What each declared argument stands for: the entity a value names, read
  * as a spoken line's id is (a bare id as `character:<id>`, else the one entity
  * with that id), or the value as passed. An argument left out is `''`.
@@ -115,13 +142,20 @@ function argsInTokens(text: string, declared: readonly string[], refs: Record<st
   })
 }
 
-/** The filled words with each `$<arg>` left in them put in as the entity's name, or the value as passed. */
-function argNames(state: GameState, game: Game, text: string, declared: readonly string[], refs: Record<string, unknown>): string {
+/** The filled words with each `$<arg>` left in them put in as the entity's name, else its words in `gone`, else the value as passed. */
+function argNames(
+  state: GameState,
+  game: Game,
+  text: string,
+  declared: readonly string[],
+  refs: Record<string, unknown>,
+  gone: Readonly<Record<string, string>> = {},
+): string {
   const pattern = argPattern(declared)
   if (!pattern || !text.includes('$')) return text
   return text.replace(pattern, (_match, arg: string) => {
     const value = refs[arg]
-    return typeof value === 'string' && value.includes(':') && hasEntity(state, game, value) ? entityName(state, game, value) : String(value)
+    return typeof value === 'string' && value.includes(':') && hasEntity(state, game, value) ? entityName(state, game, value) : (gone[arg] ?? String(value))
   })
 }
 

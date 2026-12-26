@@ -9,9 +9,10 @@ import { useWords, type Say } from './words.ts'
  * A line on a `StatChart`, one of the player's stats by its id, or an object that says whose stat it is.
  *
  * `of` is an entity, and with `toward` the stat is the one on its link to that other entity. `label` names the line, and
- * it's the stat's own label if left out.
+ * it's the stat's own label if left out. `hue`, from 0 to 360, is the line's colour, for one that matches an entity's
+ * `ui.hue` on a `RegionMap`. It's the theme's next chart colour if left out.
  */
-export type ChartLine = string | { stat: string; of?: string; toward?: string; label?: string }
+export type ChartLine = string | { stat: string; of?: string; toward?: string; label?: string; hue?: number }
 
 /** A note under a `StatChart` at the turn something happened, counting turns as `view.turn` does. */
 export type ChartMark = {
@@ -36,7 +37,7 @@ export type StatChartProps = {
 /** As many lines as there are colours that stay apart, `--chart-1` to `--chart-8`. */
 const MOST_LINES = 8
 
-type Line = { id: string; label: string; values: number[]; say: (value: number) => string }
+type Line = { id: string; label: string; hue?: number; values: number[]; say: (value: number) => string }
 
 /** The stat a line names, from the view, so one the player can't see is left out. */
 function statFor(view: View, line: ChartLine): { stat: StatView; label: string } | undefined {
@@ -100,6 +101,7 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
       {
         id: typeof line === 'string' ? line : [line.stat, line.of, line.toward].join(' '),
         label,
+        ...(typeof line === 'object' && line.hue !== undefined ? { hue: line.hue } : {}),
         values: [...stat.history!, stat.value],
         say: (value) => formatStat(def, value),
       },
@@ -116,7 +118,12 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
   const left = (ago: number) => ((back - ago) / back) * 100
   const top = (value: number) => (1 - Math.min(1, Math.max(0, (value - low) / (high - low || 1)))) * 100
   const valueAt = (line: Line, ago: number): number | undefined => line.values[line.values.length - 1 - ago]
-  const colour = (index: number): CSSProperties => ({ '--chart': `var(--chart-${index + 1})` }) as CSSProperties
+  const colour = (index: number): { 'style': CSSProperties; 'data-chart-hue'?: string } => {
+    const { hue } = drawn[index]!
+    return hue === undefined
+      ? { style: { '--chart': `var(--chart-${index + 1})` } as CSSProperties }
+      : { 'style': { '--ifloom-chart-hue': hue } as CSSProperties, 'data-chart-hue': '' }
+  }
   // What a turn did is in the value it ended on, so this turn's is at now.
   const noted = marks.map((mark) => ({ ...mark, ago: view.turn - mark.turn })).filter(({ ago }) => ago >= 0 && ago <= back)
 
@@ -147,7 +154,7 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
       <ul {...key}>
         {drawn.map((line, index) => (
           <li key={line.id} {...entry} data-stat={line.id}>
-            <span {...swatch} style={colour(index)} aria-hidden />
+            <span {...swatch} {...colour(index)} aria-hidden />
             <span>
               {line.label} <strong>{line.say(line.values.at(-1)!)}</strong> <span {...change}>{moved(line)}</span>
             </span>
@@ -219,7 +226,7 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
                     strokeLinejoin="round"
                     strokeLinecap="round"
                     data-chart-line=""
-                    style={colour(index)}
+                    {...colour(index)}
                   />
                 ))}
               </svg>
@@ -230,7 +237,8 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
                     key={line.id}
                     className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background"
                     data-chart-dot=""
-                    style={{ ...colour(index), left: `${left(shown ?? 0)}%`, top: `${top(value)}%` }}
+                    {...colour(index)}
+                    style={{ ...colour(index).style, left: `${left(shown ?? 0)}%`, top: `${top(value)}%` }}
                   />
                 )
               })}
@@ -253,7 +261,7 @@ function StatChartImpl({ stats, marks = [], range, className }: StatChartProps) 
                     const value = valueAt(line, shown)
                     return value === undefined ? null : (
                       <span key={line.id} className="flex items-center gap-1.5">
-                        <span {...swatch} style={colour(index)} aria-hidden />
+                        <span {...swatch} {...colour(index)} aria-hidden />
                         <strong>{line.say(value)}</strong> {line.label}
                       </span>
                     )

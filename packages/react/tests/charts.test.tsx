@@ -72,6 +72,14 @@ describe('StatChart', () => {
     expect([...part('stat-chart-scale').children].map((tick) => tick.textContent)).toEqual(['£0', '£50', '£100', '£150', '£200'])
   })
 
+  it('takes the colour of its place in the list, or the hue it is given', () => {
+    show(<StatChart stats={['coins', { stat: 'mood', hue: 145 }]} />, 2)
+    const [first, second] = [...document.querySelectorAll<SVGElement>('[data-chart-line]')]
+    expect(first!.style.getPropertyValue('--chart')).toBe('var(--chart-1)')
+    expect(second!.style.getPropertyValue('--ifloom-chart-hue')).toBe('145')
+    expect(document.querySelectorAll('[data-chart-hue]')).toHaveLength(3)
+  })
+
   it('reads out any turn by the arrow keys, and goes back to now without the focus', () => {
     show(<StatChart stats={['coins']} />, 2)
     expect(part('stat-chart-tip')).toBeNull()

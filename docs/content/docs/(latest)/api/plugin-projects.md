@@ -364,15 +364,17 @@ type RunningProject = {
 
 Const. Explained in [Projects](/docs/reference/plugins/projects#projectboard).
 
-Renders the projects under way, then the one being planned, or the ones on offer while nothing is. `title={false}`
-leaves the heading off.
+Renders the projects under way, then the one being planned, or the ones on offer while nothing is.
+
+`title={false}` leaves the heading off, and `offers={false}` the list of what's on offer, for a game that starts each
+from somewhere else, such as a button on each street.
 
 A plan shows who could go, each a button to press, and the chance as people are chosen. A refused button shows the
 engine's reason. It renders nothing in a game without the plugin.
 
 ```ts shape
 import { ProjectBoard } from '@ifloom/plugin-projects/react'
-const ProjectBoard: ComponentType<{ className?: string; title?: string | false; }>
+const ProjectBoard: ComponentType<{ className?: string; title?: string | false; offers?: boolean; }>
 ```
 
 ### PROJECTS_WORDS

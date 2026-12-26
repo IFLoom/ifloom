@@ -135,11 +135,12 @@ Type.
 A line on a `StatChart`, one of the player's stats by its id, or an object that says whose stat it is.
 
 `of` is an entity, and with `toward` the stat is the one on its link to that other entity. `label` names the line, and
-it's the stat's own label if left out.
+it's the stat's own label if left out. `hue`, from 0 to 360, is the line's colour, for one that matches an entity's
+`ui.hue` on a `RegionMap`. It's the theme's next chart colour if left out.
 
 ```ts shape
 import type { ChartLine } from '@ifloom/react'
-type ChartLine = string | { stat: string; of?: string; toward?: string; label?: string }
+type ChartLine = string | { stat: string; of?: string; toward?: string; label?: string; hue?: number }
 ```
 
 ## ChartMark

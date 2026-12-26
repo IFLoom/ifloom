@@ -186,14 +186,16 @@ function UnderWay({ project }: { project: ProjectUnderWay }) {
   )
 }
 
-function ProjectBoardImpl({ className, title }: { className?: string; title?: string | false }) {
+function ProjectBoardImpl({ className, title, offers: listed = true }: { className?: string; title?: string | false; offers?: boolean }) {
   const { words } = usePlugin(PROJECTS)
   const view = useProjects()
   const board = usePart('projects', 'flex flex-col gap-3', className)
   const heading = useKitPart('heading', 'projects-title')
   const empty = useKitPart('note', 'projects-empty')
   if (!view) return null
-  const { offers, plan, running } = view
+  const { plan, running } = view
+  const offers = listed ? view.offers : []
+  if (!listed && !plan && !running.length) return null
   return (
     <section {...board} data-projects>
       {title === false ? null : <h3 {...heading}>{title ?? words('projects')}</h3>}
@@ -218,8 +220,10 @@ function ProjectBoardImpl({ className, title }: { className?: string; title?: st
 }
 
 /**
- * Renders the projects under way, then the one being planned, or the ones on offer while nothing is. `title={false}`
- * leaves the heading off.
+ * Renders the projects under way, then the one being planned, or the ones on offer while nothing is.
+ *
+ * `title={false}` leaves the heading off, and `offers={false}` the list of what's on offer, for a game that starts each
+ * from somewhere else, such as a button on each street.
  *
  * A plan shows who could go, each a button to press, and the chance as people are chosen. A refused button shows the
  * engine's reason. It renders nothing in a game without the plugin.

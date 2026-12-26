@@ -133,6 +133,8 @@ import { projects } from '@ifloom/plugin-projects'
 export const plan: ActionDef = { id: 'plan-stall', each: 'street', label: 'Plan a stall', command: projects.plan('stall', '$') }
 ```
 
+With many targets, a button on each reads better than a list of them all. The [`ProjectBoard`](#projectboard) then takes `offers={false}`.
+
 ## State
 
 ### ProjectsState
@@ -193,7 +195,7 @@ The buttons and the refusals are the plugin's own [strings](/docs/reference/stri
 
 Renders the projects under way, then the one being planned, or the ones on offer while nothing is planned. Its signature is in [`ProjectBoard`](/docs/api/plugin-projects#projectboard).
 
-`title={false}` leaves its heading off. It renders nothing in a game without the plugin. A game replaces it as `ProjectBoard` in [`components`](/docs/reference/react/components#components). Its parts are under [Projects](/docs/reference/react/parts#projects).
+`title={false}` leaves its heading off. `offers={false}` leaves out what's on offer, for a game that plans each project from a button elsewhere, and the board then shows only while something is planned or under way. It renders nothing in a game without the plugin. A game replaces it as `ProjectBoard` in [`components`](/docs/reference/react/components#components). Its parts are under [Projects](/docs/reference/react/parts#projects).
 
 ### ProjectsSection
 

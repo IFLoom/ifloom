@@ -706,7 +706,12 @@ export function lackingLine(game: Game, id: string, amount: number): string {
 
 /** Returns a value written for the player with the stat's `format`. The bare number when the stat has no format. */
 export function formatStat(def: StatDef | undefined, value: number): string {
-  return def?.format ? counted(def.format, value) : String(value)
+  return def?.format ? counted(def.format, value) : plain(value)
+}
+
+/** A number as words: 63.2, where adding up tenths gives 63.19999999999999. */
+function plain(n: number): string {
+  return String(Number(n.toPrecision(12)))
 }
 
 /**
@@ -724,8 +729,8 @@ export type StatWords = string | { one: string; other: string }
 
 /** A stat's words for a number, with `{n}` filled in. */
 function counted(words: StatWords, n: number): string {
-  const text = typeof words === 'string' ? words : n === 1 ? words.one : words.other
-  return text.replaceAll('{n}', String(n))
+  const text = typeof words === 'string' ? words : plain(n) === '1' ? words.one : words.other
+  return text.replaceAll('{n}', plain(n))
 }
 
 /** Returns a stat as the player sees it, the player's or with `of` an entity's, and with `toward` the link's between the two. */

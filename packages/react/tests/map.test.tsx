@@ -141,6 +141,26 @@ describe('RegionMap', () => {
     expect(region('high').getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('hides a name that would cover another, but never the one chosen', () => {
+    // Every name in one spot, and no layout in this DOM to say so.
+    const real = HTMLElement.prototype.getBoundingClientRect
+    HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 60, 12)
+    try {
+      const region = draw({}, town({ high: { region: { path: 'M0 0 L50 0 L50 50 Z', label: [80, 20] } } }))
+      const hidden = () => [...document.querySelectorAll('[data-crowded]')].map((one) => one.textContent)
+      expect(hidden()).toHaveLength(1)
+      for (const [id, other] of [
+        ['high', 'Mill Lane'],
+        ['mill', 'High Street'],
+      ] as const) {
+        fireEvent.click(region(id))
+        expect(hidden()).toEqual([other])
+      }
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = real
+    }
+  })
+
   it('has its outlines checked', () => {
     expect(checkUiHints(town())).toEqual([])
     const wrong = checkUiHints(town({ high: { region: 'url(#x)' }, mill: { region: { path: 'M0 0 Z', label: [120, 3] } } }))

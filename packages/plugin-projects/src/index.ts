@@ -48,6 +48,7 @@ import {
   defineData,
   definePlugin,
   hasEntity,
+  isSelected,
   list,
   priceView,
   renderAction,
@@ -389,14 +390,16 @@ function planRefusal(state: GameState, id: string, on: string | undefined, conte
   const { game } = context
   const declared = projectOf(game, id)
   if (!declared) return { reason: stringOf(game, 'projects/unknown'), hide: true }
-  const covered = declared.on === undefined ? on === undefined : on !== undefined && selectedEntities(state, game, declared.on).includes(on as EntityRef)
+  const covered = declared.on === undefined ? on === undefined : on !== undefined && isSelected(state, game, declared.on, on as EntityRef)
   return covered ? refusalOn(state, declared, on, context) : { reason: stringOf(game, 'projects/notHere'), hide: true }
 }
 
 /** The same, on a target its `on` covers. */
 function refusalOn(state: GameState, declared: ProjectDef, on: string | undefined, context: Context): { reason: string; hide?: boolean } | undefined {
   const { game } = context
-  const def = bound(state, game, declared, on)
+  // Asked of every target each time the view is made, so only the parts it reads are bound.
+  const { id, name, turns, on: select, when, blocked } = declared
+  const def = bound(state, game, { id, name, turns, on: select, when, blocked }, on)
   if (!holds(state, game, def.when)) return { reason: stringOf(game, 'projects/notHere'), hide: true }
   for (const entry of def.blocked ?? []) if (holds(state, game, entry.when)) return { reason: reasonOf(game, entry.reason), hide: entry.hide }
   if (isRunning(context.get(state), declared.id, on)) return { reason: stringOf(game, 'projects/underWay') }

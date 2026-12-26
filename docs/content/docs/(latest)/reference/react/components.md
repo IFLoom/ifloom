@@ -653,8 +653,8 @@ export const till = <StatChart stats={['coins']} marks={[{ turn: 6, label: 'The 
 export const shares = (
   <StatChart
     stats={[
-      { stat: 'share', of: 'street:high', toward: 'shop:baker', label: 'Baker' },
-      { stat: 'share', of: 'street:high', toward: 'shop:grocer', label: 'Grocer' },
+      { stat: 'share', of: 'street:high', toward: 'shop:baker', label: 'Baker', hue: 30 },
+      { stat: 'share', of: 'street:high', toward: 'shop:grocer', label: 'Grocer', hue: 210 },
     ]}
     range={[0, 100]}
   />
@@ -663,7 +663,7 @@ export const shares = (
 
 Over the lines, each is named with its value now and how far it has moved, such as "Coins £180 up £80 from 3 turns ago". A [`ChartLine`](/docs/api/react#chartline) is a stat's id, or an object that says whose stat it is. It's read from the view, so a stat or an entity the player can't see is left out.
 
-All the lines share one scale, written as the first one's `format` writes it, so chart stats of one sort together and give the rest a chart of their own. The scale is round numbers around the lines, which needn't start at 0. `range` sets it. Eight lines is the most, in the theme's `--chart-1` to `--chart-8`, whose order keeps neighbours apart for colour-blind players.
+All the lines share one scale, written as the first one's `format` writes it, so chart stats of one sort together and give the rest a chart of their own. The scale is round numbers around the lines, which needn't start at 0. `range` sets it. Eight lines is the most, in the theme's `--chart-1` to `--chart-8`, whose order keeps neighbours apart for colour-blind players. A line's `hue`, from 0 to 360, sets its colour instead. Give it the [`hue`](/docs/reference/react/hints#hue) of the entity it's about, so a chart beside a [`RegionMap`](#regionmap) uses the map's colours.
 
 A [`ChartMark`](/docs/api/react#chartmark) is a note at the turn something happened, at the value that turn ended on. It's a diamond along the bottom and a line of words under the chart.
 
@@ -717,11 +717,11 @@ export const districts = <RegionMap kind="district" by={{ link: 'support', stat:
 - **`{ stat }`** is a stat of the entity's own. The region goes from pale at the stat's `min` to deep at its `max`, in the theme's `--primary`.
 - **`{ link, stat }`** is a stat on each [link](/docs/reference/links) from the entity, such as each party's share of a district. The region takes the [`hue`](/docs/reference/react/hints#hue) of the entity with the most of it, deeper the more it has. An entity with no `hue` is given one. When the runner-up is within `contested`, 10 if left out, the region is hatched in the runner-up's colour. A key under the map names each colour. The link goes `from` the map's kind and has a `label`, since the view lists only those.
 
-The outlines and the `background` picture stretch to the map's `aspect`, square if left out. The player zooms with the buttons or two fingers, and drags the map once it's zoomed in. They can swap the map for an [`EntityTable`](#entitytable) of the same kind, which also lists any entity with no outline. The region they've chosen and the zoom are the UI's own, never in the save. It renders nothing when the kind has no entities.
+The outlines and the `background` picture stretch to the map's `aspect`, square if left out. Where two regions' names would cover each other, as on a phone, the smaller region's is hidden until there's room for it, and the chosen region always shows its own. The player zooms with the buttons or two fingers, and drags the map once it's zoomed in. They can swap the map for an [`EntityTable`](#entitytable) of the same kind, which also lists any entity with no outline. The region they've chosen and the zoom are the UI's own, never in the save. It renders nothing when the kind has no entities.
 
 Each region is a button in the tab order, whose name says what the colour does, such as "Mill Lane: contested, Grocer 52%, Baker 45%". A change of colour fades, unless the player asks for less motion. The words are `ui.zoomIn`, `ui.zoomOut`, `ui.showList`, `ui.showMap`, `ui.regionHint`, `ui.regionNobody` and `ui.regionContested`.
 
-Parts: `region-map` (with `data-kind`), `region-map-tools`, `region-map-view`, `region` (with `data-region`, and `data-holder` for whoever has the most), `region-hatch`, `region-outline` (around the one chosen, and the one in focus with `data-focused`), `region-label`, `region-key`, `region-key-entry`, `region-swatch`, `region-hint` and `button`. A stylesheet reads `--ifloom-region-share`, from 0 to 1, and `--ifloom-region-hue` on each region.
+Parts: `region-map` (with `data-kind`), `region-map-tools`, `region-map-view`, `region` (with `data-region`, and `data-holder` for whoever has the most), `region-hatch`, `region-outline` (around the one chosen, and the one in focus with `data-focused`), `region-label` (with `data-crowded` while it's hidden), `region-key`, `region-key-entry`, `region-swatch`, `region-hint` and `button`. A stylesheet reads `--ifloom-region-share`, from 0 to 1, and `--ifloom-region-hue` on each region.
 
 ### LinkBoard
 

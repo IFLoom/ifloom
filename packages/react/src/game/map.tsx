@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import type { EntityView, StatView } from '@ifloom/engine'
 import { Button } from '../components/ui/button.tsx'
 import { assetUrl } from './assets.ts'
@@ -57,6 +57,27 @@ function zoomed(from: Window, zoom: number, [across, down]: [number, number] = [
   return held({ x: from.x + shift * across, y: from.y + shift * down, zoom: next })
 }
 
+/** Room kept between two labels, in pixels. */
+const GAP = 2
+
+/**
+ * The labels to leave out, so that none covers another: each is kept in turn unless it would lie over one kept before
+ * it. The one chosen comes first, then the widest regions, whose labels have most room. Zooming in brings the rest back.
+ */
+function crowdedOut(labels: ReadonlyMap<string, HTMLElement>, first: readonly (string | null)[], sizes: Readonly<Record<string, number>>): string[] {
+  const rank = (ref: string) => (first.includes(ref) ? Infinity : (sizes[ref] ?? 0))
+  const kept: DOMRect[] = []
+  const out: string[] = []
+  for (const [ref, element] of [...labels].sort(([a], [b]) => rank(b) - rank(a))) {
+    const box = element.getBoundingClientRect()
+    const over = kept.some((one) => box.left < one.right + GAP && one.left < box.right + GAP && box.top < one.bottom + GAP && one.top < box.bottom + GAP)
+    // Outside a browser nothing has a size, and nothing is over anything.
+    if (box.width && over) out.push(ref)
+    else kept.push(box)
+  }
+  return out.sort()
+}
+
 function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, className }: RegionMapProps) {
   const { view } = useGame()
   const words = useWords()
@@ -68,7 +89,11 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
   const [asList, setAsList] = useState(false)
   const [on, setOn] = useState<Window>(WHOLE)
   const [centres, setCentres] = useState<Record<string, readonly [number, number]>>({})
+  const [sizes, setSizes] = useState<Record<string, number>>({})
+  const [crowded, setCrowded] = useState<readonly string[]>([])
+  const [width, setWidth] = useState(0)
   const paths = useRef(new Map<string, SVGPathElement>())
+  const labels = useRef(new Map<string, HTMLElement>())
   const box = useRef<HTMLDivElement>(null)
   // Pointers down on the map, and whether the press has become a drag, which chooses nothing.
   const pointers = useRef(new Map<number, { x: number; y: number }>())
@@ -100,13 +125,28 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
   // A label goes in the middle of its region's box, unless content places it: only the browser can measure a path.
   useLayoutEffect(() => {
     const found: Record<string, readonly [number, number]> = {}
+    const size: Record<string, number> = {}
     for (const [ref, element] of paths.current) {
       if (typeof element.getBBox !== 'function') continue
       const { x, y, width, height } = element.getBBox()
       found[ref] = [x + width / 2, y + height / 2]
+      size[ref] = width * height
     }
     setCentres(found)
+    setSizes(size)
   }, [outlines, asList])
+  // How many labels fit depends on the map's own width, which the page can change at any time.
+  useEffect(() => {
+    if (!box.current || typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(([seen]) => setWidth(seen?.contentRect.width ?? 0))
+    watch.observe(box.current)
+    return () => watch.disconnect()
+  }, [asList, entries.length === 0])
+  const names = regions.map(({ entry }) => entry.name).join('\n')
+  useLayoutEffect(() => {
+    const out = crowdedOut(labels.current, [chosen, focused], sizes)
+    setCrowded((before) => (before.join('\n') === out.join('\n') ? before : out))
+  }, [centres, sizes, on, width, chosen, focused, names, asList])
   if (!entries.length) return null
 
   const holding = (entry: EntityView): Held => {
@@ -277,7 +317,18 @@ function RegionMapImpl({ kind, by, contested = 10, aspect = '1/1', background, c
             {all.map(({ entry, centre }) => {
               const at = shownAt(centre)
               return at ? (
-                <span key={entry.ref} {...label} style={at} aria-hidden>
+                <span
+                  key={entry.ref}
+                  ref={(element) => {
+                    if (element) labels.current.set(entry.ref, element)
+                    else labels.current.delete(entry.ref)
+                  }}
+                  {...label}
+                  data-crowded={crowded.includes(entry.ref) ? '' : undefined}
+                  // Hidden and not left out, so it can still be measured.
+                  style={crowded.includes(entry.ref) ? { ...at, visibility: 'hidden' } : at}
+                  aria-hidden
+                >
                   {entry.name}
                 </span>
               ) : null

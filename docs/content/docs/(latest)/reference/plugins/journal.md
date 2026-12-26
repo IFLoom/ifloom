@@ -43,7 +43,7 @@ An entry the game declares in `data.journal.entries`. Every field is in [`Journa
 
 `text` and `title` can use the names in `args`, each written with a `$`. In the words, an argument that names an entity reads as the entity's name. Inside a [token](/docs/reference/prose#tokens) it's the entity's reference, as in `{{kv:mood of=$who}}`. A [phrase](/docs/reference/phrases) takes its arguments the same way.
 
-The plugin fills the words each time they're shown. An argument that is a number stays as it was when the entry was written, and a token such as `{{coins}}` reads the game as it is now. Pass a number that has to stay true as an argument.
+The plugin fills the words each time they're shown. An argument that is a number stays as it was when the entry was written, and a token such as `{{weather}}` reads the game as it is now. No token reads a stat, so pass one as an argument.
 
 ```ts
 import type { Content } from '@ifloom/engine'

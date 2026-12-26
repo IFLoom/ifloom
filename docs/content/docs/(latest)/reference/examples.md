@@ -106,4 +106,5 @@ The Corner Café, in `examples/cafe`, is a management game where a turn is a wee
 | [A chart and a board](/docs/how-to/render/charts-and-boards) | `src/world/stats.ts` keeps half a year of the till, and `src/layout.tsx` renders it with `StatChart`, and who cooks what with `LinkBoard`. |
 | [Journal](/docs/reference/plugins/journal) | `src/world/news.ts` declares the café's news, which hiring, leaving and the triggers write down. `src/layout.tsx` lists it, and marks the till's chart with it. |
 | [Projects](/docs/reference/plugins/projects) | `src/world/projects.ts` declares a market stall on any street, with odds that go by the skill of who is sent, and a new front that takes two people three weeks. |
+| [Rivals](/docs/reference/plugins/rivals) | `src/world/rivals.ts` opens another café across the road after a month, which goes after the regulars on the busiest streets. |
 | [The game module](/docs/reference/cli) | `src/game.ts` starts the playtest with the opening scene closed, using `probe`. |

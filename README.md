@@ -106,7 +106,7 @@ Each is its own package, and a game includes only the ones it uses.
 | For | Plugins |
 |---|---|
 | Time and place | [calendar](https://ifloom.dev/docs/reference/plugins/calendar), [places](https://ifloom.dev/docs/reference/plugins/places) |
-| People | [cast](https://ifloom.dev/docs/reference/plugins/cast), [messages](https://ifloom.dev/docs/reference/plugins/messages), [feed](https://ifloom.dev/docs/reference/plugins/feed), [devices](https://ifloom.dev/docs/reference/plugins/devices) |
+| People | [cast](https://ifloom.dev/docs/reference/plugins/cast), [messages](https://ifloom.dev/docs/reference/plugins/messages), [feed](https://ifloom.dev/docs/reference/plugins/feed), [devices](https://ifloom.dev/docs/reference/plugins/devices), [rivals](https://ifloom.dev/docs/reference/plugins/rivals) |
 | Things and money | [inventory](https://ifloom.dev/docs/reference/plugins/inventory), [shop](https://ifloom.dev/docs/reference/plugins/shop), [jobs](https://ifloom.dev/docs/reference/plugins/jobs), [projects](https://ifloom.dev/docs/reference/plugins/projects), [wardrobe](https://ifloom.dev/docs/reference/plugins/wardrobe) |
 | Goals and progress | [quests](https://ifloom.dev/docs/reference/plugins/quests), [achievements](https://ifloom.dev/docs/reference/plugins/achievements), [statuses](https://ifloom.dev/docs/reference/plugins/statuses), [journal](https://ifloom.dev/docs/reference/plugins/journal), [unlocks](https://ifloom.dev/docs/reference/plugins/unlocks) |
 | Testing | [debug](https://ifloom.dev/docs/reference/plugins/debug) |
@@ -136,6 +136,7 @@ You can also [write your own](https://ifloom.dev/docs/how-to/write-a-plugin).
 | `@ifloom/plugin-jobs` | Jobs, shifts and wages, promotions and getting fired. |
 | `@ifloom/plugin-projects` | Work that takes people and time and may not come off. |
 | `@ifloom/plugin-wardrobe` | Clothing slots, wearable things and what the player is wearing. |
+| `@ifloom/plugin-rivals` | Entities that take a turn of their own, by scored moves. |
 | `@ifloom/plugin-devices` | Phones, laptops and other in-game devices with their own apps. |
 | `@ifloom/plugin-messages` | Message threads whose replies are choices. |
 | `@ifloom/plugin-feed` | Social feeds, the player's posts and the reactions to them. |

@@ -21,6 +21,7 @@ import {
 } from '@ifloom/react'
 import { JournalList, useJournal } from '@ifloom/plugin-journal/react'
 import { ProjectBoard } from '@ifloom/plugin-projects/react'
+import { RivalList } from '@ifloom/plugin-rivals/react'
 
 /**
  * The café's layout: the books in the story, where the eye goes. The staff
@@ -42,6 +43,9 @@ export function Layout() {
         </Section>
         <Section id="till" title="The till" collapsible open>
           <StatChart stats={['coins']} marks={marks} />
+        </Section>
+        <Section id="rivals" title="Across the road" collapsible open>
+          <RivalList />
         </Section>
         <Section id="book" title="The book" collapsible open={false}>
           <JournalList />

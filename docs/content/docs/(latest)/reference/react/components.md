@@ -1201,7 +1201,7 @@ The built-in panels are the ones [`PanelHost`](#panelhost) renders by name for w
 |---|---|
 | `stats` | The [`StatList`](#statlist). |
 
-The first-party plugins' panels are on their pages: `inventory`, `shop`, `jobs`, `wardrobe`, `quests`, `projects`, `people`, `achievements`, `journal` and `statuses`.
+The first-party plugins' panels are on their pages: `inventory`, `shop`, `jobs`, `wardrobe`, `quests`, `projects`, `people`, `achievements`, `journal`, `rivals` and `statuses`.
 
 ### PartDialog
 

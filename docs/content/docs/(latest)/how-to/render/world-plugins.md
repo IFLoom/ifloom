@@ -42,8 +42,20 @@ Each exit and each thing's `pickUp` is a ready button, a [`RenderedChoice`](/doc
 
 Each person has a name, a portrait, a `description` and their buttons in `actions`, such as **Talk**. `met` says whether the player has met them, and `here` whether they're at the player's location. `present` is empty while a scene is open. A character is an [entity](/docs/reference/glossary#entity) of the cast's kind, so the stats the player can see on them, such as friendship, are on their entry in `view.entities` while the game lists the kind. [`usePeople`](/docs/api/plugin-cast#usepeople) gives the cast's view to a React component of your own.
 
+## Render what the rivals did
+
+`view.plugins.rivals.last` lists the moves the player heard of as the last turn ended, each a [`RivalMove`](/docs/api/plugin-rivals#rivalmove) with its line in `text`. The React UI's `rivalsUi` puts a section in the side column with the [`RivalList`](/docs/api/plugin-rivals#rivallist).
+
+::include[../../../../../snippets/plain/rivals.ts]{meta='tab="Plain JS" tab-group="framework"'}
+
+::include[../../../../../snippets/react/mount-rivals.tsx]{meta='tab="React" tab-group="framework"'}
+
+::include[../../../../../snippets/vue/Rivals.vue]{meta='tab="Vue" tab-group="framework"'}
+
+The names in `text` are filled in. `rival` and `on` have the entities themselves, with a name and a picture, for a UI that marks a move on a [map](/docs/how-to/render/maps). `on` is null for a move on nothing in particular. The list has only what the player should know, so there's nothing to filter. [`useRivals`](/docs/api/plugin-rivals#userivals) gives the view to a React component of your own.
+
 For more on what these sections render, see:
 
-- [Calendar](/docs/reference/plugins/calendar), [Places](/docs/reference/plugins/places) and [Cast](/docs/reference/plugins/cast).
+- [Calendar](/docs/reference/plugins/calendar), [Places](/docs/reference/plugins/places), [Cast](/docs/reference/plugins/cast) and [Rivals](/docs/reference/plugins/rivals).
 - [The view](/docs/reference/view).
 - [Set up days and times of day](/docs/how-to/set-up-the-clock), [Add a location](/docs/how-to/add-a-location) and [Add a character with a schedule](/docs/how-to/add-a-character).

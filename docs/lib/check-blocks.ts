@@ -186,6 +186,7 @@ export const ENTRIES = [
     'places',
     'projects',
     'quests',
+    'rivals',
     'shop',
     'statuses',
     'unlocks',

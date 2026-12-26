@@ -82,7 +82,7 @@ Between two that aren't linked, a link's stat reads 0, a condition on it fails w
 
 A new link's stats read their `start`. Parting two and linking them again starts afresh, and [removing](/docs/reference/effects#remove) an entity takes its links with it.
 
-A [`derive`](/docs/reference/stats#formula) on a link's stat reads the same link's stats by id, and its two ends with `'$'` and `'$toward'`:
+A [`derive`](/docs/reference/stats#formula) on a link's stat reads the same link's stats by id, and its two ends with `'$'` and `'$toward'`. Inside a selection, where `'$'` is someone else, the near end is `'$of'`. On a link that's `both`, `'$'` is the end whose reference sorts first, so the stat reads the same from either:
 
 ```ts
 import type { StatDef } from '@ifloom/engine'
@@ -162,7 +162,7 @@ What the save keeps for one link play made or changed. Every field is in [`LinkS
 
 ### LinksView and LinkedView
 
-Each entity in [`view.entities`](/docs/reference/view#entitiesview-and-entityview) has `links`, one for each labelled sort of link from its kind, in the order the game declares them. Each has the link's `id` and `label`, and in `entries` the entities at the other end, with `ref`, `name` and the link's [`stats`](/docs/reference/view#statview) ready to show. Every field is in [`LinksView`](/docs/api/engine#linksview) and [`LinkedView`](/docs/api/engine#linkedview).
+Each entity in [`view.entities`](/docs/reference/view#entitiesview-and-entityview) has `links`, one for each labelled sort of link from its kind, in the order the game declares them. Each has the link's `id` and `label`, `both` when it goes both ways, and in `entries` the entities at the other end, with `ref`, `name` and the link's [`stats`](/docs/reference/view#statview) ready to show. Every field is in [`LinksView`](/docs/api/engine#linksview) and [`LinkedView`](/docs/api/engine#linkedview).
 
 An entity the view doesn't list, because of its kind's [`listed`](/docs/reference/entities#listed) or its own `visible`, is left out here too, so a link never gives away someone the player hasn't met.
 

@@ -537,7 +537,7 @@ function namesOne(node: object, key: string): boolean {
 }
 
 /** The fields whose text the player reads, where a `$name` on its own is the entity's name and not its reference. */
-const READ_FIELDS: readonly string[] = ['label', 'reason', 'text', 'title', 'name', 'description', 'notify']
+const READ_FIELDS: readonly string[] = ['label', 'reason', 'text', 'title', 'name', 'description', 'notify', 'irreversible']
 
 /** What a selection's `as` can be: the same as a phrase's argument, so `$name` reads the same in both. */
 export const AS_NAME = /^[A-Za-z][A-Za-z0-9_]*$/
@@ -571,6 +571,14 @@ function namedIn(text: string, ref: string, named: NamedEntity): string {
  */
 export function bindCurrent<T extends Condition | EffectRef | readonly EffectRef[] | undefined>(value: T, ref: EntityRef): T {
   return bindEntity(value, ref)
+}
+
+/**
+ * Returns content about one of an entity's stats, with the entity in place of `'$'` and of `'$of'`. Inside a selection,
+ * where `'$'` is someone else, `'$of'` is still the stat's owner.
+ */
+export function bindOwner<T>(value: T, ref: EntityRef): T {
+  return bindEntity(value, ref, { as: 'of', words: parseRef(ref)?.id ?? ref })
 }
 
 /**

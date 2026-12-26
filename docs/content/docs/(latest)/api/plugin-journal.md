@@ -188,6 +188,7 @@ An entry as a save keeps it, in the order written. Its words stay in content.
 ```ts shape
 import type { WrittenEntry } from '@ifloom/plugin-journal'
 type WrittenEntry = {
+  n: number
   entry: string
   turn: number
   day?: number
@@ -199,6 +200,7 @@ type WrittenEntry = {
 
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
+| `n` | `number` |  |  | The entry's number, counting every entry ever written from 1. |
 | `entry` | `string` |  |  | The entry's id in `data.journal.entries`. |
 | `turn` | `number` |  |  | The turn the entry was written in, from 0. |
 | `day` | `number` | yes |  | The calendar's day then, in a game with the calendar. |

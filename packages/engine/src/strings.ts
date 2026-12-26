@@ -150,7 +150,12 @@ export function stringOf(game: Game | undefined, key: StringKey | (string & {}),
     }
   }
   text ??= (STRINGS as Record<string, string>)[key] ?? key
-  return text.replace(/\{(\w+)\}/g, (whole: string, name: string) => (name in vars ? String(vars[name]) : whole))
+  return text.replace(/\{(\w+)\}/g, (whole: string, name: string) => (name in vars ? asWords(vars[name]!) : whole))
+}
+
+/** Returns a value as words. A number loses the noise adding up leaves, so 63.199999999999996 is `'63.2'`. */
+export function asWords(value: string | number): string {
+  return typeof value === 'number' && Number.isFinite(value) ? String(Number(value.toPrecision(12))) : String(value)
 }
 
 /**

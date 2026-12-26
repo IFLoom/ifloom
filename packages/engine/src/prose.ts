@@ -3,9 +3,10 @@ import { holds } from './condition.ts'
 import { GAME_ID } from './plugin.ts'
 import { BARE_NAME, KV_NAME, PLUGIN_NAME, TOKEN, V_NAME, argPattern, bindArgs, phraseArgs, phraseRows, tokenArgs } from './features/phrases.ts'
 import type { Game, ProseStore } from './game.ts'
+import { asWords } from './strings.ts'
 import { storylineOf } from './storylines.ts'
 import type { GameState } from './types.ts'
-import { entityKv, entityText, hasEntity, ownerOf, parseRef, speakerRef } from './entities.ts'
+import { entityDef, entityKv, entityText, hasEntity, ownerOf, parseRef, speakerRef } from './entities.ts'
 import type { Amount, KvValue } from './types.ts'
 
 /**
@@ -29,7 +30,7 @@ export function fillTokens(state: GameState, game: Game, text: string): string {
   if (!text.includes('{{')) return text
   return text.replace(TOKEN, (match, prefix: string | undefined, name: string, args: string | undefined, fallback: string | undefined) => {
     const value = tokenValue(state, game, prefix, name, args)
-    if (value !== undefined && value !== '') return String(value)
+    if (value !== undefined && value !== '') return asWords(value)
     if (fallback !== undefined) return fallback
     if (prefix === undefined && BARE_NAME.test(name)) return ''
     return value === '' ? '' : match
@@ -100,7 +101,10 @@ export type WordArgs = Readonly<Record<string, Amount>>
  * fills its lines with it, as a phrase with `args` is filled.
  *
  * In the words an entity is its name, and inside a token its reference (`{{kv:mood of=$who}}`). A name in `text` that
- * `args` lacks stays as written. `gone` gives the words for an argument whose entity isn't in the game any more.
+ * `args` lacks stays as written.
+ *
+ * An entity content declares keeps its name once it's removed. `gone` gives the names of those made in play, as
+ * {@link namesOfMade} kept them.
  */
 export function fillArgs(
   state: GameState,
@@ -142,6 +146,20 @@ function argsInTokens(text: string, declared: readonly string[], refs: Record<st
   })
 }
 
+/**
+ * Returns the names of the entities made in play among some arguments, by argument.
+ *
+ * A plugin that saves arguments keeps these beside them. {@link fillArgs} takes them once an entity is removed, and its
+ * name with it.
+ */
+export function namesOfMade(state: GameState, game: Game, args: Readonly<Record<string, string | number>>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(args).flatMap(([name, value]) =>
+      typeof value === 'string' && hasEntity(state, game, value) && !entityDef(game, value) ? [[name, entityName(state, game, value)]] : [],
+    ),
+  )
+}
+
 /** The filled words with each `$<arg>` left in them put in as the entity's name, else its words in `gone`, else the value as passed. */
 function argNames(
   state: GameState,
@@ -155,7 +173,12 @@ function argNames(
   if (!pattern || !text.includes('$')) return text
   return text.replace(pattern, (_match, arg: string) => {
     const value = refs[arg]
-    return typeof value === 'string' && value.includes(':') && hasEntity(state, game, value) ? entityName(state, game, value) : (gone[arg] ?? String(value))
+    if (typeof value === 'string' && value.includes(':')) {
+      if (hasEntity(state, game, value)) return entityName(state, game, value)
+      // Gone: one made in play left its name with the arguments, and content still has the name of one it declares.
+      return gone[arg] ?? (entityDef(game, value) ? entityName(state, game, value) : value)
+    }
+    return gone[arg] ?? asWords(value as string | number)
   })
 }
 

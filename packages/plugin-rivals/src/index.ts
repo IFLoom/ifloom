@@ -18,6 +18,7 @@ import {
   entityImage,
   entityName,
   fillArgs,
+  namesOfMade,
   holds,
   inRange,
   parseRef,
@@ -102,6 +103,8 @@ export type MadeMove = {
   on?: string
   /** True when the player hears of it. */
   seen: boolean
+  /** The names of those of the two that were made in play, for when the move or a later one removes them. */
+  names?: { rival?: string; on?: string }
 }
 
 /** The rivals' state in a save. */
@@ -225,7 +228,14 @@ function acted(state: GameState, rival: EntityRef, context: Context): { state: G
     if (!chosen) break
     const { def, on } = chosen
     const { effects, visible } = boundFor(next, game, { effects: def.effects ?? [], visible: def.visible }, def, rival, on)
-    made.push({ rival, move: def.id, ...(on === undefined ? {} : { on }), seen: def.text !== undefined && holds(next, game, visible) })
+    const names = namesOfMade(next, game, { rival, ...(on === undefined ? {} : { on }) })
+    made.push({
+      rival,
+      move: def.id,
+      ...(on === undefined ? {} : { on }),
+      seen: def.text !== undefined && holds(next, game, visible),
+      ...(Object.keys(names).length ? { names } : {}),
+    })
     next = context.apply(effects, next)
   }
   return { state: next, made }
@@ -246,19 +256,34 @@ function turned(state: GameState, context: Context): GameState {
   return last.length || context.get(next).last.length ? context.set({ last }, next) : next
 }
 
-function entityView(state: GameState, game: Game, ref: string): RivalEntity {
+/** An entity for the view, one that's gone by the name it had. */
+function entityView(state: GameState, game: Game, ref: string, name: string | undefined): RivalEntity {
   const image = entityImage(state, game, ref)
-  return { ref, name: entityName(state, game, ref), ...(image ? { image: artSrc(image) } : {}) }
+  return {
+    ref,
+    name: hasEntity(state, game, ref) ? entityName(state, game, ref) : (name ?? entityName(state, game, ref)),
+    ...(image ? { image: artSrc(image) } : {}),
+  }
 }
 
 function rivalsView(state: GameState, { slice, game }: Context): RivalsView {
   return {
-    last: slice.last.flatMap(({ rival, move, on, seen }, at): RivalMove[] => {
+    last: slice.last.flatMap(({ rival, move, on, seen, names }, at): RivalMove[] => {
       const def = DATA.moves.get(game, move)
-      if (!seen || !def?.text || !hasEntity(state, game, rival) || (on !== undefined && !hasEntity(state, game, on))) return []
+      if (!seen || !def?.text) return []
       const as = typeof def.each === 'object' ? def.each.as : undefined
-      const text = fillArgs(state, game, def.text, { rival, ...(as !== undefined && on !== undefined ? { [as]: on } : {}) })
-      return [{ key: String(at), move, rival: entityView(state, game, rival), on: on === undefined ? null : entityView(state, game, on), text }]
+      // By the names they had, for one the move took away.
+      const gone = { ...(names?.rival === undefined ? {} : { rival: names.rival }), ...(as === undefined || names?.on === undefined ? {} : { [as]: names.on }) }
+      const text = fillArgs(state, game, def.text, { rival, ...(as !== undefined && on !== undefined ? { [as]: on } : {}) }, gone)
+      return [
+        {
+          key: String(at),
+          move,
+          rival: entityView(state, game, rival, names?.rival),
+          on: on === undefined ? null : entityView(state, game, on, names?.on),
+          text,
+        },
+      ]
     }),
   }
 }

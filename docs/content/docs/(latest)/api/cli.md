@@ -656,7 +656,7 @@ const THEMES: readonly ['paper', 'terminal', 'studio', 'storybook']
 
 Type.
 
-One turn's numbers in a playtest, taken as the turn ended. They hold the player's stats and the number of entities of
+One turn's numbers in a playtest, taken once it had ended, with everything its end did. They hold the player's stats and the number of entities of
 each listed kind.
 
 ```ts shape
@@ -673,7 +673,7 @@ type TurnMetrics = {
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
 | `turn` | `number` |  |  | The turn's number, counting from 1. |
-| `stats` | `Record<string, number>` |  |  | The player's stats and, by kind id, the number of entities of each listed kind, as the turn ended. |
-| `metrics` | `Record<string, number>` |  |  | The run's `metrics` by name, as the turn ended. |
+| `stats` | `Record<string, number>` |  |  | The player's stats and, by kind id, the number of entities of each listed kind, once the turn had ended. |
+| `metrics` | `Record<string, number>` |  |  | The run's `metrics` by name, once the turn had ended. |
 | `scenes` | `string[]` |  |  | The ids of the scenes the turn opened, in order. |
 | `refused` | `number` |  |  | The number of the policy's commands the game refused during the turn. |

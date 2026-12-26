@@ -64,20 +64,28 @@ const plot = () => screen.getByRole('img')
 describe('StatChart', () => {
   it('draws a line for each stat with a past, and says what each did', () => {
     show(<StatChart stats={['coins', 'mood', 'luck', 'nobody']} />, 2)
-    expect(parts('stat-chart-line')).toEqual(['Coins £180 up £80 from 3 turns ago', 'Mood 40 down 10 from 3 turns ago'])
-    expect(plot().getAttribute('aria-label')).toBe('Coins £180, up £80 from 3 turns ago. Mood 40, down 10 from 3 turns ago')
+    expect(parts('stat-chart-line')).toEqual(['Coins £180 up £80 from the start', 'Mood 40 down 10 from the start'])
+    expect(plot().getAttribute('aria-label')).toBe('Coins £180, up £80 from the start. Mood 40, down 10 from the start')
     const lines = [...document.querySelectorAll('[data-chart-line]')]
     expect(lines.map((line) => line.getAttribute('points')!.split(' ').length)).toEqual([4, 4])
     // One scale of round numbers for both.
     expect([...part('stat-chart-scale').children].map((tick) => tick.textContent)).toEqual(['£0', '£50', '£100', '£150', '£200'])
   })
 
-  it('takes the colour of its place in the list, or the hue it is given', () => {
-    show(<StatChart stats={['coins', { stat: 'mood', hue: 145 }]} />, 2)
-    const [first, second] = [...document.querySelectorAll<SVGElement>('[data-chart-line]')]
-    expect(first!.style.getPropertyValue('--chart')).toBe('var(--chart-1)')
-    expect(second!.style.getPropertyValue('--ifloom-chart-hue')).toBe('145')
-    expect(document.querySelectorAll('[data-chart-hue]')).toHaveLength(3)
+  it('takes its own entity’s colour, or that of its place in the list', () => {
+    const colours = () =>
+      [...document.querySelectorAll<SVGElement>('[data-chart-line]')].map(
+        (line) => line.style.getPropertyValue('--ifloom-chart-hue') || line.style.getPropertyValue('--chart'),
+      )
+    const practice = (dish: string) => ({ stat: 'practice', of: 'staff:ana', toward: `dish:${dish}` })
+    const game = cafe({ ana: { hue: 30 }, soup: { hue: 145 } })
+    // A stat that isn't there keeps its place, so the one after it keeps its colour.
+    show(<StatChart stats={['coins', 'nobody', 'mood', { stat: 'skill', of: 'staff:ana' }]} />, 2, game)
+    expect(colours()).toEqual(['var(--chart-1)', 'var(--chart-3)', '30'])
+    cleanup()
+    // Two lines from one entity are told apart by the other end, and one with no colour there by its place.
+    show(<StatChart stats={[practice('soup'), practice('toast')]} />, 2, game)
+    expect(colours()).toEqual(['145', 'var(--chart-2)'])
   })
 
   it('reads out any turn by the arrow keys, and goes back to now without the focus', () => {
@@ -88,7 +96,7 @@ describe('StatChart', () => {
     fireEvent.keyDown(plot(), { key: 'ArrowLeft' })
     expect(part('stat-chart-tip').textContent).toBe('2 turns ago£140 Coins')
     for (let n = 0; n < 5; n += 1) fireEvent.keyDown(plot(), { key: 'ArrowLeft' })
-    expect(part('stat-chart-tip').textContent).toBe('3 turns ago£100 Coins')
+    expect(part('stat-chart-tip').textContent).toBe('the start£100 Coins')
     fireEvent.blur(plot())
     expect(part('stat-chart-tip')).toBeNull()
   })
@@ -100,7 +108,7 @@ describe('StatChart', () => {
     expect(rows).toEqual([
       ['now', '£140', '45'],
       ['last turn', '£140', '45'],
-      ['2 turns ago', '£100', '50'],
+      ['the start', '£100', '50'],
     ])
     fireEvent.click(screen.getByRole('button', { name: 'Show the chart' }))
     expect(plot()).toBeTruthy()
@@ -128,9 +136,9 @@ describe('StatChart', () => {
       />,
     )
     expect(parts('stat-chart-line')).toEqual([
-      'Ana, skill 1 the same as last turn',
-      'Ana – Soup, practice 10 the same as last turn',
-      'Dev 1 the same as last turn',
+      'Ana, skill 1 the same as the start',
+      'Ana – Soup, practice 10 the same as the start',
+      'Dev 1 the same as the start',
     ])
   })
 
@@ -156,6 +164,25 @@ describe('LinkBoard', () => {
     ])
     // Thickest at the stat's highest, thinnest at its lowest, and plain for a link without it.
     expect(lines().map((line) => line.getAttribute('stroke-width'))).toEqual(['8', '1', '2'])
+  })
+
+  it('has a line and words for each way of a link that goes one way', () => {
+    const { game } = loadGame(
+      [
+        {
+          kinds: [{ id: 'staff', label: 'Staff', unique: true }],
+          links: [{ id: 'trusts', from: 'staff', to: 'staff', label: 'Trusts' }],
+          stats: [{ id: 'trust', label: 'Trust', of: 'trusts' }],
+          entities: [
+            { id: 'ana', of: 'staff', name: 'Ana', links: { trusts: { dev: { trust: 80 } } } },
+            { id: 'dev', of: 'staff', name: 'Dev', links: { trusts: { ana: { trust: 20 } } } },
+          ],
+        },
+      ],
+      { id: 'cafe', title: 'Café' },
+    )
+    show(<LinkBoard kinds={['staff']} stat="trust" />, 0, game)
+    expect([...part('link-board-list').children].map((line) => line.textContent)).toEqual(['Ana · Trusts: Dev (trust 80)', 'Dev · Trusts: Ana (trust 20)'])
   })
 
   it('draws only the links and kinds it is given', () => {

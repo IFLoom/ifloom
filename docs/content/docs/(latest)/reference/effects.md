@@ -164,7 +164,7 @@ Takes an [entity](/docs/reference/entities) out of the game, with what the save 
 { each: 'staff', where: { stat: 'morale', of: '$', lt: 20 }, effects: [{ remove: '$' }] }
 ```
 
-A declared entity is also recorded in [`state.removed`](/docs/reference/state#removed), which keeps it gone in this save and when it loads again. An entity made in play has no record left once removed. A receiver forgets a removed entity, so nobody owns it any more. When it was the [protagonist](/docs/reference/glossary#you) being played, `'you'` is the player again.
+A declared entity is also recorded in [`state.removed`](/docs/reference/state#removed), which keeps it gone in this save and when it loads again. An entity made in play has no record left once removed. The removed one's links, its stats' [history](/docs/reference/stats#statdef) and the count of each action done on it go too, so one made again with the same id starts afresh. A receiver forgets a removed entity, so nobody owns it any more. When it was the [protagonist](/docs/reference/glossary#you) being played, `'you'` is the player again.
 
 ### link
 

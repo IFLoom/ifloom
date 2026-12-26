@@ -135,12 +135,14 @@ Type.
 A line on a `StatChart`, one of the player's stats by its id, or an object that says whose stat it is.
 
 `of` is an entity, and with `toward` the stat is the one on its link to that other entity. `label` names the line, and
-it's the stat's own label if left out. `hue`, from 0 to 360, is the line's colour, for one that matches an entity's
-`ui.hue` on a `RegionMap`. It's the theme's next chart colour if left out.
+it's the stat's own label if left out.
+
+An entity with a `ui.hue` gives its line that colour, as on a `RegionMap`, unless another line has it too. The rest
+take the theme's chart colours, by their place in the list.
 
 ```ts shape
 import type { ChartLine } from '@ifloom/react'
-type ChartLine = string | { stat: string; of?: string; toward?: string; label?: string; hue?: number }
+type ChartLine = string | { stat: string; of?: string; toward?: string; label?: string }
 ```
 
 ## ChartMark
@@ -628,6 +630,8 @@ type Classes = {
   'project-person'?: string | ((defaults: string) => string)
   'project-targets'?: string | ((defaults: string) => string)
   'project-actions'?: string | ((defaults: string) => string)
+  'project-target'?: string | ((defaults: string) => string)
+  'project-cancel'?: string | ((defaults: string) => string)
   'quest-done'?: string | ((defaults: string) => string)
   'quest-hint'?: string | ((defaults: string) => string)
   'quest-stage'?: string | ((defaults: string) => string)
@@ -1513,8 +1517,8 @@ Const. Explained in [Components](/docs/reference/react/components#linkboard).
 Renders entities as cards on a board with a line between each two that are linked, and the same links in words under
 it. Choosing a card picks out its lines and shows its `EntityCard`.
 
-A card sits at its `ui.at`, else round a circle, and never moves by itself. What the player has chosen isn't in the
-save.
+A card sits at its `ui.at`. Those without one share a circle evenly, so they move up as one comes or goes. What the
+player has chosen isn't in the save.
 
 ```ts shape
 import { LinkBoard } from '@ifloom/react'
@@ -2511,7 +2515,7 @@ type RegionMapProps = {
 |---|---|---|---|---|
 | `kind` | `string` |  |  | The listed kind whose entities are the regions, by id. Each with a `ui.region` is on the map. |
 | `by` | `{ stat: string; link?: string }` | yes |  | The number that colours each region. `{ stat }` is a stat of its own, from pale to deep. With `link`, a sort of link from the kind, it's that link's stat, and the region takes the colour of whoever has the most of it. Every region looks the same if left out. |
-| `contested` | `number` | yes |  | The lead under which a region is contested, in the link's stat, and is hatched in the runner-up's colour. 10 if left out. |
+| `contested` | `number` | yes |  | The lead under which a region is contested, in the link's stat, and is hatched in the runner-up's colour. A tenth of the stat's range if left out. |
 | `aspect` | `string` | yes |  | The map's shape, as CSS writes an aspect ratio. `'1/1'` if left out. |
 | `background` | `string` | yes |  | A picture under the regions, stretched to fill the map. |
 | `className` | `string` | yes |  | Classes added to the `region-map` part. |
@@ -3364,6 +3368,7 @@ type UiStringKey =
   | 'chartNow'
   | 'chartLast'
   | 'chartAgo'
+  | 'chartStart'
   | 'chartUp'
   | 'chartDown'
   | 'chartSame'

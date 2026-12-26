@@ -9,7 +9,7 @@ import { bothOf } from './phrases.ts'
 import type { ActionDef, Blocked, Game, Once, Reason } from '../game.ts'
 import type { Command, Condition, Effect, GameState } from '../types.ts'
 import { commandOf } from '../calls.ts'
-import type { EntityRef } from '../entities.ts'
+import { parseRef, type EntityRef } from '../entities.ts'
 import type { Reference } from '../references.ts'
 import { byId, defineFeature, listWords, mergedById, type CommandContext, type FeatureContext } from './feature.ts'
 import { boundTo, boundToAny, selected, selectReferences, selects, type Select } from './entities.ts'
@@ -261,7 +261,8 @@ export const actions = defineFeature<ActionsShape>({
       const kind = action.each === undefined ? undefined : (game.kinds ?? []).find((entry) => entry.id === eachOf(action.each!).of)
       // A plugin's kind is the plugin's to show, as the cast shows its people.
       const plugins = (game.plugins ?? []).some((plugin) => plugin.content?.kinds?.some((entry) => entry.id === kind?.id))
-      if (kind?.listed === false && !plugins) tools.problem(source, where, `is on each ${kind.id}, a kind with listed: false, so nothing shows its button`)
+      if (kind?.listed === false && !plugins && action.label !== undefined)
+        tools.problem(source, where, `is on each ${kind.id}, a kind with listed: false, so nothing shows its button`)
       for (const id of Object.keys(action.cost?.stats ?? {})) {
         const def = statsById.get(id)
         if (!def) tools.problem(source, where, `spends unknown stat "${id}"`)
@@ -282,11 +283,26 @@ export const actions = defineFeature<ActionsShape>({
         const action = byId.get(ref.action)
         if (!action) return [`unknown action "${ref.action}"`]
         if (action.each !== undefined && ref.of === undefined) return [`action "${ref.action}" is on each entity of its each: say which one with of`]
-        return action.each === undefined && ref.of !== undefined ? [`action "${ref.action}" has no each, so it takes no of`] : []
+        if (action.each === undefined) return ref.of === undefined ? [] : [`action "${ref.action}" has no each, so it takes no of`]
+        const kind = eachOf(action.each).of
+        const given = ref.of === undefined || ref.of === '$' ? undefined : parseRef(ref.of)?.kind
+        return given !== undefined && kind !== undefined && given !== kind ? [`action "${ref.action}" is on each ${kind}, not on ${ref.of}`] : []
       },
     }
   },
 })
+
+/** A problem for each `$name` left in the words of an action on entities: the player would read it as it's written. */
+function strayWords({ label, labels, blocked, once, irreversible }: ActionDef): Reference[] {
+  const words = [
+    label,
+    irreversible,
+    ...(labels ?? []).map((entry) => entry.label),
+    ...[...(blocked ?? []), ...(once ? [once] : [])].map((entry) => entry.reason),
+  ]
+  const names = words.flatMap((text) => (typeof text === 'string' ? [...text.matchAll(/\$([A-Za-z][A-Za-z0-9_]*)/g)].map((match) => match[1]!) : []))
+  return [...new Set(names)].map((name) => ({ problem: `"$${name}" in its words names no one: its each gives the name, with as: "${name}"` }))
+}
 
 /**
  * Returns the references an action makes, for the content checker. They cover its words, conditions, effects, command
@@ -298,7 +314,7 @@ export function actionReferences(declared: ActionDef): Reference[] {
   const { each, ...rest } = declared
   const action: ActionDef = each === undefined ? rest : boundToAny(rest, eachOf(each))
   return [
-    ...(each === undefined ? [] : selectReferences(eachOf(each))),
+    ...(each === undefined ? [] : [...selectReferences(eachOf(each)), ...strayWords(action)]),
     { words: action.label, field: 'label', shownWhen: action.when },
     ...(action.labels ?? []).flatMap((entry) => [{ words: entry.label, field: 'label', shownWhen: bothOf(action.when, entry.when) }, { when: entry.when }]),
     { when: action.when },

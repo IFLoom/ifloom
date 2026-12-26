@@ -242,7 +242,7 @@ function choiceReferences(choice: Choice, oldKey?: string): Reference[] {
 export function dataSceneReferences(scene: SceneDef): Reference[] {
   const out: Reference[] = [{ blocks: scene.body }]
   out.push({ actionsIn: scene.body, offers: sceneChoices(scene).map((choice) => choice.id) })
-  for (const choice of scene.choices) {
+  for (const choice of scene.choices ?? []) {
     // Its command and hints are reported as the choice's own; the rest as the scene's.
     const refs = choiceReferences(choice, `${scene.id}#${choice.id}`)
     const own = refs.filter((ref) => 'command' in ref || 'ui' in ref)
@@ -271,7 +271,7 @@ function merge(problem: (from: string, where: string, what: string) => void): Pa
           problem(from, `patch ${patch.scene}`, 'no such scene')
           continue
         }
-        const scene = { ...target.value, choices: [...target.value.choices] }
+        const scene = { ...target.value, choices: [...(target.value.choices ?? [])] }
         if ('dropChoice' in patch) {
           scene.choices = scene.choices.filter((choice) => choice.id !== patch.dropChoice)
         } else if ('replaceChoice' in patch) {
@@ -623,6 +623,7 @@ export const scenes = defineFeature<ScenesShape>({
     for (const scene of game.scenes) {
       const source = { list: 'scene', id: scene.id }
       const where = `scene ${scene.id}`
+      if (!Array.isArray(scene.choices)) tools.problem(source, where, 'has no choices: write choices: [] for a scene with none of its own')
       tools.check(source, where, dataSceneReferences(scene))
       const ids = new Set<string>()
       for (const choice of sceneChoices(scene)) {

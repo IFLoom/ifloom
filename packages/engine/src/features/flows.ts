@@ -315,7 +315,7 @@ export function everyBlock(body: readonly Block[], prefix = ''): { block: Block;
 
 /** Returns every choice a scene has, each decision's in order, then its ending choices. */
 export function sceneChoices(scene: Pick<SceneDef, 'body' | 'choices'>): FlowChoice[] {
-  return [...everyBlock(scene.body).flatMap(({ block }) => (isDecide(block) ? block.choices : [])), ...scene.choices]
+  return [...everyBlock(scene.body).flatMap(({ block }) => (isDecide(block) ? block.choices : [])), ...(scene.choices ?? [])]
 }
 
 /** Returns true when a body flows, with a decision, a point, a minigame or a panel anywhere in it. */
@@ -479,7 +479,7 @@ function checkFlow(scene: SceneDef, tools: FeatureCheckTools): void {
     const point = jumpOf(choice.effects)
     if (point !== undefined && !points.has(point)) tools.problem(source, where, `${at}: jumps to point "${point}", which the scene doesn't have`)
   }
-  const tails = tailBlocks(scene.body, !scene.choices.length)
+  const tails = tailBlocks(scene.body, !scene.choices?.length)
   blocks.forEach(({ block, address }, index) => {
     if (!isDecide(block)) return
     const at = `decision ${block.decide}`
@@ -499,7 +499,7 @@ function checkFlow(scene: SceneDef, tools: FeatureCheckTools): void {
     if (block.choices.length && !lastThing && !pointAfter && block.choices.every((choice) => leaves(choice) || jumpOf(choice.effects) !== undefined))
       tools.problem(source, where, `${at}: every choice leaves or jumps, so what comes after it is never reached`)
   })
-  for (const choice of scene.choices) {
+  for (const choice of scene.choices ?? []) {
     jumps(choice, `choice ${choice.id}`)
     if ((choice as FlowChoice).then?.length)
       tools.problem(source, where, `choice ${choice.id}: an ending choice's then is never shown; put the choice in a decide`)

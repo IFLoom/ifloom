@@ -56,6 +56,14 @@
   --speech: oklch(0.86 0.1 var(--ifloom-speaker-hue));
 }
 
+/* So are an entity's colour on a map or a board, and its line on a chart. */
+[data-region-hue] {
+  --region: oklch(0.7 0.14 var(--ifloom-region-hue));
+}
+[data-chart-hue] {
+  --chart: oklch(0.7 0.14 var(--ifloom-chart-hue));
+}
+
 body {
   text-shadow: 0 0 6px color-mix(in oklch, var(--foreground) 35%, transparent);
 }

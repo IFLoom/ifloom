@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import type { StatView } from '@ifloom/engine'
 import { useGame } from './context.tsx'
 import { EntityCard } from './entities.tsx'
-import { shareOf } from './hue.ts'
+import { hueGiven, shareOf } from './hue.ts'
 import { overridable, usePart } from './overrides.tsx'
 import { Picture } from './picture.tsx'
 import { useWords } from './words.ts'
@@ -45,14 +45,14 @@ function LinkBoardImpl({ kinds, links, stat, aspect = '4/3', className }: LinkBo
   if (!entries.length) return null
   const loose = entries.filter((entry) => !entry.ui?.at)
   const places = new Map(entries.map((entry) => [entry.ref, entry.ui?.at ?? round(loose.indexOf(entry), loose.length)]))
-  // A link that's seen from either end is in both ends' lists, and is one line.
+  // A two-way link is in both ends' lists, and is one line. Two that each go one way are two.
   const seen = new Set<string>()
   const lines = entries.flatMap((entry) =>
     entry.links
       .filter((link) => !links || links.includes(link.id))
       .flatMap((link) =>
         link.entries.flatMap((far) => {
-          if (!places.has(far.ref) || seen.has(`${link.id} ${far.ref} ${entry.ref}`)) return []
+          if (!places.has(far.ref) || (link.both && seen.has(`${link.id} ${far.ref} ${entry.ref}`))) return []
           seen.add(`${link.id} ${entry.ref} ${far.ref}`)
           return [{ id: `${link.id} ${entry.ref} ${far.ref}`, link, from: entry, far, by: far.stats.find((one) => one.key === stat) }]
         }),
@@ -85,7 +85,7 @@ function LinkBoardImpl({ kinds, links, stat, aspect = '4/3', className }: LinkBo
         </svg>
         {entries.map((entry) => {
           const [left, top] = places.get(entry.ref)!
-          const hue = entry.ui?.hue
+          const hue = hueGiven(view, entry.ref)
           return (
             <button
               key={entry.ref}
@@ -121,7 +121,7 @@ function LinkBoardImpl({ kinds, links, stat, aspect = '4/3', className }: LinkBo
  * Renders entities as cards on a board with a line between each two that are linked, and the same links in words under
  * it. Choosing a card picks out its lines and shows its `EntityCard`.
  *
- * A card sits at its `ui.at`, else round a circle, and never moves by itself. What the player has chosen isn't in the
- * save.
+ * A card sits at its `ui.at`. Those without one share a circle evenly, so they move up as one comes or goes. What the
+ * player has chosen isn't in the save.
  */
 export const LinkBoard = overridable('LinkBoard', LinkBoardImpl)

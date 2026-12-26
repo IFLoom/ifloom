@@ -246,13 +246,26 @@ fillTokens(state, game, '{{playerName}} has been here {{kv:visits of=storyline:a
 
 Returns a string with its `$names` put in from arguments and its [tokens](#tokens) filled, as a [phrase with arguments](/docs/reference/phrases#phrase-phraserow-and-phrasewithargs) is. Its signature is in [`fillArgs`](/docs/api/engine#fillargs).
 
-In the words, an argument that names an entity reads as the entity's name. Inside a token it's the entity's reference, so `{{kv:mood of=$who}}` reads that entity's key. A `$name` the arguments lack stays as written. The last argument, `gone`, gives the words for an argument whose entity has left the game.
+In the words, an argument that names an entity reads as the entity's name. Inside a token it's the entity's reference, so `{{kv:mood of=$who}}` reads that entity's key. A `$name` the arguments lack stays as written. An entity your content declares keeps its name once it's removed. One made in play takes its name with it, so a plugin that saves the arguments also saves [`namesOfMade`](#namesofmade) and passes them as the last argument, `gone`.
 
 ```ts given
 import { fillArgs } from '@ifloom/engine'
 
 fillArgs(state, game, '$who starts on £$wage a week.', { who: 'staff:ana', wage: 12 })
 // 'Ana starts on £12 a week.'
+```
+
+### namesOfMade
+
+Returns the names of the entities made in play among some arguments, by argument. Its signature is in [`namesOfMade`](/docs/api/engine#namesofmade).
+
+```ts given
+import { fillArgs, namesOfMade } from '@ifloom/engine'
+
+const args = { who: 'staff:#1' }
+const names = namesOfMade(state, game, args) // { who: 'Kit' }
+// Later, once Kit has left the game:
+fillArgs(state, game, '$who has left.', args, names) // 'Kit has left.'
 ```
 
 ### WordArgs

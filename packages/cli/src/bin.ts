@@ -225,6 +225,7 @@ async function play(entry?: string): Promise<number> {
     const wrong = metricProblems(game, metrics)
     if (wrong.length) return fail(wrong.join('\n'))
     const from = flag('from')
+    if (rest.includes('--from') && (!from || from.startsWith('--'))) return fail('--from takes the name of a probe, or all.')
     const starts = startsOf(module, game, from)
     if (typeof starts === 'string') return fail(starts)
     const out = flag('out') ?? 'playtest.txt'

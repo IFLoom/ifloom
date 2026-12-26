@@ -67,7 +67,7 @@ describe('what the save keeps', () => {
     const content = town({ post: [journal.write('leaflets', { street: 'street:mill' })] })
     const game = load(content)
     const state = run(freshState(game), game, 'post')
-    expect(state.plugins.journal!.state).toEqual({ written: [{ entry: 'leaflets', turn: 0, with: { street: 'street:mill' } }], dropped: {} })
+    expect(state.plugins.journal!.state).toEqual({ written: [{ n: 1, entry: 'leaflets', turn: 0, with: { street: 'street:mill' } }], dropped: {} })
     const later = structuredClone(content)
     ;(later.data!.journal!.entries as unknown as { text: string }[])[0]!.text = 'Paper all over $street.'
     const fixed = load(later)
@@ -203,5 +203,30 @@ describe('the content checker', () => {
   it('does nothing for an entry the game lacks', () => {
     const { game } = loadGame([town({ go: [journal.write('snow')] })], { id: 'town', title: 'Town', plugins: [journal()] })
     expect(apply(freshState(game), game, { type: 'action', id: 'go' }).state.plugins.journal!.state).toEqual({ written: [], dropped: {} })
+  })
+})
+
+describe('an entry, once written', () => {
+  it('stays about whoever was played then', () => {
+    const game = load(town({ be: [{ you: 'street:mill' }], write: [journal.write('leaflets', { street: 'you' })], swap: [{ you: 'street:high' }] }))
+    const written = run(run(freshState(game), game, 'be'), game, 'write')
+    expect(read(run(written, game, 'swap'), game).entries[0]!.title).toBe('Leaflets on Mill Lane')
+  })
+
+  it('keeps its key as others are dropped, and gives no room to those content no longer has', () => {
+    const game = load(town({ rain: [journal.write('rain')], stray: [journal.write('stray', { cat: 'street:mill' })] }))
+    let state = run(freshState(game), game, 'stray')
+    const key = read(state, game).entries[0]!.key
+    for (let n = 0; n < 5; n += 1) state = run(state, game, 'rain')
+    const keys = read(state, game).entries.map((entry) => entry.key)
+    expect(keys.at(-1)).toBe(key)
+    expect(new Set(keys).size).toBe(4)
+    const slice = state.plugins!.journal as unknown as { state: { written: object[] } }
+    const retired = Array.from({ length: 500 }, (_, n) => ({ n: 100 + n, entry: 'retired', turn: 0 }))
+    const old = {
+      ...state,
+      plugins: { ...state.plugins, journal: { ...slice, state: { ...slice.state, written: [...slice.state.written, ...retired] } } },
+    } as unknown as GameState
+    expect(texts(run(old, game, 'stray'), game).filter((text) => text.includes('followed me home'))).toHaveLength(2)
   })
 })

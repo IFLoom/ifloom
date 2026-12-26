@@ -41,7 +41,10 @@ function town(streets: Partial<Record<'high' | 'mill' | 'canal', EntityDef['ui']
           },
           { id: 'canal', of: 'street', name: 'Canal Row', links: { custom: ['baker'] }, ui: streets.canal },
         ],
-        actions: [{ id: 'sweep', each: 'street', label: 'Sweep it', effects: [{ stat: 'mood', of: '$', by: 5 }] }],
+        actions: [
+          { id: 'sweep', each: 'street', label: 'Sweep it', effects: [{ stat: 'mood', of: '$', by: 5 }] },
+          { id: 'shut', effects: [{ remove: 'shop:baker' }] },
+        ],
       },
     ],
     { id: 'town', title: 'Town' },
@@ -159,6 +162,20 @@ describe('RegionMap', () => {
     } finally {
       HTMLElement.prototype.getBoundingClientRect = real
     }
+  })
+
+  it('keeps each holder’s colour as others leave, and says what pale and deep mean', () => {
+    const game = town()
+    const runner = createRunner(game, startingState(game))
+    render(<GameShell runner={runner} layout={storyOf(<RegionMap kind="street" by={{ link: 'custom', stat: 'share' }} />)} />)
+    const grocer = () => css(document.querySelector('[data-region="street:mill"]')!, 'hue')
+    const before = grocer()
+    act(() => void runner.apply({ type: 'action', id: 'shut' }))
+    expect(grocer()).toBe(before)
+    expect([...document.querySelectorAll('[data-part="region-key-entry"]')].map((one) => one.textContent)).toEqual(['Grocer'])
+    cleanup()
+    draw({ by: { stat: 'mood' } })
+    expect([...document.querySelectorAll('[data-part="region-key-entry"]')].map((one) => one.textContent)).toEqual(['Mood', '0', '100'])
   })
 
   it('has its outlines checked', () => {

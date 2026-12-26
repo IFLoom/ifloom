@@ -126,7 +126,7 @@ function debugPlugin(): DefinedPlugin<null, DebugView> {
         },
         // A hand on the state: held to the stat's range, but no game rule (`onStat`) is asked.
         run: (state, { stat: key, to: value, of: ref }, { game }) => {
-          const to = clampStat(state, game, key, value)
+          const to = clampStat(state, game, key, value, ref)
           if (ref === undefined) return { ...state, stats: { ...state.stats, [key]: to } }
           const entity = entityOf(state, game, ref)!
           return writeEntity(state, ref, { ...entity, stats: { ...entity.stats, [key]: to } })

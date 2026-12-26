@@ -475,6 +475,9 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
           ...(dates ?? []).flatMap((date) =>
             typeof date === 'string' && midnight(date) === undefined ? [{ problem: `"${date}" is no date: write it as 1986-09-01` }] : [],
           ),
+          ...(typeof args.from === 'string' && typeof args.until === 'string' && (midnight(args.from) ?? 0) > (midnight(args.until) ?? Infinity)
+            ? [{ problem: `no date is from ${args.from} until ${args.until}: until is the later one` }]
+            : []),
           ...(typeof day === 'number' && day < 1 ? [{ problem: `no day ${day}: days count from 1` }] : []),
           ...(typeof period === 'string' && !ids.includes(period) ? [{ problem: `no period called "${period}"` }] : []),
         ]

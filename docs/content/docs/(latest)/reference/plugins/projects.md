@@ -103,7 +103,7 @@ Who a project can take, a [selection](/docs/reference/entities#select) with a `m
 | `projects/done` | A project has come off. |
 | `projects/failed` | A project has failed. |
 
-`projects/onThis` means something only inside a project's own `turns`, `chance`, `starts`, `done` and `failed`, and holds for no one anywhere else. While the player plans, it holds for those chosen so far. Use it for the odds, since `projects/busy` would count people who are out on something else.
+`projects/onThis` means something only inside a project's own `turns`, `chance`, `starts`, `done` and `failed`, and holds for no one anywhere else. The checker reports it in `when`, `blocked`, `on` and `who`, which are asked before anyone is chosen. While the player plans, it holds for those chosen so far. Use it for the odds, since `projects/busy` would count people who are out on something else.
 
 The last three take a `project`, an `on` for one target, and a range for how many times, and each is optional. With no range, once is enough.
 
@@ -150,6 +150,8 @@ One project in `running`, with its people, its turns to go and the chance it was
 ### ProjectsView
 
 The projects as the player sees them, in `view.plugins.projects`. Every field is in [`ProjectsView`](/docs/api/plugin-projects#projectsview). [Render projects](/docs/how-to/render/things-plugins#render-projects) renders this view in Plain JS, React and Vue.
+
+`panel` holds what the open `projects` [panel](/docs/reference/panels) shows, a [`ProjectsPanel`](/docs/api/plugin-projects#projectspanel), and it's `null` while the panel is closed. It leaves out what's on offer while one is being planned.
 
 ### ProjectOffer
 

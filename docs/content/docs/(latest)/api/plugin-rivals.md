@@ -22,6 +22,7 @@ type MadeMove = {
   move: string
   on?: string
   seen: boolean
+  names?: { rival?: string; on?: string }
 }
 ```
 
@@ -31,6 +32,7 @@ type MadeMove = {
 | `move` | `string` |  |  | The move's id in `data.rivals.moves`. |
 | `on` | `string` | yes |  | The entity it was made on, for a move with an `each`. |
 | `seen` | `boolean` |  |  | True when the player hears of it. |
+| `names` | `{ rival?: string; on?: string }` | yes |  | The names of those of the two that were made in play, for when the move or a later one removes them. |
 
 ### Rival
 

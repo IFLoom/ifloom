@@ -12,6 +12,7 @@
 import type { Game } from '../game.ts'
 import type { Condition } from '../types.ts'
 import type { Reference } from '../references.ts'
+import { statOf } from './stats.ts'
 import { defineFeature, type PackMerge, type ResolveTools } from './feature.ts'
 import type { WordWalk } from '../words.ts'
 
@@ -241,7 +242,12 @@ function tokenProblems(game: Game, text: string, where: string, tools: ResolveTo
       // A name with groups that nothing sets is a problem below, not a warning.
       const unknown = !rows && !hasGameValue(game, name) && name.includes('.') && !keysOf(game).has(name)
       if (!unknown && !guards(shownWhen, name) && (rows ? canBeEmpty(rows) : !hasGameValue(game, name) && !Object.hasOwn(game.kv ?? {}, name)))
-        tools.warn(where, `${written} may be unset, and then prints nothing; give it words to show until then, as {{${name}|…}}`)
+        tools.warn(
+          where,
+          statOf(game, name)
+            ? `${written} names a stat, which a token doesn't print: it reads the kv key ${name}. Print the stat with a value in the game's rules`
+            : `${written} may be unset, and then prints nothing; give it words to show until then, as {{${name}|…}}`,
+        )
     }
     if (prefix === 'kv') continue
     if (prefix === 'v') {

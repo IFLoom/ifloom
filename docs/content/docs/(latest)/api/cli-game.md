@@ -52,6 +52,9 @@ Function. Explained in [The CLI](/docs/reference/cli#explorer).
 Returns a policy that explores the game as a curious player would, rather than following a route through the story.
 It never chooses a choice or action that carries a warning.
 
+With a `seed` it varies, for many runs. It tries things in an order drawn from the seed, and leaves about half of a
+turn's actions alone.
+
 In a running minigame it presses the live inputs in turn, but for any that is refused, and waits out the state's
 timer when there is none. With a
 panel open, it presses each of the panel's buttons once a turn, never one that quits, sells, drops or gives away,
@@ -62,7 +65,7 @@ a `tick`, and at last ends the turn.
 
 ```ts shape
 import { explorer } from '@ifloom/cli/game'
-function explorer(): Policy
+function explorer(seed?: number): Policy
 ```
 
 Uses: [`Policy`](/docs/api/cli#policy).
@@ -78,7 +81,8 @@ import type { GameModule } from '@ifloom/cli/game'
 type GameModule = {
   start?: (game: Game) => GameState
   probes?: (game: Game) => Probe[]
-  policy?: Policy
+  policy?: (seed?: number) => Policy
+  metrics?: Record<string, Amount>
   build: (options?: Partial<BuildOptions>) => { game: Game; problems: Problem[] }
 }
 ```
@@ -87,7 +91,8 @@ type GameModule = {
 |---|---|---|---|---|
 | `start` | `(game:` [`Game`](/docs/api/engine#game)`) =>` [`GameState`](/docs/api/engine#gamestate) | yes |  | The function that returns the state `ifloom playtest` starts from, and `ifloom snapshot` when there are no probes. `startingState(game)` if left out. |
 | `probes` | `(game:` [`Game`](/docs/api/engine#game)`) =>` [`Probe[]`](/docs/api/engine#probe) | yes |  | The function that returns the states `ifloom snapshot` renders every scene and location in, each made with `probe`. The start only if left out. |
-| `policy` | [`Policy`](/docs/api/cli#policy) | yes |  | The policy that chooses each command `ifloom playtest` sends. The CLI's `explorer()` if left out. |
+| `policy` | `(seed?: number) =>` [`Policy`](/docs/api/cli#policy) | yes |  | The function that makes the policy which chooses each command `ifloom playtest` sends, called afresh for each run. The CLI's `explorer` if left out. `seed` is the run's own with `--runs`, for a policy that varies, and undefined for a single run. |
+| `metrics` | `Record<string,` [`Amount`](/docs/api/engine#amount)`>` | yes |  | The numbers a playtest records as each turn ends, an amount each by name, such as `{ till: 'coins' }`. `--runs` compares them across runs. The player's stats if left out. |
 | `build` | `(options?: Partial<`[`BuildOptions`](/docs/api/cli#buildoptions)`>) => { game:` [`Game`](/docs/api/engine#game)`; problems:` [`Problem[]`](/docs/api/engine#problem) `}` |  |  | Builds the game with the definition's `build`, and returns the game and the loader's problems. `unlocked` is empty unless given. |
 
 ## GameModuleDef
@@ -102,7 +107,8 @@ type GameModuleDef = {
   build: (options: BuildOptions) => { game: Game; problems: Problem[] }
   start?: (game: Game) => GameState
   probes?: (game: Game) => Probe[]
-  policy?: Policy
+  policy?: (seed?: number) => Policy
+  metrics?: Record<string, Amount>
 }
 ```
 
@@ -111,7 +117,8 @@ type GameModuleDef = {
 | `build` | `(options:` [`BuildOptions`](/docs/api/cli#buildoptions)`) => { game:` [`Game`](/docs/api/engine#game)`; problems:` [`Problem[]`](/docs/api/engine#problem) `}` |  |  | The function that builds the game. It returns what `loadGame` returns, the `game` and its `problems`. |
 | `start` | `(game:` [`Game`](/docs/api/engine#game)`) =>` [`GameState`](/docs/api/engine#gamestate) | yes |  | The function that returns the state `ifloom playtest` starts from, and `ifloom snapshot` when there are no probes. `startingState(game)` if left out. |
 | `probes` | `(game:` [`Game`](/docs/api/engine#game)`) =>` [`Probe[]`](/docs/api/engine#probe) | yes |  | The function that returns the states `ifloom snapshot` renders every scene and location in, each made with `probe`. The start only if left out. |
-| `policy` | [`Policy`](/docs/api/cli#policy) | yes |  | The policy that chooses each command `ifloom playtest` sends. The CLI's `explorer()` if left out. |
+| `policy` | `(seed?: number) =>` [`Policy`](/docs/api/cli#policy) | yes |  | The function that makes the policy which chooses each command `ifloom playtest` sends, called afresh for each run. The CLI's `explorer` if left out. `seed` is the run's own with `--runs`, for a policy that varies, and undefined for a single run. |
+| `metrics` | `Record<string,` [`Amount`](/docs/api/engine#amount)`>` | yes |  | The numbers a playtest records as each turn ends, an amount each by name, such as `{ till: 'coins' }`. `--runs` compares them across runs. The player's stats if left out. |
 
 ## Policy
 

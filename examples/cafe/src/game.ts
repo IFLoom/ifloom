@@ -38,4 +38,6 @@ export function cornerCafe(): Loaded {
 export default defineGame({
   build: cornerCafe,
   start: (game) => probe('open', game, [{ scene: null }]).state,
+  // What `ifloom playtest --runs 50 --turns 26` compares: the money, the name it has in town and the size of the team.
+  metrics: { till: 'coins', reputation: 'reputation', staff: { count: 'staff' } },
 })

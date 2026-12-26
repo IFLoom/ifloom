@@ -73,9 +73,10 @@ Leave the price out of the label. `coins` is `spendable`, so the UI works the pr
 
 ## Plan for the differences
 
-Four things in a Twine story need a different shape in IFLoom:
+Five things in a Twine story need a different shape in IFLoom:
 
 - **HTML and JavaScript in prose.** Prose is words with a small [markup](/docs/reference/prose#markup) for speech, pictures, video and sound. Move styling to your UI's theme and CSS, and calculations to `rules`.
+- **A `<<set>>` as a passage opens.** A scene doesn't run effects when it opens. Put them on the choice that leads to it, as [the phrasebook](/docs/reference/twine-phrasebook#a-set-as-a-passage-opens) shows.
 - **Variables that hold objects.** A stat holds a number, and a kv key holds a number, a string or `true`/`false`. The state is the save and must survive being written as JSON, so model a list of things as [entities](/docs/reference/entities).
 - **Changing text after it shows.** A choice changes the state, and the scene renders again from it. Replace `<<replace>>` and similar macros with blocks whose `when` reads the state.
 - **The Twine editor.** Scenes are objects in `.ts` files, which you edit in a code editor.

@@ -30,6 +30,34 @@ Each change is an [effect](/docs/reference/effects), and a choice runs its list 
 
 A number the player sees, earns or spends is a [stat](/docs/reference/stats), declared with a range, so `coins` can't go below 0 however many coffees are bought. Everything else goes in the kv store, keys with a true/false, number or text value, set with the `kv` effect. A key that was never set reads as 0, so a counter needs no `<<set $visits to 0>>` first. A thing the player carries is a kv key too, such as `hasUmbrella`, or with the inventory plugin an [entity](/docs/reference/entities#receivers) given with `{ receive: 'item:umbrella' }`, as [`$inventory` and things](#inventory-and-things) shows.
 
+#### A `<<set>>` as a passage opens
+
+```html
+:: Cafe
+<<set $energy += 10>><<set $cafeVisits += 1>>
+Warm air and the smell of bread.
+```
+
+A scene has no effects of its own that run as it opens. What the passage does depends on why the `<<set>>` is there:
+
+- **It counts or remembers a visit.** Drop it. The engine already keeps which scenes the player has seen and what they chose, read with the [`seen`](/docs/reference/conditions#seen) and [`chose`](/docs/reference/conditions#chose) conditions.
+- **It changes something, and one link leads there.** Put the effect on the choice that goes to the scene, before its `scene` effect. The player then sees what the choice costs or gives before choosing it, and it's refused if they can't afford it.
+- **It changes something, and many links lead there.** Write a [macro](/docs/reference/custom#macros) in the game's `rules` that makes the change and opens the scene, and use it in each choice:
+
+```ts
+import type { GameRules } from '@ifloom/engine'
+
+export const rules: GameRules = {
+  macros: {
+    enterCafe: () => [{ stat: 'energy', by: 10 }, { scene: 'cafe' }],
+  },
+}
+```
+
+Each choice's effects are then `[{ 'game/enterCafe': {} }]`, and prices and locks still see the effects inside.
+
+#### Temporary variables
+
 IFLoom has no temporary `_variable`. A value needed only while a scene is on screen is a condition written where it's used.
 
 ### `<<if>>` and `<<elseif>>`

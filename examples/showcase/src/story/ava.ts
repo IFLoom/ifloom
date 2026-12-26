@@ -9,6 +9,7 @@ import { quests } from '@ifloom/plugin-quests'
 import { calendar } from '@ifloom/plugin-calendar'
 import { cast } from '@ifloom/plugin-cast'
 import { jobs } from '@ifloom/plugin-jobs'
+import { journal } from '@ifloom/plugin-journal'
 import { messages, type MessageDef } from '@ifloom/plugin-messages'
 import { prose } from './ava.prose.ts'
 
@@ -115,7 +116,7 @@ export const ava: Content = {
             then: [say('ava', 'They know my name. I never asked theirs.')],
           }),
           choice('stay', 'Sit with her until the light goes', {
-            effects: [{ stat: 'friendship', by: 5, of: cast.character('ava') }],
+            effects: [{ stat: 'friendship', by: 5, of: cast.character('ava') }, journal.write('river', { who: cast.character('ava') })],
             then: [text(`The water goes orange, then grey. Neither of you says much.`)],
           }),
         ]),

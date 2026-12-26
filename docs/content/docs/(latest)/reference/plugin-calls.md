@@ -333,6 +333,7 @@ The arguments a call can take, each an [`Arg`](#arg) that reads what content wro
 | `kv()` | A true or false, a number or text. |
 | `amount()` | An [`Amount`](/docs/reference/amounts#amount), handed for [`amountOf`](/docs/reference/amounts#amountof), whose shape and names the checker reads. |
 | `range()` | A [`Range`](/docs/reference/common#range) such as `{ gte: 2 }`, whose amount bounds the checker reads. |
+| `args()` | A line's arguments by name, [`WordArgs`](/docs/reference/prose#wordargs), whose entities and amounts the checker resolves. The plugin fills the line with [`fillArgs`](/docs/reference/prose#fillargs). |
 | `entry(list)`, `entries(list)` | An entry's id from a [`DataList`](#datalist), or a list of them, which the checker resolves as `unknown card "gold"`. |
 | `bounds` | `gte`, `gt`, `lte` and `lt` beside the call's own arguments, each `undefined` when missing, which the engine checks and works out before asking. |
 

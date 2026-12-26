@@ -18,7 +18,7 @@ const act = (id: string): Command => ({ type: 'action', id })
 const open = (): GameState => play(startingState(game), { type: 'choose', id: 'begin' })
 
 describe('The Corner Café', () => {
-  it('loads with no places, characters or plugins, and shows its staff and menu', () => {
+  it('loads with no places, characters or clock, and shows its staff and menu', () => {
     expect(problems).toEqual([])
     const shown = view(open(), game)
     expect(shown.stats.map((stat) => stat.text)).toEqual(['£120', '20'])
@@ -142,6 +142,18 @@ describe('The Corner Café', () => {
     ])
     // One more cover for every ten regulars.
     expect(play(told, act('end-week')).stats.coins).toBeGreaterThan(play(state, act('end-week')).stats.coins! - 8)
+  })
+
+  it('writes the news in the book, and keeps the name of someone who has left', () => {
+    let state = play(open(), act('hire'), { type: 'choose', id: 'dev' })
+    const book = () => view(state, game).plugins.journal!.entries.map(({ title, text, turn }) => [turn, title, text])
+    expect(book()).toEqual([[0, 'Dev starts', 'Dev starts behind the counter, on £8 a week.']])
+    for (let week = 0; week < 9; week += 1) state = play(state, act('end-week'))
+    expect(entitiesOf(state, game, 'staff')).toEqual([])
+    const titles = book().map(([, title]) => title)
+    expect(titles).toContain('Ana leaves')
+    expect(titles).toContain('Dev leaves')
+    expect(book().at(-1)).toEqual([0, 'Dev starts', 'Dev starts behind the counter, on £8 a week.'])
   })
 
   it('reads reputation in levels, and says when word gets round', () => {

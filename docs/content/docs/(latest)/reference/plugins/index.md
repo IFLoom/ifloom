@@ -20,6 +20,7 @@ Each package's page documents its factory, its content, its calls and its view.
 | [Quests](/docs/reference/plugins/quests) | `@ifloom/plugin-quests` adds quests whose stages are done by conditions, with tracking and news. |
 | [Statuses](/docs/reference/plugins/statuses) | `@ifloom/plugin-statuses` adds timed statuses that change what stats read while they last and run effects as they start, each turn and as they end. |
 | [Achievements](/docs/reference/plugins/achievements) | `@ifloom/plugin-achievements` adds achievements earned by a condition or an effect, secret ones, progress counts, and a record in the profile. |
+| [Journal](/docs/reference/plugins/journal) | `@ifloom/plugin-journal` writes down what happened and when, for a diary, the news or a chart's notes, and answers conditions about it. |
 | [Inventory](/docs/reference/plugins/inventory) | `@ifloom/plugin-inventory` adds using, dropping and giving away the things the player holds. |
 | [Shop](/docs/reference/plugins/shop) | `@ifloom/plugin-shop` adds vendors that sell things for spendable stats, with stock, restocking, selling back and seeded daily discounts. |
 | [Jobs](/docs/reference/plugins/jobs) | `@ifloom/plugin-jobs` adds jobs with hiring requirements, shifts that pay a wage, promotions, missed shifts and firing. |
@@ -41,6 +42,7 @@ A plugin works with another only when the game has both, and names it in its [`c
 | Cast | Asks places where the player is, and its schedules read the calendar's conditions. Without places, nobody is ever here. |
 | Shop | Keeps a vendor's opening hours with the calendar and stands a vendor at a location with places. |
 | Jobs | Puts shifts on the calendar's weekdays and periods, takes its time, and sets each workplace with places. |
+| Journal | Dates its entries with the calendar's day and its line for that day. Without the calendar, an entry has the turn it was written in. |
 | Inventory | Runs `places/put` for a dropped thing, so it lies where the player is. Without places, a dropped thing is gone. |
 | Cheats | Names `unlocks/has` in a supporter-only cheat's `blocked`. Without unlocks the condition is false, so the cheat stays refused. |
 | Debug | Sets the calendar's clock with `debug/time` and moves the player with `debug/go`. |

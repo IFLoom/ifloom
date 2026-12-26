@@ -276,6 +276,8 @@ type Classes = {
   post?: string | ((defaults: string) => string)
   jobs?: string | ((defaults: string) => string)
   job?: string | ((defaults: string) => string)
+  journal?: string | ((defaults: string) => string)
+  title?: string | ((defaults: string) => string)
   message?: string | ((defaults: string) => string)
   location?: string | ((defaults: string) => string)
   exits?: string | ((defaults: string) => string)
@@ -293,7 +295,6 @@ type Classes = {
   inventory?: string | ((defaults: string) => string)
   debug?: string | ((defaults: string) => string)
   credits?: string | ((defaults: string) => string)
-  title?: string | ((defaults: string) => string)
   viewer?: string | ((defaults: string) => string)
   mods?: string | ((defaults: string) => string)
   page?: string | ((defaults: string) => string)
@@ -582,6 +583,13 @@ type Classes = {
   'job-text'?: string | ((defaults: string) => string)
   'job-title'?: string | ((defaults: string) => string)
   'jobs-title'?: string | ((defaults: string) => string)
+  'journal-day'?: string | ((defaults: string) => string)
+  'journal-when'?: string | ((defaults: string) => string)
+  'journal-entry'?: string | ((defaults: string) => string)
+  'journal-title'?: string | ((defaults: string) => string)
+  'journal-text'?: string | ((defaults: string) => string)
+  'journal-image'?: string | ((defaults: string) => string)
+  'journal-empty'?: string | ((defaults: string) => string)
   bubble?: string | ((defaults: string) => string)
   conversation?: string | ((defaults: string) => string)
   'conversation-last'?: string | ((defaults: string) => string)
@@ -2094,8 +2102,8 @@ type PartKey =
   | 'minigame'
   | 'dice'
   | 'bold'
-  | 'credits'
   | 'title'
+  | 'credits'
   | 'viewer'
   | 'mods'
   | 'page'

@@ -8,29 +8,33 @@
  * no characters, no clock: the café is the whole world.
  *
  * A game like this is mostly data, so most of it is in `world/`, a file per
- * kind (stats, staff, the menu, the streets, actions, triggers), with its two scenes in
+ * kind (stats, staff, the menu, the streets, actions, triggers, the news), with its two scenes in
  * `story/` and its sums in `rules.ts`. This file only puts it together.
  */
 import { loadGame, type Content, type Loaded } from '@ifloom/engine'
 import { defineGame, probe } from '@ifloom/cli/game'
+import { journal } from '@ifloom/plugin-journal'
 import { rules } from './rules.ts'
 import { stats } from './world/stats.ts'
 import { staff } from './world/staff.ts'
 import { menu } from './world/menu.ts'
 import { streets } from './world/streets.ts'
 import { actions } from './world/actions.ts'
+import { news } from './world/news.ts'
 import { triggers } from './world/triggers.ts'
 import { opening } from './story/opening.ts'
 import { hiring } from './story/hiring.ts'
 
 /** The game's content: the world, by kind, then the story. */
-export const content: Content[] = [stats, staff, menu, streets, actions, triggers, opening, hiring]
+export const content: Content[] = [stats, staff, menu, streets, actions, triggers, news, opening, hiring]
 
 /** The game: its content, with a base that has its own sums. */
 export function cornerCafe(): Loaded {
   return loadGame(content, {
     id: 'corner-cafe',
     title: 'The Corner Café',
+    // The one plugin: the book, where the week's news is written down.
+    plugins: [journal()],
     rules,
   })
 }

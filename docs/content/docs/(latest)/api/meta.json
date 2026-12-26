@@ -26,6 +26,7 @@
     "plugin-feed",
     "plugin-inventory",
     "plugin-jobs",
+    "plugin-journal",
     "plugin-messages",
     "plugin-places",
     "plugin-quests",

@@ -231,12 +231,13 @@ A lock names the command `calendar/sleep`, or `calendar/*`.
 
 ## Queries
 
-Other plugins ask these through their context's [`query`](/docs/reference/plugin-queries#query), and content can't. The calendar declares all three in its `QueryRegistry`, so they're typed in a game that imports it. A plugin that doesn't import it gives the answer's type, as in [Queries and partners](/docs/reference/plugin-queries#queries).
+Other plugins ask these through their context's [`query`](/docs/reference/plugin-queries#query), and content can't. The calendar declares all four in its `QueryRegistry`, so they're typed in a game that imports it. A plugin that doesn't import it gives the answer's type, as in [Queries and partners](/docs/reference/plugin-queries#queries).
 
 | Key | Meaning |
 |---|---|
 | `calendar/now` | The clock as a copy of [`CalendarState`](#calendarstate), `{ day, period }`. |
 | `calendar/periods` | The period ids, in order. |
+| `calendar/label` | The calendar's line for a day and a period, `{ day: 3, period: 'morning' }`, as the view's `label` is for now. Either one left out is now's, so with neither it's the line for now. |
 | `calendar/bedtime` | `true` in a period [`calendar/sleep`](#calendarsleep) can be used from, and always `false` with `sleep: false`. |
 
 A market-stall plugin shuts at night when the game has a calendar, and stays open when it hasn't:

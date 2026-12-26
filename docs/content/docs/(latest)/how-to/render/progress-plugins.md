@@ -1,8 +1,8 @@
 ---
-title: "Render quests, achievements and statuses"
-description: "Render a quest log, an achievements page and the statuses in play in a UI of your own, in plain JS, React or Vue."
+title: "Render quests, achievements, a journal and statuses"
+description: "Render a quest log, an achievements page, a journal and the statuses in play in a UI of your own, in plain JS, React or Vue."
 ---
-Render how far the player has come and what's affecting them now: the [quests](/docs/reference/plugins/quests) in a log, the [achievements](/docs/reference/plugins/achievements) on a page, and the [statuses](/docs/reference/plugins/statuses) beside the stats. Set up the runner first, as [Start your own UI](/docs/how-to/render/start) shows. In the React tabs, each plugin's UI comes from its `/react` subpath and goes in `mountGame`'s `plugins`, as [Show plugins in the React UI](/docs/how-to/react/show-plugin-uis) explains.
+Render how far the player has come and what's affecting them now: the [quests](/docs/reference/plugins/quests) in a log, the [achievements](/docs/reference/plugins/achievements) on a page, the [journal](/docs/reference/plugins/journal) of what happened, and the [statuses](/docs/reference/plugins/statuses) beside the stats. Set up the runner first, as [Start your own UI](/docs/how-to/render/start) shows. In the React tabs, each plugin's UI comes from its `/react` subpath and goes in `mountGame`'s `plugins`, as [Show plugins in the React UI](/docs/how-to/react/show-plugin-uis) explains.
 
 ## Render the quest log
 
@@ -30,6 +30,18 @@ Render every entry. A secret achievement the player hasn't earned reads `???`, w
 
 A view you make yourself with `view(state, game)` has no profile, so it shows only the save's own achievements. The plugin also raises a notice tagged `achievements` when one is earned, which [Render notices](/docs/how-to/render/stats-and-things#render-notices) shows. [`useAchievements`](/docs/api/plugin-achievements#useachievements) gives the achievements' view to a React component of your own.
 
+## Render the journal
+
+`view.plugins.journal` holds what was written down as a [`JournalView`](/docs/api/plugin-journal#journalview), with the `entries` newest first, each a [`JournalEntry`](/docs/api/plugin-journal#journalentry). The React UI's `journalUi` puts a Journal section in the side column that opens the [`JournalList`](/docs/api/plugin-journal#journallist) in a dialog.
+
+::include[../../../../../snippets/plain/journal.ts]{meta='tab="Plain JS" tab-group="framework"'}
+
+::include[../../../../../snippets/react/mount-journal.tsx]{meta='tab="React" tab-group="framework"'}
+
+::include[../../../../../snippets/vue/Journal.vue]{meta='tab="Vue" tab-group="framework"'}
+
+Each entry's `text` and `title` are ready to show, with its arguments filled in, and `when` is its date in words. Entries written at one time share a `when`, so show it once above them. To list the news apart from a diary, keep the entries with one `tag`; the view's `tags` have the names for headings. A front page is the entries whose `turn` is `view.turn`, the highest `weight` first. [`useJournal`](/docs/api/plugin-journal#usejournal) gives the journal's view to a React component of your own.
+
 ## Render the statuses
 
 `view.plugins.statuses` holds the statuses in play as a [`StatusesView`](/docs/api/plugin-statuses#statusesview), with each active one in `active`, in the order they were first applied. The React UI's [`StatusList`](/docs/api/plugin-statuses#statuslist), from `statusesUi`, goes under the stats in the side column, and the `statuses` panel renders it too.
@@ -44,6 +56,6 @@ Each status has its `name`, its `description`, the turns it has left in `turnsLe
 
 For more on what these sections render, see:
 
-- [Quests](/docs/reference/plugins/quests), [Achievements](/docs/reference/plugins/achievements) and [Statuses](/docs/reference/plugins/statuses).
+- [Quests](/docs/reference/plugins/quests), [Achievements](/docs/reference/plugins/achievements), [Journal](/docs/reference/plugins/journal) and [Statuses](/docs/reference/plugins/statuses).
 - [The view](/docs/reference/view).
 - [Add a quest](/docs/how-to/add-a-quest).

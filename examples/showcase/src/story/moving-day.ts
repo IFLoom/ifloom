@@ -1,5 +1,6 @@
 /** Moving day: the arrival, the cat's name, the note under the door and settling in. */
 import { text, type Content } from '@ifloom/engine'
+import { journal } from '@ifloom/plugin-journal'
 import { places } from '@ifloom/plugin-places'
 
 /** Sam's note under the door: the notice's words, and the note's, kept in the phone's Notes app. */
@@ -32,7 +33,7 @@ export const movingDay: Content = {
           label: 'Unpack',
           // The flat slides up into view once the boxes are in.
           ui: { transition: { in: 'slide-up', ms: 400 } },
-          effects: [{ scene: null }, { kv: 'phase', to: 'open' }],
+          effects: [{ scene: null }, { kv: 'phase', to: 'open' }, journal.write('moved')],
         },
       ],
     },

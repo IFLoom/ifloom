@@ -19,6 +19,7 @@ import {
   Title,
   useWords,
 } from '@ifloom/react'
+import { JournalList, useJournal } from '@ifloom/plugin-journal/react'
 
 /**
  * The café's layout: the books in the story, where the eye goes. The staff
@@ -27,6 +28,8 @@ import {
  */
 export function Layout() {
   const words = useWords()
+  // The news, as notes along the bottom of the till's chart.
+  const marks = useJournal()?.entries.map((entry) => ({ turn: entry.turn, label: entry.title ?? entry.text }))
   return (
     <Game>
       <Sidebar>
@@ -37,7 +40,10 @@ export function Layout() {
           <StatList />
         </Section>
         <Section id="till" title="The till" collapsible open>
-          <StatChart stats={['coins']} />
+          <StatChart stats={['coins']} marks={marks} />
+        </Section>
+        <Section id="book" title="The book" collapsible open={false}>
+          <JournalList />
         </Section>
       </Sidebar>
       <Story>

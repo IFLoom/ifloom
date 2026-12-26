@@ -58,7 +58,7 @@ The other pages render one feature in each section:
 - [Render timers, minigames and panels](/docs/how-to/render/timers-minigames-panels) covers countdowns, a running minigame and a panel over the story.
 - [Render saves, settings and the backlog](/docs/how-to/render/saves-and-settings) covers a load screen, a settings screen, the backlog and undo.
 
-Each plugin adds its own part of the view under `view.plugins`, by plugin id, such as the places plugin's ways out at `view.plugins.places.exits`. The plugins' pages in this section render them: [the calendar, locations and people](/docs/how-to/render/world-plugins), [quests, achievements and statuses](/docs/how-to/render/progress-plugins), [the inventory, shop, jobs and wardrobe](/docs/how-to/render/things-plugins), [messages, the feed and devices](/docs/how-to/render/phone-plugins), and [cheats, unlocks and debug](/docs/how-to/render/player-tools).
+Each plugin adds its own part of the view under `view.plugins`, by plugin id, such as the places plugin's ways out at `view.plugins.places.exits`. The plugins' pages in this section render them: [the calendar, locations and people](/docs/how-to/render/world-plugins), [quests, achievements, a journal and statuses](/docs/how-to/render/progress-plugins), [the inventory, shop, jobs and wardrobe](/docs/how-to/render/things-plugins), [messages, the feed and devices](/docs/how-to/render/phone-plugins), and [cheats, unlocks and debug](/docs/how-to/render/player-tools).
 
 For every field and member, see:
 

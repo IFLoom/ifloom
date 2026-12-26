@@ -61,6 +61,7 @@ Small Town, in `examples/showcase`, is a first week in a new town. You move into
 | [Quests](/docs/reference/plugins/quests) | `src/story/moving-day.ts` and `src/story/ava.ts` declare `settle` and `friend`. |
 | [Statuses](/docs/reference/plugins/statuses) | `src/story/cafe.ts` makes a coffee give `caffeinated` until the evening, with `until`. |
 | [Achievements](/docs/reference/plugins/achievements) | `src/world/achievements.ts` and `src/story/ava.ts` declare "Nest egg", with progress, and a secret one by the river. |
+| [Journal](/docs/reference/plugins/journal) | `src/world/diary.ts` declares the player's diary, and the story writes a line on moving day, when the rent is paid and by the river. |
 | [Inventory](/docs/reference/plugins/inventory) | `src/world/things.ts` makes the sandwich usable and lists only clothing, items and keepsakes. |
 | [Shop](/docs/reference/plugins/shop) | `src/story/cafe.ts` declares the counter, with stock that restocks each day and a daily discount. |
 | [Jobs](/docs/reference/plugins/jobs) | `src/story/cafe.ts` and `src/story/park.ts` declare the weekend job and dog walking. |
@@ -103,4 +104,5 @@ The Corner Café, in `examples/cafe`, is a management game where a turn is a wee
 | [The React UI](/docs/reference/react) | `src/layout.tsx` puts the staff and the menu in the story with `EntityTable`, which shows the raise each of the staff can be given. |
 | [A map](/docs/reference/react/components#regionmap) | `src/world/streets.ts` outlines the streets nearby and puts leaflets through the doors of each, and `src/layout.tsx` renders them with `RegionMap`, by how many regulars they have. |
 | [A chart and a board](/docs/how-to/render/charts-and-boards) | `src/world/stats.ts` keeps half a year of the till, and `src/layout.tsx` renders it with `StatChart`, and who cooks what with `LinkBoard`. |
+| [Journal](/docs/reference/plugins/journal) | `src/world/news.ts` declares the café's news, which hiring, leaving and the triggers write down. `src/layout.tsx` lists it, and marks the till's chart with it. |
 | [The game module](/docs/reference/cli) | `src/game.ts` starts the playtest with the opening scene closed, using `probe`. |

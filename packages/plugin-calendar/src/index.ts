@@ -125,6 +125,8 @@ declare module '@ifloom/engine' {
     'calendar/periods': () => string[]
     /** Returns true at a time the player could go to bed. */
     'calendar/bedtime': () => boolean
+    /** Returns the calendar's whole line for a day, from 1, and a period, or for now. A past entry in a list is dated with it. */
+    'calendar/label': (args?: { day?: number; period?: string }) => string
   }
   interface ViewRegistry {
     calendar: CalendarView
@@ -395,6 +397,16 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       periods: () => [...ids],
       /** Is it a time the player could go to bed? */
       bedtime: (_state, _args, { slice }) => Boolean(sleep?.from.includes(slice.period)),
+      /** The calendar's line, as the view's `label` is now, for any day and period. */
+      label: (_state, { day, period }, context) =>
+        stringOf(
+          context.game,
+          `${ID}/label`,
+          words(context, {
+            day: typeof day === 'number' && day >= 1 ? Math.floor(day) : context.slice.day,
+            period: typeof period === 'string' && ids.includes(period) ? period : context.slice.period,
+          }),
+        ),
     },
     values: {
       day: (_state, _args, { slice }) => slice.day,

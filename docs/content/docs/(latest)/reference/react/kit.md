@@ -48,7 +48,7 @@ export function Layout() {
 | Key | Meaning |
 |---|---|
 | `stats` | The side column's Stats section, under the stats. The statuses UI uses it. |
-| `sidebar` | The side column, after the Stats and Carrying sections. The quests, cast (People), achievements, cheats and devices UIs use it. |
+| `sidebar` | The side column, after the Stats and Carrying sections. The quests, cast (People), achievements, journal, cheats and devices UIs use it. |
 | `room` | The story, after the scene and before the room's actions. The places UI uses it. |
 | `story` | The end of the story, after the room's actions. The cast (who is here) and debug UIs use it. |
 | `strip` | The [`NoticeStrip`](/docs/reference/react/components#noticestrip)'s row of counts, after the notices. The devices UI uses it. |

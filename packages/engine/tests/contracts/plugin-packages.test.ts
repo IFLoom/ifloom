@@ -33,6 +33,7 @@ const MIN_EXPORTS: Record<string, number> = {
   devices: 11,
   feed: 11,
   jobs: 11,
+  journal: 11,
   messages: 11,
   places: 6,
   quests: 11,

@@ -1,5 +1,23 @@
 # @ifloom/cli
 
+## 0.6.0
+
+### Minor Changes
+
+- [#125](https://github.com/IFLoom/ifloom/pull/125) [`296b913`](https://github.com/IFLoom/ifloom/commit/296b913aaadbad4ab60207882fab8ef56414ce1a) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `ifloom playtest --runs 100` plays the game many times and prints the lowest, middle and highest of each number at a few turns, how many runs finished and in which scene. Name the numbers in the game module's `metrics`, such as `{ till: 'coins', team: { count: 'staff' } }`. `--from` starts from a probe, or from `all` of them, and `--json` writes every number to a file.
+
+- [#125](https://github.com/IFLoom/ifloom/pull/125) [`296b913`](https://github.com/IFLoom/ifloom/commit/296b913aaadbad4ab60207882fab8ef56414ce1a) Thanks [@ianleckey](https://github.com/ianleckey)! - Changed: a game module's `policy` is now a function that makes the policy, called afresh for each run: write `policy: () => brave` where you had `policy: brave`, and `policy: explorer` where you had `policy: explorer()`.
+
+### Patch Changes
+
+- [#120](https://github.com/IFLoom/ifloom/pull/120) [`adbc33a`](https://github.com/IFLoom/ifloom/commit/adbc33a43987880738856939daaa6d1aaab2e825) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `ifloom playtest` writes the actions on each entity in its transcript and tries them.
+
+- [#125](https://github.com/IFLoom/ifloom/pull/125) [`296b913`](https://github.com/IFLoom/ifloom/commit/296b913aaadbad4ab60207882fab8ef56414ce1a) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a playtest's numbers show a derived stat's worked-out value. It was always its start, or 0.
+
+- [#131](https://github.com/IFLoom/ifloom/pull/131) [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a playtest's numbers for a turn are what the turn left, with what its last command and its end did. They were a command behind, so the last turn's result was never in them. `--from` with no name is refused, where it played from the start.
+- Updated dependencies [[`adbc33a`](https://github.com/IFLoom/ifloom/commit/adbc33a43987880738856939daaa6d1aaab2e825), [`296b913`](https://github.com/IFLoom/ifloom/commit/296b913aaadbad4ab60207882fab8ef56414ce1a), [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89), [`21825d5`](https://github.com/IFLoom/ifloom/commit/21825d5913ee66e9a5c51b1ac011b3583f798ff2), [`e1c9b0a`](https://github.com/IFLoom/ifloom/commit/e1c9b0ac3cb2b9a3ea925554a888cdfa7d628546), [`7747929`](https://github.com/IFLoom/ifloom/commit/77479296c642b529a0b2aba94a3355a6d14e855e), [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89), [`511382f`](https://github.com/IFLoom/ifloom/commit/511382fff426993baac8701404a02b3f40207c95), [`2151d04`](https://github.com/IFLoom/ifloom/commit/2151d0431b5bf21feee0b6e32c27ee74b2d8432d), [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89), [`dcac77e`](https://github.com/IFLoom/ifloom/commit/dcac77e886f1d45a14afb100e01d5e76ebe3c249), [`efe56a9`](https://github.com/IFLoom/ifloom/commit/efe56a98e0db3e22cb7fc70ad445fd597ac741c7), [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89), [`a98f31a`](https://github.com/IFLoom/ifloom/commit/a98f31a1d4c1b4a29b5c52c4f2482fe24a8a5b21), [`da983ea`](https://github.com/IFLoom/ifloom/commit/da983ea773c269429783f47304ecc682846e1338), [`d63f69e`](https://github.com/IFLoom/ifloom/commit/d63f69e441f289b18dd261f0be62283b39cab8fb), [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89), [`c502d72`](https://github.com/IFLoom/ifloom/commit/c502d722de4d2805139661fac6bc38d863137307)]:
+  - @ifloom/engine@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes

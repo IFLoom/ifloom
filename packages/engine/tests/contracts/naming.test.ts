@@ -188,6 +188,7 @@ const SAMPLES: Record<string, Call> = {
   'conditions:calendar/curfew': { 'calendar/curfew': true },
   'conditions:calendar/before': calendar.before(2, 'evening'),
   'conditions:calendar/after': calendar.after(2, 'evening'),
+  'conditions:calendar/date': calendar.date({ on: '1986-12-25', from: '1986-12-01', until: '1986-12-31' }),
   'effects:calendar/wake': calendar.wake(),
   'effects:calendar/until': calendar.until('evening'),
   'effects:calendar/pass': { 'calendar/pass': { by: 2 } },
@@ -309,6 +310,9 @@ const PLUGIN_NOUNS = [
   'at',
   // a named pool a draw picks from
   'pool',
+  // dates: on one, or the last of a span that starts `from` another
+  'on',
+  'until',
 ] as const
 
 const allowed = new Set<string>([...TARGETS, ...DETAILS, ...PLUGIN_NOUNS])

@@ -57,8 +57,12 @@ export type CalendarOptions = {
    * of the next. With `false`, the clock and the turn run independently.
    */
   turn?: 'period' | 'day' | 'week' | false
-  /** The day and period a new game starts at. Days count from 1, so day 1 and the first period if left out. */
-  start?: { day?: number; period?: string }
+  /**
+   * The day and period a new game starts at. Days count from 1, so day 1 and the first period if left out.
+   *
+   * `date` is day 1's real date, written `'1986-09-01'`. Weekdays then follow it, and the clock says the date.
+   */
+  start?: { day?: number; period?: string; date?: string }
   /**
    * The settings of the `calendar/sleep` command. `false` leaves the command out.
    *
@@ -95,6 +99,10 @@ export type CalendarView = {
   period: string
   /** The period's name as the player reads it, such as `'Morning'`. */
   periodLabel: string
+  /** The day's date, such as `'1986-09-03'`. Null when the calendar has no start date. */
+  date: string | null
+  /** The date as the player reads it, such as `'3 September 1986'`, from the `calendar/date` string. Null with no start date. */
+  dateLabel: string | null
   /** The calendar's whole line, such as "Day 3 · Wednesday morning", from the `calendar/label` string. */
   label: string
   /** True in the day's last period, with no scene open, while the curfew binds. A UI can offer bed then. */
@@ -138,6 +146,8 @@ const CALLS = defineCalls(ID, {
     day: { ...arg.bounds },
     /** The curfew binds right now. */
     curfew: {},
+    /** On a date, or from one until another, both included: `{ from: '1986-12-01', until: '1986-12-24' }`. */
+    date: { on: arg.string().optional(), from: arg.string().optional(), until: arg.string().optional() },
     /** Earlier than a moment: `{ day: 2, period: 'evening' }`, the day from 1 and its first period if left out. */
     before: { day: arg.amount(), period: arg.string().optional() },
     /** At or after a moment: `{ day: 2, period: 'evening' }`, the day from 1 and its first period if left out. */
@@ -166,10 +176,27 @@ const CALLS = defineCalls(ID, {
     weekday: {},
     /** The period's name. */
     period: {},
+    /** The date, as the `calendar/date` string writes it. */
+    date: {},
+    /** The month's name. */
+    month: {},
+    /** The year. */
+    year: {},
   },
 })
 const DEFAULT_PERIODS: PeriodDef[] = [{ id: 'morning' }, { id: 'afternoon' }, { id: 'evening' }, { id: 'night' }, { id: 'late' }]
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** A date, `'1986-09-01'`, as midnight in UTC, so a player's time zone changes nothing. Undefined when it isn't one. */
+function midnight(date: unknown): number | undefined {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined
+  const at = Date.parse(`${date}T00:00:00Z`)
+  // `1987-02-30` reads as a day in March in some engines, and as nothing in others.
+  return Number.isFinite(at) && isoOf(at) === date ? at : undefined
+}
+const isoOf = (at: number): string => new Date(at).toISOString().slice(0, 10)
 
 /** The periods a `calendar/wake` and a `calendar/until` pass from a clock that many periods into the day. */
 type Toward = { wake: (at: number) => number; until: (at: number, period: string) => number }
@@ -216,6 +243,8 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
   const weekend = options.weekend ?? [week - 2, week - 1].filter((day) => day >= 0)
   const turn = options.turn ?? 'day'
   const startDay = options.start?.day ?? 1
+  /** Day 1's date, when the calendar has one it can use: a week of another length has no real weekdays. */
+  const dayOne = week === 7 ? midnight(options.start?.date) : undefined
   const sleep = options.sleep === false ? null : { from: options.sleep?.from ?? ids.slice(-3), wake: options.sleep?.wake ?? ids[0] }
   // The period the `calendar/wake` effect passes to, which a calendar with no sleep still has.
   const wakePeriod = sleep?.wake ?? ids[0]
@@ -227,8 +256,14 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
   const fromAbsolute = (n: number): CalendarState => ({ day: Math.floor(n / P) + 1, period: ids[((n % P) + P) % P] })
   /** Which turn-unit a moment falls in: its period, its day, or its week counted from the start. */
   const unit = (n: number) => (turn === 'period' ? n : turn === 'day' ? Math.floor(n / P) : Math.floor((Math.floor(n / P) + 1 - startDay) / week))
-  /** The day's place in the week, from 0. Day 1 is the first day of a week. */
-  const weekdayIndex = (day: number) => (((day - 1) % week) + week) % week
+  // 1 January 1970 was a Thursday, 3 days after a Monday.
+  const firstWeekday = dayOne === undefined ? 0 : dayOne / DAY_MS + 3
+  /** The day's place in the week, from 0. Day 1 is the first day of a week, or with a start date its real one. */
+  const weekdayIndex = (day: number) => (((firstWeekday + day - 1) % week) + week) % week
+  /** A day's date, as midnight in UTC. */
+  const dateOf = (day: number) => (dayOne === undefined ? undefined : dayOne + (day - 1) * DAY_MS)
+  /** The first day of the week-long turn a day is in. */
+  const weekStart = (day: number) => startDay + Math.floor((day - startDay) / week) * week
   const curfewBinds = (state: GameState, context: PluginContext<CalendarState>) =>
     curfew === false ? false : curfew === undefined ? true : holds(state, context.game, curfew)
 
@@ -258,12 +293,28 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
     until: 'until {period}',
     tomorrow: 'until tomorrow {period}',
     later: 'until {weekday} {period}',
-    label: 'Day {day} · {weekday} {period}',
+    label: dayOne === undefined ? 'Day {day} · {weekday} {period}' : turn === 'week' ? 'Week of {week}' : '{weekday} {period} · {date}',
+  }
+  if (dayOne !== undefined) {
+    strings.date = '{dayOfMonth} {month} {year}'
+    strings.laterDate = 'until {date}'
+    MONTHS.forEach((month, n) => (strings[`month.${n + 1}`] = month))
   }
   for (const period of periods) strings[`period.${period.id}`] = period.label ?? period.id
   for (let n = 0; n < week; n += 1) strings[`weekday.${n}`] = week === 7 ? WEEKDAYS[n] : `Day ${n + 1} of the week`
 
+  /** A day's date in words, whole and in parts. Each is empty for a calendar with no start date. */
+  const dateWords = (context: PluginContext<CalendarState>, day: number) => {
+    const at = dateOf(day)
+    if (at === undefined) return { date: '', dayOfMonth: '', month: '', year: '' }
+    const on = new Date(at)
+    const parts = { dayOfMonth: on.getUTCDate(), month: stringOf(context.game, `${ID}/month.${on.getUTCMonth() + 1}`), year: on.getUTCFullYear() }
+    return { ...parts, date: stringOf(context.game, `${ID}/date`, parts) }
+  }
+
   const words = (context: PluginContext<CalendarState>, clock: CalendarState) => ({
+    ...dateWords(context, clock.day),
+    week: dateWords(context, weekStart(clock.day)).date,
     day: clock.day,
     weekday: stringOf(context.game, `${ID}/weekday.${weekdayIndex(clock.day)}`),
     period: stringOf(context.game, `${ID}/period.${clock.period}`),
@@ -300,6 +351,17 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       before: (state, { day, period }, { slice, game }) => absolute(slice) < moment(amountOf(state, game, day), period),
       /** `{ 'calendar/after': { day: 2, period: 'evening' } }`: the clock is at that moment or later. */
       after: (state, { day, period }, { slice, game }) => absolute(slice) >= moment(amountOf(state, game, day), period),
+      /** `{ 'calendar/date': { from: '1986-12-01', until: '1986-12-24' } }`: the date is in there, both ends included. */
+      date: (_state, { on, from, until }, { slice }) => {
+        const now = dateOf(slice.day)
+        if (now === undefined || (on === undefined && from === undefined && until === undefined)) return false
+        // A date that isn't one holds nothing, and the content checker reports it.
+        const is = (date: string | undefined, holds: (at: number) => boolean) => {
+          const at = midnight(date)
+          return date === undefined || (at !== undefined && holds(at))
+        }
+        return is(on, (at) => now === at) && is(from, (at) => now >= at) && is(until, (at) => now <= at)
+      },
     },
     effects: {
       /** `{ 'calendar/pass': { by: 2 } }`: time goes by that many periods, or one with no `by`. */
@@ -340,6 +402,9 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       moment: (_state, _args, { slice }) => absolute(slice),
       weekday: (_state, _args, context) => words(context, context.slice).weekday,
       period: (_state, _args, context) => words(context, context.slice).period,
+      date: (_state, _args, context) => dateWords(context, context.slice.day).date,
+      month: (_state, _args, context) => dateWords(context, context.slice.day).month,
+      year: (_state, _args, context) => dateWords(context, context.slice.day).year,
     },
     // A turn ended by anything else moves the clock to the start of the next one.
     onTurn: (state, { slice, set }) => {
@@ -347,8 +412,7 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       const now = absolute(slice)
       if (turn === 'period') return set(fromAbsolute(now + 1))
       if (turn === 'day') return set({ day: slice.day + 1, period: ids[0] })
-      const weekIndex = Math.floor((slice.day - startDay) / week)
-      return set({ day: startDay + (weekIndex + 1) * week, period: ids[0] })
+      return set({ day: weekStart(slice.day) + week, period: ids[0] })
     },
     guard: (state, { command, effects }, context) => {
       // Sleep is the way past dawn, not something to be warned off.
@@ -361,20 +425,25 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       const n = passed(effects, index(context.slice.period), toward)
       if (n <= 0) return undefined
       const after = fromAbsolute(absolute(context.slice) + n)
-      const { weekday, period } = words(context, after)
+      const { weekday, period, date } = words(context, after)
       const days = after.day - context.slice.day
+      // A weekday a week or more off is another week's, so with dates it says which.
+      if (date && days >= week) return [stringOf(context.game, `${ID}/laterDate`, { date, weekday, period })]
       return [stringOf(context.game, days === 0 ? `${ID}/until` : days === 1 ? `${ID}/tomorrow` : `${ID}/later`, { weekday, period })]
     },
     label: (_state, context) => stringOf(context.game, `${ID}/label`, words(context, context.slice)),
     view: (state, context): CalendarView => {
       const { slice } = context
       const shown = words(context, slice)
+      const at = dateOf(slice.day)
       return {
         day: shown.day,
         weekday: shown.weekday,
         weekdayIndex: weekdayIndex(slice.day),
         period: slice.period,
         periodLabel: shown.period,
+        date: at === undefined ? null : isoOf(at),
+        dateLabel: shown.date || null,
         label: stringOf(context.game, `${ID}/label`, shown),
         curfew: curfewBinds(state, context) && !state.sceneId && index(slice.period) === P - 1,
       }
@@ -387,7 +456,13 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
         const period =
           (table === 'conditions' && (name === 'before' || name === 'after')) || (table === 'effects' && name === 'until') ? args.period : undefined
         const day = DAY_CALLS.includes(`${ID}/${name}`) ? args.day : undefined
+        const dates = table === 'conditions' && name === 'date' ? [args.on, args.from, args.until].filter((date) => date !== undefined) : undefined
         return [
+          ...(dates && dayOne === undefined ? [{ problem: 'this calendar has no dates: give its start a date' }] : []),
+          ...(dates && !dates.length ? [{ problem: 'calendar/date needs on, from or until' }] : []),
+          ...(dates ?? []).flatMap((date) =>
+            typeof date === 'string' && midnight(date) === undefined ? [{ problem: `"${date}" is no date: write it as 1986-09-01` }] : [],
+          ),
           ...(typeof day === 'number' && day < 1 ? [{ problem: `no day ${day}: days count from 1` }] : []),
           ...(typeof period === 'string' && !ids.includes(period) ? [{ problem: `no period called "${period}"` }] : []),
         ]
@@ -404,6 +479,9 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       }
       if (!(startDay >= 1)) say('start', 'days count from 1')
       known(options.start?.period, 'start')
+      const { date } = options.start ?? {}
+      if (date !== undefined && midnight(date) === undefined) say('start', `"${date}" is no date: write it as 1986-09-01`)
+      else if (date !== undefined && week !== 7) say('start', `a date needs a week of 7 days, not ${week}`)
       if (sleep) {
         known(sleep.wake, 'sleep')
         for (const id of sleep.from) known(id, 'sleep')
@@ -430,6 +508,8 @@ const day = (range: Range): Condition => CALLS.conditions.day(range)
 const before = (onDay: Amount, period?: string): Condition => CALLS.conditions.before(period === undefined ? { day: onDay } : { day: onDay, period })
 /** At or after a moment: `calendar.after(2, 'evening')`. */
 const after = (onDay: Amount, period?: string): Condition => CALLS.conditions.after(period === undefined ? { day: onDay } : { day: onDay, period })
+/** On a date, or between two, both included: `calendar.date({ from: '1986-12-01' })`. */
+const date = (when: { on?: string; from?: string; until?: string }): Condition => CALLS.conditions.date(when)
 /** Time going by to the next day's waking period. */
 const wake = (): EffectRef => CALLS.effects.wake()
 /** Time going by until it's this period: `calendar.until('evening')`. */
@@ -458,6 +538,11 @@ export const calendar = Object.assign(calendarPlugin, {
   before,
   /** Returns the `calendar/after` condition, which holds once the clock is at or past the day (from 1) and period, the day's first if left out. */
   after,
+  /**
+   * Returns the `calendar/date` condition, which holds `on` a date, or `from` one `until` another, both included. Each
+   * is written as `'1986-12-24'`, and the calendar needs a start date.
+   */
+  date,
   /** Returns the `calendar/wake` effect, which passes time to the next day's waking period, as `calendar.sleep()` does, for a choice's effects. */
   wake,
   /** Returns the `calendar/until` effect, which passes time until it's this period, none if it already is, such as `calendar.until('evening')`. */

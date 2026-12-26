@@ -51,6 +51,21 @@ import { calendar } from '@ifloom/plugin-calendar'
 export const clock = calendar({ turn: 'week', curfew: { kv: 'nightOwl', is: false } })
 ```
 
+### Dates
+
+`start.date` gives day 1 a real date, written year first as `'1986-09-01'`. The clock then says it, and the weekday is the date's own, so a game that starts on 3 September 1986 starts on a Wednesday:
+
+```ts
+import { calendar } from '@ifloom/plugin-calendar'
+
+export const clock = calendar({ start: { date: '1986-09-03' } }) // "Wednesday morning · 3 September 1986"
+export const weekly = calendar({ start: { date: '1986-09-01' }, turn: 'week' }) // "Week of 1 September 1986"
+```
+
+The save still keeps only the day, so a game can gain dates in an update and every save has them. Months have their real lengths, leap years included. The player's time zone changes nothing. Dates need a week of seven days, and without a `start.date` nothing about the calendar changes.
+
+Content tests the date with [`calendar/date`](#calendardate), and prints it with [`{{calendar/date}}`](#values). A button that passes a week or more says the date it ends on, `until 8 September 1986`.
+
 ### PeriodDef
 
 A period of the day, one entry of the `periods` option. Every field is in [`PeriodDef`](/docs/api/plugin-calendar#perioddef).
@@ -124,6 +139,19 @@ Holds once the clock is at a moment or later, so it holds exactly when [`calenda
 ```ts fragment
 { 'calendar/after': { day: 1, period: 'evening' } } // calendar.after(1, 'evening')
 ```
+
+### calendar/date
+
+Holds `on` one date, or `from` one `until` another, both included. Either end can be left out. It needs a calendar with a [start date](#dates).
+
+```ts fragment
+{ 'calendar/date': { on: '1986-12-25' } } // calendar.date({ on: '1986-12-25' })
+{ 'calendar/date': { from: '1986-12-01', until: '1986-12-24' } } // calendar.date({ from: '1986-12-01', until: '1986-12-24' })
+```
+
+A date is written in full, year first, and isn't an [amount](/docs/reference/amounts). When a turn is a week, the clock is on the first day of each week as it begins, so give an event a span of days rather than `on` a single one.
+
+The content checker reports a date that isn't one, such as 30 February, and a `calendar/date` in a game whose calendar has no start date.
 
 ## Effects
 
@@ -239,6 +267,9 @@ Prose prints these as tokens.
 | `{{calendar/moment}}` | The whole clock as one number, the periods since day 1 began. |
 | `{{calendar/weekday}}` | The weekday's name, such as `Monday`. |
 | `{{calendar/period}}` | The period's word, such as `morning`, or its [`label`](#perioddef). |
+| `{{calendar/date}}` | The date, such as `3 September 1986`. It and the two below are empty with no [start date](#dates). |
+| `{{calendar/month}}` | The month's name. |
+| `{{calendar/year}}` | The year. |
 
 On a new game, `Day {{calendar/day}}, a {{calendar/weekday}} {{calendar/period}}.` prints `Day 1, a Monday morning.`
 
@@ -274,12 +305,12 @@ The save keeps only the clock, and the calendar reads its periods and week from 
 
 The calendar as the player sees it, in `view.plugins.calendar`. Every field is in [`CalendarView`](/docs/api/plugin-calendar#calendarview).
 
-`label` is the whole line, `Day 3 · Wednesday morning`, from the `calendar/label` string. `curfew` is `true` in the day's last period while the curfew binds and no scene is open, which is a UI's cue to offer bed.
+`label` is the whole line, `Day 3 · Wednesday morning`, from the `calendar/label` string. `date` is the day's [date](#dates) as `'1986-09-03'` and `dateLabel` its words, both `null` with no start date. `curfew` is `true` in the day's last period while the curfew binds and no scene is open, which is a UI's cue to offer bed.
 
 The calendar's [`label`](/docs/reference/plugin-api#label) provider gives the same line to [`view.when`](/docs/reference/view#view), ahead of the labels of plugins listed after it. With places listed second, `view.when` reads `Day 1 · Monday morning · High Street`.
 
 ```ts fragment
-{ day: 1, weekday: 'Monday', weekdayIndex: 0, period: 'morning', periodLabel: 'morning', label: 'Day 1 · Monday morning', curfew: false }
+{ day: 1, weekday: 'Monday', weekdayIndex: 0, period: 'morning', periodLabel: 'morning', date: null, dateLabel: null, label: 'Day 1 · Monday morning', curfew: false }
 ```
 
 [Render the clock](/docs/how-to/render/world-plugins#render-the-clock) renders it in Plain JS, React and Vue.
@@ -296,7 +327,7 @@ The calendar's [`PluginUi`](/docs/reference/react/kit#pluginui), listed in `moun
 
 Renders `view.when` as the React UI's `Clock` does, in the side column and in the top bar on a phone. Its props are in [`CalendarClock`](/docs/api/plugin-calendar#calendarclock).
 
-It sets `data-day`, `data-weekday`, `data-period`, and `data-curfew` while the curfew binds, so a stylesheet can colour the night. A game replaces it as `CalendarClock` in [`components`](/docs/reference/react/components#components). Its part is `clock`.
+It sets `data-date` when the calendar has [dates](#dates), and `data-day`, `data-weekday`, `data-period`, and `data-curfew` while the curfew binds, so a stylesheet can colour the night. A game replaces it as `CalendarClock` in [`components`](/docs/reference/react/components#components). Its part is `clock`.
 
 ```css
 [data-part="clock"][data-period="night"] { color: var(--primary); }
@@ -316,7 +347,7 @@ The helpers are properties of `calendar` and write its calls, typed:
 - **`calendar.pass(n)`** returns the [`calendar/pass`](#calendarpass) effect, one period if `n` is left out.
 - **`calendar.wake()`** returns the [`calendar/wake`](#calendarwake) effect.
 - **`calendar.until(period)`** returns the [`calendar/until`](#calendaruntil) effect.
-- **`calendar.period(...ids)`**, **`calendar.weekday(...days)`**, **`calendar.weekend()`**, **`calendar.day(range)`**, **`calendar.before(day, period)`** and **`calendar.after(day, period)`** return the [conditions](#conditions).
+- **`calendar.period(...ids)`**, **`calendar.weekday(...days)`**, **`calendar.weekend()`**, **`calendar.day(range)`**, **`calendar.before(day, period)`**, **`calendar.after(day, period)`** and **`calendar.date({ on, from, until })`** return the [conditions](#conditions).
 
 ```ts
 import type { ActionDef } from '@ifloom/engine'
@@ -334,6 +365,8 @@ When the game loads, the calendar reports problems with its options, each on `ba
 | `options periods · a calendar needs at least one period` | `periods` is empty. |
 | `options periods · two periods share an id` | Two periods have the same id. |
 | `options start · days count from 1` | `start.day` is less than 1. |
+| `options start · "1987-02-30" is no date: write it as 1986-09-01` | `start.date` isn't a real date, year first. |
+| `options start · a date needs a week of 7 days, not 10` | `start.date` is beside a `week` of another length. |
 | `options start · no period called "noon"` | `start.period` names a period the calendar doesn't have. |
 | `options sleep · no period called "pm"` | `sleep.wake` or an entry of `sleep.from` names a period the calendar doesn't have. |
 | `options weekend · no day 9 in a week of 7` | A weekend day is outside the week. |
@@ -352,7 +385,10 @@ A game, a pack or a translation rewords these by their full key in its [strings]
 | `calendar/until` | `until {period}`, the price note for a pass that ends the same day. |
 | `calendar/tomorrow` | `until tomorrow {period}`, the price note for a pass that ends the next day. |
 | `calendar/later` | `until {weekday} {period}`, the price note for a longer pass. |
-| `calendar/label` | `Day {day} · {weekday} {period}`, the view's `label` and the calendar's part of `view.when`. |
+| `calendar/laterDate` | `until {date}`, the price note for a pass of a week or more, with a [start date](#dates). |
+| `calendar/label` | `Day {day} · {weekday} {period}`, the view's `label` and the calendar's part of `view.when`. With a start date it's `{weekday} {period} · {date}`, or `Week of {week}` when a turn is a week, `{week}` being the date the week began. |
+| `calendar/date` | `{dayOfMonth} {month} {year}`, how a date is written, with a start date. |
+| `calendar/month.<n>` | `January` to `December` for 1 to 12, with a start date. |
 | `calendar/period.<id>` | The period's word, its `label` or else its id. |
 | `calendar/weekday.<n>` | `Monday` to `Sunday` for 0 to 6 in a seven-day week, and `Day <n + 1> of the week` in a week of any other length. |
 
@@ -360,5 +396,5 @@ A game, a pack or a translation rewords these by their full key in its [strings]
 
 - `rules.onTurn` sees the clock before the calendar moves it, so a rule for the day that has just begun belongs in `rules.onTurnDone`.
 - `calendar/pass` applied from an `onTurn` hook moves the clock but ends no turn, because a `turn` effect does nothing while a turn is ending.
-- Day 1 is the first day of the week, but a `week` turn counts from `start.day`. With `start: { day: 4 }` and `turn: 'week'`, the game starts on a Thursday and each turn runs from Thursday to Wednesday.
+- Day 1 is the first day of the week unless the calendar has a [start date](#dates), but a `week` turn counts from `start.day`. With `start: { day: 4 }` and `turn: 'week'`, the game starts on a Thursday and each turn runs from Thursday to Wednesday.
 - When one pass ends several turns, only the first turn's `rules.onTurn` sees the clock where the pass began. Each later one sees the clock at the start of the unit the turn before moved it to.

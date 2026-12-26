@@ -36,7 +36,14 @@ function CalendarClockImpl({ className }: { className?: string }) {
   const when = view.when || calendar?.label
   if (!when) return null
   return (
-    <p {...attrs} data-day={calendar?.day} data-weekday={calendar?.weekday} data-period={calendar?.period} data-curfew={calendar?.curfew ? '' : undefined}>
+    <p
+      {...attrs}
+      data-day={calendar?.day}
+      data-date={calendar?.date ?? undefined}
+      data-weekday={calendar?.weekday}
+      data-period={calendar?.period}
+      data-curfew={calendar?.curfew ? '' : undefined}
+    >
       {when}
     </p>
   )
@@ -45,7 +52,7 @@ function CalendarClockImpl({ className }: { className?: string }) {
 /**
  * Renders the game's time, such as "Day 3 · Wednesday morning", from `view.when`. A preset styles its `clock` part.
  *
- * It carries `data-day`, `data-weekday` and `data-period` attributes, and `data-curfew` while the curfew binds.
+ * It carries `data-day`, `data-weekday` and `data-period` attributes, `data-date` with a start date, and `data-curfew` while the curfew binds.
  * `calendarUi` renders it in place of the core `Clock`.
  */
 export const CalendarClock = overridable('CalendarClock', CalendarClockImpl)

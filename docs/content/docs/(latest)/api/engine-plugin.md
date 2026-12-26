@@ -1516,7 +1516,7 @@ type Reference =
   | { value: string; with?: PluginArgs; prose?: boolean; }
   | { storyline: string; }
   | { setting: string; is?: KvValue; }
-  | { stat: string; of?: string; toward?: string; writes?: boolean; }
+  | { stat: string; of?: string; toward?: string; writes?: boolean; ago?: unknown; }
   | { stat: string; starts: string; }
   | { scene: string; as?: 'open' | 'go' | 'gate'; }
   | { timer: string; to?: unknown; by?: unknown; }

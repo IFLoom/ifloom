@@ -8,7 +8,7 @@ import { featureContext } from './core.ts'
 import * as stats from './features/stats.ts'
 
 export type { Formula, StatDef, StatLevels, StatRound, StatView, StatWords } from './features/stats.ts'
-export { formatStat, lackingLine, levelAt, startingStats, statOf } from './features/stats.ts'
+export { formatStat, lackingLine, levelAt, startingStats, statHistory, statOf } from './features/stats.ts'
 
 /**
  * Returns a stat's value, the player's or, with `of`, an entity's (`'staff:ana'`). An entity that isn't there reads 0.

@@ -4,7 +4,7 @@ description: "Every export of @ifloom/engine, the main entry for writing and run
 ---
 Generated from the source of `@ifloom/engine` and its TSDoc by `npm run api-docs`. Each export links to the page that explains it, where one does.
 
-- Functions: [`actionOf`](#actionof), [`amountOf`](#amountof), [`apply`](#apply), [`applyEffects`](#applyeffects), [`artSrc`](#artsrc), [`audioSrc`](#audiosrc), [`buildEffects`](#buildeffects), [`callOf`](#callof), [`cases`](#cases), [`chance`](#chance), [`checkGame`](#checkgame), [`choice`](#choice-1), [`clampStat`](#clampstat), [`commandOf`](#commandof), [`createRunner`](#createrunner), [`creditsOf`](#creditsof), [`decide`](#decide), [`declaredTrait`](#declaredtrait), [`declaredWithTrait`](#declaredwithtrait), [`describeProblem`](#describeproblem), [`dismiss`](#dismiss), [`draw`](#draw), [`drawOne`](#drawone), [`effectsOf`](#effectsof), [`entitiesOf`](#entitiesof), [`entityDescription`](#entitydescription), [`entityImage`](#entityimage), [`entityKv`](#entitykv), [`entityName`](#entityname), [`entityOf`](#entityof), [`entityTags`](#entitytags), [`explain`](#explain), [`explainText`](#explaintext), [`fillTokens`](#filltokens), [`fold`](#fold), [`hash`](#hash), [`holds`](#holds), [`image`](#image), [`inlineChoices`](#inlinechoices), [`inlineMarkup`](#inlinemarkup), [`inRange`](#inrange), [`isUnique`](#isunique), [`jump`](#jump), [`lackingLine`](#lackingline), [`linkedTo`](#linkedto), [`linkOf`](#linkof), [`loadGame`](#loadgame), [`loadState`](#loadstate), [`mediaType`](#mediatype), [`memoryDriver`](#memorydriver), [`minigame`](#minigame), [`mods`](#mods-1), [`need`](#need), [`notify`](#notify), [`ownedCount`](#ownedcount), [`panel`](#panel), [`parseRef`](#parseref), [`pluginQuery`](#pluginquery), [`point`](#point), [`profile`](#profile-1), [`proseBeats`](#prosebeats), [`protagonist`](#protagonist), [`reasonOf`](#reasonof), [`receiversOf`](#receiversof), [`receiveThing`](#receivething), [`releaseThing`](#releasething), [`replay`](#replay), [`resolveYou`](#resolveyou), [`saves`](#saves-1), [`say`](#say), [`sceneOf`](#sceneof), [`scenesOf`](#scenesof), [`screen`](#screen-1), [`startingState`](#startingstate), [`statLevel`](#statlevel), [`statOf`](#statof), [`statValue`](#statvalue), [`storylineOpen`](#storylineopen), [`stringOf`](#stringof), [`text`](#text), [`traitOf`](#traitof), [`translatableFields`](#translatablefields), [`uiInContent`](#uiincontent-1), [`upgradePack`](#upgradepack), [`view`](#view-1), [`weighted`](#weighted), [`when`](#when), [`whyNot`](#whynot), [`withTrait`](#withtrait), [`writeEntity`](#writeentity)
+- Functions: [`actionOf`](#actionof), [`amountOf`](#amountof), [`apply`](#apply), [`applyEffects`](#applyeffects), [`artSrc`](#artsrc), [`audioSrc`](#audiosrc), [`buildEffects`](#buildeffects), [`callOf`](#callof), [`cases`](#cases), [`chance`](#chance), [`checkGame`](#checkgame), [`choice`](#choice-1), [`clampStat`](#clampstat), [`commandOf`](#commandof), [`createRunner`](#createrunner), [`creditsOf`](#creditsof), [`decide`](#decide), [`declaredTrait`](#declaredtrait), [`declaredWithTrait`](#declaredwithtrait), [`describeProblem`](#describeproblem), [`dismiss`](#dismiss), [`draw`](#draw), [`drawOne`](#drawone), [`effectsOf`](#effectsof), [`entitiesOf`](#entitiesof), [`entityDescription`](#entitydescription), [`entityImage`](#entityimage), [`entityKv`](#entitykv), [`entityName`](#entityname), [`entityOf`](#entityof), [`entityTags`](#entitytags), [`explain`](#explain), [`explainText`](#explaintext), [`fillTokens`](#filltokens), [`fold`](#fold), [`hash`](#hash), [`holds`](#holds), [`image`](#image), [`inlineChoices`](#inlinechoices), [`inlineMarkup`](#inlinemarkup), [`inRange`](#inrange), [`isUnique`](#isunique), [`jump`](#jump), [`lackingLine`](#lackingline), [`linkedTo`](#linkedto), [`linkOf`](#linkof), [`loadGame`](#loadgame), [`loadState`](#loadstate), [`mediaType`](#mediatype), [`memoryDriver`](#memorydriver), [`minigame`](#minigame), [`mods`](#mods-1), [`need`](#need), [`notify`](#notify), [`ownedCount`](#ownedcount), [`panel`](#panel), [`parseRef`](#parseref), [`pluginQuery`](#pluginquery), [`point`](#point), [`profile`](#profile-1), [`proseBeats`](#prosebeats), [`protagonist`](#protagonist), [`reasonOf`](#reasonof), [`receiversOf`](#receiversof), [`receiveThing`](#receivething), [`releaseThing`](#releasething), [`replay`](#replay), [`resolveYou`](#resolveyou), [`saves`](#saves-1), [`say`](#say), [`sceneOf`](#sceneof), [`scenesOf`](#scenesof), [`screen`](#screen-1), [`startingState`](#startingstate), [`statHistory`](#stathistory), [`statLevel`](#statlevel), [`statOf`](#statof), [`statValue`](#statvalue), [`storylineOpen`](#storylineopen), [`stringOf`](#stringof), [`text`](#text), [`traitOf`](#traitof), [`translatableFields`](#translatablefields), [`uiInContent`](#uiincontent-1), [`upgradePack`](#upgradepack), [`view`](#view-1), [`weighted`](#weighted), [`when`](#when), [`whyNot`](#whynot), [`withTrait`](#withtrait), [`writeEntity`](#writeentity)
 - Constants: [`PLAYER`](#player), [`SAVE_VERSION`](#save_version), [`SCHEMA`](#schema), [`STRINGS`](#strings), [`YOU`](#you)
 - Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`AmountSource`](#amountsource), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`CheckpointDef`](#checkpointdef), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`DrawnSelect`](#drawnselect), [`DrawnValue`](#drawnvalue), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectCase`](#effectcase), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityLinks`](#entitylinks), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileDraw`](#filedraw), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`JoinDraw`](#joindraw), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`LinkDef`](#linkdef), [`LinkedView`](#linkedview), [`LinkState`](#linkstate), [`LinksView`](#linksview), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameUi`](#minigameui), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolDraw`](#pooldraw), [`PoolEntry`](#poolentry), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`RandomDraw`](#randomdraw), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`ReplayStep`](#replaystep), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StoryletOrder`](#storyletorder), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`Totals`](#totals), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
 
@@ -141,11 +141,11 @@ Type. Explained in [Amounts](/docs/reference/amounts#amountsource).
 A number an amount or a stat's formula reads from the game. It's a stat with `{ stat, of? }`, a kv key's number, a
 value by name, a count of entities or a total over them.
 
-A link's stat has the other end in `toward`.
+A link's stat has the other end in `toward`. With `ago`, it's what a stat with a `history` read that many turns ago.
 
 ```ts shape
 import type { AmountSource } from '@ifloom/engine'
-type AmountSource = { stat: StatKey; of?: string; toward?: string } | { kv: string; of?: string } | ValueRef | { count: string | Select; where?: Condition } | Totals
+type AmountSource = { stat: StatKey; of?: string; toward?: string; ago?: number } | { kv: string; of?: string } | ValueRef | { count: string | Select; where?: Condition } | Totals
 ```
 
 Uses: [`StatKey`](#statkey), [`ValueRef`](#valueref), [`Select`](#select), [`Condition`](#condition), [`Totals`](#totals).
@@ -2447,6 +2447,7 @@ type GameState = {
   fired: Record<string, number>
   settings: Record<string, KvValue>
   stats: Stats
+  history: Record<string, Record<string, number[]>>
   sceneId: string | null
   seen: Record<string, Times>
   chosen: Record<string, Times>
@@ -2481,6 +2482,7 @@ type GameState = {
 | `fired` | `Record<string, number>` |  |  | The turn each trigger last fired on, by trigger id. |
 | `settings` | `Record<string,` [`KvValue`](#kvvalue)`>` |  |  | The value of each `play` setting the game declares, by id. |
 | `stats` | [`Stats`](#stats) |  |  | The player's stats, by id. An entity's stats are kept on the entity. |
+| `history` | `Record<string, Record<string, number[]>>` |  |  | The values each stat with a `history` read as past turns began, oldest first, by the stat's id and then whose it is. The player's is under `player`, an entity's under its reference, and a link's under both, with a space between. |
 | `sceneId` | `string \| null` |  |  | The id of the open scene. Null while no scene is open and the room shows. |
 | `seen` | `Record<string,` [`Times`](#times)`>` |  |  | The scenes the player has entered, by id, with a count and the first and last turn of each. Content can gate a chain of scenes on it without a kv key per link. Entering the scene that's already open, such as a hub rendered again after a choice, doesn't count. |
 | `chosen` | `Record<string,` [`Times`](#times)`>` |  |  | The choices the player has chosen, by `scene#choice`, with a count and the first and last turn of each. Content can gate on an earlier decision with it, and a choice's `once` reads it. |
@@ -5503,6 +5505,7 @@ type StatDef = {
   share?: number
   levels?: StatLevels
   round?: StatRound
+  history?: number
   ui?: Ui<StatUi>
 }
 ```
@@ -5524,7 +5527,21 @@ type StatDef = {
 | `share` | `number` | yes |  | The total an entity's links split between them, for a stat kept on a link, such as 100 for who holds how much of a street. Raising one share takes from the others in proportion to what they hold, and lowering one gives it back. A share runs from 0 to the total, so it takes no `min`, `max`, `start` or `derive`. With any `round` but `'none'` the shares are whole numbers that still add up. |
 | `levels` | [`StatLevels`](#statlevels) | yes |  | The levels the stat passes as it grows. None if left out. |
 | `round` | [`StatRound`](#statround) | yes |  | The stat's rounding when it's read, `'floor'`, `'round'` or `'ceil'` to a whole number, or `'none'`. `'none'` if left out. It applies last, after `derive` and any plugin's modifiers, and the value is then held to the range. The kept value underneath is never rounded. |
+| `history` | `number` | yes |  | The number of turns the save keeps the stat's past values for, such as 52 for a year of weeks. None if left out. An amount reads them with `ago`, and the stat's view lists them for a chart. |
 | `ui` | [`Ui`](#ui)`<`[`StatUi`](#statui)`>` | yes |  | The stat's ui hints, carried to its view as written. |
+
+## statHistory
+
+Function. Explained in [Stats](/docs/reference/stats#stathistory).
+
+Returns what a stat read as each past turn began, oldest first and this turn's last. Empty for one that keeps no history.
+
+```ts shape
+import { statHistory, type Game } from '@ifloom/engine'
+function statHistory(state: GameState, game: Game, id: string, whose?: string, toward?: string): readonly number[]
+```
+
+Uses: [`GameState`](#gamestate), [`Game`](#game).
 
 ## StatKey
 
@@ -5664,6 +5681,7 @@ type StatView = {
   max: number
   text: string
   level?: { level: number; name: string | null; next: number | null; progress: number }
+  history?: readonly number[]
   ui?: Ui<StatUi>
 }
 ```
@@ -5677,6 +5695,7 @@ type StatView = {
 | `max` | `number` |  |  | The stat's highest value now. |
 | `text` | `string` |  |  | The stat's value written with its `format`, such as `'12 coins'` or `'80%'`. The bare number with no format. |
 | `level` | `{ level: number; name: string \| null; next: number \| null; progress: number }` | yes |  | The stat's place in its `levels`, with its level and that level's name, null without `levels.names`. It also has the value the next level starts at (null at the top) and the progress towards it, from 0 to 1. It's left out for a stat with no levels or hidden ones. |
+| `history` | `readonly number[]` | yes |  | The stat's value as each past turn began, oldest first, for a chart. The last is this turn's, and `value` is now. It's left out for a stat that keeps no history. |
 | `ui` | [`Ui`](#ui)`<`[`StatUi`](#statui)`>` | yes |  | The stat's ui hints, kept as written. Left out if it has none. |
 
 ## StatWords

@@ -114,7 +114,7 @@ What pressing a button costs, shown on it beforehand. Every field is in [`Price`
 
 One stat as a UI shows it, the player's in `view.stats` or an entity's in its `stats`. Every field is in [`StatView`](/docs/api/engine#statview).
 
-`value` is [`statValue`](/docs/reference/stats#statvalue), so a derived stat is worked out and a stat the save lacks shows its `start`. `max` is worked out against the state now, `min` is the declared `min` or 0, and `text` is the value through the stat's [`format`](/docs/reference/stats#statwords). `level` is there only for a stat with [`levels`](/docs/reference/stats#statlevels), as [`statLevel`](/docs/reference/stats#statlevel) returns it.
+`value` is [`statValue`](/docs/reference/stats#statvalue), so a derived stat is worked out and a stat the save lacks shows its `start`. `max` is worked out against the state now, `min` is the declared `min` or 0, and `text` is the value through the stat's [`format`](/docs/reference/stats#statwords). `level` is there only for a stat with [`levels`](/docs/reference/stats#statlevels), as [`statLevel`](/docs/reference/stats#statlevel) returns it. `history` is there only for a stat that keeps a [`history`](/docs/reference/stats#history): what it read as each past turn began, oldest first.
 
 ```ts given
 import { view } from '@ifloom/engine'

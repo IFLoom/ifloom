@@ -26,7 +26,7 @@ export type {
 } from './game.ts'
 export { sceneOf, scenesOf } from './game.ts'
 export type { Formula, StatDef, StatLevels, StatRound, StatWords } from './stats.ts'
-export { clampStat, lackingLine, statOf, statLevel, statValue } from './stats.ts'
+export { clampStat, lackingLine, statHistory, statOf, statLevel, statValue } from './stats.ts'
 export type { CommandRef, CustomContext, EffectRef, PluginCall, Query, ValueRef } from './custom.ts'
 // The registries a plugin (or the game) augments to type its calls by name, its queries and its view
 export type {

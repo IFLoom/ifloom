@@ -96,7 +96,7 @@
  * command that goes back to one. `create` draws its fields (ADR 0017): its `by`, `Game.pools` and
  * `Pack.pools`, and the `{ drawsFrom }` reference. Links between entities: the `link` condition and
  * effect, `toward` on a stat, `GameState.links`, `Game.links` and `Pack.links`, and the `{ link }` and
- * `{ links }` references.
+ * `{ links }` references. A stat's past: `GameState.history`, and `ago` in a `{ stat }` reference.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -322,6 +322,8 @@ export type FrozenGameState = {
   timers: Record<string, RunningTimer>
   /** The stats the last command moved. */
   changes: Change[]
+  /** What each stat with a `history` read as past turns began, by stat and then owner. */
+  history: Record<string, Record<string, number[]>>
   /**
    * The game's own version (`game.version`) the save was made with. Only
    * there when the game declares a version; a save without it is version 1.
@@ -688,7 +690,7 @@ export type FrozenReference =
    * A stat, read on the player or, with `of`, on an entity (`'staff:ana'`, or
    * `'staff:*'` for any of a kind). `writes` for an effect that changes it.
    */
-  | { stat: string; of?: string; toward?: string; writes?: boolean }
+  | { stat: string; of?: string; toward?: string; writes?: boolean; ago?: unknown }
   /** A stat an entity of this kind is given a starting value for. */
   | { stat: string; starts: string }
   | { storyline: string }

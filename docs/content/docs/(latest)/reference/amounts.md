@@ -18,7 +18,8 @@ A number content names that the engine works out when it reads it. Every form is
 |---|---|
 | `12` | The number as written. |
 | `'coins'` | The player's stat with that id. |
-| `{ stat, of? }` | A stat, the player's or with `of` an entity's, read as [`statValue`](/docs/reference/stats#statvalue) reads it. |
+| `{ stat, of? }` | A stat, the player's or with `of` an entity's, read as [`statValue`](/docs/reference/stats#statvalue) reads it. A [link](/docs/reference/links)'s has the other end in `toward`. |
+| `{ stat, ago }` | What a stat with a [`history`](/docs/reference/stats#history) read that many turns ago. |
 | `{ kv, of? }` | A key's number in a [kv store](/docs/reference/glossary#kv), the player's or with `of` another's. A value that isn't a number counts as 0. |
 | `{ value, with? }` | A [value](/docs/reference/custom#values) by name, the game's own (`game/…`) or a plugin's, asked with `with`. Text that reads as a number counts as that number. |
 | `{ count, where? }` | The number of entities, counted as the [`count`](/docs/reference/conditions#count) condition counts them. |
@@ -112,6 +113,7 @@ The [content checker](/docs/reference/checks) reads every amount content writes,
 | Problem | Cause |
 |---|---|
 | `unknown stat "gold"` | The amount names a stat the game doesn't declare, or one declared on another owner. |
+| `stat "mood" keeps no history: give it one to read it with ago` | An `ago` reads a stat that keeps no past values. |
 | `unknown storyline "nobody"` | A `{ kv, of: 'storyline:…' }` names a storyline the game doesn't declare. |
 | `no game value named "game/nothing"` | A `{ value }` names a value nobody declares. |
 | `an amount is a number, a stat id, a formula, { stat }, { kv }, { value }, { count } or { total, over }; this one is [3]` | The amount has none of the shapes above. |

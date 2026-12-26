@@ -5,6 +5,13 @@ export const triggers: Content = {
   triggers: [
     { id: 'overdrawn', once: { per: 'turn' }, when: { stat: 'coins', lt: 0 }, effects: [{ notify: 'The bank has written.', tag: 'money' }] },
     { id: 'empty', once: { per: 'turn' }, when: { count: 'staff', lt: 1 }, effects: [{ notify: 'Nobody to open up tomorrow.', tag: 'staff' }] },
+    // Four weeks' takings and wages, one way or the other.
+    {
+      id: 'bad-month',
+      once: { per: 'turn' },
+      when: { all: [{ turn: { gte: 4 } }, { stat: 'coins', lt: { stat: 'coins', ago: 5 } }] },
+      effects: [{ notify: 'There is less in the till than a month ago.', tag: 'money' }],
+    },
     // A happy team is a good review: once, the first week two of them are glad to be there.
     {
       id: 'review',

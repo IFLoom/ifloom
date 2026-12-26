@@ -115,6 +115,18 @@ describe('The Corner Café', () => {
     expect(play(state, act('end-week')).stats.coins).toBe(120 + Math.round((18 * 8) / 10) - 8)
   })
 
+  it('says when the till holds less than it did a month before', () => {
+    let state = play(open(), act('hire'), { type: 'choose', id: 'nobody' })
+    for (let week = 0; week < 4; week += 1) state = play(state, act('lunch'), act('end-week'))
+    const till = view(state, game).statsById.coins!
+    // What it held as each week began: the first, then the four since.
+    expect(till.history).toHaveLength(5)
+    expect([till.history![0], till.history!.at(-1)]).toEqual([120, till.value])
+    const low = play({ ...state, history: { coins: { player: [999, 999, 999, 999, 999] } } }, act('end-week'))
+    expect(low.notices.map((notice) => notice.title)).toContain('There is less in the till than a month ago.')
+    expect(state.notices.map((notice) => notice.title)).not.toContain('There is less in the till than a month ago.')
+  })
+
   it('reads reputation in levels, and says when word gets round', () => {
     expect(view(open(), game).statsById.reputation.level).toEqual({ level: 0, name: null, next: 40, progress: 0.5 })
     let state = play(open(), act('hire'), { type: 'choose', id: 'dev' })

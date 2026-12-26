@@ -173,10 +173,10 @@ Runs `effects` once for each [entity](/docs/reference/entities) of the kind `eac
 { each: { of: 'food', where: { owned: '$' } }, effects: [{ stat: 'fresh', by: -1, of: '$' }] }
 ```
 
-In place of a kind, `each` takes a [`Select`](/docs/reference/entities#select), narrowed by `tag`, `trait` and `where`. `where: { owned: '$' }` runs the effects once for each thing someone has, however many of it. A `Select` with no `of` runs over every kind.
+In place of a kind, `each` takes a [`DrawnSelect`](/docs/reference/entities#drawnselect), narrowed by `tag`, `trait` and `where`. It can keep only the [highest or lowest](/docs/reference/entities#order-and-number) few, and draw some at random. `where: { owned: '$' }` runs the effects once for each thing someone has, however many of it. A `Select` with no `of` runs over every kind.
 
 - **The list of entities is fixed before the first runs.** One made along the way isn't visited, and one removed by an earlier entity's effects is skipped.
-- **`where` is tested as each entity comes up**, after the effects for the ones before it.
+- **`where` is tested as each entity comes up**, after the effects for the ones before it. A selection that orders, takes or draws is settled whole before the first runs, `where` included.
 - **`effects` are built for each entity in turn**, with every `'$'` replaced, a call's arguments included. A call sees the state the entities before it left, and gets `args.of` as `'staff:ana'` from `with: { of: '$' }`.
 - **A nested `each`**, or a [`count`](/docs/reference/conditions#count) in `where`, binds its own `'$'`.
 

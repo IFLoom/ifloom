@@ -28,7 +28,7 @@ describe('The Corner Café', () => {
       ['£4', '2'],
       ['£6', '3'],
     ])
-    expect(shown.actions.map((action) => action.id)).toEqual(['end-week', 'lunch', 'soup', 'hire'])
+    expect(shown.actions.map((action) => action.id)).toEqual(['end-week', 'lunch', 'afternoon', 'soup', 'hire'])
   })
 
   it('hires in play: each new member of staff gets their own numbers and the next id', () => {
@@ -70,6 +70,16 @@ describe('The Corner Café', () => {
     for (let week = 0; week < 6; week += 1) state = play(state, act('lunch'), act('end-week'))
     expect(entitiesOf(state, game, 'staff')).toEqual(['staff:ana', 'staff:#1'])
     expect(state.stats.reputation).toBe(30)
+  })
+
+  it('sends home whoever is most tired, once a week, and nobody else', () => {
+    let state = play(open(), act('hire'), { type: 'choose', id: 'dev' })
+    const morale = () => [statValue(state, game, 'morale', 'staff:ana'), statValue(state, game, 'morale', 'staff:#1')]
+    expect(morale()).toEqual([60, 80])
+    state = play(state, act('afternoon'))
+    expect(morale()).toEqual([80, 80])
+    expect(state.notices.map((notice) => notice.title)).toContain('Ana takes the afternoon off.')
+    expect(apply(state, game, act('afternoon')).reason).toBe('Someone has gone home already this week.')
   })
 
   it('reads reputation in levels, and says when word gets round', () => {

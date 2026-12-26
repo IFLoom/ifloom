@@ -39,6 +39,7 @@ import type { Reference } from '../references.ts'
 import type { Game } from '../game.ts'
 import type { Amount, Condition, KvValue, GameState, Range, Totals } from '../types.ts'
 import { withUi, type EntityUi, type Ui } from './ui.ts'
+import { countDraw } from './kv.ts'
 import { byId, defineFeature, type EffectContext, type FeatureCheckTools, type FeatureContext, type PackMerge } from './feature.ts'
 import type { WordShape, WordWalk } from '../words.ts'
 import { inRange, wanted } from '../range.ts'
@@ -107,6 +108,29 @@ export type Select = {
    * reference (`{{kv:mood of=$cook}}`).
    */
   as?: string
+  /**
+   * The amount that puts the entities in order, the highest first, with `'$'` as each one. Entities that tie keep the
+   * game's order. Give this or `lowest`.
+   */
+  highest?: Amount
+  /** The amount that puts the entities in order, the lowest first, with `'$'` as each one. */
+  lowest?: Amount
+  /** The most entities to keep, from the front of the order. With `lowest`, `take: 1` is the entity with the least. */
+  take?: Amount
+}
+
+/**
+ * A selection an `each` effect runs over, which can also draw some of its entities at random. A condition or an amount
+ * can't draw, since it's read many times and has to answer the same.
+ */
+export type DrawnSelect = Select & {
+  /**
+   * The number of entities to draw at random, none of them twice. It draws from what the rest of the selection leaves,
+   * so `lowest` with `take: 3` and `draw: 1` is one of the bottom three.
+   */
+  draw?: Amount
+  /** Each entity's weight in the draw, with `'$'` as it. 1 if left out, and one of 0 or less is never drawn. */
+  weight?: Amount
 }
 
 /**
@@ -195,8 +219,12 @@ export type EntitiesShape = {
      *
      * `{ each: 'staff', effects }` covers a kind, and `{ each: { tag: 'fruit', where: { owned: '$' } }, effects }`
      * covers the fruit someone has. `where` narrows either.
+     *
+     * A selection can take only some, in order or at random:
+     * `{ each: { of: 'staff', lowest: { stat: 'morale', of: '$' }, take: 1 }, effects }` covers whoever is lowest, and
+     * `{ each: { of: 'staff', draw: 2 }, effects }` two of them drawn from the save's seed.
      */
-    each: { each: string | Select; where?: Condition; effects: EffectRef[] }
+    each: { each: string | DrawnSelect; where?: Condition; effects: EffectRef[] }
   }
   game: {
     /** The game's kinds, the sorts of entity it keeps, each with its own stats. */
@@ -265,16 +293,50 @@ function boundToAny<T>(value: T, select: Select): T {
   return bindEntity(value, ref, select.as === undefined ? undefined : { as: select.as, words: select.as })
 }
 
-/** The entities a selection picks, in the game's order of its entities. */
+/** The entities a selection picks, in the game's order of its entities or its own, and no more than it takes. */
 export function selected(state: GameState, game: Game, select: Select, cx: FeatureContext): EntityRef[] {
   const refs = select.of !== undefined ? entitiesOf(state, game, select.of) : everyEntity(state, game)
-  return refs.filter(
+  const fits = refs.filter(
     (ref) =>
       (select.of === undefined || parseRef(ref)?.kind === select.of) &&
       (select.tag === undefined || (game !== undefined && entityTags(state, game, ref).includes(select.tag))) &&
       (select.trait === undefined || traitOf(state, game, ref, select.trait) !== undefined) &&
       (select.where === undefined || cx.holds(state, game, boundTo(select.where, select, ref, state, game, cx))),
   )
+  const by = select.highest ?? select.lowest
+  const sign = select.highest !== undefined ? -1 : 1
+  // Sorting keeps the game's order between entities that tie.
+  const ordered =
+    by === undefined
+      ? fits
+      : fits
+          .map((ref) => ({ ref, value: sign * cx.amount(state, game, boundTo(by, select, ref, state, game, cx)) }))
+          .sort((a, b) => a.value - b.value)
+          .map((entry) => entry.ref)
+  return select.take === undefined ? ordered : ordered.slice(0, wholeOf(cx.amount(state, game, select.take)))
+}
+
+/** A number of entities, a whole one and never below 0. */
+const wholeOf = (count: number): number => Math.max(0, Math.floor(count))
+
+/** The entities an `each` draws from those its selection picks, in the order drawn, and the state with the draw counted. */
+function drawnFrom(state: GameState, game: Game, select: DrawnSelect, cx: FeatureContext): { refs: EntityRef[]; state: GameState } {
+  const left = selected(state, game, select, cx)
+  if (select.draw === undefined) return { refs: left, state }
+  // The selection as written seeds the draw, kept short for the save: two different ones in a turn draw apart.
+  const name = `each|${cx.draw(2 ** 32, JSON.stringify(select)).toString(36)}`
+  const { before, state: next } = countDraw(state, name)
+  const weights = new Map(
+    left.map((ref) => [ref, select.weight === undefined ? 1 : cx.amount(state, game, boundTo(select.weight, select, ref, state, game, cx))]),
+  )
+  const refs: EntityRef[] = []
+  for (let n = wholeOf(cx.amount(state, game, select.draw)); refs.length < n;) {
+    const ref = cx.weighted(left, (one) => weights.get(one), name, state.seed, state.turn, before, refs.length)
+    if (ref === undefined) break
+    refs.push(ref)
+    left.splice(left.indexOf(ref), 1)
+  }
+  return { refs, state: next }
 }
 
 /** Returns a `count` condition's selection, its kind or its `Select`. Its own `where` and the condition's must both hold. */
@@ -296,6 +358,7 @@ function described(select: Select): string {
     select.tag !== undefined ? `tagged ${select.tag}` : '',
     select.trait !== undefined ? `with ${select.trait}` : '',
     select.where !== undefined ? 'where it holds' : '',
+    select.take !== undefined ? `(at most ${JSON.stringify(select.take)})` : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -303,9 +366,9 @@ function described(select: Select): string {
 
 /**
  * Returns the references a selection makes, its kind and trait and its `where`. In the `where`, `'$'` stands
- * for any entity of its kind, or stays `'$'` with no kind.
+ * for any entity of its kind, or stays `'$'` with no kind. Only an `each`'s selection `draws`.
  */
-export function selectReferences(select: Select): Reference[] {
+export function selectReferences(select: DrawnSelect, draws = false): Reference[] {
   return [
     ...(select.of !== undefined ? [{ kind: select.of }] : []),
     ...(select.trait !== undefined ? [{ trait: select.trait }] : []),
@@ -313,6 +376,13 @@ export function selectReferences(select: Select): Reference[] {
       ? [{ problem: `as: ${JSON.stringify(select.as)} is not a name: use letters, digits and _, starting with a letter` }]
       : []),
     { when: boundToAny(select.where, select) },
+    ...[select.highest, select.lowest, select.weight].flatMap((one) => (one === undefined ? [] : [{ amount: boundToAny(one, select) }])),
+    ...[select.take, select.draw].flatMap((one) => (one === undefined ? [] : [{ amount: one }])),
+    ...(select.highest !== undefined && select.lowest !== undefined ? [{ problem: 'a selection goes by highest or lowest, not both' }] : []),
+    ...(select.draw !== undefined && !draws
+      ? [{ problem: 'only an each can draw: a condition or an amount is read many times and has to answer the same' }]
+      : []),
+    ...(select.weight !== undefined && select.draw === undefined ? [{ problem: 'a selection has a weight and no draw for it to count in' }] : []),
   ]
 }
 
@@ -398,7 +468,7 @@ function createdOne(state: GameState, effect: EntitiesShape['effects']['create']
 }
 
 /** What an `each` runs over, as a `Select`, with its `where`. */
-function eachSelect(effect: EntitiesShape['effects']['each']): Select {
+function eachSelect(effect: EntitiesShape['effects']['each']): DrawnSelect {
   const select = typeof effect.each === 'string' ? { of: effect.each } : { ...effect.each }
   return effect.where !== undefined ? { ...select, where: effect.where } : select
 }
@@ -609,11 +679,14 @@ export const entities = defineFeature<EntitiesShape>({
     each: {
       apply: (state, effect, game, cx) => {
         // Who it runs for is decided before it starts: one created on the way is not visited, one removed is skipped.
-        let next = state
         const select = eachSelect(effect)
-        for (const ref of selected(state, game, { ...select, where: undefined }, cx)) {
+        // One that orders, takes or draws has to know who fits first. The rest ask `where` as they reach each entity.
+        const whole = [select.highest, select.lowest, select.take, select.draw].some((part) => part !== undefined)
+        const { refs, state: counted } = drawnFrom(state, game, whole ? select : { ...select, where: undefined }, cx)
+        let next = counted
+        for (const ref of refs) {
           if (!hasEntity(next, game, ref)) continue
-          if (select.where && !cx.holds(next, game, boundTo(select.where, select, ref, next, game, cx))) continue
+          if (!whole && select.where && !cx.holds(next, game, boundTo(select.where, select, ref, next, game, cx))) continue
           next = cx.runEffects(next, game, cx.buildEffects(game, boundTo(effect.effects, select, ref, next, game, cx)))
         }
         return next
@@ -622,7 +695,7 @@ export const entities = defineFeature<EntitiesShape>({
         // Inside, `'$'` is one of the kind it runs over; left as `'$'` when it runs over more than one kind.
         const select = eachSelect(effect)
         return [
-          ...selectReferences({ ...select, where: undefined }),
+          ...selectReferences({ ...select, where: undefined }, true),
           { within: `in each ${eachLabel(select)}`, refs: [{ when: boundToAny(select.where, select) }, { effects: boundToAny(effect.effects, select) }] },
         ]
       },

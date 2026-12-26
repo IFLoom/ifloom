@@ -27,7 +27,10 @@ export type KvShape = {
   state: {
     /** The player's kv store, keys with a true/false, number or text value. */
     kv: Record<string, KvValue>
-    /** The number of times the turn `turn` has drawn each key with `random`, so a key drawn again draws afresh. */
+    /**
+     * The number of times the turn `turn` has made each draw, a key's `random` or an `each`'s `draw`, so the same draw
+     * made again is a new one.
+     */
     draws: { turn: number; counts: Record<string, number> }
   }
   conditions: {
@@ -148,6 +151,13 @@ export function drawBetween(ends: [number, number], cx: FeatureContext, ...parts
   return low + cx.draw(high - low + 1, ...parts)
 }
 
+/** How many times this turn has made the draw called `name`, and the state with one more counted. */
+export function countDraw(state: GameState, name: string): { before: number; state: GameState } {
+  const counts = state.draws.turn === state.turn ? state.draws.counts : {}
+  const before = counts[name] ?? 0
+  return { before, state: { ...state, draws: { turn: state.turn, counts: { ...counts, [name]: before + 1 } } } }
+}
+
 /**
  * A whole number from `random`, both ends included, and the state with the draw counted: the minigame's own draw for a
  * key of its, else one seeded by the save, the turn, the key and how many times the turn has drawn it. A turn's first
@@ -157,12 +167,10 @@ function drawn(state: GameState, of: string | undefined, key: string, ends: [num
   const running = state.minigame
   if (of === MINIGAME_KV && running)
     return { value: drawBetween(ends, cx, 'minigame', running.id, state.seed, plays(state, running.id), running.steps, 'var', key), state }
-  const counts = state.draws.turn === state.turn ? state.draws.counts : {}
-  const name = `${of ?? ''}|${key}`
-  const before = counts[name] ?? 0
+  const { before, state: next } = countDraw(state, `${of ?? ''}|${key}`)
   return {
     value: drawBetween(ends, cx, 'kv', of ?? '', key, state.seed, state.turn, ...(before ? [before] : [])),
-    state: { ...state, draws: { turn: state.turn, counts: { ...counts, [name]: before + 1 } } },
+    state: next,
   }
 }
 

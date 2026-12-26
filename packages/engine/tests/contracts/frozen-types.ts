@@ -304,6 +304,8 @@ export type FrozenGameState = {
   flow: FlowState | null
   /** The panel open over the story, or null. */
   panel: OpenPanel | null
+  /** How many times this turn has drawn each key with `random`. */
+  draws: { turn: number; counts: Record<string, number> }
   /** The rolls made: how many, the last command's, and the latest under each key. */
   rolls: RollsState
   /** The running timers, by id. */

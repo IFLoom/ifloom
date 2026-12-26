@@ -84,7 +84,7 @@ Sets a key in the [kv store](/docs/reference/glossary#kv) `to` a value, or chang
 { kv: 'arrow', random: [1, 4] }
 ```
 
-With `random`, the key is set to a whole number between the two ends, both included, and each end can be an amount. The engine draws it from the save's seed, so the same commands draw the same number.
+With `random`, the key is set to a whole number between the two ends, both included, and each end can be an amount. The engine draws it from the save's seed, so the same commands draw the same number, and going back a step and choosing again does too. Each draw is a new one, so a slot machine can spin many times in a [turn](/docs/reference/state#turn). For dice the player sees, use [`roll`](#roll).
 
 Without `of`, the key is the player's. `of` names another kv store, as the [`kv` condition](/docs/reference/conditions#kv) reads it:
 

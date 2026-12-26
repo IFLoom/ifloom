@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { holds } from '../../src/condition.ts'
 import { applyEffects } from '../../src/reduce.ts'
 import { fillTokens } from '../../src/prose.ts'
+import { draw } from '../../src/random.ts'
 import { checkGame } from '../../src/check.ts'
 import { loadGame } from '../../src/loader.ts'
 import { startingState } from '../../src/intake.ts'
@@ -102,6 +103,30 @@ describe('one kv vocabulary, with whose store in `of`', () => {
     expect(once.kv.dice).toBe(again.kv.dice)
     expect(once.kv.dice).toBeGreaterThanOrEqual(1)
     expect(once.kv.dice).toBeLessThanOrEqual(6)
+  })
+
+  it('draws a key afresh each time in a turn, and the same again after an undo', () => {
+    const game = town()
+    const toss: Effect = { kv: 'dice', random: [1, 1_000_000] }
+    const tossed = [begin(game)]
+    for (let i = 0; i < 20; i++) tossed.push(applyEffects(tossed[i]!, game, [toss]))
+    expect(new Set(tossed.slice(1).map((state) => state.kv.dice)).size).toBe(20)
+    expect(applyEffects(tossed[7]!, game, [toss]).kv.dice).toBe(tossed[8]!.kv.dice)
+  })
+
+  it('counts a turn’s draws by key and owner, from nothing each turn', () => {
+    const game = town()
+    const toss: Effect = { kv: 'dice', random: [1, 6] }
+    const state = applyEffects(begin(game), game, [toss, toss, { ...toss, of: 'staff:ana' }])
+    expect(state.draws).toEqual({ turn: state.turn, counts: { '|dice': 2, 'staff:ana|dice': 1 } })
+    const later = applyEffects({ ...state, turn: state.turn + 1 }, game, [toss])
+    expect(later.draws).toEqual({ turn: state.turn + 1, counts: { '|dice': 1 } })
+  })
+
+  it('leaves the count out of a turn’s first draw, so an older command log plays back the same', () => {
+    const game = town()
+    const state = begin(game)
+    expect(applyEffects(state, game, [{ kv: 'dice', random: [1, 1_000_000] }]).kv.dice).toBe(1 + draw(1_000_000, 'kv', '', 'dice', state.seed, state.turn))
   })
 
   it('prints a key with {{kv:key}}, someone else’s with of', () => {

@@ -27,6 +27,8 @@ export type KvShape = {
   state: {
     /** The player's kv store, keys with a true/false, number or text value. */
     kv: Record<string, KvValue>
+    /** The number of times the turn `turn` has drawn each key with `random`, so a key drawn again draws afresh. */
+    draws: { turn: number; counts: Record<string, number> }
   }
   conditions: {
     /**
@@ -56,7 +58,7 @@ export type KvShape = {
      *
      * A value that is not a number counts as 0 for `by`. `upTo` stops a rise at that value and `downTo` a fall, as in
      * `{ kv: 'heat', by: -1, downTo: 0 }`, and neither moves a number already past it back. `random` includes both ends
-     * and is seeded by the save.
+     * and is seeded by the save, and each draw is a new one, however many a turn has.
      *
      * `by`, `upTo`, `downTo` and the ends of `random` are each an `Amount`. `to` takes one too when it's an object, such
      * as `{ kv: 'best', to: { kv: 'score' } }`. Text in `to` is the text, never a stat's id.
@@ -146,11 +148,22 @@ export function drawBetween(ends: [number, number], cx: FeatureContext, ...parts
   return low + cx.draw(high - low + 1, ...parts)
 }
 
-/** A whole number from `random`, both ends included: the minigame's own draw while one runs, else one seeded by the save, the turn and the key. */
-function drawn(state: GameState, of: string | undefined, key: string, ends: [number, number], cx: FeatureContext): number {
+/**
+ * A whole number from `random`, both ends included, and the state with the draw counted: the minigame's own draw for a
+ * key of its, else one seeded by the save, the turn, the key and how many times the turn has drawn it. A turn's first
+ * draw leaves the count out, so it's the number a command log from before the count drew.
+ */
+function drawn(state: GameState, of: string | undefined, key: string, ends: [number, number], cx: FeatureContext): { value: number; state: GameState } {
   const running = state.minigame
-  if (of === MINIGAME_KV && running) return drawBetween(ends, cx, 'minigame', running.id, state.seed, plays(state, running.id), running.steps, 'var', key)
-  return drawBetween(ends, cx, 'kv', of ?? '', key, state.seed, state.turn)
+  if (of === MINIGAME_KV && running)
+    return { value: drawBetween(ends, cx, 'minigame', running.id, state.seed, plays(state, running.id), running.steps, 'var', key), state }
+  const counts = state.draws.turn === state.turn ? state.draws.counts : {}
+  const name = `${of ?? ''}|${key}`
+  const before = counts[name] ?? 0
+  return {
+    value: drawBetween(ends, cx, 'kv', of ?? '', key, state.seed, state.turn, ...(before ? [before] : [])),
+    state: { ...state, draws: { turn: state.turn, counts: { ...counts, [name]: before + 1 } } },
+  }
 }
 
 /** Returns true when a key's or a value's `read` matches what a condition asks: `is`, a range, or else truthiness. */
@@ -177,6 +190,7 @@ export const kv = defineFeature<KvShape>({
   name: 'kv',
   state: {
     kv: { start: (game, options) => ({ ...game.kv, ...options.kv }) },
+    draws: { start: () => ({ turn: 0, counts: {} }), load: () => ({ turn: 0, counts: {} }) },
   },
   conditions: {
     kv: {
@@ -224,7 +238,8 @@ export const kv = defineFeature<KvShape>({
           value = from + cappedBy(from, by!, upTo, downTo)
         } else if ('random' in effect) {
           const [low, high] = effect.random.map((end) => cx.amount(state, game, end))
-          value = drawn(state, effect.of, effect.kv, [low, high], cx)
+          const draw = drawn(state, effect.of, effect.kv, [low, high], cx)
+          return store.write(draw.state, effect.kv, draw.value)
         } else value = isAmount(effect.to) ? cx.amount(state, game, effect.to) : effect.to
         return store.write(state, effect.kv, value)
       },

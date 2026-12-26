@@ -2341,6 +2341,7 @@ type GameState = {
   you: EntityRef | null
   turn: number
   kv: Record<string, KvValue>
+  draws: { turn: number; counts: Record<string, number> }
   storylines: Record<string, StorylineState>
   notices: Notice[]
   fired: Record<string, number>
@@ -2373,6 +2374,7 @@ type GameState = {
 | `you` | [`EntityRef`](#entityref) `\| null` |  |  | The protagonist the player is playing, which `'you'` names. Null while the player plays themselves. |
 | `turn` | `number` |  |  | The number of turns that have passed, the engine's one clock. It starts at 0. The game decides how long a turn is (a day, an hour, a week or a chapter). The engine dates `seen`, `fired` and notices in turns. |
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` |  |  | The player's kv store, keys with a true/false, number or text value. |
+| `draws` | `{ turn: number; counts: Record<string, number> }` |  |  | The number of times the turn `turn` has drawn each key with `random`, so a key drawn again draws afresh. |
 | `storylines` | `Record<string,` [`StorylineState`](#storylinestate)`>` |  |  | The storylines a save keeps, by id, each with its kv store and the turn it stays closed until. |
 | `notices` | [`Notice[]`](#notice) |  |  | The notices the game has raised, oldest first. The state keeps the last 50. |
 | `fired` | `Record<string, number>` |  |  | The turn each trigger last fired on, by trigger id. |

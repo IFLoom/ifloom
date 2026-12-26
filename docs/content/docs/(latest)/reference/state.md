@@ -148,6 +148,10 @@ The open scene's visit of its [flow](/docs/reference/flows), as a [`FlowState`](
 
 The [panel](/docs/reference/panels) open over the story, as an [`OpenPanel`](/docs/reference/panels#openpanel) such as `{ panel: 'shop', with: { vendor: 'counter' } }`, or `null`. A [`panel`](/docs/reference/effects#panel) effect sets it and the [`closePanel`](/docs/reference/commands#closepanel) command clears it.
 
+### draws
+
+How many times the current turn has drawn each [kv](#kv) key with [`random`](/docs/reference/effects#kv), as `{ turn, counts }`, so a key drawn again in the turn draws a new number. `counts` starts again with the first draw of each turn. A save from before this field loads with no draws counted.
+
 ### rolls
 
 The [dice rolls](/docs/reference/rolls) the save has made, as a [`RollsState`](/docs/reference/rolls#rollsstate). `made` counts every roll and seeds the next, `last` holds the last command's rolls for [`view.rolls`](/docs/reference/rolls), and `latest` keeps the latest roll under each key for the [`roll`](/docs/reference/conditions#roll) condition.

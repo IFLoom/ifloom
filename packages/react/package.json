@@ -1,6 +1,6 @@
 {
   "name": "@ifloom/react",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "license": "MIT",
   "description": "The React UI for IFLoom games: components that draw the view, for authors to use, restyle and extend. Other frameworks use the engine directly.",
   "keywords": [
@@ -57,9 +57,9 @@
     "provenance": true
   },
   "peerDependencies": {
-    "@ifloom/audio": "^0.5.0",
-    "@ifloom/browser": "^0.5.0",
-    "@ifloom/engine": "^0.5.0",
+    "@ifloom/audio": "^0.6.0",
+    "@ifloom/browser": "^0.6.0",
+    "@ifloom/engine": "^0.6.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "react": "^19.0.0",
@@ -79,8 +79,8 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@ifloom/audio": "^0.5.0",
-    "@ifloom/browser": "^0.5.0",
+    "@ifloom/audio": "^0.6.0",
+    "@ifloom/browser": "^0.6.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0"
   }

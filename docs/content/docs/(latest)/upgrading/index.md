@@ -15,12 +15,12 @@ Change the range of every `@ifloom/*` package in `package.json` to the new relea
 ```json
 {
   "dependencies": {
-    "@ifloom/engine": "^0.5.0",
-    "@ifloom/plugin-places": "^0.5.0",
-    "@ifloom/react": "^0.5.0"
+    "@ifloom/engine": "^0.6.0",
+    "@ifloom/plugin-places": "^0.6.0",
+    "@ifloom/react": "^0.6.0"
   },
   "devDependencies": {
-    "@ifloom/cli": "^0.5.0"
+    "@ifloom/cli": "^0.6.0"
   }
 }
 ```

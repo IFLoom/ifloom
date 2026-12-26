@@ -331,7 +331,7 @@ export type FrozenCommand =
   /** Back to a checkpoint's save. */
   | { type: 'load'; id: string }
   /** An action, by its id: the game's, or a plugin's as `'<plugin>/<id>'`. */
-  | { type: 'action'; id: string }
+  | { type: 'action'; id: string; of?: string }
   | { type: 'scene'; id: string }
   | { type: 'choose'; id: string }
   | { type: 'leave' }
@@ -700,7 +700,7 @@ export type FrozenReference =
   /** A trait, by id. */
   | { trait: string }
   /** An action the `action` command does, by its id. */
-  | { action: string }
+  | { action: string; of?: string }
   | { input: string }
   /** A minigame, by id. */
   | { minigame: string }

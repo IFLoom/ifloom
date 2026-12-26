@@ -193,7 +193,8 @@ export type {
 export { createRunner, replay } from './runner.ts'
 
 // The view a UI draws, and the screen it is built from
-export type { Price, RenderedChoice, Screen, ScreenChoice, ScreenScene, ViewOptions } from './screen.ts'
+export type { Price, RenderedChoice } from './rendered.ts'
+export type { Screen, ScreenChoice, ScreenScene, ViewOptions } from './screen.ts'
 export { inlineChoices } from './screen.ts'
 export { screen } from './screen.ts'
 export type { StatView, View, EntitiesView, EntityView, InputView, NoticeView, NoticesView, SettingView } from './view.ts'

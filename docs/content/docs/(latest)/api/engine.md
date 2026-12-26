@@ -54,6 +54,7 @@ type ActionDef = {
   tags?: string[]
   irreversible?: string
   ui?: Ui<ChoiceUi>
+  each?: string | Select
 }
 ```
 
@@ -71,6 +72,7 @@ type ActionDef = {
 | `tags` | `string[]` | yes |  | The tags a UI can style or filter it by. The engine gives them no meaning. |
 | `irreversible` | `string` | yes |  | The warning that it can't be undone, which a UI shows on the button. |
 | `ui` | [`Ui`](#ui)`<`[`ChoiceUi`](#choiceui)`>` | yes |  | The ui hints carried to its button in the view. See `ChoiceUi`. |
+| `each` | `string \|` [`Select`](#select) | yes |  | The entities the action is on, a kind or a `Select`, for one button on each of them in place of one in the room. Everything else in the action reads `'$'` as that entity. `each: { of: 'staff', as: 'cook' }` puts its name in the words too, as `$cook`. The button is on the entity's row in `view.entities`, and sends `{ type: 'action', id, of }`. `once` counts each entity apart. |
 
 ## actionOf
 
@@ -81,9 +83,12 @@ Returns the action that `{ type: 'action', id }` runs in this state. Returns und
 A plain id names one of the game's `actions`. An id of the form `'<plugin>/<id>'` names a plugin's action, from its
 `action` provider, else from the actions it offers now.
 
+An action with an `each` needs `of`, the entity it's done on, and comes back with `'$'` as that entity. It's
+undefined for an entity its `each` doesn't cover now, and so is any other action given an `of`.
+
 ```ts shape
 import { actionOf, type Game } from '@ifloom/engine'
-function actionOf(state: GameState, game: Game, id: string): ActionDef | undefined
+function actionOf(state: GameState, game: Game, id: string, of?: string): ActionDef | undefined
 ```
 
 Uses: [`GameState`](#gamestate), [`Game`](#game), [`ActionDef`](#actiondef).
@@ -882,7 +887,7 @@ import type { Command } from '@ifloom/engine'
 type Command =
   | { type: 'setting'; id: string; to: KvValue; }
   | { type: 'scene'; id: string; }
-  | { type: 'action'; id: string; }
+  | { type: 'action'; id: string; of?: string; }
   | { type: 'input'; id: string; to?: KvValue; }
   | { type: 'minigame'; input: string; }
   | { type: 'start'; seed?: number; kv?: Record<string, KvValue>; }
@@ -1866,6 +1871,7 @@ type EntityView = {
   flags: Record<string, boolean>
   stats: StatView[]
   kv: Record<string, KvValue>
+  actions: RenderedChoice[]
   ui?: Ui<EntityUi>
 }
 ```
@@ -1881,6 +1887,7 @@ type EntityView = {
 | `flags` | `Record<string, boolean>` |  |  | The answer to each of the kind's `flags` for this entity, by name. Empty when the kind declares none. |
 | `stats` | [`StatView[]`](#statview) |  |  | The kind's listed stats the player can see on this entity, in the order the game declares them. |
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` |  |  | The entity's kv store as it reads now, its declared keys with play's changes over them. |
+| `actions` | [`RenderedChoice[]`](#renderedchoice) |  |  | The actions on this entity, from those with an `each` that covers it, ready to render. Empty while a scene is open or a lock stops everything. |
 | `ui` | [`Ui`](#ui)`<`[`EntityUi`](#entityui)`>` | yes |  | The entity's ui hints (a `EntityUi`), its own over its kind's, kept as written. Left out if it has none. |
 
 ## explain
@@ -2320,10 +2327,10 @@ type GameRules<S = any> = {
   references?: PluginReferences
   commands?: Record<string, PluginCommand<S, PluginArgs>>
   traits?: readonly TraitDef<any, any>[]
-  actions?: ((state: GameState, context: PluginContext<S>) => readonly ButtonDef[] | undefined)
+  actions?: ((state: GameState, context: PluginContext<S>) => readonly ActionDef[] | undefined)
   audio?: ((state: GameState, context: PluginContext<S>) => Record<string, string | null> | undefined)
   scene?: ((state: GameState, context: PluginContext<S>) => RoomScene | undefined)
-  action?: ((state: GameState, id: string, context: PluginContext<S>) => ButtonDef | undefined)
+  action?: ((state: GameState, id: string, context: PluginContext<S>) => ActionDef | undefined)
   values?: Record<string, (state: GameState, args: PluginArgs, context: PluginContext<S>) => string | number>
   label?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   start?: ((game: Game) => S)
@@ -2353,10 +2360,10 @@ type GameRules<S = any> = {
 | `references` | [`PluginReferences`](/docs/api/engine-plugin#pluginreferences) | yes |  | The references the plugin's calls and content make, which the content checker resolves as it resolves the engine's own. See `PluginReferences`. |
 | `commands` | `Record<string,` [`PluginCommand`](/docs/api/engine-plugin#plugincommand)`<S,` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`>>` | yes |  | The plugin's commands a choice or action can send, by name without the prefix. |
 | `traits` | `readonly` [`TraitDef`](/docs/api/engine-plugin#traitdef)`<any, any>[]` | yes |  | The traits the plugin gives meaning to, each id the plugin's id, `/` and a name. A trait is data only, and the plugin's code decides what it does. Content writes them on a kind, an entity or content's `traits` table, and the plugin reads them with `traitOf` or `declaredTrait`. |
-| `actions` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => readonly` [`ButtonDef[]`](#buttondef) `\| undefined)` | yes |  | Returns the actions offered while no scene is open, such as a location's things to do. The view lists them before the game's own `actions`, rendered the same way. |
+| `actions` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => readonly` [`ActionDef[]`](#actiondef) `\| undefined)` | yes |  | Returns the actions offered while no scene is open, such as a location's things to do. The view lists them before the game's own `actions`, rendered the same way. |
 | `audio` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => Record<string, string \| null> \|…` | yes |  | Returns the tracks the plugin plays on background channels, by channel, such as a location's ambience. Null silences a channel, and the first plugin that names a channel wins it. A plugin's track is below an open scene's and an `audio` effect's, and above the game's default. A channel left out is the next plugin's, then the default's. |
 | `scene` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`RoomScene`](/docs/api/engine-plugin#roomscene) `\| undefined)` | yes |  | Returns the `RoomScene` the screen shows while no scene is open, such as a location's description or a dashboard's heading. The first plugin that answers fills it. With none, the room shows the game's title and its actions. |
-| `action` | `((state:` [`GameState`](#gamestate)`, id: string, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`ButtonDef`](#buttondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
+| `action` | `((state:` [`GameState`](#gamestate)`, id: string, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`ActionDef`](#actiondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
 | `values` | `Record<string, (state:` [`GameState`](#gamestate)`, args:` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string…` | yes |  | The plugin's values, words and numbers content reads by name with arguments, as a condition is asked. Prose prints one as `{{id/name channel=texts}}`, and an `Amount` reads one as `{ value: 'id/name', with }`. |
 | `label` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `start` | `((game:` [`Game`](#game)`) => S)` | yes |  | Returns the plugin's state in a new game. A plugin with no state leaves it out. |
@@ -5037,6 +5044,7 @@ type Screen = {
   scene: ScreenScene
   choices: ScreenChoice[]
   actions: ScreenChoice[]
+  entityActions: Record<string, RenderedChoice[]>
   picture: PictureView | null
   plugins: Record<string, unknown>
   picks: Record<string, string>
@@ -5049,6 +5057,7 @@ type Screen = {
 | `scene` | [`ScreenScene`](#screenscene) |  |  | The open scene as rendered, or the room when none is open. While a minigame is played, the minigame's key, title and words replace theirs, without their `ui`. `view.minigame` holds the running minigame's state. |
 | `choices` | [`ScreenChoice[]`](#screenchoice) |  |  | The open scene's visible choices, each with its effects, availability and price. It is empty for the room and while a minigame is played. |
 | `actions` | [`ScreenChoice[]`](#screenchoice) |  |  | The room's actions while no scene is open and no lock stops everything. The `actions` providers' come first (the game's rules', then each plugin's), then the game's own `actions`. |
+| `entityActions` | `Record<string,` [`RenderedChoice[]`](#renderedchoice)`>` |  |  | The actions on each entity that has any, by its reference, from the actions with an `each`. Empty when `actions` is. `view.entities` lists them with each entity. |
 | `picture` | [`PictureView`](#pictureview) `\| null` |  |  | The open scene's layered picture and its hotspots, or null. |
 | `plugins` | `Record<string, unknown>` |  |  | The plugins' views, by plugin id. |
 | `picks` | `Record<string, string>` |  |  | The pool picks this screen made that the save doesn't hold yet, by pick key. The reducer records them. |

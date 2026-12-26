@@ -37,6 +37,7 @@ import {
 import type { EffectRef } from '../custom.ts'
 import type { Reference } from '../references.ts'
 import type { Game } from '../game.ts'
+import type { RenderedChoice } from '../rendered.ts'
 import type { Amount, Condition, KvValue, GameState, Range, Totals } from '../types.ts'
 import { withUi, type EntityUi, type Ui } from './ui.ts'
 import { countDraw } from './kv.ts'
@@ -67,6 +68,11 @@ export type EntityView = {
   stats: StatView[]
   /** The entity's kv store as it reads now, its declared keys with play's changes over them. */
   kv: Record<string, KvValue>
+  /**
+   * The actions on this entity, from those with an `each` that covers it, ready to render. Empty while a scene is open
+   * or a lock stops everything.
+   */
+  actions: RenderedChoice[]
   /** The entity's ui hints (a {@link EntityUi}), its own over its kind's, kept as written. Left out if it has none. */
   ui?: Ui<EntityUi>
 }
@@ -288,14 +294,25 @@ export function boundTo<T>(value: T, select: Select, ref: EntityRef, state: Game
 }
 
 /** Content bound to any one of a selection's entities, for the checker. With no kind to name, `'$'` stays, and so stands for the name too. */
-function boundToAny<T>(value: T, select: Select): T {
+export function boundToAny<T>(value: T, select: Select): T {
   const ref = select.of !== undefined ? anyOf(select.of) : (CURRENT as EntityRef)
   return bindEntity(value, ref, select.as === undefined ? undefined : { as: select.as, words: select.as })
 }
 
 /** The entities a selection picks, in the game's order of its entities or its own, and no more than it takes. */
 export function selected(state: GameState, game: Game, select: Select, cx: FeatureContext): EntityRef[] {
-  const refs = select.of !== undefined ? entitiesOf(state, game, select.of) : everyEntity(state, game)
+  return selectedOf(select.of !== undefined ? entitiesOf(state, game, select.of) : everyEntity(state, game), state, game, select, cx)
+}
+
+/** Whether a selection covers this entity now. Only one that orders or takes has to look at the others. */
+export function selects(state: GameState, game: Game, select: Select, ref: EntityRef, cx: FeatureContext): boolean {
+  if (!hasEntity(state, game, ref)) return false
+  const alone = select.highest === undefined && select.lowest === undefined && select.take === undefined
+  return (alone ? selectedOf([ref], state, game, select, cx) : selected(state, game, select, cx)).includes(ref)
+}
+
+/** Those of `refs` a selection covers, in its order and no more than it takes. */
+function selectedOf(refs: readonly EntityRef[], state: GameState, game: Game, select: Select, cx: FeatureContext): EntityRef[] {
   const fits = refs.filter(
     (ref) =>
       (select.of === undefined || parseRef(ref)?.kind === select.of) &&
@@ -379,9 +396,7 @@ export function selectReferences(select: DrawnSelect, draws = false): Reference[
     ...[select.highest, select.lowest, select.weight].flatMap((one) => (one === undefined ? [] : [{ amount: boundToAny(one, select) }])),
     ...[select.take, select.draw].flatMap((one) => (one === undefined ? [] : [{ amount: one }])),
     ...(select.highest !== undefined && select.lowest !== undefined ? [{ problem: 'a selection goes by highest or lowest, not both' }] : []),
-    ...(select.draw !== undefined && !draws
-      ? [{ problem: 'only an each can draw: a condition or an amount is read many times and has to answer the same' }]
-      : []),
+    ...(select.draw !== undefined && !draws ? [{ problem: 'only an each effect can draw: anything else is read many times and has to answer the same' }] : []),
     ...(select.weight !== undefined && select.draw === undefined ? [{ problem: 'a selection has a weight and no draw for it to count in' }] : []),
   ]
 }
@@ -798,7 +813,7 @@ export const entities = defineFeature<EntitiesShape>({
       where,
     ),
   // Each listed kind's listed, visible entities, with the stats the player can see on each.
-  view: (state, game, _shown, cx) => ({
+  view: (state, game, shown, cx) => ({
     entities: (game.kinds ?? [])
       .filter((kind) => kind.listed !== false)
       .map((kind) => {
@@ -821,6 +836,7 @@ export const entities = defineFeature<EntitiesShape>({
               flags: Object.fromEntries(Object.entries(kind.flags ?? {}).map(([name, when]) => [name, holdsFor(when, ref)])),
               stats: stats.filter((stat) => holdsFor(stat.visible, ref)).map((stat) => statView(state, game, stat, ref, cx)),
               kv: entityKv(state, game, ref),
+              actions: shown.entityActions[ref] ?? [],
               ...withUi(entityUi(state, game, ref)),
             }
           })

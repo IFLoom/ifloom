@@ -98,7 +98,7 @@ export function screenText(screen: View): string {
     ...screen.scene.choices,
     ...screen.actions,
     // Say whose button it is: every person's reads "Talk".
-    ...peopleOn(screen).flatMap((person) => person.actions.map((action) => ({ ...action, label: `${person.name}: ${action.label}` }))),
+    ...namedButtons([...peopleOn(screen), ...entitiesOn(screen)]),
   ]
   for (const button of buttons) lines.push(buttonLine(button))
   // An open panel, with the buttons the plugin that draws it offers there.
@@ -141,6 +141,26 @@ function here(game: Game, state: GameState): string | null {
 function peopleOn(screen: View): { name: string; actions: View['actions'] }[] {
   return (screen.plugins.cast as { present?: { name: string; actions: View['actions'] }[] } | undefined)?.present ?? []
 }
+
+/** The entities with actions of their own: the listed ones, and the location the player is at, read by shape. */
+function entitiesOn(screen: View): { name: string; actions: View['actions'] }[] {
+  const location = (screen.plugins.places as { location?: { name: string; actions?: View['actions'] } | null } | undefined)?.location
+  return [...screen.entities.flatMap((kind) => kind.entries), ...(location ? [{ name: location.name, actions: location.actions ?? [] }] : [])]
+}
+
+/** Each one's buttons with their name in front, once each: someone the cast shows can be a listed entity too. */
+function namedButtons(all: { name: string; actions: View['actions'] }[]): View['actions'] {
+  const byCommand = new Map<string, RenderedChoice>()
+  for (const { name, actions } of all)
+    for (const action of actions) {
+      const sends = JSON.stringify(action.command)
+      if (!byCommand.has(sends)) byCommand.set(sends, { ...action, label: `${name}: ${action.label}` })
+    }
+  return [...byCommand.values()]
+}
+
+/** What the explorer remembers an action by: its id, so one on each entity is tried on one of them a turn. */
+const doing = (button: RenderedChoice): string => `do:${button.command.type === 'action' ? button.command.id : button.id}`
 
 /** Whether a value is shaped as a `RenderedChoice`: a label and a command to send. */
 function isChoice(value: unknown): value is RenderedChoice {
@@ -283,16 +303,16 @@ export function explorer(): Policy {
       return person.command
     }
     // Something to do here that isn't simply passing time, nor the end of the turn: an action with an effect, or another command.
-    const action = screen.actions.find((entry) => {
-      if (entry.disabled || entry.warning || today.has(`do:${entry.id}`) || isBed(entry.command)) return false
+    const action = [...screen.actions, ...namedButtons(entitiesOn(screen))].find((entry) => {
+      if (entry.disabled || entry.warning || today.has(doing(entry)) || isBed(entry.command)) return false
       if (endsTurn(game, state, entry.command)) return false
       if (entry.command.type !== 'action') return true
       // An action that only lets time pass is waiting, not doing; its cost does not count.
-      const effects = buildEffects(game, actionOf(state, game, entry.command.id)?.effects ?? [])
+      const effects = buildEffects(game, actionOf(state, game, entry.command.id, entry.command.of)?.effects ?? [])
       return effects.some((effect) => callOf(effect)?.name !== 'calendar/pass')
     })
     if (action) {
-      today.add(`do:${action.id}`)
+      today.add(doing(action))
       return action.command
     }
     // Somewhere not yet seen today, by way of places already seen if it must.
@@ -308,8 +328,8 @@ export function explorer(): Policy {
     if (wait) return wait
     // Nothing new: pass time, ending the turn if something does, else something not done this turn.
     const usable = screen.actions.filter((entry) => !entry.disabled && !entry.warning && !isBed(entry.command))
-    const rest = usable.find((entry) => endsTurn(game, state, entry.command)) ?? usable.find((entry) => !today.has(`do:${entry.id}`)) ?? usable[0]
-    if (rest) today.add(`do:${rest.id}`)
+    const rest = usable.find((entry) => endsTurn(game, state, entry.command)) ?? usable.find((entry) => !today.has(doing(entry))) ?? usable[0]
+    if (rest) today.add(doing(rest))
     return rest?.command ?? null
   }
 }

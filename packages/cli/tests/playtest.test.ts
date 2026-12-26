@@ -95,6 +95,24 @@ describe('playtest', () => {
     expect(result.refusals.length).toBe(2)
   })
 
+  it('writes the actions on each entity with its name, and does one of them', () => {
+    const g = loadGame(
+      [
+        {
+          name: 'cafe',
+          kinds: [{ id: 'staff', label: 'Staff' }],
+          entities: ['Ana', 'Ben'].map((name) => ({ id: name.toLowerCase(), of: 'staff', name })),
+          actions: [{ id: 'raise', each: 'staff', label: 'Give a raise', once: { per: 'game' }, effects: [{ kv: 'raised', of: '$', to: true }] }],
+        },
+      ],
+      { id: 'cafe', title: 'Café' },
+    ).game
+    const result = playtest(g, { ...startingState(g), sceneId: null }, explorer(), { steps: 1 })
+    expect(result.transcript).toContain('[>] Ana: Give a raise')
+    expect(result.transcript).toContain('[>] Ben: Give a raise')
+    expect(result.transcript).toContain('"of":"staff:ana"')
+  })
+
   it('waits for a running timer when there is nothing new to do, so what it brings happens', () => {
     const g = loadGame(
       [

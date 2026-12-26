@@ -53,7 +53,33 @@ describe('EntityTable', () => {
       ['Cleo', '90', '£10'],
     ])
     expect(staff.querySelector('[data-entity="staff:#1"]')).toBeTruthy()
+    expect(staff.querySelector('[data-part="entity-actions"]')).toBeNull()
     // No places: no location panel.
     expect(screen.queryByText('The Café', { selector: 'h3' })).toBeNull()
+  })
+
+  it('puts the actions on each entity in its row, and does the one pressed', () => {
+    const { game } = loadGame(
+      [
+        {
+          name: 'cafe',
+          kinds: [{ id: 'staff', label: 'Staff' }],
+          stats: [{ id: 'wage', label: 'Wage', of: 'staff', start: 10 }],
+          entities: ['ana', 'ben'].map((id) => ({ id, of: 'staff', name: id })),
+          actions: [
+            { id: 'raise', each: { of: 'staff', as: 'one' }, label: 'Pay $one more', once: { per: 'turn' }, effects: [{ stat: 'wage', of: '$', by: 2 }] },
+          ],
+        },
+      ],
+      { id: 'cafe', title: 'The Café' },
+    )
+    const runner = createRunner(game, startingState(game))
+    render(<GameShell runner={runner} layout={storyOf(<EntityTable />)} />)
+    const row = (id: string) => within(document.querySelector(`[data-entity="staff:${id}"]`) as HTMLElement)
+    act(() => row('ben').getByRole('button', { name: 'Pay ben more' }).click())
+    expect(row('ben').getByText('12')).toBeTruthy()
+    expect(row('ana').getByText('10')).toBeTruthy()
+    expect((row('ben').getByRole('button') as HTMLButtonElement).disabled).toBe(true)
+    expect((row('ana').getByRole('button') as HTMLButtonElement).disabled).toBe(false)
   })
 })

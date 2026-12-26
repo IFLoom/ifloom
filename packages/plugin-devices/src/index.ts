@@ -440,7 +440,14 @@ function devicesPlugin(): DefinedPlugin<DevicesState, DevicesView> {
             if ('things' in section) return [{ kind: section.things.of }, { when: bindCurrent(section.things.where, anyOf(section.things.of)) }]
             if ('panel' in section) return [{ openPanel: section.panel, with: section.with ?? {} }]
             if ('blocks' in section) return [{ blocks: section.blocks }]
-            if ('actions' in section) return section.actions.map((action) => ({ within: `action ${action.id}`, refs: actionReferences(action) }))
+            if ('actions' in section)
+              return section.actions.map((action) => ({
+                within: `action ${action.id}`,
+                refs: [
+                  ...actionReferences(action),
+                  ...(action.each === undefined ? [] : [{ problem: 'an action in an app takes no each, since an app has no entities to put it on' }]),
+                ],
+              }))
             return []
           }),
         ]),

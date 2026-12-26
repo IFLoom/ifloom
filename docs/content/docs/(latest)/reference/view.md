@@ -127,7 +127,7 @@ const filled = (energy.value - energy.min) / (energy.max - energy.min)
 
 A [kind](/docs/reference/entities#kinddef) of entity in `view.entities`, with an `EntityView` for each entity the view may show. Every field is in [`EntitiesView`](/docs/api/engine#entitiesview) and [`EntityView`](/docs/api/engine#entityview).
 
-An `EntitiesView` has the kind's `label`, its `plural` (the `label` if left out) and its `unique`. Its `entries` are the [listed](/docs/reference/entities#listed) entities whose `visible` holds, declared ones in content order, then those made in play. Each entry's `name` and `description` have their tokens filled in for this save, `ref` is how content names it, and `flags` holds each of its kind's [`flags`](/docs/reference/entities#flags) by name. Its `stats` are its kind's listed stats whose `visible` holds with `'$'` as the entity, so two entries of one kind can show different stats.
+An `EntitiesView` has the kind's `label`, its `plural` (the `label` if left out) and its `unique`. Its `entries` are the [listed](/docs/reference/entities#listed) entities whose `visible` holds, declared ones in content order, then those made in play. Each entry's `name` and `description` have their tokens filled in for this save, `ref` is how content names it, and `flags` holds each of its kind's [`flags`](/docs/reference/entities#flags) by name. Its `stats` are its kind's listed stats whose `visible` holds with `'$'` as the entity, so two entries of one kind can show different stats. Its `actions` are the [actions on that entity](/docs/reference/actions#each), ready to render.
 
 ```ts given
 import { view } from '@ifloom/engine'

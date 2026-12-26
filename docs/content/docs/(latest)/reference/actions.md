@@ -8,7 +8,7 @@ In the showcase: `examples/showcase/src/story/cafe.ts`, whose `coffee` action co
 
 ```ts
 import { actionOf, effectsOf, need, whyNot, type ActionCost, type ActionDef, type Blocked, type ButtonDef, type Once, type Reason } from '@ifloom/engine'
-import { actionReferences } from '@ifloom/engine/plugin'
+import { actionReferences, actionsOn } from '@ifloom/engine/plugin'
 ```
 
 ## ButtonDef
@@ -49,6 +49,35 @@ export const coffee: ActionDef = {
 ```
 
 A macro of the game's own in `effects` sees the state after the cost was taken. The [content checker](/docs/reference/checks) checks what an action names, and doesn't look inside the game's code.
+
+### each
+
+An action with `each` is on entities rather than in the room, with a button on every one it covers: a raise for each of the staff, a search of each location. `each` is a kind or a [`Select`](/docs/reference/entities#select), and everything else in the action reads `'$'` as the entity. Its [`as`](/docs/reference/entities#as) puts the entity's name in the words.
+
+```ts
+import type { ActionDef } from '@ifloom/engine'
+
+export const raise: ActionDef = {
+  id: 'raise',
+  each: { of: 'staff', as: 'one' },
+  label: 'Give a raise',
+  blocked: [{ when: { stat: 'wage', of: '$', gte: 20 }, reason: '$one is on the best wage in town.' }],
+  once: { per: 'turn', reason: '$one had a raise this week.' },
+  effects: [{ stat: 'wage', by: 2, of: '$' }, { stat: 'morale', by: 25, of: '$' }],
+}
+```
+
+Its button sends `{ type: 'action', id: 'raise', of: 'staff:ana' }`. The engine refuses it for an entity the selection doesn't cover any more. `once` counts each entity apart, so Ana's raise leaves Dev's on offer. A [lock](/docs/reference/locks) names the action's command as it does any other.
+
+The buttons are in these places, and never in `view.actions`:
+
+| Where | Whose |
+|---|---|
+| [`view.entities`](/docs/reference/view#entitiesview-and-entityview), in each entry's `actions` | Every listed entity's. The React UI's [`EntityTable`](/docs/reference/react/components) shows them in its row. |
+| The [cast](/docs/reference/plugins/cast)'s people, after Talk in their `actions` | Each character's. |
+| The [places](/docs/reference/plugins/places#placeview) view's `location.actions` | The location the player is at. |
+
+A location's own actions can have an `each` too, and so can those the [rules](/docs/reference/rules) and plugins offer. A device's app can't, since it has no entities to put a button on.
 
 ## ActionCost
 
@@ -108,7 +137,7 @@ blocked: [{ when: { since: 'cafe.counter#chat', last: true, lt: 3 }, reason: 'Yo
 
 ## View
 
-While no scene is open, `view.actions` lists the room's actions, each a [`RenderedChoice`](/docs/reference/view#renderedchoice) made by [`renderAction`](/docs/reference/view#renderaction). It lists the game's own first, then each plugin's, then content's actions with a label. A lock that denies `'*'` empties it (see [`lockedOut`](/docs/reference/locks#lockedout)). The view leaves out an action whose command a lock with `hide` stops, and one whose own `blocked` entry with `hide` holds.
+While no scene is open, `view.actions` lists the room's actions, each a [`RenderedChoice`](/docs/reference/view#renderedchoice) made by [`renderAction`](/docs/reference/view#renderaction). It lists the game's own first, then each plugin's, then content's actions with a label. One with an [`each`](#each) is with its entities instead. A lock that denies `'*'` empties it (see [`lockedOut`](/docs/reference/locks#lockedout)). The view leaves out an action whose command a lock with `hide` stops, and one whose own `blocked` entry with `hide` holds.
 
 A rendered action's `disabled` text is [`whyNot`](#whynot) for the command it sends, the function the reducer refuses with. Its `warning` is the first soft refusal a plugin's guard gives, on a button the player can still press, and its `price` is the action's cost with the notes plugins' prices add.
 
@@ -116,11 +145,23 @@ To render the room's actions, see [Render the room's actions](/docs/how-to/rende
 
 ## Functions
 
+### actionsOn
+
+Returns the actions on one entity, each a [`RenderedChoice`](/docs/reference/view#renderedchoice), from the actions with an [`each`](#each) that covers it. Its signature is in [`actionsOn`](/docs/api/engine-plugin#actionson).
+
+A plugin whose view shows entities puts them with each one, as the cast does with its people. It's empty while a scene or a minigame is open, or a lock stops everything.
+
+```ts given
+import { actionsOn } from '@ifloom/engine/plugin'
+
+actionsOn(state, game, 'staff:ana').map((action) => action.label) // ['Give a raise']
+```
+
 ### actionOf
 
 Returns the action that `{ type: 'action', id }` does in a state, or `undefined`. Its signature is in [`actionOf`](/docs/api/engine#actionof).
 
-An id with no plugin in front is one of content's `actions`. An id with a plugin's id in front, such as `'places/coffee'`, is that plugin's, from its `action` provider or else the action of that id it offers now.
+An id with no plugin in front is one of content's `actions`. An id with a plugin's id in front, such as `'places/coffee'`, is that plugin's, from its `action` provider or else the action of that id it offers now. One with an [`each`](#each) needs the entity as `of`, and comes back with `'$'` as it.
 
 ```ts given
 import { actionOf } from '@ifloom/engine'
@@ -205,6 +246,9 @@ The [content checker](/docs/reference/checks) checks every action:
 |---|---|
 | `no string named "shop/close"` | A `reason` names a key no strings table has. |
 | `spends unknown stat "gold"` | `cost.stats` names a stat the game doesn't declare. |
+| `action "raise" is on each entity of its each: say which one with of` | A command does an action with an [`each`](#each) and names no entity. |
+| `action "wait" has no each, so it takes no of` | A command names an entity for an action that isn't on any. |
+| `is on each secret, a kind with listed: false, so nothing shows its button` | The view leaves the kind out, so the player never sees the action. |
 | `an action's command can't be the action itself; give it the effects` | The action's `command` sends the action, and the engine leaves the command out. |
 
 ## Caveats

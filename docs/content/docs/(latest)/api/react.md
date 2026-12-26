@@ -394,6 +394,7 @@ type Classes = {
   'entity-row'?: string | ((defaults: string) => string)
   'entity-name'?: string | ((defaults: string) => string)
   'entity-image'?: string | ((defaults: string) => string)
+  'entity-actions'?: string | ((defaults: string) => string)
   'entity-desc'?: string | ((defaults: string) => string)
   'entity-value'?: string | ((defaults: string) => string)
   'input-label'?: string | ((defaults: string) => string)
@@ -531,6 +532,7 @@ type Classes = {
   'thread-title'?: string | ((defaults: string) => string)
   typing?: string | ((defaults: string) => string)
   exit?: string | ((defaults: string) => string)
+  'location-actions'?: string | ((defaults: string) => string)
   'location-name'?: string | ((defaults: string) => string)
   'location-text'?: string | ((defaults: string) => string)
   'location-thing'?: string | ((defaults: string) => string)
@@ -859,7 +861,7 @@ type DiceRollProps = {
 Const. Explained in [Components](/docs/reference/react/components#entitytable).
 
 Renders the listed entities in `view.entities` as a table per kind, one row each, with the entity's picture,
-description and stats. It renders nothing when every kind is empty.
+description, stats and actions. It renders nothing when every kind is empty.
 
 `kinds` limits it to the kinds given by id, and every listed kind shows if left out.
 
@@ -2091,6 +2093,7 @@ type PartKey =
   | 'entity-row'
   | 'entity-name'
   | 'entity-image'
+  | 'entity-actions'
   | 'entity-desc'
   | 'entity-value'
   | 'input-label'

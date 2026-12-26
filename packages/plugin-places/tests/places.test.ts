@@ -99,7 +99,7 @@ describe('places', () => {
     expect(screen.scene).toMatchObject({ title: 'House', body: 'Your house.', key: 'room:house' })
     expect(screen.when).toBe('Day 1 · Monday morning · House')
     expect(shown(state, g)).toEqual({
-      location: { id: 'house', ref: 'location:house', name: 'House', description: 'Town', tags: [], image: 'art/place/house.jpg', picture: null },
+      location: { id: 'house', ref: 'location:house', name: 'House', description: 'Town', tags: [], image: 'art/place/house.jpg', picture: null, actions: [] },
       exits: [
         {
           id: 'street',
@@ -234,6 +234,39 @@ describe('places', () => {
     expect(places.where(state, g)).toBeNull()
     expect(view(state, g).scene).toMatchObject({ title: 'Town', body: '' })
     expect(shown(state, g)).toEqual({ location: null, exits: [], things: [] })
+  })
+
+  it('show the actions on the location the player is at, once for each', () => {
+    const g = loadChecked(
+      [
+        { name: 'base' },
+        town,
+        {
+          name: 'more',
+          actions: [
+            {
+              id: 'search',
+              each: { of: 'location', as: 'spot' },
+              label: 'Search $spot',
+              once: { per: 'game' },
+              effects: [{ kv: 'searched', of: '$', to: true }],
+            },
+          ],
+        },
+      ],
+      {
+        id: 'town',
+        title: 'Town',
+        plugins: [calendar(), places({ start: 'house' })],
+      },
+    )
+    const house = startingState(g)
+    const [search] = shown(house, g).location!.actions
+    expect(search!.label).toBe('Search House')
+    expect(view(house, g).actions.map((action) => action.label)).not.toContain('Search House')
+    const after = apply(house, g, search!.command).state
+    expect(shown(after, g).location!.actions[0]!.disabled).toBe('Already done.')
+    expect(shown(walk(g, after, 'street'), g).location!.actions[0]!.disabled).toBeUndefined()
   })
 
   it('show the location’s picture with the room, as view.scene.image', () => {

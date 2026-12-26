@@ -99,5 +99,5 @@ The Corner Café, in `examples/cafe`, is a management game where a turn is a wee
 | [Macros and values](/docs/reference/custom) | `src/rules.ts` works out the takings as a macro and the payroll as a value, and types its calls in `EffectRegistry`. |
 | [Stat levels](/docs/reference/stats#statlevels) | `src/world/stats.ts` shows reputation in levels, with a notice when it goes up. |
 | [Triggers](/docs/reference/triggers) | `src/world/triggers.ts` watches the till and the staff, and gives a good review once when two of the staff are happy. |
-| [The React UI](/docs/reference/react) | `src/layout.tsx` puts the staff and the menu in the story with `EntityTable`. |
+| [The React UI](/docs/reference/react) | `src/layout.tsx` puts the staff and the menu in the story with `EntityTable`, which shows the raise each of the staff can be given. |
 | [The game module](/docs/reference/cli) | `src/game.ts` starts the playtest with the opening scene closed, using `probe`. |

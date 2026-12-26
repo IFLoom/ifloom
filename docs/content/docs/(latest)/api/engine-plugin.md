@@ -4,7 +4,7 @@ description: "Every export of @ifloom/engine/plugin, the entry for writing a plu
 ---
 Generated from the source of `@ifloom/engine/plugin` and its TSDoc by `npm run api-docs`. Each export links to the page that explains it, where one does.
 
-- Functions: [`actionReferences`](#actionreferences), [`anyOf`](#anyof), [`bindCurrent`](#bindcurrent), [`defineCalls`](#definecalls), [`defineData`](#definedata), [`definePlugin`](#defineplugin), [`defineRules`](#definerules), [`defineTraitKind`](#definetraitkind), [`entityUi`](#entityui), [`everyEntity`](#everyentity), [`hasEntity`](#hasentity), [`list`](#list), [`lockedOut`](#lockedout), [`lockOn`](#lockon), [`panelOf`](#panelof), [`parseBeats`](#parsebeats), [`pictureView`](#pictureview), [`priceView`](#priceview), [`renderAction`](#renderaction), [`setTraitState`](#settraitstate), [`speakerOf`](#speakerof), [`styledBeats`](#styledbeats), [`traitState`](#traitstate)
+- Functions: [`actionReferences`](#actionreferences), [`actionsOn`](#actionson), [`anyOf`](#anyof), [`bindCurrent`](#bindcurrent), [`defineCalls`](#definecalls), [`defineData`](#definedata), [`definePlugin`](#defineplugin), [`defineRules`](#definerules), [`defineTraitKind`](#definetraitkind), [`entityUi`](#entityui), [`everyEntity`](#everyentity), [`hasEntity`](#hasentity), [`list`](#list), [`lockedOut`](#lockedout), [`lockOn`](#lockon), [`panelOf`](#panelof), [`parseBeats`](#parsebeats), [`pictureView`](#pictureview), [`priceView`](#priceview), [`renderAction`](#renderaction), [`setTraitState`](#settraitstate), [`speakerOf`](#speakerof), [`styledBeats`](#styledbeats), [`traitState`](#traitstate)
 - Constants: [`arg`](#arg-1), [`ENGINE_SHAPES`](#engine_shapes)
 - Types: [`AnyCalls`](#anycalls), [`Arg`](#arg), [`ArgIn`](#argin), [`ArgOut`](#argout), [`ArgShape`](#argshape), [`ArgsIn`](#argsin), [`ArgsOut`](#argsout), [`Asked`](#asked), [`CallArgs`](#callargs), [`CallForm`](#callform), [`CallIn`](#callin), [`CallShapes`](#callshapes), [`CallTable`](#calltable), [`CallWriter`](#callwriter), [`CheckTools`](#checktools), [`CommandsOf`](#commandsof), [`CommandStep`](#commandstep), [`ConditionsOf`](#conditionsof), [`ContentReferences`](#contentreferences), [`ContentStep`](#contentstep), [`ContentTools`](#contenttools), [`DataList`](#datalist), [`DefinedPlugin`](#definedplugin), [`EffectsOf`](#effectsof), [`ListSpec`](#listspec), [`Lock`](#lock), [`LockTarget`](#locktarget), [`Macro`](#macro), [`PackContext`](#packcontext), [`Plugin`](#plugin), [`PluginArgs`](#pluginargs), [`PluginCalls`](#plugincalls), [`PluginCommand`](#plugincommand), [`PluginContext`](#plugincontext), [`PluginData`](#plugindata), [`PluginDef`](#plugindef), [`PluginEntry`](#pluginentry), [`PluginProblem`](#pluginproblem), [`PluginReferences`](#pluginreferences), [`PluginSlice`](#pluginslice), [`QueryAnswer`](#queryanswer), [`QueryArgs`](#queryargs), [`RawCall`](#rawcall), [`RawCommand`](#rawcommand), [`Receiver`](#receiver), [`Reference`](#reference), [`Refusal`](#refusal), [`RoomScene`](#roomscene), [`RulesDef`](#rulesdef), [`RunContext`](#runcontext), [`Shape`](#shape), [`ShapeTable`](#shapetable), [`SpeakerFinder`](#speakerfinder), [`StatModifier`](#statmodifier), [`TraitDef`](#traitdef), [`TraitEntityDef`](#traitentitydef), [`TraitKind`](#traitkind), [`TraitKindSpec`](#traitkindspec), [`TraitTools`](#traittools), [`TurnContext`](#turncontext), [`ValueWriter`](#valuewriter), [`WrittenAs`](#writtenas)
 
@@ -19,10 +19,26 @@ A plugin whose content holds actions (a location's, an app's) passes these to it
 
 ```ts shape
 import { actionReferences } from '@ifloom/engine/plugin'
-function actionReferences(action: ActionDef): Reference[]
+function actionReferences(declared: ActionDef): Reference[]
 ```
 
 Uses: [`ActionDef`](/docs/api/engine#actiondef), [`Reference`](#reference).
+
+## actionsOn
+
+Function. Explained in [Actions](/docs/reference/actions#actionson).
+
+Returns the actions on one entity, ready to render, from the actions with an `each` that covers it. A plugin whose
+view shows entities, as the cast's shows people, puts them with each one.
+
+It's empty while a scene or a minigame is open or a lock stops everything, as the room's actions are.
+
+```ts shape
+import { actionsOn } from '@ifloom/engine/plugin'
+function actionsOn(state: GameState, game: Game, ref: EntityRef): RenderedChoice[]
+```
+
+Uses: [`GameState`](/docs/api/engine#gamestate), [`Game`](/docs/api/engine#game), [`EntityRef`](/docs/api/engine#entityref), [`RenderedChoice`](/docs/api/engine#renderedchoice).
 
 ## AnyCalls
 
@@ -589,8 +605,8 @@ type DefinedPlugin<S, V = unknown> = {
   label?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   saveName?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   scene?: ((state: GameState, context: PluginContext<S>) => RoomScene | undefined)
-  actions?: ((state: GameState, context: PluginContext<S>) => readonly ButtonDef[] | undefined)
-  action?: ((state: GameState, id: string, context: PluginContext<S>) => ButtonDef | undefined)
+  actions?: ((state: GameState, context: PluginContext<S>) => readonly ActionDef[] | undefined)
+  action?: ((state: GameState, id: string, context: PluginContext<S>) => ActionDef | undefined)
   content?: Content
   traits?: readonly TraitDef<any, any>[]
   audio?: ((state: GameState, context: PluginContext<S>) => Record<string, string | null> | undefined)
@@ -636,8 +652,8 @@ type DefinedPlugin<S, V = unknown> = {
 | `label` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `saveName` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns the name a save is listed under, such as the name the player typed. It is kept as `SaveMeta.playerName` and shown for `@you`'s lines. The first that answers names it, the game's first. With none, saves have no player name. |
 | `scene` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`RoomScene`](#roomscene) `\| undefined)` | yes |  | Returns the `RoomScene` the screen shows while no scene is open, such as a location's description or a dashboard's heading. The first plugin that answers fills it. With none, the room shows the game's title and its actions. |
-| `actions` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => readonly` [`ButtonDef[]`](/docs/api/engine#buttondef) `\| undefined)` | yes |  | Returns the actions offered while no scene is open, such as a location's things to do. The view lists them before the game's own `actions`, rendered the same way. |
-| `action` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, id: string, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`ButtonDef`](/docs/api/engine#buttondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
+| `actions` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => readonly` [`ActionDef[]`](/docs/api/engine#actiondef) `\| undefined)` | yes |  | Returns the actions offered while no scene is open, such as a location's things to do. The view lists them before the game's own `actions`, rendered the same way. |
+| `action` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, id: string, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`ActionDef`](/docs/api/engine#actiondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
 | `content` | [`Content`](/docs/api/engine#content) | yes |  | The content the plugin brings, merged first, under the game's content and packs, which can replace anything in it by id. It holds the plugin's kinds of entity, such as the cast's `character`, unlisted in the view unless the kind sets `listed`. A game that redeclares a kind keeps the fields it leaves out. It can also hold scenes, prose, actions or `data`. |
 | `traits` | `readonly` [`TraitDef`](#traitdef)`<any, any>[]` | yes |  | The traits the plugin gives meaning to, each id the plugin's id, `/` and a name. A trait is data only, and the plugin's code decides what it does. Content writes them on a kind, an entity or content's `traits` table, and the plugin reads them with `traitOf` or `declaredTrait`. |
 | `audio` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => Record<string, string \| null> \|…` | yes |  | Returns the tracks the plugin plays on background channels, by channel, such as a location's ambience. Null silences a channel, and the first plugin that names a channel wins it. A plugin's track is below an open scene's and an `audio` effect's, and above the game's default. A channel left out is the next plugin's, then the default's. |
@@ -1017,8 +1033,8 @@ type Plugin<S = any, V = unknown> = {
   label?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   saveName?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   scene?: ((state: GameState, context: PluginContext<S>) => RoomScene | undefined)
-  actions?: ((state: GameState, context: PluginContext<S>) => readonly ButtonDef[] | undefined)
-  action?: ((state: GameState, id: string, context: PluginContext<S>) => ButtonDef | undefined)
+  actions?: ((state: GameState, context: PluginContext<S>) => readonly ActionDef[] | undefined)
+  action?: ((state: GameState, id: string, context: PluginContext<S>) => ActionDef | undefined)
   content?: Content
   traits?: readonly TraitDef<any, any>[]
   audio?: ((state: GameState, context: PluginContext<S>) => Record<string, string | null> | undefined)
@@ -1062,8 +1078,8 @@ type Plugin<S = any, V = unknown> = {
 | `label` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `saveName` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns the name a save is listed under, such as the name the player typed. It is kept as `SaveMeta.playerName` and shown for `@you`'s lines. The first that answers names it, the game's first. With none, saves have no player name. |
 | `scene` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`RoomScene`](#roomscene) `\| undefined)` | yes |  | Returns the `RoomScene` the screen shows while no scene is open, such as a location's description or a dashboard's heading. The first plugin that answers fills it. With none, the room shows the game's title and its actions. |
-| `actions` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => readonly` [`ButtonDef[]`](/docs/api/engine#buttondef) `\| undefined)` | yes |  | Returns the actions offered while no scene is open, such as a location's things to do. The view lists them before the game's own `actions`, rendered the same way. |
-| `action` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, id: string, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`ButtonDef`](/docs/api/engine#buttondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
+| `actions` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => readonly` [`ActionDef[]`](/docs/api/engine#actiondef) `\| undefined)` | yes |  | Returns the actions offered while no scene is open, such as a location's things to do. The view lists them before the game's own `actions`, rendered the same way. |
+| `action` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, id: string, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`ActionDef`](/docs/api/engine#actiondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
 | `content` | [`Content`](/docs/api/engine#content) | yes |  | The content the plugin brings, merged first, under the game's content and packs, which can replace anything in it by id. It holds the plugin's kinds of entity, such as the cast's `character`, unlisted in the view unless the kind sets `listed`. A game that redeclares a kind keeps the fields it leaves out. It can also hold scenes, prose, actions or `data`. |
 | `traits` | `readonly` [`TraitDef`](#traitdef)`<any, any>[]` | yes |  | The traits the plugin gives meaning to, each id the plugin's id, `/` and a name. A trait is data only, and the plugin's code decides what it does. Content writes them on a kind, an entity or content's `traits` table, and the plugin reads them with `traitOf` or `declaredTrait`. |
 | `audio` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => Record<string, string \| null> \|…` | yes |  | Returns the tracks the plugin plays on background channels, by channel, such as a location's ambience. Null silences a channel, and the first plugin that names a channel wins it. A plugin's track is below an open scene's and an `audio` effect's, and above the game's default. A channel left out is the next plugin's, then the default's. |
@@ -1203,11 +1219,11 @@ type PluginDef<S, V, C extends AnyCalls> = {
   view?: ((state: GameState, context: PluginContext<S>) => V)
   references?: PluginReferences
   traits?: readonly TraitDef<any, any>[]
-  actions?: ((state: GameState, context: PluginContext<S>) => readonly ButtonDef[] | undefined)
+  actions?: ((state: GameState, context: PluginContext<S>) => readonly ActionDef[] | undefined)
   audio?: ((state: GameState, context: PluginContext<S>) => Record<string, string | null> | undefined)
   scene?: ((state: GameState, context: PluginContext<S>) => RoomScene | undefined)
   receiver?: Receiver<S>
-  action?: ((state: GameState, id: string, context: PluginContext<S>) => ButtonDef | undefined)
+  action?: ((state: GameState, id: string, context: PluginContext<S>) => ActionDef | undefined)
   id: string
   label?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   start?: ((game: Game) => S)
@@ -1247,11 +1263,11 @@ type PluginDef<S, V, C extends AnyCalls> = {
 | `view` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => V)` | yes |  | Returns the plugin's view, which a UI reads at `view.plugins[id]`. Declare its type `V` in `ViewRegistry` under the plugin's id, and every view types `view.plugins[id]` as `V`. |
 | `references` | [`PluginReferences`](#pluginreferences) | yes |  | The references the plugin's calls and content make, which the content checker resolves as it resolves the engine's own. See `PluginReferences`. |
 | `traits` | `readonly` [`TraitDef`](#traitdef)`<any, any>[]` | yes |  | The traits the plugin gives meaning to, each id the plugin's id, `/` and a name. A trait is data only, and the plugin's code decides what it does. Content writes them on a kind, an entity or content's `traits` table, and the plugin reads them with `traitOf` or `declaredTrait`. |
-| `actions` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => readonly` [`ButtonDef[]`](/docs/api/engine#buttondef) `\| undefined)` | yes |  | Returns the actions offered while no scene is open, such as a location's things to do. The view lists them before the game's own `actions`, rendered the same way. |
+| `actions` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => readonly` [`ActionDef[]`](/docs/api/engine#actiondef) `\| undefined)` | yes |  | Returns the actions offered while no scene is open, such as a location's things to do. The view lists them before the game's own `actions`, rendered the same way. |
 | `audio` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => Record<string, string \| null> \|…` | yes |  | Returns the tracks the plugin plays on background channels, by channel, such as a location's ambience. Null silences a channel, and the first plugin that names a channel wins it. A plugin's track is below an open scene's and an `audio` effect's, and above the game's default. A channel left out is the next plugin's, then the default's. |
 | `scene` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`RoomScene`](#roomscene) `\| undefined)` | yes |  | Returns the `RoomScene` the screen shows while no scene is open, such as a location's description or a dashboard's heading. The first plugin that answers fills it. With none, the room shows the game's title and its actions. |
 | `receiver` | [`Receiver`](#receiver)`<S>` | yes |  | The plugin's answers to the `receive` and `release` effects and the `owned` condition, for a plugin that keeps things. An inventory or a wardrobe declares one. See `Receiver`. |
-| `action` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, id: string, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`ButtonDef`](/docs/api/engine#buttondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
+| `action` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, id: string, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`ActionDef`](/docs/api/engine#actiondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
 | `id` | `string` |  |  | The plugin's id, the prefix on everything it adds. It holds letters, digits and `-`. |
 | `label` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `start` | `((game:` [`Game`](/docs/api/engine#game)`) => S)` | yes |  | Returns the plugin's state in a new game. A plugin with no state leaves it out. |
@@ -1526,7 +1542,7 @@ type Reference =
   | { protagonist: string; }
   | { someone: string; }
   | { receiver?: string; }
-  | { action: string; }
+  | { action: string; of?: string; }
   | { input: string; }
   | { choice: string; }
   | { drawnFrom: string; }
@@ -1617,10 +1633,10 @@ type RulesDef<S, C extends AnyCalls> = {
   view?: ((state: GameState, context: PluginContext<S>) => unknown)
   references?: PluginReferences
   traits?: readonly TraitDef<any, any>[]
-  actions?: ((state: GameState, context: PluginContext<S>) => readonly ButtonDef[] | undefined)
+  actions?: ((state: GameState, context: PluginContext<S>) => readonly ActionDef[] | undefined)
   audio?: ((state: GameState, context: PluginContext<S>) => Record<string, string | null> | undefined)
   scene?: ((state: GameState, context: PluginContext<S>) => RoomScene | undefined)
-  action?: ((state: GameState, id: string, context: PluginContext<S>) => ButtonDef | undefined)
+  action?: ((state: GameState, id: string, context: PluginContext<S>) => ActionDef | undefined)
   label?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   start?: ((game: Game) => S)
   migrations?: Record<number, (state: GameState, tools: MigrationTools) => GameState>
@@ -1649,10 +1665,10 @@ type RulesDef<S, C extends AnyCalls> = {
 | `view` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => unknown)` | yes |  | Returns the plugin's view, which a UI reads at `view.plugins[id]`. Declare its type `V` in `ViewRegistry` under the plugin's id, and every view types `view.plugins[id]` as `V`. |
 | `references` | [`PluginReferences`](#pluginreferences) | yes |  | The references the plugin's calls and content make, which the content checker resolves as it resolves the engine's own. See `PluginReferences`. |
 | `traits` | `readonly` [`TraitDef`](#traitdef)`<any, any>[]` | yes |  | The traits the plugin gives meaning to, each id the plugin's id, `/` and a name. A trait is data only, and the plugin's code decides what it does. Content writes them on a kind, an entity or content's `traits` table, and the plugin reads them with `traitOf` or `declaredTrait`. |
-| `actions` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => readonly` [`ButtonDef[]`](/docs/api/engine#buttondef) `\| undefined)` | yes |  | Returns the actions offered while no scene is open, such as a location's things to do. The view lists them before the game's own `actions`, rendered the same way. |
+| `actions` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => readonly` [`ActionDef[]`](/docs/api/engine#actiondef) `\| undefined)` | yes |  | Returns the actions offered while no scene is open, such as a location's things to do. The view lists them before the game's own `actions`, rendered the same way. |
 | `audio` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => Record<string, string \| null> \|…` | yes |  | Returns the tracks the plugin plays on background channels, by channel, such as a location's ambience. Null silences a channel, and the first plugin that names a channel wins it. A plugin's track is below an open scene's and an `audio` effect's, and above the game's default. A channel left out is the next plugin's, then the default's. |
 | `scene` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`RoomScene`](#roomscene) `\| undefined)` | yes |  | Returns the `RoomScene` the screen shows while no scene is open, such as a location's description or a dashboard's heading. The first plugin that answers fills it. With none, the room shows the game's title and its actions. |
-| `action` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, id: string, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`ButtonDef`](/docs/api/engine#buttondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
+| `action` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, id: string, context:` [`PluginContext`](#plugincontext)`<S>) =>` [`ActionDef`](/docs/api/engine#actiondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
 | `label` | `((state:` [`GameState`](/docs/api/engine#gamestate)`, context:` [`PluginContext`](#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `start` | `((game:` [`Game`](/docs/api/engine#game)`) => S)` | yes |  | Returns the plugin's state in a new game. A plugin with no state leaves it out. |
 | `migrations` | `Record<number, (state:` [`GameState`](/docs/api/engine#gamestate)`, tools:` [`MigrationTools`](/docs/api/engine#migrationtools)`) =>` [`GameState`](/docs/api/engine#gamestate)`>` | yes |  | The game's save migrations, keyed by the game `version` each upgrades from, so step 1 takes a version-1 save to version 2. A version with no step is carried forward unchanged. They run on the whole state when an older save loads, after the engine's and plugins' own migrations. |

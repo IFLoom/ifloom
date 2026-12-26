@@ -89,8 +89,11 @@ Does the [action](/docs/reference/actions) with this `id`: one of the content's 
 
 It's refused with "There is no such thing to do." for an unknown id. Otherwise it's refused for the first reason [`whyNot`](/docs/reference/actions#whynot) gives. Those reasons are an open scene, a `when` that doesn't hold, a lock, a `blocked` entry, `once` already spent, its command's own refusal, and too little of a stat to pay for both.
 
+An action with an [`each`](/docs/reference/actions#each) takes the entity it's done on as `of`. It's refused with "That is not on offer." when the action isn't on that entity now.
+
 ```ts fragment
 { type: 'action', id: 'wait' }
+{ type: 'action', id: 'raise', of: 'staff:ana' }
 ```
 
 ### scene

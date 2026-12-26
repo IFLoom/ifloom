@@ -267,6 +267,7 @@ The [`GameMenu`](/docs/reference/react/components#gamemenu) and the dialogs it o
 | `entity-row` | One entity's row. Carries `data-entity`. |
 | `entity-name` | The entity's name, with its picture and description inside. |
 | `entity-image` | Its picture, when it has one. |
+| `entity-actions` | Its actions, when it has any. |
 | `entity-desc` | Its description, when it has one. |
 | `entity-value` | One of its stats. |
 | `inputs` | The inputs on offer: in a scene, between its words and its choices, or outside one from `InputFields`. |
@@ -290,6 +291,7 @@ From [`@ifloom/plugin-places/react`](/docs/reference/plugins/places#react-ui).
 | `location` | The location card: the place's picture, name and tag. |
 | `location-name` | The location's name. |
 | `location-text` | The location's tag, under its name. |
+| `location-actions` | The actions on the location itself. |
 | `location-things` | The list of things lying here. |
 | `location-thing` | One of them, with its Pick up button. Carries `data-thing`. |
 | `location-thing-name` | Its name, with how many when there's more than one. |

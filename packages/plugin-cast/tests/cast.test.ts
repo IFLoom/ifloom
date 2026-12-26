@@ -325,6 +325,36 @@ describe('the cast', () => {
     expect(holds(friends, g, { stat: 'friendship', of: cast.character('ava'), gte: 25 })).toBe(true)
   })
 
+  it('carry the game’s actions on each character, after Talk', () => {
+    const g = loadChecked(
+      [
+        town,
+        map,
+        {
+          name: 'more',
+          actions: [
+            {
+              id: 'wave',
+              each: { of: 'character', where: cast.here('$'), as: 'who' },
+              label: 'Wave to $who',
+              effects: [{ stat: 'friendship', of: '$', by: 1 }],
+            },
+          ],
+        },
+      ],
+      {
+        id: 'town',
+        title: 'Town',
+        plugins: [calendar(), places({ start: 'cafe' }), cast()],
+      },
+    )
+    const state = startingState(g)
+    const [here] = shown(state, g).present
+    expect(here!.actions.map((action) => action.label)).toEqual(['Talk', 'Wave to Ava'])
+    const waved = play(state, g, here!.actions[1]!.command)
+    expect(statValue(waved, g, 'friendship', 'character:ava')).toBe(1)
+  })
+
   it('say why a conversation cannot start', () => {
     const { game: g } = game()
     const street = startingState(g)

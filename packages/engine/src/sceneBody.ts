@@ -1,4 +1,4 @@
-import type { RenderedChoice } from './screen.ts'
+import type { RenderedChoice } from './rendered.ts'
 import type { BlockUi, Ui } from './features/ui.ts'
 import type { EntityRef } from './entities.ts'
 import { STRINGS } from './strings.ts'

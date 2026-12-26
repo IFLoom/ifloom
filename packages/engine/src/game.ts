@@ -3,6 +3,7 @@ import type { Condition } from './condition.ts'
 import type { EffectRef } from './custom.ts'
 import type { CommandRef } from './calls.ts'
 import type { ActionCost } from './features/actions.ts'
+import type { Select } from './features/entities.ts'
 import type { ChoiceUi, Ui } from './features/ui.ts'
 import type { FeatureGame } from './features/registry.ts'
 import type { VideoFlags } from './sceneBody.ts'
@@ -104,7 +105,16 @@ export type ButtonDef = {
  * or `'<plugin>/<id>'` for a plugin's. An action with no `label` is never rendered as a button, so only a choice's
  * command, another action or a hotspot runs it.
  */
-export type ActionDef = ButtonDef
+export type ActionDef = ButtonDef & {
+  /**
+   * The entities the action is on, a kind or a `Select`, for one button on each of them in place of one in the room.
+   * Everything else in the action reads `'$'` as that entity.
+   *
+   * `each: { of: 'staff', as: 'cook' }` puts its name in the words too, as `$cook`. The button is on the entity's row
+   * in `view.entities`, and sends `{ type: 'action', id, of }`. `once` counts each entity apart.
+   */
+  each?: string | Select
+}
 
 /** A scene's choice after rendering, with its label worked out and its effects ready. Internal to the screen. */
 export type SceneChoice = {

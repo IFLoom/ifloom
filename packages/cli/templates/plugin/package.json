@@ -30,8 +30,8 @@
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
-    "@ifloom/engine": "^0.5.0",
-    "@ifloom/react": "^0.5.0",
+    "@ifloom/engine": "^0.6.0",
+    "@ifloom/react": "^0.6.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "@types/react": "^19.0.0"
@@ -51,11 +51,11 @@
     }
   },
   "devDependencies": {
-    "@ifloom/audio": "^0.5.0",
-    "@ifloom/browser": "^0.5.0",
-    "@ifloom/cli": "^0.5.0",
-    "@ifloom/engine": "^0.5.0",
-    "@ifloom/react": "^0.5.0",
+    "@ifloom/audio": "^0.6.0",
+    "@ifloom/browser": "^0.6.0",
+    "@ifloom/cli": "^0.6.0",
+    "@ifloom/engine": "^0.6.0",
+    "@ifloom/react": "^0.6.0",
     "@types/node": "^26.6.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

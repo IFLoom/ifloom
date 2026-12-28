@@ -1,5 +1,61 @@
 # @ifloom/engine
 
+## 0.6.0
+
+### Minor Changes
+
+- [#120](https://github.com/IFLoom/ifloom/pull/120) [`adbc33a`](https://github.com/IFLoom/ifloom/commit/adbc33a43987880738856939daaa6d1aaab2e825) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: an action can be on each entity, with a button on every one it covers: `each: { of: 'staff', as: 'one' }` makes "Give a raise" a button in each of the staff's rows. Everything in the action reads `'$'` as that entity, and `once` counts each one apart. The buttons are in `view.entities`, as each entry's `actions`.
+
+  Added: `actionsOn` in `@ifloom/engine/plugin` gives a plugin the actions on an entity its view shows.
+
+- [#121](https://github.com/IFLoom/ifloom/pull/121) [`7747929`](https://github.com/IFLoom/ifloom/commit/77479296c642b529a0b2aba94a3355a6d14e855e) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: links between entities, such as who can cook what or who knows whom. Declare each sort in `links`, give entities theirs (`links: { cooks: ['soup'] }`), test one with `{ link: 'cooks', of: 'staff:ana', toward: 'dish:soup' }`, and make or part one with the same and `to`. A selection's `linked` finds the entities at the other end, and each entity in the view lists its `links`.
+
+  Added: a stat can be kept on a link, so how much two people trust each other is a stat with a label, a range and levels: `{ stat: 'trust', of: 'staff:ana', toward: 'staff:ben', by: 5 }`.
+
+  Fixed: an entity's stat with a `visible` on that entity was left out of `view.changes`.
+
+- [#122](https://github.com/IFLoom/ifloom/pull/122) [`efe56a9`](https://github.com/IFLoom/ifloom/commit/efe56a98e0db3e22cb7fc70ad445fd597ac741c7) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: a link's stat can be a share of a total, such as who has how much of a street's custom. With `share: 100`, one entity's links always add up to 100, so raising one takes from the others in proportion, and rounded shares still add up.
+
+- [#123](https://github.com/IFLoom/ifloom/pull/123) [`a98f31a`](https://github.com/IFLoom/ifloom/commit/a98f31a1d4c1b4a29b5c52c4f2482fe24a8a5b21) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: a stat can remember its past. With `history: 52`, content compares now with before, as in `{ stat: 'mood', lt: { stat: 'mood', ago: 4 } }`, and the stat's view lists the past values, ready for a chart.
+
+### Patch Changes
+
+- [#125](https://github.com/IFLoom/ifloom/pull/125) [`296b913`](https://github.com/IFLoom/ifloom/commit/296b913aaadbad4ab60207882fab8ef56414ce1a) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `checkGame(game, { amounts })` checks amounts written outside the content, by name, as `ifloom check` does with a playtest's `metrics`.
+
+- [#131](https://github.com/IFLoom/ifloom/pull/131) [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: an `each` effect with a `where` in its selection and another beside it asks both. It asked only the one beside it.
+
+- [#128](https://github.com/IFLoom/ifloom/pull/128) [`21825d5`](https://github.com/IFLoom/ifloom/commit/21825d5913ee66e9a5c51b1ac011b3583f798ff2) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `fillArgs(state, game, text, args)` fills a line's `$names` and tokens, as a phrase with `args` is filled, and `arg.args()` declares a plugin call's `with` that carries them, so a plugin's content can take arguments in its words.
+
+- [#127](https://github.com/IFLoom/ifloom/pull/127) [`e1c9b0a`](https://github.com/IFLoom/ifloom/commit/e1c9b0ac3cb2b9a3ea925554a888cdfa7d628546) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `formatStat` writes any number with a stat's `format`, such as a value from its `history`, so a UI of your own can word a past value as it words the one now.
+
+- [#131](https://github.com/IFLoom/ifloom/pull/131) [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `namesOfMade` gives the names of the entities made in play among a line's arguments, for a plugin to save and pass to `fillArgs` once they're gone. `fillArgs` finds the name of a removed entity that content declares by itself.
+
+- [#129](https://github.com/IFLoom/ifloom/pull/129) [`511382f`](https://github.com/IFLoom/ifloom/commit/511382fff426993baac8701404a02b3f40207c95) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `selectedEntities`, `isSelected`, `bindSelected`, `bindAnySelected` and `selectionReferences` at `@ifloom/engine/plugin`, so a plugin's content can have a selection of its own, with `where`, an order and a name given by `as`, as an action's `each` has.
+
+- [#115](https://github.com/IFLoom/ifloom/pull/115) [`2151d04`](https://github.com/IFLoom/ifloom/commit/2151d0431b5bf21feee0b6e32c27ee74b2d8432d) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: `{ kv: 'reel', random: [1, 6] }` draws a new number each time it runs. Before, a key drew the same number all turn, so in a game whose turn is a day, a slot machine stopped on the same reels at every spin that day. Going back a step still draws the same number again. A play exported from an older version replays the same unless it drew one key twice in a turn. The count is kept in the new `state.draws`, and older saves load without it.
+
+- [#131](https://github.com/IFLoom/ifloom/pull/131) [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a scene with no `choices` in content written without types is reported by the checker. It stopped the game with an error as it loaded.
+
+- [#119](https://github.com/IFLoom/ifloom/pull/119) [`dcac77e`](https://github.com/IFLoom/ifloom/commit/dcac77e886f1d45a14afb100e01d5e76ebe3c249) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: a selection can keep only the highest or lowest few, so an effect can reach whoever is most tired: `{ each: { of: 'staff', lowest: { stat: 'morale', of: '$' }, take: 1 }, effects: [...] }`. It works in a count and a total too.
+
+  Added: an `each` can draw some of its entities at random, none of them twice, with `draw` and an optional `weight`. The draw is seeded by the save, so going back a step reaches the same ones.
+
+- [#131](https://github.com/IFLoom/ifloom/pull/131) [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: the `min` and `max` of an entity's or a link's stat can read its owner, as in `max: { stat: 'room', of: '$' }`. Inside a selection in a `derive`, a `min`, a `max` or a `visible`, where `'$'` is someone else, `'$of'` is the stat's owner, so each café can have a stat that counts the streets it's busiest in.
+
+- [#116](https://github.com/IFLoom/ifloom/pull/116) [`da983ea`](https://github.com/IFLoom/ifloom/commit/da983ea773c269429783f47304ecc682846e1338) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: the content checker reports a stat's `round` that isn't one, such as `'down'` for `'floor'`, which stopped the game with an error as the stat was read, and a `derive` that isn't a formula, which read 0. TypeScript already refused both in typed content, and mods were already checked.
+
+- [#131](https://github.com/IFLoom/ifloom/pull/131) [`d63f69e`](https://github.com/IFLoom/ifloom/commit/d63f69e441f289b18dd261f0be62283b39cab8fb) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a number that isn't whole reads as `63.2` wherever the player sees one, in a stat, a token, a phrase or a string, where it could read as `63.19999999999999`.
+
+- [#131](https://github.com/IFLoom/ifloom/pull/131) [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89) Thanks [@ianleckey](https://github.com/ianleckey)! - Changed: the checker says when a token such as `{{coins}}` names a stat, which a token doesn't print. It said the token may be unset.
+
+- [#118](https://github.com/IFLoom/ifloom/pull/118) [`c502d72`](https://github.com/IFLoom/ifloom/commit/c502d722de4d2805139661fac6bc38d863137307) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: an amount can add up, average or compare entities, so the week's wages need no code: `{ total: { stat: 'wage', of: '$' }, over: 'staff' }`. There's `average` (with an optional `weight`), `highest` and `lowest` too, over a kind or a selection.
+
+  Added: a stat's `derive` reads any amount, such as someone else's stat, a count or a total over entities, so a town's mood can be a stat with a label, levels and a meter.
+
+  Added: a selection's `as` names each entity, so a nested selection can reach the outer one. With `as: 'cook'`, `'$cook'` stands for the entity, and `$cook` in a line the player reads is its name.
+
+  Fixed: an `each` inside another `each` tested its selection's `where` on the outer entity, not on its own.
+
 ## 0.5.0
 
 ### Minor Changes

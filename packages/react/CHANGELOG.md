@@ -1,5 +1,25 @@
 # @ifloom/react
 
+## 0.6.0
+
+### Minor Changes
+
+- Changed: `@ifloom/react` needs `@ifloom/engine` 0.6.0.
+
+### Patch Changes
+
+- [#127](https://github.com/IFLoom/ifloom/pull/127) [`e1c9b0a`](https://github.com/IFLoom/ifloom/commit/e1c9b0ac3cb2b9a3ea925554a888cdfa7d628546) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `StatChart` shows the past of stats with a `history` as lines on one scale, with each one's value now, how far it has moved, and notes at the turns things happened. `LinkBoard` shows entities as cards with a line between those that are linked, thicker for a higher stat on the link, and places a card by its new `ui.at` hint. Both read out in words too. The colours of a chart's lines are `--chart-1` to `--chart-8`, and a line about an entity with a `ui.hue` takes that, as the map and the board do.
+
+- [#120](https://github.com/IFLoom/ifloom/pull/120) [`adbc33a`](https://github.com/IFLoom/ifloom/commit/adbc33a43987880738856939daaa6d1aaab2e825) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `EntityTable` shows the actions on each entity in its row, as the part `entity-actions`.
+
+- [#121](https://github.com/IFLoom/ifloom/pull/121) [`7747929`](https://github.com/IFLoom/ifloom/commit/77479296c642b529a0b2aba94a3355a6d14e855e) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `EntityTable` shows who each entity is linked to under its name, as the parts `entity-links` and `entity-link-stat`.
+
+- [#126](https://github.com/IFLoom/ifloom/pull/126) [`a5b75f5`](https://github.com/IFLoom/ifloom/commit/a5b75f59bd6d6db2bed874b3c09e02446dd86ef2) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: `RegionMap` draws entities as the regions of a map. Outline each with `ui: { region: 'M4 6 L48 4 …Z' }`, and colour them by a stat, or by whoever has the most of a link's stat, hatched where it's close. Choosing a region shows its stats, links and buttons on the new `EntityCard`. It zooms, hides names that would cover each other, works by keyboard, and swaps for a list.
+- Updated dependencies [[`adbc33a`](https://github.com/IFLoom/ifloom/commit/adbc33a43987880738856939daaa6d1aaab2e825), [`296b913`](https://github.com/IFLoom/ifloom/commit/296b913aaadbad4ab60207882fab8ef56414ce1a), [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89), [`21825d5`](https://github.com/IFLoom/ifloom/commit/21825d5913ee66e9a5c51b1ac011b3583f798ff2), [`e1c9b0a`](https://github.com/IFLoom/ifloom/commit/e1c9b0ac3cb2b9a3ea925554a888cdfa7d628546), [`7747929`](https://github.com/IFLoom/ifloom/commit/77479296c642b529a0b2aba94a3355a6d14e855e), [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89), [`511382f`](https://github.com/IFLoom/ifloom/commit/511382fff426993baac8701404a02b3f40207c95), [`2151d04`](https://github.com/IFLoom/ifloom/commit/2151d0431b5bf21feee0b6e32c27ee74b2d8432d), [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89), [`dcac77e`](https://github.com/IFLoom/ifloom/commit/dcac77e886f1d45a14afb100e01d5e76ebe3c249), [`efe56a9`](https://github.com/IFLoom/ifloom/commit/efe56a98e0db3e22cb7fc70ad445fd597ac741c7), [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89), [`a98f31a`](https://github.com/IFLoom/ifloom/commit/a98f31a1d4c1b4a29b5c52c4f2482fe24a8a5b21), [`da983ea`](https://github.com/IFLoom/ifloom/commit/da983ea773c269429783f47304ecc682846e1338), [`d63f69e`](https://github.com/IFLoom/ifloom/commit/d63f69e441f289b18dd261f0be62283b39cab8fb), [`9a25562`](https://github.com/IFLoom/ifloom/commit/9a25562ccc0a6995948cdfb7b476da18b7f1ec89), [`c502d72`](https://github.com/IFLoom/ifloom/commit/c502d722de4d2805139661fac6bc38d863137307)]:
+  - @ifloom/engine@0.6.0
+  - @ifloom/audio@0.6.0
+  - @ifloom/browser@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes

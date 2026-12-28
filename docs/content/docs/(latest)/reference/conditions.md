@@ -250,6 +250,18 @@ Holds while one of the game's [timers](/docs/reference/timers) is running, or wi
 { timer: 'phone', lte: 3000 }    // running, with 3 seconds or less left
 ```
 
+### journal
+
+Holds when an entry was written in the [journal](/docs/reference/journal), or any entry with a tag, given as `{ tag }`. `with` asks only about entries written with those arguments, and `within` only about the last so many turns, 1 being this turn alone. A range tests how many there are, and without one a single entry is enough. The checker reports an entry or a tag the game doesn't declare.
+
+```ts fragment
+{ journal: 'hired' }                                 // at least once
+{ journal: 'leaflets', with: { street: '$' } }       // for this street
+{ journal: { tag: 'news' }, within: 4, gte: 2 }      // twice in four turns
+```
+
+`within` takes an [amount](/docs/reference/amounts#amount). Entries the save no longer keeps count too, unless the condition has `with` or `within`.
+
 ### scene
 
 Holds while the scene on screen is one of a list. It's false when no scene is open.

@@ -4,11 +4,9 @@ import { add } from './runner.ts'
 
 /** What happened, newest first, with each date once above what was written then. */
 export function drawJournal(parent: HTMLElement, { view }: RunnerSnapshot): void {
-  const journal = view.plugins.journal
-  if (!journal) return
   add(parent, 'h3', 'Journal')
   let when = ''
-  for (const entry of journal.entries) {
+  for (const entry of view.journal.entries) {
     if (entry.when !== when) add(parent, 'h4', entry.when)
     when = entry.when
     if (entry.title) add(parent, 'strong', entry.title)

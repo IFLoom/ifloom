@@ -44,6 +44,7 @@ Each part of the view is explained on the page of the feature it comes from:
 | `settings` | Every setting the game declares, explained on [Settings](/docs/reference/settings#view). |
 | `minigame` | The minigame being played, or `null`, explained on [Minigames](/docs/reference/minigames#view). |
 | `timers` | The running timers, explained on [Timers](/docs/reference/timers#view). |
+| `journal` | What the game has written down, a [`JournalView`](/docs/reference/journal#journalview). |
 | `rolls` | The rolls the last command made, explained on [Rolls](/docs/reference/rolls#view). |
 | `changes` | The tracked stats the last command moved, explained on [Changes](/docs/reference/changes#view). |
 | `audio` | What each audio channel plays and the sounds that are due, an [`AudioView`](/docs/reference/audio#audioview). |

@@ -14,7 +14,6 @@ import { devicesUi } from '@ifloom/plugin-devices/react'
 import { feedUi } from '@ifloom/plugin-feed/react'
 import { inventoryUi } from '@ifloom/plugin-inventory/react'
 import { jobsUi } from '@ifloom/plugin-jobs/react'
-import { journalUi } from '@ifloom/plugin-journal/react'
 import { messagesUi } from '@ifloom/plugin-messages/react'
 import { placesUi } from '@ifloom/plugin-places/react'
 import { questsUi } from '@ifloom/plugin-quests/react'
@@ -34,7 +33,6 @@ export function townUi(unlocks: UnlocksUiOptions = {}): PluginUi[] {
     inventoryUi,
     wardrobeUi,
     achievementsUi,
-    journalUi,
     devicesUi,
     messagesUi,
     feedUi,

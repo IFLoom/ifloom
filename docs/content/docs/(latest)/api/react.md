@@ -4,10 +4,10 @@ description: "Every export of @ifloom/react, the React UI: its signature and its
 ---
 Generated from the source of `@ifloom/react` and its TSDoc by `npm run api-docs`. Each export links to the page that explains it, where one does.
 
-- Components: [`DefaultLayout`](#defaultlayout), [`GameProvider`](#gameprovider), [`GameShell`](#gameshell), [`InlineImage`](#inlineimage), [`InlineMail`](#inlinemail), [`InlineModal`](#inlinemodal), [`InlineMono`](#inlinemono), [`InlineProp`](#inlineprop), [`InlineTrigger`](#inlinetrigger), [`KeepPicturesOn`](#keeppictureson), [`Plugins`](#plugins), [`StatGauge`](#statgauge), [`UiProvider`](#uiprovider), [`WithPages`](#withpages)
+- Components: [`DefaultLayout`](#defaultlayout), [`GameProvider`](#gameprovider), [`GameShell`](#gameshell), [`InlineImage`](#inlineimage), [`InlineMail`](#inlinemail), [`InlineModal`](#inlinemodal), [`InlineMono`](#inlinemono), [`InlineProp`](#inlineprop), [`InlineTrigger`](#inlinetrigger), [`JournalSection`](#journalsection), [`KeepPicturesOn`](#keeppictureson), [`Plugins`](#plugins), [`StatGauge`](#statgauge), [`UiProvider`](#uiprovider), [`WithPages`](#withpages)
 - Functions: [`assetUrl`](#asseturl), [`checkUiHints`](#checkuihints), [`mountGame`](#mountgame), [`poweredByIFLoom`](#poweredbyifloom), [`TextSize`](#textsize), [`useAudio`](#useaudio), [`useBacklog`](#usebacklog), [`useClock`](#useclock), [`useGame`](#usegame), [`useHolds`](#useholds), [`useMinigame`](#useminigame), [`useMods`](#usemods), [`useMotion`](#usemotion), [`usePage`](#usepage), [`usePart`](#usepart), [`usePicturesShown`](#usepicturesshown), [`usePluginUis`](#usepluginuis), [`useProfile`](#useprofile), [`useReducedMotion`](#usereducedmotion), [`useSaves`](#usesaves), [`useScene`](#usescene), [`useSetting`](#usesetting), [`useTimer`](#usetimer), [`useTimers`](#usetimers), [`useWords`](#usewords)
-- Constants: [`Backlog`](#backlog), [`Beat`](#beat), [`BeatGroup`](#beatgroup), [`ChangeItem`](#changeitem), [`Changes`](#changes), [`ChoiceButton`](#choicebutton), [`ChoiceList`](#choicelist), [`Clock`](#clock), [`Countdown`](#countdown), [`CreditsPage`](#creditspage), [`DiceOverlay`](#diceoverlay), [`DiceRoll`](#diceroll), [`EntityCard`](#entitycard), [`EntityTable`](#entitytable), [`Fold`](#fold), [`Game`](#game), [`GameMenu`](#gamemenu), [`GatePage`](#gatepage), [`Hotspot`](#hotspot), [`InlineAction`](#inlineaction), [`InputField`](#inputfield), [`InputFields`](#inputfields), [`LayeredPicture`](#layeredpicture), [`LinkBoard`](#linkboard), [`LoadPage`](#loadpage), [`MediaViewer`](#mediaviewer), [`MinigameCard`](#minigamecard), [`ModManager`](#modmanager), [`Notice`](#notice), [`Notices`](#notices), [`NoticeStrip`](#noticestrip), [`Overlay`](#overlay), [`PanelHost`](#panelhost), [`Picture`](#picture), [`PriceTag`](#pricetag), [`RegionMap`](#regionmap), [`RoomActions`](#roomactions), [`SavesMenu`](#savesmenu), [`Scene`](#scene), [`SceneHeader`](#sceneheader), [`Section`](#section), [`SettingsPage`](#settingspage), [`Sidebar`](#sidebar), [`SplashPage`](#splashpage), [`StatChart`](#statchart), [`StatList`](#statlist), [`Story`](#story), [`TEXT_SIZES`](#text_sizes), [`Timers`](#timers), [`Tip`](#tip), [`Title`](#title), [`TitlePage`](#titlepage), [`TRANSITIONS`](#transitions), [`Video`](#video), [`When`](#when)
-- Types: [`BehaviourOptions`](#behaviouroptions), [`ChartLine`](#chartline), [`ChartMark`](#chartmark), [`CheckUiOptions`](#checkuioptions), [`Classes`](#classes), [`ClockState`](#clockstate), [`Components`](#components), [`CountdownProps`](#countdownprops), [`DiceRollProps`](#dicerollprops), [`GameContextValue`](#gamecontextvalue), [`GameProps`](#gameprops), [`GameProviderProps`](#gameproviderprops), [`GameShellProps`](#gameshellprops), [`GateOptions`](#gateoptions), [`InlineComponent`](#inlinecomponent), [`InlineComponents`](#inlinecomponents), [`InlineProps`](#inlineprops), [`KeyOptions`](#keyoptions), [`LinkBoardProps`](#linkboardprops), [`MediaViewerProps`](#mediaviewerprops), [`MinigameControls`](#minigamecontrols), [`ModsOption`](#modsoption), [`ModsState`](#modsstate), [`MountOptions`](#mountoptions), [`NoticesProps`](#noticesprops), [`OverridableComponents`](#overridablecomponents), [`Page`](#page), [`PageDef`](#pagedef), [`PagesOptions`](#pagesoptions), [`PageState`](#pagestate), [`PanelComponent`](#panelcomponent), [`PartKey`](#partkey), [`PartNames`](#partnames), [`PluginSectionComponent`](#pluginsectioncomponent), [`PluginSpot`](#pluginspot), [`Region`](#region), [`RegionMapProps`](#regionmapprops), [`Reveal`](#reveal), [`RevealBeat`](#revealbeat), [`RevealGroup`](#revealgroup), [`RevealPoint`](#revealpoint), [`SavesState`](#savesstate), [`Say`](#say), [`SceneRolls`](#scenerolls), [`SceneTiming`](#scenetiming), [`ScreenTransition`](#screentransition), [`SectionProps`](#sectionprops), [`SidebarProps`](#sidebarprops), [`SplashCard`](#splashcard), [`SplashOptions`](#splashoptions), [`StatChartProps`](#statchartprops), [`StatDisplay`](#statdisplay), [`StoryProps`](#storyprops), [`StyleOptions`](#styleoptions), [`Transition`](#transition), [`TransitionName`](#transitionname), [`UiOptions`](#uioptions), [`UiStringKey`](#uistringkey), [`VideoProps`](#videoprops), [`ViewerMedia`](#viewermedia), [`Words`](#words)
+- Constants: [`Backlog`](#backlog), [`Beat`](#beat), [`BeatGroup`](#beatgroup), [`ChangeItem`](#changeitem), [`Changes`](#changes), [`ChoiceButton`](#choicebutton), [`ChoiceList`](#choicelist), [`Clock`](#clock), [`Countdown`](#countdown), [`CreditsPage`](#creditspage), [`DiceOverlay`](#diceoverlay), [`DiceRoll`](#diceroll), [`EntityCard`](#entitycard), [`EntityTable`](#entitytable), [`Fold`](#fold), [`Game`](#game), [`GameMenu`](#gamemenu), [`GatePage`](#gatepage), [`Hotspot`](#hotspot), [`InlineAction`](#inlineaction), [`InputField`](#inputfield), [`InputFields`](#inputfields), [`JournalList`](#journallist), [`LayeredPicture`](#layeredpicture), [`LinkBoard`](#linkboard), [`LoadPage`](#loadpage), [`MediaViewer`](#mediaviewer), [`MinigameCard`](#minigamecard), [`ModManager`](#modmanager), [`Notice`](#notice), [`Notices`](#notices), [`NoticeStrip`](#noticestrip), [`Overlay`](#overlay), [`PanelHost`](#panelhost), [`Picture`](#picture), [`PriceTag`](#pricetag), [`RegionMap`](#regionmap), [`RoomActions`](#roomactions), [`SavesMenu`](#savesmenu), [`Scene`](#scene), [`SceneHeader`](#sceneheader), [`Section`](#section), [`SettingsPage`](#settingspage), [`Sidebar`](#sidebar), [`SplashPage`](#splashpage), [`StatChart`](#statchart), [`StatList`](#statlist), [`Story`](#story), [`TEXT_SIZES`](#text_sizes), [`Timers`](#timers), [`Tip`](#tip), [`Title`](#title), [`TitlePage`](#titlepage), [`TRANSITIONS`](#transitions), [`Video`](#video), [`When`](#when)
+- Types: [`BehaviourOptions`](#behaviouroptions), [`ChartLine`](#chartline), [`ChartMark`](#chartmark), [`CheckUiOptions`](#checkuioptions), [`Classes`](#classes), [`ClockState`](#clockstate), [`Components`](#components), [`CountdownProps`](#countdownprops), [`DiceRollProps`](#dicerollprops), [`GameContextValue`](#gamecontextvalue), [`GameProps`](#gameprops), [`GameProviderProps`](#gameproviderprops), [`GameShellProps`](#gameshellprops), [`GateOptions`](#gateoptions), [`InlineComponent`](#inlinecomponent), [`InlineComponents`](#inlinecomponents), [`InlineProps`](#inlineprops), [`JournalListProps`](#journallistprops), [`KeyOptions`](#keyoptions), [`LinkBoardProps`](#linkboardprops), [`MediaViewerProps`](#mediaviewerprops), [`MinigameControls`](#minigamecontrols), [`ModsOption`](#modsoption), [`ModsState`](#modsstate), [`MountOptions`](#mountoptions), [`NoticesProps`](#noticesprops), [`OverridableComponents`](#overridablecomponents), [`Page`](#page), [`PageDef`](#pagedef), [`PagesOptions`](#pagesoptions), [`PageState`](#pagestate), [`PanelComponent`](#panelcomponent), [`PartKey`](#partkey), [`PartNames`](#partnames), [`PluginSectionComponent`](#pluginsectioncomponent), [`PluginSpot`](#pluginspot), [`Region`](#region), [`RegionMapProps`](#regionmapprops), [`Reveal`](#reveal), [`RevealBeat`](#revealbeat), [`RevealGroup`](#revealgroup), [`RevealPoint`](#revealpoint), [`SavesState`](#savesstate), [`Say`](#say), [`SceneRolls`](#scenerolls), [`SceneTiming`](#scenetiming), [`ScreenTransition`](#screentransition), [`SectionProps`](#sectionprops), [`SidebarProps`](#sidebarprops), [`SplashCard`](#splashcard), [`SplashOptions`](#splashoptions), [`StatChartProps`](#statchartprops), [`StatDisplay`](#statdisplay), [`StoryProps`](#storyprops), [`StyleOptions`](#styleoptions), [`Transition`](#transition), [`TransitionName`](#transitionname), [`UiOptions`](#uioptions), [`UiStringKey`](#uistringkey), [`VideoProps`](#videoprops), [`ViewerMedia`](#viewermedia), [`Words`](#words)
 
 ## assetUrl
 
@@ -252,6 +252,7 @@ A function gets the built-in classes and returns the ones to use, so `() => 'fon
 import type { Classes } from '@ifloom/react'
 type Classes = {
   entities?: string | ((defaults: string) => string)
+  journal?: string | ((defaults: string) => string)
   actions?: string | ((defaults: string) => string)
   inputs?: string | ((defaults: string) => string)
   settings?: string | ((defaults: string) => string)
@@ -279,8 +280,6 @@ type Classes = {
   post?: string | ((defaults: string) => string)
   jobs?: string | ((defaults: string) => string)
   job?: string | ((defaults: string) => string)
-  journal?: string | ((defaults: string) => string)
-  title?: string | ((defaults: string) => string)
   message?: string | ((defaults: string) => string)
   location?: string | ((defaults: string) => string)
   exits?: string | ((defaults: string) => string)
@@ -298,6 +297,7 @@ type Classes = {
   inventory?: string | ((defaults: string) => string)
   debug?: string | ((defaults: string) => string)
   credits?: string | ((defaults: string) => string)
+  title?: string | ((defaults: string) => string)
   viewer?: string | ((defaults: string) => string)
   mods?: string | ((defaults: string) => string)
   page?: string | ((defaults: string) => string)
@@ -465,6 +465,13 @@ type Classes = {
   'link-board-card'?: string | ((defaults: string) => string)
   'link-board-list'?: string | ((defaults: string) => string)
   'link-board-hint'?: string | ((defaults: string) => string)
+  'journal-day'?: string | ((defaults: string) => string)
+  'journal-when'?: string | ((defaults: string) => string)
+  'journal-entry'?: string | ((defaults: string) => string)
+  'journal-title'?: string | ((defaults: string) => string)
+  'journal-text'?: string | ((defaults: string) => string)
+  'journal-image'?: string | ((defaults: string) => string)
+  'journal-empty'?: string | ((defaults: string) => string)
   'input-label'?: string | ((defaults: string) => string)
   'input-field'?: string | ((defaults: string) => string)
   'input-options'?: string | ((defaults: string) => string)
@@ -586,13 +593,6 @@ type Classes = {
   'job-text'?: string | ((defaults: string) => string)
   'job-title'?: string | ((defaults: string) => string)
   'jobs-title'?: string | ((defaults: string) => string)
-  'journal-day'?: string | ((defaults: string) => string)
-  'journal-when'?: string | ((defaults: string) => string)
-  'journal-entry'?: string | ((defaults: string) => string)
-  'journal-title'?: string | ((defaults: string) => string)
-  'journal-text'?: string | ((defaults: string) => string)
-  'journal-image'?: string | ((defaults: string) => string)
-  'journal-empty'?: string | ((defaults: string) => string)
   bubble?: string | ((defaults: string) => string)
   conversation?: string | ((defaults: string) => string)
   'conversation-last'?: string | ((defaults: string) => string)
@@ -742,6 +742,7 @@ type Components = {
   RegionMap?: Override<RegionMapProps> | undefined
   StatChart?: Override<StatChartProps> | undefined
   LinkBoard?: Override<LinkBoardProps> | undefined
+  JournalList?: Override<JournalListProps> | undefined
   InputFields?: Override<{ className?: string; }> | undefined
   InputField?: Override<{ input: InputView; }> | undefined
   Picture?: Override<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { 'data-part'?: string; }> | undefined
@@ -804,6 +805,7 @@ Plugins add fields of their own to it, which their pages list.
 | `RegionMap` | [`Override`](/docs/api/react-kit#override)`<`[`RegionMapProps`](#regionmapprops)`> \| undefined` | yes |  | The replacement for `RegionMap`. |
 | `StatChart` | [`Override`](/docs/api/react-kit#override)`<`[`StatChartProps`](#statchartprops)`> \| undefined` | yes |  | The replacement for `StatChart`. |
 | `LinkBoard` | [`Override`](/docs/api/react-kit#override)`<`[`LinkBoardProps`](#linkboardprops)`> \| undefined` | yes |  | The replacement for `LinkBoard`. |
+| `JournalList` | [`Override`](/docs/api/react-kit#override)`<`[`JournalListProps`](#journallistprops)`> \| undefined` | yes |  | The replacement for `JournalList`. |
 | `InputFields` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }> \| undefined` | yes |  | The replacement for `InputFields`. |
 | `InputField` | [`Override`](/docs/api/react-kit#override)`<{ input:` [`InputView`](/docs/api/engine#inputview)`; }> \| undefined` | yes |  | The replacement for `InputField`. |
 | `Picture` | [`Override`](/docs/api/react-kit#override)`<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { '…` | yes |  | The replacement for `Picture`. |
@@ -1442,6 +1444,53 @@ import { InputFields } from '@ifloom/react'
 const InputFields: ComponentType<{ className?: string; }>
 ```
 
+## JournalList
+
+Const. Explained in [Components](/docs/reference/react/components#journallist).
+
+Renders the entries in `view.journal`, newest first under the date each was written, or one tag's. A preset styles
+its `journal`, `journal-when`, `journal-entry`, `journal-title` and related parts.
+
+```ts shape
+import { JournalList } from '@ifloom/react'
+const JournalList: ComponentType<JournalListProps>
+```
+
+Uses: [`JournalListProps`](#journallistprops).
+
+## JournalListProps
+
+Type.
+
+The props of `JournalList`.
+
+```ts shape
+import type { JournalListProps } from '@ifloom/react'
+type JournalListProps = {
+  tag?: string
+  limit?: number
+  className?: string
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `tag` | `string` | yes |  | The tag whose entries are listed. All of them if left out. |
+| `limit` | `number` | yes |  | The most entries listed, the newest. All of them if left out. |
+| `className` | `string` | yes |  | Classes added to the `journal` part. |
+
+## JournalSection
+
+Component. Explained in [Components](/docs/reference/react/components#journalsection).
+
+Renders the default layout's Journal section, a button that opens the `JournalList` in a dialog. It renders nothing
+in a game that declares no journal entries.
+
+```ts shape
+import { JournalSection } from '@ifloom/react'
+function JournalSection(): JSX.Element | null
+```
+
 ## KeepPicturesOn
 
 Component. Explained in [Components](/docs/reference/react/components#keeppictureson).
@@ -1885,6 +1934,7 @@ type OverridableComponents = {
   RegionMap: Override<RegionMapProps>
   StatChart: Override<StatChartProps>
   LinkBoard: Override<LinkBoardProps>
+  JournalList: Override<JournalListProps>
   InputFields: Override<{ className?: string; }>
   InputField: Override<{ input: InputView; }>
   Picture: Override<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { 'data-part'?: string; }>
@@ -1947,6 +1997,7 @@ Plugins add fields of their own to it, which their pages list.
 | `RegionMap` | [`Override`](/docs/api/react-kit#override)`<`[`RegionMapProps`](#regionmapprops)`>` |  |  | The replacement for `RegionMap`. |
 | `StatChart` | [`Override`](/docs/api/react-kit#override)`<`[`StatChartProps`](#statchartprops)`>` |  |  | The replacement for `StatChart`. |
 | `LinkBoard` | [`Override`](/docs/api/react-kit#override)`<`[`LinkBoardProps`](#linkboardprops)`>` |  |  | The replacement for `LinkBoard`. |
+| `JournalList` | [`Override`](/docs/api/react-kit#override)`<`[`JournalListProps`](#journallistprops)`>` |  |  | The replacement for `JournalList`. |
 | `InputFields` | [`Override`](/docs/api/react-kit#override)`<{ className?: string; }>` |  |  | The replacement for `InputFields`. |
 | `InputField` | [`Override`](/docs/api/react-kit#override)`<{ input:` [`InputView`](/docs/api/engine#inputview)`; }>` |  |  | The replacement for `InputField`. |
 | `Picture` | [`Override`](/docs/api/react-kit#override)`<ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & { '…` |  |  | The replacement for `Picture`. |
@@ -2069,7 +2120,7 @@ Const. Explained in [Components](/docs/reference/react/components#panelhost).
 Renders the open panel, `view.panel`, in a `PartDialog`, and sends `closePanel` when the player closes it. The panel
 gets its `with` as `data`.
 
-It renders the game's own panel of that name, else a plugin UI's, else the built-in `stats`. The
+It renders the game's own panel of that name, else a plugin UI's, else the built-in `stats` or `journal`. The
 default layout has one, and a layout of your own puts it anywhere inside the `GameProvider`.
 
 ```ts shape
@@ -2087,6 +2138,7 @@ A `data-part` name, either one the React UI renders or one a plugin's UI adds th
 import type { PartKey } from '@ifloom/react'
 type PartKey =
   | 'entities'
+  | 'journal'
   | 'actions'
   | 'inputs'
   | 'settings'
@@ -2105,8 +2157,8 @@ type PartKey =
   | 'minigame'
   | 'dice'
   | 'bold'
-  | 'title'
   | 'credits'
+  | 'title'
   | 'viewer'
   | 'mods'
   | 'page'
@@ -2274,6 +2326,13 @@ type PartKey =
   | 'link-board-card'
   | 'link-board-list'
   | 'link-board-hint'
+  | 'journal-day'
+  | 'journal-when'
+  | 'journal-entry'
+  | 'journal-title'
+  | 'journal-text'
+  | 'journal-image'
+  | 'journal-empty'
   | 'input-label'
   | 'input-field'
   | 'input-options'
@@ -3273,6 +3332,7 @@ The key of one of the React UI's own words, such as `'stats'` or `'newGame'`.
 ```ts shape
 import type { UiStringKey } from '@ifloom/react'
 type UiStringKey =
+  | 'journal'
   | 'settings'
   | 'stats'
   | 'changes'
@@ -3353,6 +3413,7 @@ type UiStringKey =
   | 'showNumbers'
   | 'showChart'
   | 'boardHint'
+  | 'journalEmpty'
 ```
 
 ## useAudio

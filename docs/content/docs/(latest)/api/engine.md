@@ -4,9 +4,9 @@ description: "Every export of @ifloom/engine, the main entry for writing and run
 ---
 Generated from the source of `@ifloom/engine` and its TSDoc by `npm run api-docs`. Each export links to the page that explains it, where one does.
 
-- Functions: [`actionOf`](#actionof), [`amountOf`](#amountof), [`apply`](#apply), [`applyEffects`](#applyeffects), [`artSrc`](#artsrc), [`audioSrc`](#audiosrc), [`buildEffects`](#buildeffects), [`callOf`](#callof), [`cases`](#cases), [`chance`](#chance), [`checkGame`](#checkgame), [`choice`](#choice-1), [`clampStat`](#clampstat), [`commandOf`](#commandof), [`createRunner`](#createrunner), [`creditsOf`](#creditsof), [`decide`](#decide), [`declaredTrait`](#declaredtrait), [`declaredWithTrait`](#declaredwithtrait), [`describeProblem`](#describeproblem), [`dismiss`](#dismiss), [`draw`](#draw), [`drawOne`](#drawone), [`effectsOf`](#effectsof), [`entitiesOf`](#entitiesof), [`entityDescription`](#entitydescription), [`entityImage`](#entityimage), [`entityKv`](#entitykv), [`entityName`](#entityname), [`entityOf`](#entityof), [`entityTags`](#entitytags), [`explain`](#explain), [`explainText`](#explaintext), [`fillArgs`](#fillargs), [`fillTokens`](#filltokens), [`fold`](#fold), [`formatStat`](#formatstat), [`hash`](#hash), [`holds`](#holds), [`image`](#image), [`inlineChoices`](#inlinechoices), [`inlineMarkup`](#inlinemarkup), [`inRange`](#inrange), [`isUnique`](#isunique), [`jump`](#jump), [`lackingLine`](#lackingline), [`linkedTo`](#linkedto), [`linkOf`](#linkof), [`loadGame`](#loadgame), [`loadState`](#loadstate), [`mediaType`](#mediatype), [`memoryDriver`](#memorydriver), [`minigame`](#minigame), [`mods`](#mods-1), [`namesOfMade`](#namesofmade), [`need`](#need), [`notify`](#notify), [`ownedCount`](#ownedcount), [`panel`](#panel), [`parseRef`](#parseref), [`pluginQuery`](#pluginquery), [`point`](#point), [`profile`](#profile-1), [`proseBeats`](#prosebeats), [`protagonist`](#protagonist), [`reasonOf`](#reasonof), [`receiversOf`](#receiversof), [`receiveThing`](#receivething), [`releaseThing`](#releasething), [`replay`](#replay), [`resolveYou`](#resolveyou), [`saves`](#saves-1), [`say`](#say), [`sceneOf`](#sceneof), [`scenesOf`](#scenesof), [`screen`](#screen-1), [`startingState`](#startingstate), [`statHistory`](#stathistory), [`statLevel`](#statlevel), [`statOf`](#statof), [`statValue`](#statvalue), [`storylineOpen`](#storylineopen), [`stringOf`](#stringof), [`text`](#text), [`traitOf`](#traitof), [`translatableFields`](#translatablefields), [`uiInContent`](#uiincontent-1), [`upgradePack`](#upgradepack), [`view`](#view-1), [`weighted`](#weighted), [`when`](#when), [`whyNot`](#whynot), [`withTrait`](#withtrait), [`writeEntity`](#writeentity)
+- Functions: [`actionOf`](#actionof), [`amountOf`](#amountof), [`apply`](#apply), [`applyEffects`](#applyeffects), [`artSrc`](#artsrc), [`audioSrc`](#audiosrc), [`buildEffects`](#buildeffects), [`callOf`](#callof), [`cases`](#cases), [`chance`](#chance), [`checkGame`](#checkgame), [`choice`](#choice-1), [`clampStat`](#clampstat), [`commandOf`](#commandof), [`createRunner`](#createrunner), [`creditsOf`](#creditsof), [`decide`](#decide), [`declaredTrait`](#declaredtrait), [`declaredWithTrait`](#declaredwithtrait), [`describeProblem`](#describeproblem), [`dismiss`](#dismiss), [`draw`](#draw), [`drawOne`](#drawone), [`effectsOf`](#effectsof), [`entitiesOf`](#entitiesof), [`entityDescription`](#entitydescription), [`entityImage`](#entityimage), [`entityKv`](#entitykv), [`entityName`](#entityname), [`entityOf`](#entityof), [`entityTags`](#entitytags), [`explain`](#explain), [`explainText`](#explaintext), [`fillArgs`](#fillargs), [`fillTokens`](#filltokens), [`fold`](#fold), [`formatStat`](#formatstat), [`hash`](#hash), [`holds`](#holds), [`image`](#image), [`inlineChoices`](#inlinechoices), [`inlineMarkup`](#inlinemarkup), [`inRange`](#inrange), [`isUnique`](#isunique), [`journalEntryOf`](#journalentryof), [`jump`](#jump), [`lackingLine`](#lackingline), [`linkedTo`](#linkedto), [`linkOf`](#linkof), [`loadGame`](#loadgame), [`loadState`](#loadstate), [`mediaType`](#mediatype), [`memoryDriver`](#memorydriver), [`minigame`](#minigame), [`mods`](#mods-1), [`namesOfMade`](#namesofmade), [`need`](#need), [`notify`](#notify), [`ownedCount`](#ownedcount), [`panel`](#panel), [`parseRef`](#parseref), [`pluginQuery`](#pluginquery), [`point`](#point), [`profile`](#profile-1), [`proseBeats`](#prosebeats), [`protagonist`](#protagonist), [`reasonOf`](#reasonof), [`receiversOf`](#receiversof), [`receiveThing`](#receivething), [`releaseThing`](#releasething), [`replay`](#replay), [`resolveYou`](#resolveyou), [`saves`](#saves-1), [`say`](#say), [`sceneOf`](#sceneof), [`scenesOf`](#scenesof), [`screen`](#screen-1), [`startingState`](#startingstate), [`statHistory`](#stathistory), [`statLevel`](#statlevel), [`statOf`](#statof), [`statValue`](#statvalue), [`storylineOpen`](#storylineopen), [`stringOf`](#stringof), [`text`](#text), [`traitOf`](#traitof), [`translatableFields`](#translatablefields), [`uiInContent`](#uiincontent-1), [`upgradePack`](#upgradepack), [`view`](#view-1), [`weighted`](#weighted), [`when`](#when), [`whyNot`](#whynot), [`withTrait`](#withtrait), [`writeEntity`](#writeentity)
 - Constants: [`PLAYER`](#player), [`SAVE_VERSION`](#save_version), [`SCHEMA`](#schema), [`STRINGS`](#strings), [`YOU`](#you)
-- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`AmountSource`](#amountsource), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`CheckpointDef`](#checkpointdef), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`DrawnSelect`](#drawnselect), [`DrawnValue`](#drawnvalue), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectCase`](#effectcase), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityLinks`](#entitylinks), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileDraw`](#filedraw), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`JoinDraw`](#joindraw), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`LinkDef`](#linkdef), [`LinkedView`](#linkedview), [`LinkState`](#linkstate), [`LinksView`](#linksview), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameUi`](#minigameui), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolDraw`](#pooldraw), [`PoolEntry`](#poolentry), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`RandomDraw`](#randomdraw), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`ReplayStep`](#replaystep), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StoryletOrder`](#storyletorder), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`Totals`](#totals), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordArgs`](#wordargs), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape)
+- Types: [`ActionCost`](#actioncost), [`ActionDef`](#actiondef), [`Amount`](#amount), [`AmountSource`](#amountsource), [`Applied`](#applied), [`AudioChannelView`](#audiochannelview), [`AudioCue`](#audiocue), [`AudioState`](#audiostate), [`AudioView`](#audioview), [`AutosaveOptions`](#autosaveoptions), [`BacklogEntry`](#backlogentry), [`BacklogOptions`](#backlogoptions), [`BeatSize`](#beatsize), [`Block`](#block), [`Blocked`](#blocked), [`BlockExtras`](#blockextras), [`BlockUi`](#blockui), [`BrokenSave`](#brokensave), [`ButtonDef`](#buttondef), [`CarryOver`](#carryover), [`Change`](#change), [`ChangesDef`](#changesdef), [`ChangeView`](#changeview), [`ChannelDef`](#channeldef), [`Checked`](#checked), [`CheckpointDef`](#checkpointdef), [`Choice`](#choice), [`ChoiceUi`](#choiceui), [`Command`](#command), [`CommandCall`](#commandcall), [`CommandLog`](#commandlog), [`CommandRef`](#commandref), [`CommandRegistry`](#commandregistry), [`Condition`](#condition), [`ConditionCall`](#conditioncall), [`ConditionRegistry`](#conditionregistry), [`Content`](#content), [`CreatedEntity`](#createdentity), [`CreateFields`](#createfields), [`Credit`](#credit), [`CreditGroup`](#creditgroup), [`CustomContext`](#customcontext), [`DataScene`](#datascene), [`Dice`](#dice), [`DrawnSelect`](#drawnselect), [`DrawnValue`](#drawnvalue), [`Effect`](#effect), [`EffectCall`](#effectcall), [`EffectCase`](#effectcase), [`EffectRef`](#effectref), [`EffectRegistry`](#effectregistry), [`EntitiesView`](#entitiesview), [`EntityDef`](#entitydef), [`EntityLinks`](#entitylinks), [`EntityRef`](#entityref), [`EntityState`](#entitystate), [`EntityUi`](#entityui), [`EntityView`](#entityview), [`Explanation`](#explanation), [`FileDraw`](#filedraw), [`FileRef`](#fileref), [`FillPart`](#fillpart), [`FlowChoice`](#flowchoice), [`FlowState`](#flowstate), [`FlowStep`](#flowstep), [`Formula`](#formula), [`Game`](#game), [`GameAudio`](#gameaudio), [`GameBase`](#gamebase), [`GameMedia`](#gamemedia), [`GameRules`](#gamerules), [`GameState`](#gamestate), [`GameUi`](#gameui), [`HelperRegistry`](#helperregistry), [`HelpersIn`](#helpersin), [`HistoryOptions`](#historyoptions), [`HotspotDef`](#hotspotdef), [`HotspotView`](#hotspotview), [`InlinePart`](#inlinepart), [`InlineSpan`](#inlinespan), [`InlineUi`](#inlineui), [`InlineUiArgs`](#inlineuiargs), [`InputDef`](#inputdef), [`InputView`](#inputview), [`InstalledMod`](#installedmod), [`JoinDraw`](#joindraw), [`JournalAsked`](#journalasked), [`JournalEntry`](#journalentry), [`JournalEntryDef`](#journalentrydef), [`JournalState`](#journalstate), [`JournalTagDef`](#journaltagdef), [`JournalView`](#journalview), [`KindDef`](#kinddef), [`KvValue`](#kvvalue), [`LinkDef`](#linkdef), [`LinkedView`](#linkedview), [`LinkState`](#linkstate), [`LinksView`](#linksview), [`Loaded`](#loaded), [`LoadedSave`](#loadedsave), [`LoadOptions`](#loadoptions), [`MediaState`](#mediastate), [`MigrationTools`](#migrationtools), [`MinigameDef`](#minigamedef), [`MinigameInput`](#minigameinput), [`MinigameSceneFields`](#minigamescenefields), [`MinigameState`](#minigamestate), [`MinigameStateDef`](#minigamestatedef), [`MinigameTarget`](#minigametarget), [`MinigameTransition`](#minigametransition), [`MinigameUi`](#minigameui), [`MinigameView`](#minigameview), [`ModFile`](#modfile), [`Mods`](#mods), [`Notice`](#notice), [`NoticesView`](#noticesview), [`NoticeView`](#noticeview), [`Once`](#once), [`OpenPanel`](#openpanel), [`Pack`](#pack), [`Patch`](#patch), [`Phrase`](#phrase), [`PhraseRow`](#phraserow), [`Phrases`](#phrases), [`PhraseWithArgs`](#phrasewithargs), [`PictureDef`](#picturedef), [`PictureLayer`](#picturelayer), [`PictureLayerView`](#picturelayerview), [`PictureView`](#pictureview), [`Played`](#played), [`PlaylistDef`](#playlistdef), [`PluginCall`](#plugincall), [`PoolDraw`](#pooldraw), [`PoolEntry`](#poolentry), [`PoolFile`](#poolfile), [`Price`](#price), [`Probe`](#probe), [`Problem`](#problem), [`Profile`](#profile), [`ProseStore`](#prosestore), [`Query`](#query), [`QueryRegistry`](#queryregistry), [`RandomDraw`](#randomdraw), [`Range`](#range), [`RawPack`](#rawpack), [`Reason`](#reason), [`RenderedChoice`](#renderedchoice), [`ReplayStep`](#replaystep), [`Result`](#result), [`Roll`](#roll), [`RollsState`](#rollsstate), [`Runner`](#runner), [`RunnerOptions`](#runneroptions), [`RunnerSnapshot`](#runnersnapshot), [`RunningTimer`](#runningtimer), [`SaveDriver`](#savedriver), [`SaveExtra`](#saveextra), [`SaveFile`](#savefile), [`SaveListing`](#savelisting), [`SaveMeta`](#savemeta), [`Saves`](#saves), [`SavingView`](#savingview), [`SceneBeat`](#scenebeat), [`SceneDef`](#scenedef), [`SceneMedia`](#scenemedia), [`ScenePanel`](#scenepanel), [`SceneUi`](#sceneui), [`Screen`](#screen), [`ScreenChoice`](#screenchoice), [`ScreenScene`](#screenscene), [`Select`](#select), [`SettingDef`](#settingdef), [`SettingView`](#settingview), [`Someone`](#someone), [`SpeakerView`](#speakerview), [`StartOptions`](#startoptions), [`StatDef`](#statdef), [`StatKey`](#statkey), [`StatLevels`](#statlevels), [`StatRound`](#statround), [`Stats`](#stats), [`StatUi`](#statui), [`StatView`](#statview), [`StatWords`](#statwords), [`StoryletFields`](#storyletfields), [`StoryletOrder`](#storyletorder), [`StorylineDef`](#storylinedef), [`StorylineState`](#storylinestate), [`StringKey`](#stringkey), [`Strings`](#strings-1), [`TextLine`](#textline), [`TimerDef`](#timerdef), [`TimerView`](#timerview), [`Times`](#times), [`Totals`](#totals), [`TrackDef`](#trackdef), [`TraitData`](#traitdata), [`TraitRegistry`](#traitregistry), [`TraitSource`](#traitsource), [`TraitTable`](#traittable), [`TriggerDef`](#triggerdef), [`Ui`](#ui), [`UiField`](#uifield), [`UiInContent`](#uiincontent), [`UiTarget`](#uitarget), [`ValueRef`](#valueref), [`VariantMember`](#variantmember), [`VariantOrder`](#variantorder), [`VideoFlags`](#videoflags), [`VideoView`](#videoview), [`View`](#view), [`ViewOptions`](#viewoptions), [`ViewRegistry`](#viewregistry), [`ViewsIn`](#viewsin), [`WordArgs`](#wordargs), [`WordField`](#wordfield), [`WordPart`](#wordpart), [`WordShape`](#wordshape), [`WrittenEntry`](#writtenentry)
 
 ## ActionCost
 
@@ -101,7 +101,8 @@ A number content names that the engine works out when it reads it. Read one with
 
 An amount is a number, a stat of the player's by id, a stat with `{ stat, of? }`, a kv key's number with
 `{ kv, of? }` (a value that is not a number counts as 0), a value by name with `{ value, with? }`, or a count of
-entities with `{ count, where? }`, counted as the `count` condition counts, or a total
+entities with `{ count, where? }`, counted as the `count` condition counts, a count of what the journal has with
+`{ journal, with?, within? }`, or a total
 over entities with `{ total, over }` and the rest of `Totals`. Amounts combine as a `Formula`
 does (`sum`, `product`, `min`, `max`, `scale`, `clamp`), with any amount as a part, and `of` names the owner as it
 does in conditions.
@@ -124,7 +125,7 @@ Returns an amount worked out in this state. An amount that doesn't read as a fin
 owner that isn't there.
 
 An amount is a number, a stat (the player's by id, or `{ stat, of }`), a kv key's number (`{ kv, of }`), a value by
-name (`{ value, with }`), a count of entities (`{ count }`), a total over them (`{ total, over }`) or a formula of
+name (`{ value, with }`), a count of entities (`{ count }`) or of what was written down (`{ journal }`), a total over them (`{ total, over }`) or a formula of
 these.
 
 ```ts shape
@@ -145,10 +146,10 @@ A link's stat has the other end in `toward`. With `ago`, it's what a stat with a
 
 ```ts shape
 import type { AmountSource } from '@ifloom/engine'
-type AmountSource = { stat: StatKey; of?: string; toward?: string; ago?: number } | { kv: string; of?: string } | ValueRef | { count: string | Select; where?: Condition } | Totals
+type AmountSource = { stat: StatKey; of?: string; toward?: string; ago?: number } | { kv: string; of?: string } | ValueRef | { count: string | Select; where?: Condition } | JournalAsked | Totals
 ```
 
-Uses: [`StatKey`](#statkey), [`ValueRef`](#valueref), [`Select`](#select), [`Condition`](#condition), [`Totals`](#totals).
+Uses: [`StatKey`](#statkey), [`ValueRef`](#valueref), [`Select`](#select), [`Condition`](#condition), [`JournalAsked`](#journalasked), [`Totals`](#totals).
 
 ## Applied
 
@@ -1009,6 +1010,7 @@ Being data, a condition stays serialisable and the content checker can check it.
 import type { Condition } from '@ifloom/engine'
 type Condition =
   | { kv: string; is?: KvValue | readonly KvValue[]; of?: string; } & Range
+  | JournalAsked & Range
   | { all: Condition[]; }
   | { any: Condition[]; }
   | { not: Condition; }
@@ -1033,7 +1035,7 @@ type Condition =
   | ConditionCall
 ```
 
-Uses: [`KvValue`](#kvvalue), [`Range`](#range), [`Select`](#select), [`PluginArgs`](/docs/api/engine-plugin#pluginargs), [`StoryletOrder`](#storyletorder), [`ConditionCall`](#conditioncall).
+Uses: [`KvValue`](#kvvalue), [`Range`](#range), [`JournalAsked`](#journalasked), [`Select`](#select), [`PluginArgs`](/docs/api/engine-plugin#pluginargs), [`StoryletOrder`](#storyletorder), [`ConditionCall`](#conditioncall).
 
 ## ConditionCall
 
@@ -1099,6 +1101,8 @@ type Content = {
   kv?: Record<string, KvValue>
   resets?: Record<string, KvValue>
   storylines?: StorylineDef[]
+  journal?: JournalEntryDef[]
+  journalTags?: JournalTagDef[]
   actions?: ActionDef[]
   triggers?: TriggerDef[]
   inputs?: InputDef[]
@@ -1139,6 +1143,8 @@ type Content = {
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The pack's starting kv store, by key. A later pack's value replaces an earlier one's. |
 | `resets` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The pack's keys reset each turn, by key. A later pack's value replaces an earlier one's. |
 | `storylines` | [`StorylineDef[]`](#storylinedef) | yes |  | The pack's storylines, merged by id over the content's. |
+| `journal` | [`JournalEntryDef[]`](#journalentrydef) | yes |  | The pack's journal entries. A later pack's entry replaces an earlier one with the same id. |
+| `journalTags` | [`JournalTagDef[]`](#journaltagdef) | yes |  | The pack's journal tags. A later pack's tag replaces an earlier one with the same id. |
 | `actions` | [`ActionDef[]`](#actiondef) | yes |  | The pack's actions, by id. A later pack's action replaces an earlier one with the same id. |
 | `triggers` | [`TriggerDef[]`](#triggerdef) | yes |  | The pack's triggers, merged by id over the content's. |
 | `inputs` | [`InputDef[]`](#inputdef) | yes |  | The pack's inputs, merged by id over the content's. |
@@ -1542,6 +1548,7 @@ type Effect =
   | { kv: string; to: KvValue | AmountObject; of?: string; }
   | { kv: string; by: Amount; upTo?: Amount; downTo?: Amount; of?: string; }
   | { kv: string; random: [Amount, Amount]; of?: string; }
+  | { journal: string; with?: Readonly<Record<string, Amount>>; }
   | { audio: string; to?: string | null; }
   | { link: string; of: string; toward: string; to: boolean; }
   | { turn: true | { by: number; }; }
@@ -2235,6 +2242,8 @@ type Game = {
   kv?: Record<string, KvValue>
   resets?: Record<string, KvValue>
   storylines?: StorylineDef[]
+  journal?: JournalEntryDef[]
+  journalTags?: JournalTagDef[]
   actions?: ActionDef[]
   triggers?: TriggerDef[]
   inputs?: InputDef[]
@@ -2279,6 +2288,8 @@ type Game = {
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The kv store a new game starts with, such as the stretch it opens in, `{ phase: 'arrival' }`. |
 | `resets` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The keys the engine puts back at the start of each turn, with the value each goes back to. Use them to count something once a turn. |
 | `storylines` | [`StorylineDef[]`](#storylinedef) | yes |  | The game's storylines, threads of story each with its own kv store, which a `closeStoryline` effect rests for some turns. None if left out. |
+| `journal` | [`JournalEntryDef[]`](#journalentrydef) | yes |  | The game's journal entries. None if left out. |
+| `journalTags` | [`JournalTagDef[]`](#journaltagdef) | yes |  | The game's journal tags, in the order a UI lists them. None if left out. |
 | `actions` | [`ActionDef[]`](#actiondef) | yes |  | The game's actions, by id. None if left out. An action with a `label` is a button in the room while no scene is open, and one with no label is done only by `{ type: 'action', id }`. |
 | `triggers` | [`TriggerDef[]`](#triggerdef) | yes |  | The game's triggers, effects that run by themselves the first time a condition holds. They fire in this order. |
 | `inputs` | [`InputDef[]`](#inputdef) | yes |  | The game's inputs, the fields the player fills in, each writing a kv key. |
@@ -2402,6 +2413,7 @@ type GameRules<S = any> = {
   scene?: ((state: GameState, context: PluginContext<S>) => RoomScene | undefined)
   action?: ((state: GameState, id: string, context: PluginContext<S>) => ActionDef | undefined)
   values?: Record<string, (state: GameState, args: PluginArgs, context: PluginContext<S>) => string | number>
+  moment?: ((state: GameState, context: PluginContext<S>) => Record<string, KvValue> | undefined)
   label?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   start?: ((game: Game) => S)
   shapes?: ShapeTable
@@ -2415,6 +2427,7 @@ type GameRules<S = any> = {
   onCommand?: ((before: GameState, after: GameState, context: PluginContext<S>) => GameState)
   guard?: ((state: GameState, asked: Asked, context: PluginContext<S>) => Refusal | undefined)
   price?: ((state: GameState, asked: Asked, context: PluginContext<S>) => string[] | undefined)
+  momentLabel?: ((state: GameState, moment: Readonly<Record<string, KvValue>>, context: PluginContext<S>) => string | undefined)
   saveName?: ((state: GameState, context: PluginContext<S>) => string | undefined)
   profile?: ((state: GameState, previous: GameState, stored: unknown, context: PluginContext<S>) => unknown)
   check?: (game: Game, tools: CheckTools) => PluginProblem[]
@@ -2435,6 +2448,7 @@ type GameRules<S = any> = {
 | `scene` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`RoomScene`](/docs/api/engine-plugin#roomscene) `\| undefined)` | yes |  | Returns the `RoomScene` the screen shows while no scene is open, such as a location's description or a dashboard's heading. The first plugin that answers fills it. With none, the room shows the game's title and its actions. |
 | `action` | `((state:` [`GameState`](#gamestate)`, id: string, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`ActionDef`](#actiondef) `\| undefined)` | yes |  | Returns one of the plugin's actions that isn't among its `actions` now, by id without the prefix, such as an app's. Undefined when there is none. `{ type: 'action', id: '<plugin>/<id>' }` runs it, as for an action with a cost or effects. Without this provider, the engine looks the id up among the plugin's `actions`. |
 | `values` | `Record<string, (state:` [`GameState`](#gamestate)`, args:` [`PluginArgs`](/docs/api/engine-plugin#pluginargs)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string…` | yes |  | The plugin's values, words and numbers content reads by name with arguments, as a condition is asked. Prose prints one as `{{id/name channel=texts}}`, and an `Amount` reads one as `{ value: 'id/name', with }`. |
+| `moment` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => Record<string,` [`KvValue`](#kvvalue)`> \| undefined)` | yes |  | Returns the moment it is now, for a plugin that keeps the time, as plain values a save can keep, such as the calendar's `{ day: 3, period: 'morning' }`. The journal dates its entries with it. The first plugin that answers dates them. With none, they have only their turn. |
 | `label` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". |
 | `start` | `((game:` [`Game`](#game)`) => S)` | yes |  | Returns the plugin's state in a new game. A plugin with no state leaves it out. |
 | `shapes` | [`ShapeTable`](/docs/api/engine-plugin#shapetable) | yes |  | The shapes of the plugin's state, data lists and traits, made from their types. A save or a mod that doesn't fit is refused, rather than loaded to crash later. Without it, the plugin's own parts go unchecked. |
@@ -2448,6 +2462,7 @@ type GameRules<S = any> = {
 | `onCommand` | `((before:` [`GameState`](#gamestate)`, after:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`GameState`](#gamestate)`)` | yes |  | The hook run after every command that took, with the state before and the state after. It returns the next state, and its context is the state after. |
 | `guard` | `((state:` [`GameState`](#gamestate)`, asked:` [`Asked`](/docs/api/engine-plugin#asked)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>` [`Refusal`](/docs/api/engine-plugin#refusal) `\| undefined)` | yes |  | Returns a `Refusal` for a command, given the effects it would apply, or undefined to let it through. The engine asks it after the locks, of every command but the ones that ignore locks. |
 | `price` | `((state:` [`GameState`](#gamestate)`, asked:` [`Asked`](/docs/api/engine-plugin#asked)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string[] \| undefined)` | yes |  | Returns the plugin's words for what a button costs that the engine can't say, such as `['until evening']`. The engine asks it with the button's command and the effects it would apply, as it asks `guard`. |
+| `momentLabel` | `((state:` [`GameState`](#gamestate)`, moment: Readonly<Record<string,` [`KvValue`](#kvvalue)`>>, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>)…` | yes |  | Returns the words for a moment its `moment` gave before, such as "Day 3 · Wednesday morning". The moment comes from a save, so an earlier version of the plugin may have made it. |
 | `saveName` | `((state:` [`GameState`](#gamestate)`, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) => string \| undefined)` | yes |  | Returns the name a save is listed under, such as the name the player typed. It is kept as `SaveMeta.playerName` and shown for `@you`'s lines. The first that answers names it, the game's first. With none, saves have no player name. |
 | `profile` | `((state:` [`GameState`](#gamestate)`, previous:` [`GameState`](#gamestate)`, stored: unknown, context:` [`PluginContext`](/docs/api/engine-plugin#plugincontext)`<S>) =>…` | yes |  | Returns the value the plugin keeps in the player's profile, which outlives saves and new games, such as earned achievements. Return undefined to leave the stored value. The runner asks it after every command that took, with the state after, the state before and the value the plugin's profile namespace (its id) holds now. Only a runner with a `profile` asks, and `apply` never does. |
 | `check` | `(game:` [`Game`](#game)`, tools:` [`CheckTools`](/docs/api/engine-plugin#checktools)`) =>` [`PluginProblem[]`](/docs/api/engine-plugin#pluginproblem) | yes |  | Returns the problems the plugin's own rules find that a reference can't express, such as two entries with one id or an exit to nowhere. The content checker runs it after the references. `tools` words problems with anything else the plugin names as the checker does. |
@@ -2479,6 +2494,7 @@ type GameState = {
   draws: { turn: number; counts: Record<string, number> }
   storylines: Record<string, StorylineState>
   notices: Notice[]
+  journal: JournalState
   fired: Record<string, number>
   settings: Record<string, KvValue>
   stats: Stats
@@ -2514,6 +2530,7 @@ type GameState = {
 | `draws` | `{ turn: number; counts: Record<string, number> }` |  |  | The number of times the turn `turn` has made each draw, a key's `random` or an `each`'s `draw`, so the same draw made again is a new one. |
 | `storylines` | `Record<string,` [`StorylineState`](#storylinestate)`>` |  |  | The storylines a save keeps, by id, each with its kv store and the turn it stays closed until. |
 | `notices` | [`Notice[]`](#notice) |  |  | The notices the game has raised, oldest first. The state keeps the last 50. |
+| `journal` | [`JournalState`](#journalstate) |  |  | The entries written down so far. |
 | `fired` | `Record<string, number>` |  |  | The turn each trigger last fired on, by trigger id. |
 | `settings` | `Record<string,` [`KvValue`](#kvvalue)`>` |  |  | The value of each `play` setting the game declares, by id. |
 | `stats` | [`Stats`](#stats) |  |  | The player's stats, by id. An entity's stats are kept on the entity. |
@@ -2944,6 +2961,161 @@ type JoinDraw = {
 |---|---|---|---|---|
 | `join` | [`DrawnValue[]`](#drawnvalue) |  |  | The parts, in order. |
 | `with` | `string` | yes |  | The text between the parts. A space if left out. |
+
+## JournalAsked
+
+Type. Explained in [Journal](/docs/reference/journal#journalasked).
+
+The journal entries a `journal` condition or amount asks about, by the entry's id or by a tag.
+
+```ts shape
+import type { JournalAsked } from '@ifloom/engine'
+type JournalAsked = {
+  journal: string | { tag: string }
+  with?: WordArgs
+  within?: Amount
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `journal` | `string \| { tag: string }` |  |  | The entry's id, or a tag's in `{ tag }` for any entry with it. |
+| `with` | [`WordArgs`](#wordargs) | yes |  | Only entries written with these arguments. Any an entry was given besides these don't matter. |
+| `within` | [`Amount`](#amount) | yes |  | Only entries of the last so many turns, 1 for this turn alone. |
+
+## JournalEntry
+
+Type. Explained in [Journal](/docs/reference/journal#journalentry).
+
+An entry as the player sees it, in `view.journal.entries`.
+
+```ts shape
+import type { JournalEntry } from '@ifloom/engine'
+type JournalEntry = {
+  key: string
+  id: string
+  title: string | null
+  text: string
+  image: string | null
+  tag: string | null
+  weight: number
+  turn: number
+  when: string
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `key` | `string` |  |  | The entry's key, unique in the list, for a UI that needs one. |
+| `id` | `string` |  |  | The entry's id in content. |
+| `title` | `string \| null` |  |  | The entry's heading, filled in, or null when it has none. |
+| `text` | `string` |  |  | The entry's words, with its arguments and tokens filled in. |
+| `image` | `string \| null` |  |  | The entry's picture's path, through `artSrc`. It's null when there is none. |
+| `tag` | `string \| null` |  |  | The id of the entry's tag, or null when it has none. |
+| `weight` | `number` |  |  | The entry's weight, 1 unless content gives another. |
+| `turn` | `number` |  |  | The turn the entry was written in, counted as `view.turn` is. |
+| `when` | `string` |  |  | The entry's date as the player reads it, the calendar's line for that day or the turn. |
+
+## JournalEntryDef
+
+Type. Explained in [Journal](/docs/reference/journal#journalentrydef).
+
+An entry the game declares in `journal`, written down in play by the `journal` effect as often as it happens.
+
+```ts shape
+import type { JournalEntryDef } from '@ifloom/engine'
+type JournalEntryDef = {
+  id: string
+  title?: string
+  text: string
+  args?: string[]
+  tag?: string
+  weight?: number
+  image?: string
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `id` | `string` |  |  | The entry's id, unique among the game's journal entries. |
+| `title` | `string` | yes |  | The entry's heading, such as a headline. It can use the entry's arguments, as `text` can. |
+| `text` | `string` |  |  | The entry's words. `$area` in them stands for the argument `area`, and tokens are filled when the entry is shown. |
+| `args` | `string[]` | yes |  | The names of the arguments the words use, without the `$`. |
+| `tag` | `string` | yes |  | The id of the entry's tag, from `journalTags`. |
+| `weight` | `number` | yes |  | The entry's weight against the others of its turn, for a front page that leads with the heaviest. It's 1 if left out. |
+| `image` | `string` | yes |  | The entry's picture, a path in the game's `art/` folder. |
+
+## journalEntryOf
+
+Function. Explained in [Journal](/docs/reference/journal#journalentryof).
+
+Returns the journal entry the game declares with this id. Undefined when there's none.
+
+```ts shape
+import { journalEntryOf, type Game } from '@ifloom/engine'
+function journalEntryOf(game: Game, id: string): JournalEntryDef | undefined
+```
+
+Uses: [`Game`](#game), [`JournalEntryDef`](#journalentrydef).
+
+## JournalState
+
+Type. Explained in [Journal](/docs/reference/journal#journalstate).
+
+The journal a save keeps, in `state.journal`. It holds no words, which the engine reads from content.
+
+```ts shape
+import type { JournalState } from '@ifloom/engine'
+type JournalState = {
+  written: WrittenEntry[]
+  dropped: Record<string, number>
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `written` | [`WrittenEntry[]`](#writtenentry) |  |  | The entries written, oldest first. |
+| `dropped` | `Record<string, number>` |  |  | The number of older entries the save no longer keeps, by entry id, so a count never goes down. |
+
+## JournalTagDef
+
+Type. Explained in [Journal](/docs/reference/journal#journaltagdef).
+
+A tag the game declares in `journalTags`, which sorts entries, such as the news from the diary.
+
+```ts shape
+import type { JournalTagDef } from '@ifloom/engine'
+type JournalTagDef = {
+  id: string
+  name: string
+  keep?: number
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `id` | `string` |  |  | The tag's id, unique among the journal's tags. |
+| `name` | `string` |  |  | The tag's name, such as "News". |
+| `keep` | `number` | yes |  | The number of the tag's entries the save keeps, the newest. It's 200 if left out. |
+
+## JournalView
+
+Type. Explained in [Journal](/docs/reference/journal#journalview).
+
+The journal as the player sees it, in `view.journal`.
+
+```ts shape
+import type { JournalView } from '@ifloom/engine'
+type JournalView = {
+  entries: JournalEntry[]
+  tags: { id: string; name: string }[]
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `entries` | [`JournalEntry[]`](#journalentry) |  |  | The entries the save keeps, newest first. |
+| `tags` | `{ id: string; name: string }[]` |  |  | The game's tags, in the order declared, for tabs or headings. |
 
 ## jump
 
@@ -3793,6 +3965,8 @@ type Pack = {
   kv?: Record<string, KvValue>
   resets?: Record<string, KvValue>
   storylines?: StorylineDef[]
+  journal?: JournalEntryDef[]
+  journalTags?: JournalTagDef[]
   actions?: ActionDef[]
   triggers?: TriggerDef[]
   inputs?: InputDef[]
@@ -3836,6 +4010,8 @@ type Pack = {
 | `kv` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The pack's starting kv store, by key. A later pack's value replaces an earlier one's. |
 | `resets` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The pack's keys reset each turn, by key. A later pack's value replaces an earlier one's. |
 | `storylines` | [`StorylineDef[]`](#storylinedef) | yes |  | The pack's storylines, merged by id over the content's. |
+| `journal` | [`JournalEntryDef[]`](#journalentrydef) | yes |  | The pack's journal entries. A later pack's entry replaces an earlier one with the same id. |
+| `journalTags` | [`JournalTagDef[]`](#journaltagdef) | yes |  | The pack's journal tags. A later pack's tag replaces an earlier one with the same id. |
 | `actions` | [`ActionDef[]`](#actiondef) | yes |  | The pack's actions, by id. A later pack's action replaces an earlier one with the same id. |
 | `triggers` | [`TriggerDef[]`](#triggerdef) | yes |  | The pack's triggers, merged by id over the content's. |
 | `inputs` | [`InputDef[]`](#inputdef) | yes |  | The pack's inputs, merged by id over the content's. |
@@ -6576,6 +6752,7 @@ type View = {
   entities: EntitiesView[]
   turn: number
   notices: NoticesView
+  journal: JournalView
   inputs: InputView[]
   settings: SettingView[]
   stats: StatView[]
@@ -6600,6 +6777,7 @@ type View = {
 | `entities` | [`EntitiesView[]`](#entitiesview) |  |  | Each listed kind with its listed, visible entities, in the order the kinds are declared. A kind whose `listed` is false is left out, and a listed kind with no entities shows empty. |
 | `turn` | `number` |  |  | The number of turns that have passed, 0 on the first. |
 | `notices` | [`NoticesView`](#noticesview) |  |  | The notices the player hasn't dismissed, with a count for each tag. |
+| `journal` | [`JournalView`](#journalview) |  |  | The journal, with its words filled in. |
 | `inputs` | [`InputView[]`](#inputview) |  |  | The inputs on offer now, in the order the game declares them, each with its value. |
 | `settings` | [`SettingView[]`](#settingview) |  |  | Every setting the game declares, in order, for a settings page. |
 | `stats` | [`StatView[]`](#statview) |  |  | The player's listed stats the player can see now, in the order the game declares them. |
@@ -6826,6 +7004,33 @@ function writeEntity(state: GameState, ref: string, next: EntityState): GameStat
 ```
 
 Uses: [`GameState`](#gamestate), [`EntityState`](#entitystate).
+
+## WrittenEntry
+
+Type. Explained in [Journal](/docs/reference/journal#writtenentry).
+
+An entry as a save keeps it, in the order written. Its words stay in content.
+
+```ts shape
+import type { WrittenEntry } from '@ifloom/engine'
+type WrittenEntry = {
+  n: number
+  entry: string
+  turn: number
+  moment?: Record<string, KvValue>
+  with?: Record<string, string | number>
+  names?: Record<string, string>
+}
+```
+
+| Field | Type | Optional | Default | Description |
+|---|---|---|---|---|
+| `n` | `number` |  |  | The entry's number, counting every entry ever written from 1. |
+| `entry` | `string` |  |  | The entry's id in `journal`. |
+| `turn` | `number` |  |  | The turn the entry was written in, from 0. |
+| `moment` | `Record<string,` [`KvValue`](#kvvalue)`>` | yes |  | The moment the entry was written, as the plugin that keeps the time gives it, such as the calendar's day and period. |
+| `with` | `Record<string, string \| number>` | yes |  | The entry's arguments, each an entity, some text or the number it was then. |
+| `names` | `Record<string, string>` | yes |  | The names of the entities made in play among the arguments, for when one is gone. |
 
 ## YOU
 

@@ -24,6 +24,7 @@ import type { EntityCard, EntityTable } from './entities.tsx'
 import type { RegionMap } from './map.tsx'
 import type { StatChart } from './chart.tsx'
 import type { LinkBoard } from './board.tsx'
+import type { JournalList } from './journal.tsx'
 import type { InputField, InputFields } from './inputs.tsx'
 import type { Backlog } from './backlog.tsx'
 import type { SavesMenu } from './saves.tsx'
@@ -241,6 +242,15 @@ export const PART_KEYS = [
   'link-board-card',
   'link-board-list',
   'link-board-hint',
+  // The journal's entries
+  'journal',
+  'journal-day',
+  'journal-when',
+  'journal-entry',
+  'journal-title',
+  'journal-text',
+  'journal-image',
+  'journal-empty',
   'inputs',
   'input',
   'input-label',
@@ -413,6 +423,8 @@ export interface OverridableComponents {
   StatChart: Override<PropsOf<typeof StatChart>>
   /** The replacement for `LinkBoard`. */
   LinkBoard: Override<PropsOf<typeof LinkBoard>>
+  /** The replacement for `JournalList`. */
+  JournalList: Override<PropsOf<typeof JournalList>>
   /** The replacement for `InputFields`. */
   InputFields: Override<PropsOf<typeof InputFields>>
   /** The replacement for `InputField`. */

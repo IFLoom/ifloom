@@ -104,6 +104,13 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
+      # An empty changeset (`npx changeset add --empty`) releases nothing, but changesets/action publishes nothing while
+      # one is waiting, and opens no pull request to use it up. So with only empty ones waiting, they go first. This is in
+      # the job's checkout alone: the next version commit deletes them from the repository.
+      - run: |
+          for file in .changeset/*.md; do
+            [ "$file" = .changeset/README.md ] || grep -qE "^[\"'].+[\"']: *(patch|minor|major)" "$file" || rm -v "$file"
+          done
       - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           version-script: npm run release:version

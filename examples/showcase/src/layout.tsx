@@ -4,6 +4,7 @@ import {
   Game,
   GameMenu,
   InputFields,
+  JournalSection,
   NoticeStrip,
   Notices,
   Overlay,
@@ -23,7 +24,6 @@ import { CheatsButton } from '@ifloom/plugin-unlocks/react'
 import { DebugCard } from '@ifloom/plugin-debug/react'
 import { DeviceButtons } from '@ifloom/plugin-devices/react'
 import { INVENTORY_WORDS, InventoryCard } from '@ifloom/plugin-inventory/react'
-import { JournalSection } from '@ifloom/plugin-journal/react'
 import { places } from '@ifloom/plugin-places'
 import { Exits, LocationCard } from '@ifloom/plugin-places/react'
 import { QuestsSection } from '@ifloom/plugin-quests/react'

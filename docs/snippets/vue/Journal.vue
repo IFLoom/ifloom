@@ -5,10 +5,10 @@ import { view } from './runner.ts'
 </script>
 
 <template>
-  <template v-if="view.plugins.journal">
+  <template v-if="view.journal.entries.length">
     <h3>Journal</h3>
-    <template v-for="(entry, at) in view.plugins.journal.entries" :key="entry.key">
-      <h4 v-if="entry.when !== view.plugins.journal.entries[at - 1]?.when">{{ entry.when }}</h4>
+    <template v-for="(entry, at) in view.journal.entries" :key="entry.key">
+      <h4 v-if="entry.when !== view.journal.entries[at - 1]?.when">{{ entry.when }}</h4>
       <strong v-if="entry.title">{{ entry.title }}</strong>
       <p>{{ entry.text }}</p>
     </template>

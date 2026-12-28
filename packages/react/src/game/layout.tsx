@@ -4,6 +4,7 @@ import { ChoiceList } from './choices.tsx'
 import { useGame } from './context.tsx'
 import { groupActions, type ActionGroup } from './groups.ts'
 import { InputFields } from './inputs.tsx'
+import { JournalSection } from './journal.tsx'
 import { GameMenu } from './menu.tsx'
 import { Notices } from './notices.tsx'
 import { PanelHost } from './panels.tsx'
@@ -78,6 +79,7 @@ export function DefaultLayout() {
           <StatList />
           <Plugins at="stats" />
         </Section>
+        <JournalSection />
         <Plugins at="sidebar" />
       </Sidebar>
       <Story>

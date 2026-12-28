@@ -11,6 +11,7 @@ import { customCall } from './calls.ts'
 import { featureContext } from './core.ts'
 import type { FeatureContext } from './features/feature.ts'
 import { countSelect, counting, selectReferences, totalling, totalProblems, totalReferences, TOTALS } from './features/entities.ts'
+import { journalReferences, writtenCount, type JournalAsked } from './features/journal.ts'
 import { kvValue, ownerReferences } from './features/kv.ts'
 import { pastValue, statValue } from './features/stats.ts'
 import { ofKind } from './entities.ts'
@@ -39,6 +40,7 @@ export function amountIn(state: GameState, game: Game, amount: Amount, cx: Featu
     return finite(typeof read === 'string' ? Number(read) : read)
   }
   if ('count' in amount) return counting(state, amount, game, cx)
+  if ('journal' in amount) return game ? writtenCount(state, amount, game, cx) : 0
   if ('over' in amount) return totalling(state, amount, game, cx, (part) => amountIn(state, game, part, cx))
   // A formula: its strings are the player's stats, and its members can be any amount.
   const raw = amount as Raw
@@ -64,7 +66,7 @@ export function amountIn(state: GameState, game: Game, amount: Amount, cx: Featu
  * owner that isn't there.
  *
  * An amount is a number, a stat (the player's by id, or `{ stat, of }`), a kv key's number (`{ kv, of }`), a value by
- * name (`{ value, with }`), a count of entities (`{ count }`), a total over them (`{ total, over }`) or a formula of
+ * name (`{ value, with }`), a count of entities (`{ count }`) or of what was written down (`{ journal }`), a total over them (`{ total, over }`) or a formula of
  * these.
  */
 export function amountOf(state: GameState, game: Game, amount: Amount): number {
@@ -109,7 +111,7 @@ export function boundReferences(condition: Condition): Reference[] {
 const isTotal = (amount: Raw): boolean => 'over' in amount || TOTALS.some((key) => key in amount)
 
 /** What an amount is, in words, for a problem: the shapes it can take. */
-const SHAPES = 'a number, a stat id, a formula, { stat }, { kv }, { value }, { count } or { total, over }'
+const SHAPES = 'a number, a stat id, a formula, { stat }, { kv }, { value }, { count }, { journal } or { total, over }'
 
 /** Returns the problems with an amount's shape, or an empty list when it is well formed. */
 export function amountProblems(amount: unknown): string[] {
@@ -122,6 +124,10 @@ export function amountProblems(amount: unknown): string[] {
   if ('value' in amount) return text('value') ? [] : ['an amount { value } names a value']
   if (isTotal(amount)) return totalProblems(amount)
   if ('count' in amount) return typeof amount.count === 'string' || isRecord(amount.count) ? [] : ['an amount { count } names a kind or a selection']
+  if ('journal' in amount)
+    return text('journal') || (isRecord(amount.journal) && typeof amount.journal.tag === 'string')
+      ? []
+      : ['an amount { journal } names an entry, or a tag in { tag }']
   for (const list of LISTS) if (Array.isArray(amount[list])) return (amount[list] as unknown[]).flatMap(amountProblems)
   if ('scale' in amount) return [...amountProblems(amount.scale), ...(typeof amount.by === 'number' ? [] : ['a { scale } formula needs a number in by'])]
   if ('clamp' in amount) return amountProblems(amount.clamp)
@@ -139,6 +145,7 @@ export function amountReferences(amount: unknown): Reference[] {
   if (typeof amount.value === 'string') return [{ value: amount.value, with: isRecord(amount.with) ? amount.with : undefined }]
   if (isTotal(amount)) return totalReferences(amount as Totals)
   if ('count' in amount) return typeof amount.count === 'string' || isRecord(amount.count) ? selectReferences(countSelect(amount as never)) : []
+  if ('journal' in amount) return journalReferences(amount as JournalAsked)
   for (const list of LISTS) if (Array.isArray(amount[list])) return (amount[list] as unknown[]).flatMap(amountReferences)
   if ('scale' in amount) return amountReferences(amount.scale)
   if ('clamp' in amount) return amountReferences(amount.clamp)

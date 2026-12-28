@@ -64,6 +64,7 @@ A plugin builds these in its `references`, a trait's `references`, an argument's
 | `{ stat, of, writes }` | A stat read, or written with `writes`, on the player or on `of`. |
 | `{ stat, starts }` | A stat an entity of the kind `starts` is given a value for. |
 | `{ storyline }`, `{ kind }`, `{ trait }`, `{ action }`, `{ input }`, `{ minigame }`, `{ timer }`, `{ checkpoint }` | An id the game has to declare. A plugin's action, with a `/`, isn't checked. A timer's `to` and `by` have to be milliseconds. |
+| `{ journal, with, writes }`, `{ journalTag }` | A journal entry, or a tag in `{ tag }`, that the game has to declare, with arguments the entry takes. With `writes`, every argument it takes has to be there. |
 | `{ someone }` | Someone: `'player'`, `'you'` or a unique entity, checked as [someone](#someone) is. |
 | `{ protagonist }` | Whom a `you` effect makes the player play, checked as [protagonists](#someone) are. |
 | `{ receiver }` | A call that needs a plugin that keeps things, or with an id, that plugin, checked as [receivers](#receivers) are. |
@@ -161,6 +162,7 @@ The checker reports each problem at a `where` that names what the problem is in.
 | `phrase <name>` | Each problem [phrases](/docs/reference/phrases#checks) lists, and each row's `when` and markup under `phrase <name> row <n>`. |
 | `changes` | `stats names "…", which is no stat` for an id in [`changes.stats`](/docs/reference/changes#changesdef), and `stats must be a list of stat ids`. |
 | `timer <id>` | `a timer needs ms above 0`, `two timers share this id`, and its `effects`. See [timers](/docs/reference/timers#checks). |
+| `journal <id>`, `journal tag <id>` | `$who is in its words but not in its args`, `unknown journal tag "…"`, its `image` file, `keep must be a whole number, 1 or more`, and two entries or tags with one id. See [the journal](/docs/reference/journal#checks). |
 | `setting <id>` | `a choice with no options`, `min is above max`, `step must be above 0`, and a `default` the setting can't take, such as `default 9 is not between 0 and 5`. |
 | `stat <id>` | `belongs to unknown kind "…"` for its `of`, `no game value named "…"` or `no plugin value named "…"` for a `max: { value }`, its `visible` and its `ui`, and each problem [stats](/docs/reference/stats#checks) lists for a [formula](/docs/reference/stats#formula) and [levels](/docs/reference/stats#statlevels). |
 | `entity <kind>:<id>` | `unknown kind "…"`, `no <kind> stat named "…"`, `stat "…" is derived: it is worked out, never written`, `an entity id must not be a whole number`, what its `visible` names, and its `image` file. Where a plugin starts it, such as the inventory's `inventory/at`, is that plugin's trait, checked as [traits](#traits) are. |
@@ -215,6 +217,7 @@ The checker walks every condition, inside `all`, `any`, `not` and a `count`'s `w
 | `no game condition named "…"`, `no plugin condition named "…"` | A call names a condition nobody declares, in the game's `rules` for a `game/` name or else in the plugin its name starts with. It adds `; the game has no plugin "…"` when the game lacks that plugin, and a hint to write `game/` in front for a name with no `/`. |
 | `minigame key "…" is not in any minigame's kv` | A `kv` condition with `of: 'minigame'` names a key no [minigame](/docs/reference/minigames) declares. |
 | `unknown timer "…"` | A `timer` condition names a timer the game doesn't declare. |
+| `unknown journal entry "…"`, `unknown journal tag "…"` | A `journal` condition names an entry or a tag the game doesn't declare. |
 | `unknown setting "…"` | A `setting` condition names a setting the game doesn't declare. |
 | `setting "…" is a ui setting; conditions read only play settings` | A `setting` condition names a `ui` [setting](/docs/reference/settings), which the state never holds. |
 | `<value> for setting "…" is not …` | An `is` the setting can't take: not `true` or `false` for a toggle, not an option of a choice, or outside a range's bounds or steps. |
@@ -247,11 +250,12 @@ A call to a plugin's condition is also checked for what the plugin's [references
 | `dice have … sides; a die needs at least 2`, `… dice; a roll throws 1 to 100` | A `roll` effect's dice are out of range, in notation or as `{ count, sides }`. |
 | `roll key "…" must be letters, digits and _, not starting with a digit, so {{key}} can show it` | The kv key a `roll` effect names isn't a plain name. |
 | `roll plus: …`, `roll against: …` | A `roll` effect's `plus` or `against` isn't an amount the engine can read. |
-| `an amount is a number, a stat id, a formula, { stat }, { kv }, { value }, { count } or { total, over }; …` | An [`Amount`](/docs/reference/amounts) has a shape the engine can't read. |
+| `an amount is a number, a stat id, a formula, { stat }, { kv }, { value }, { count }, { journal } or { total, over }; …` | An [`Amount`](/docs/reference/amounts) has a shape the engine can't read. |
 | `unknown checkpoint "…"` | A [`load`](/docs/reference/commands#load) command names a checkpoint the game doesn't declare. |
 | `'auto' is the autosave's slot, which would write over this one; give the checkpoint another id` | A [checkpoint](/docs/reference/game#checkpoints) has the id `auto`. |
 | `a checkpoint needs a when, the moment to save at` | A checkpoint has no `when`. |
 | `unknown timer "…"` | A `timer` effect names a timer the game doesn't declare. It does nothing. |
+| `unknown journal entry "…"`, `the journal entry "…" takes …` | A `journal` effect names an entry the game doesn't declare, or gives it the wrong arguments. |
 | `a timer’s to must be a number of milliseconds above 0, or null to stop it`, `a timer’s by must be a number of milliseconds` | A `timer` effect's `to` or `by` is out of range. |
 | `jumps to point "…", but a jump only works as a choice's effect in the scene that has that point` | A [`point`](/docs/reference/effects#point) effect sits anywhere but a data scene's choice. In a choice, the scene's [flow checks](/docs/reference/flows#checks) read it. |
 

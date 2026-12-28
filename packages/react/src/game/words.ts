@@ -93,6 +93,9 @@ export const UI_STRINGS = {
   showChart: 'Show the chart',
   // a board of linked entities
   boardHint: 'Choose a card to see more.',
+  // what the journal has written down
+  journal: 'Journal',
+  journalEmpty: 'Nothing written yet.',
 } as const
 
 /** The key of one of the React UI's own words, such as `'stats'` or `'newGame'`. */

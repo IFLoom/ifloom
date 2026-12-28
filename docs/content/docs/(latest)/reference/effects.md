@@ -297,6 +297,17 @@ Starts, stops or changes one of the game's [timers](/docs/reference/timers), by 
 
 A timer at 0 runs out on the next [`tick`](/docs/reference/commands#tick), which stops it and runs its `effects`.
 
+### journal
+
+Writes one of the game's [journal](/docs/reference/journal) entries down now, by its id in `journal`, with its arguments in `with`. The same entry can be written any number of times, and one the game doesn't declare does nothing.
+
+```ts fragment
+{ journal: 'review' }
+{ journal: 'hired', with: { who: '$', wage: { stat: 'wage', of: '$' } } }
+```
+
+A string in `with` is an entity's reference or text, never a stat. A number that comes from the game is an [amount](/docs/reference/amounts#amount) written as an object, which the engine works out and keeps as the entry is written.
+
 ### roll
 
 Throws dice and keeps the total in the kv store under the key `roll` names, so `{ kv: 'skim', gte: 8 }` tests it and `{{skim}}` prints it. The engine records the roll too, for the [`roll` condition](/docs/reference/conditions#roll) and for `view.rolls`. [Dice rolls](/docs/reference/rolls) describes the fields, the notation and how each die is drawn.

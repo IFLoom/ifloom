@@ -97,6 +97,9 @@
  * `Pack.pools`, and the `{ drawsFrom }` reference. Links between entities: the `link` condition and
  * effect, `toward` on a stat, `GameState.links`, `Game.links` and `Pack.links`, and the `{ link }` and
  * `{ links }` references. A stat's past: `GameState.history`, and `ago` in a `{ stat }` reference.
+ * The journal, once a plugin: the `journal` condition and effect, `GameState.journal`, `Game.journal`,
+ * `Game.journalTags` and the same in `Pack`, `View.journal`, and the `{ journal }` and `{ journalTag }`
+ * references.
  */
 import type { Block } from '../../src/scene.ts'
 import type {
@@ -145,6 +148,10 @@ import type {
   Phrases,
   RollsState,
   RunningTimer,
+  JournalEntryDef,
+  JournalState,
+  JournalTagDef,
+  JournalView,
   TimerDef,
   TimerView,
   SavingView,
@@ -255,6 +262,8 @@ export type FrozenCondition =
   | { turn: FrozenRange }
   /** A timer: bare, whether it is running; with a range, its milliseconds left. */
   | ({ timer: string } & FrozenRange)
+  /** What was written in the journal: an entry, or any with a tag. */
+  | ({ journal: string | { tag: string }; with?: Record<string, string | number | Amount>; within?: Amount } & FrozenRange)
   /** The latest roll under a key: made, passed or failed, critical. */
   | { roll: string; passed?: boolean; critical?: boolean | 'max' | 'min' }
   /** A plugin's condition in short: `{ 'quests/done': { quest: 'bakery' } }`. See `ConditionCall`. */
@@ -320,6 +329,8 @@ export type FrozenGameState = {
   rolls: RollsState
   /** The running timers, by id. */
   timers: Record<string, RunningTimer>
+  /** The journal's entries written so far. */
+  journal: JournalState
   /** The stats the last command moved. */
   changes: Change[]
   /** What each stat with a `history` read as past turns began, by stat and then owner. */
@@ -399,6 +410,8 @@ export type FrozenEffect =
   /** Start a timer (for its `ms` or `to`), stop it (`to: null`), or add time (`by`). */
   | { timer: string; to?: number | null }
   | { timer: string; by: number }
+  /** Write a journal entry down. */
+  | { journal: string; with?: Record<string, string | number | Amount> }
   /** Throw dice, keep the total in the kv store under the key, and record the roll. */
   | { roll: string; dice: Dice; plus?: Amount; against?: Amount }
   /** Open a panel by name, with what it needs; `panel: null` closes it. */
@@ -429,6 +442,7 @@ export type FrozenEffectKey =
   | 'sound'
   | 'minigame'
   | 'timer'
+  | 'journal'
   | 'roll'
   | 'panel'
   | 'point'
@@ -526,6 +540,10 @@ export type FrozenGame = {
   minigames?: MinigameDef[]
   /** The game's timers. None if left out. */
   timers?: TimerDef[]
+  /** The game's journal entries. None if left out. */
+  journal?: JournalEntryDef[]
+  /** The game's journal tags. None if left out. */
+  journalTags?: JournalTagDef[]
   /** The game's phrases, by full name. */
   phrases?: Record<string, PhraseRow[] | PhraseWithArgs>
   /** The stats view.changes tracks. */
@@ -594,6 +612,10 @@ export type FrozenPack = {
   minigames?: MinigameDef[]
   /** Timers. A later pack's replaces an earlier one's by id. */
   timers?: TimerDef[]
+  /** Journal entries. A later pack's replaces an earlier one's by id. */
+  journal?: JournalEntryDef[]
+  /** Journal tags. A later pack's replaces an earlier one's by id. */
+  journalTags?: JournalTagDef[]
   /** Phrases, by name, nested objects being groups. */
   phrases?: Phrases
   /** The stats view.changes tracks, added together across packs. */
@@ -670,6 +692,8 @@ export type FrozenView = {
   rolls: Roll[]
   /** The running timers. */
   timers: TimerView[]
+  /** The journal, with its words filled in. */
+  journal: JournalView
   /** The stats the last command moved, each with the words that say what moved. */
   changes: ChangeView[]
   /** Whether the player can save now. */
@@ -732,6 +756,9 @@ export type FrozenReference =
   | { minigameKv: string }
   /** A timer, by id, with a `timer` effect's `to` and `by`, which must be milliseconds. */
   | { timer: string; to?: unknown; by?: unknown }
+  /** A journal entry or a tag, with the arguments given. */
+  | { journal: string | { tag: string }; with?: Record<string, string | number | Amount>; writes?: boolean }
+  | { journalTag: string }
   /** A prose key that needs words. */
   | { prose: string }
   /**

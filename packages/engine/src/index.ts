@@ -144,6 +144,8 @@ export type {
 
 // Timers
 export type { RunningTimer, TimerDef, TimerView } from './features/timers.ts'
+export { journalEntryOf } from './features/journal.ts'
+export type { JournalAsked, JournalEntry, JournalEntryDef, JournalState, JournalTagDef, JournalView, WrittenEntry } from './features/journal.ts'
 
 // Panels
 export type { OpenPanel, ScenePanel } from './features/panels.ts'

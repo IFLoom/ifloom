@@ -28,7 +28,7 @@ const MEMBERS = {
   // Hooks: at an event, the next state.
   hooks: ['onTurn', 'onTurnDone', 'onStat', 'onCommand'],
   // Providers: answers, never a change to the state.
-  providers: ['guard', 'price', 'label', 'saveName', 'scene', 'actions', 'action', 'audio', 'statModifiers', 'view', 'profile'],
+  providers: ['guard', 'price', 'label', 'moment', 'momentLabel', 'saveName', 'scene', 'actions', 'action', 'audio', 'statModifiers', 'view', 'profile'],
   // What entities carry that it gives meaning to: data, each named `<id>/<name>`; the content it brings, under the game's;
   // its calls and what each takes, and its data lists with which of their fields are words a translation can replace.
   declares: ['traits', 'content', 'calls', 'data'],
@@ -124,6 +124,8 @@ describe('the plugin shape (ADR 0009)', () => {
       references: 'checks',
       check: 'checks',
       saveName: 'provider',
+      moment: 'provider',
+      momentLabel: 'provider',
       onTurn: 'hook',
       onTurnDone: 'hook',
       onStat: 'hook',

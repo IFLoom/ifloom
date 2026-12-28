@@ -12,7 +12,6 @@ import { devices } from '@ifloom/plugin-devices'
 import { statuses } from '@ifloom/plugin-statuses'
 import { feed } from '@ifloom/plugin-feed'
 import { jobs } from '@ifloom/plugin-jobs'
-import { journal } from '@ifloom/plugin-journal'
 import { messages } from '@ifloom/plugin-messages'
 import { places } from '@ifloom/plugin-places'
 import { quests } from '@ifloom/plugin-quests'
@@ -57,6 +56,7 @@ const TARGETS = [
   'key',
   'kv',
   'setting',
+  'journal',
   'chose',
   'seen',
   'since',
@@ -102,6 +102,8 @@ const DETAILS = [
   'toward',
   // which plugin that keeps things, for receive, release and owned
   'via',
+  // how many turns back the journal is asked about
+  'within',
   // what a thing is made like, and what a selection picks by
   'like',
   'trait',
@@ -179,8 +181,6 @@ const core = {
 type Call = { custom: string; with?: Record<string, unknown> } | { type: 'custom'; name: string; with?: Record<string, unknown> } | Record<string, unknown>
 
 const SAMPLES: Record<string, Call> = {
-  'conditions:journal/wrote': journal.wrote({ entry: 'leaflets', tag: 'news', with: { street: 'street:mill' }, within: 4, gte: 2 }),
-  'effects:journal/write': journal.write('leaflets', { street: 'street:mill' }),
   'conditions:achievements/earned': achievements.earned('regular'),
   'conditions:achievements/carried': achievements.carried('regular'),
   'effects:achievements/grant': achievements.grant('regular'),
@@ -283,9 +283,6 @@ const SAMPLES: Record<string, Call> = {
 const PLUGIN_NOUNS = [
   // the plugins' own targets
   'achievement',
-  // a journal's entry, and how many turns back to look for one
-  'entry',
-  'within',
   'status',
   'character',
   'location',

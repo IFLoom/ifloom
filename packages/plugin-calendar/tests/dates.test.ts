@@ -112,3 +112,24 @@ describe('a calendar with a start date', () => {
     expect(problems({ start: { date: '1986-09-01' } }, { until: 'Christmas' })).toEqual(['"Christmas" is no date: write it as 1986-09-01'])
   })
 })
+
+describe('the journal’s dates', () => {
+  it('are the day and period an entry was written in, in the words the calendar has now', () => {
+    const journal: Content['journal'] = [{ id: 'rain', text: 'It rained.' }]
+    const game = load({ start: { date: '1986-09-01' } }, { journal }).game
+    const first = run(startingState(game), game, { journal: 'rain' })
+    const state = run(first, game, { 'calendar/set': { day: 2 } }, { journal: 'rain' })
+    expect(state.journal.written[0]!.moment).toEqual({ day: 1, period: 'morning' })
+    expect(view(state, game).journal.entries.map((entry) => entry.when)).toEqual(['Tuesday morning · 2 September 1986', 'Monday morning · 1 September 1986'])
+    // The same save in a calendar without the date.
+    const plain = load({}, { journal }).game
+    expect(view(state, plain).journal.entries.at(-1)!.when).toBe('Day 1 · Monday morning')
+  })
+
+  it('are not made up for a moment another plugin wrote', () => {
+    const game = load({}, { journal: [{ id: 'rain', text: 'It rained.' }] }).game
+    const state = startingState(game)
+    const other = { ...state, journal: { written: [{ n: 1, entry: 'rain', turn: 4, moment: { tide: 'high' } }], dropped: {} } }
+    expect(view(other, game).journal.entries[0]!.when).toBe('Turn 5')
+  })
+})

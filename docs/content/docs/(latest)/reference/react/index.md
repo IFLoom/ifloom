@@ -152,6 +152,8 @@ export const words: Content = {
 | `ui.chartUp`, `ui.chartDown`, `ui.chartSame` | `up {by} from {when}`, `down {by} from {when}` and `the same as {when}`, after each line's value. |
 | `ui.showNumbers`, `ui.showChart` | `Show the numbers` and `Show the chart`, its button. |
 | `ui.boardHint` | `Choose a card to see more.`, under a [`LinkBoard`](/docs/reference/react/components#linkboard) with nothing chosen. |
+| `ui.journal` | `Journal`, the title of the journal's section and its panel. |
+| `ui.journalEmpty` | `Nothing written yet.`, the line while a [`JournalList`](/docs/reference/react/components#journallist) has no entries. |
 | `ui.notices`, `ui.unread` | `Notices` and `Unread`, the notice strip's count and its screen-reader label. |
 | `ui.noticesMore`, `ui.noticesFewer` | `+{n} more` and `Show fewer`, the button that shows or hides older notices on a phone. |
 

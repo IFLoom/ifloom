@@ -162,6 +162,20 @@ export const quiz: MinigameDef = {
 
 The final state copies the score to the kv key `quiz.right`, so `{{quiz.right}}` prints it after the minigame ends.
 
+**Words that change within a state.** Give a state's `label` a list of blocks, each with a `when`, in place of a string. A street then reads differently in the evening, or the second time the player walks down it, with no state of its own for each:
+
+```ts
+import { text, type MinigameStateDef } from '@ifloom/engine'
+
+export const millLane: MinigameStateDef = {
+  label: [
+    text('Mill Lane. The bakery is still open.', { when: { kv: 'walked', of: 'minigame', is: 0 } }),
+    text('Mill Lane again. The bakery has shut.', { when: { kv: 'walked', of: 'minigame', gte: 1 } }),
+  ],
+  on: [{ input: 'up', go: 'square', effects: [{ kv: 'walked', of: 'minigame', by: 1 }] }],
+}
+```
+
 In the showcase, Small Town, quick feet is in [`examples/showcase/src/story/park.ts`](https://github.com/IFLoom/ifloom/blob/main/examples/showcase/src/story/park.ts). Its `tests/showcase.test.ts` plays it with ticks, and `tests/quick-feet.test.tsx` plays it in the React UI with the arrow keys. For more, see:
 
 - [Minigames](/docs/reference/minigames), with every field of `MinigameDef` and its states.

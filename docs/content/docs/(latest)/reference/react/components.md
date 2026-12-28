@@ -1168,7 +1168,7 @@ function RingingPhone() {
 
 ### MinigameCard
 
-`MinigameCard` renders the running [minigame](/docs/reference/minigames), [`view.minigame`](/docs/reference/minigames#minigameview): its title, the state's `label` in a live region, a bar for the state's timer, and a button per live input. Its props are in [`MinigameCard`](/docs/api/react#minigamecard).
+`MinigameCard` renders the running [minigame](/docs/reference/minigames), [`view.minigame`](/docs/reference/minigames#minigameview): its title, the state's words (the beats in `view.scene.beats`) in a live region, a bar for the state's timer, and a button per live input. Its props are in [`MinigameCard`](/docs/api/react#minigamecard).
 
 Each button sends [`{ type: 'minigame', input }`](/docs/reference/commands#minigame). The card maps the keyboard to the inputs: the keys the minigame lists, else the arrows, the space bar or an input's own letter. These keys work whether `keys` is on or not, and a held key doesn't repeat. A component in `panels` under the minigame's id replaces it for that minigame only. [Build a minigame](/docs/how-to/build-a-minigame) writes one.
 

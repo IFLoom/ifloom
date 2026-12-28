@@ -21,7 +21,18 @@ import { lockIn, lockedOut } from './locks.ts'
 import { sceneOf, type ActionDef, type Blocked, type Game, type SceneMedia } from './game.ts'
 import { actionOf } from './action.ts'
 import { actionEntities, actionOn, runsAsAction } from './features/actions.ts'
-import { artSrc, beatsOfParts, inlineMarkup, mediaType, parseBeats, videoView, type BodyPart, type InlineSpan, type SceneBeat } from './sceneBody.ts'
+import {
+  artSrc,
+  beatsOfParts,
+  inlineMarkup,
+  mediaType,
+  parseBeats,
+  styledBeats,
+  videoView,
+  type BodyPart,
+  type InlineSpan,
+  type SceneBeat,
+} from './sceneBody.ts'
 import { mediaMarkup, poolPick, resolveMedia, type HotspotView, type PictureDef, type PictureLayerView, type PictureView } from './features/media.ts'
 import { audioTracks, audioView, type AudioView } from './features/audio.ts'
 import { minigameOf } from './features/minigames.ts'
@@ -191,14 +202,15 @@ function playingScene(state: GameState, game: Game, under: ScreenScene, drawing:
   if (!running || !def) return null
   const owner = `minigame.${def.id}`
   const label = def.states[running.state]?.label
-  const beats = label !== undefined ? blockBeats(state, game, [{ text: label }], owner, drawing.picks) : []
+  const beats = label !== undefined ? blockBeats(state, game, typeof label === 'string' ? [{ text: label }] : label, owner, drawing.picks) : []
   const { ui: _under, ...rest } = under
   return {
     ...rest,
     key: `minigame:${def.id}`,
     title: def.title ?? under.title,
     body: beats.flatMap((beat) => ('text' in beat ? [beat.text] : [])).join('\n\n'),
-    beats,
+    // Bold, italics and UI pieces, as a scene's beats have them.
+    beats: styledBeats(beats),
     fresh: 0,
   }
 }

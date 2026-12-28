@@ -9,6 +9,8 @@ import { buttonVariants } from '../components/ui/button.tsx'
 import { useGame } from './context.tsx'
 import { overridable, usePart } from './overrides.tsx'
 import { cn } from '../lib/utils.ts'
+import { InlineSpans } from './inline.tsx'
+import { Beat } from './scene.tsx'
 import { useWords } from './words.ts'
 
 /** The running minigame and its `send`, which `useMinigame` returns. */
@@ -50,12 +52,35 @@ function InputButton({ input, onPress }: { input: MinigameInput; onPress: () => 
   )
 }
 
+/**
+ * The running state's words, from the beats the view renders them as. One paragraph is the `minigame-state` part
+ * itself, and more than that, or a spoken line or a picture, are beats inside it.
+ */
+function StateWords() {
+  const { beats } = useGame().view.scene
+  const only = beats.length === 1 && beats[0].type === 'text' && !beats[0].ui ? beats[0] : undefined
+  const part = usePart('minigame-state', cn('text-lg leading-prose', !only && 'flex flex-col gap-(--gap-beats)'))
+  if (!beats.length) return null
+  if (only)
+    return (
+      <p {...part} aria-live="polite">
+        {only.spans ? <InlineSpans spans={only.spans} /> : only.text}
+      </p>
+    )
+  return (
+    <div {...part} aria-live="polite">
+      {beats.map((beat, index) => (
+        <Beat key={index} beat={beat} />
+      ))}
+    </div>
+  )
+}
+
 function MinigameCardImpl({ className }: { className?: string }) {
   const { minigame, send } = useMinigame({ keys: true })
   const words = useWords()
   const panel = usePart('minigame', 'flex flex-col gap-4', className)
   const title = usePart('minigame-title', 'font-heading text-scene-title font-semibold')
-  const stateText = usePart('minigame-state', 'text-lg leading-prose')
   const timer = usePart(
     'minigame-timer',
     'h-2 overflow-hidden rounded-full bg-muted [&>span]:block [&>span]:h-full [&>span]:origin-left [&>span]:bg-primary [&>span]:transition-transform [&>span]:duration-100 [&>span]:ease-linear',
@@ -67,11 +92,7 @@ function MinigameCardImpl({ className }: { className?: string }) {
   return (
     <section {...panel} data-minigame={minigame.id} data-state={minigame.state} data-tone={minigame.ui?.tone}>
       {minigame.title ? <h2 {...title}>{minigame.title}</h2> : null}
-      {minigame.label ? (
-        <p {...stateText} aria-live="polite">
-          {minigame.label}
-        </p>
-      ) : null}
+      <StateWords />
       {share !== null ? (
         <div {...timer} role="progressbar" aria-label={words('timeLeft')} aria-valuemin={0} aria-valuemax={timeTotal!} aria-valuenow={timeLeft!}>
           <span style={{ transform: `scaleX(${share})` }} />
@@ -92,6 +113,8 @@ function MinigameCardImpl({ className }: { className?: string }) {
 /**
  * Renders the running minigame from `view.minigame` as the `minigame` part, with its title, its words, its timer's
  * bar and a button for each live input. `Scene` renders it in place of the scene.
+ *
+ * The words are the beats in `view.scene.beats`, so a spoken line has its speaker and a picture is shown.
  *
  * An input its `blocked` refuses is greyed out with its reason.
  *

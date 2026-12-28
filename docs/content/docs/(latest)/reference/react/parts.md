@@ -170,7 +170,7 @@ These parts make up the buttons a scene, the room and the menus render.
 |---|---|
 | `minigame` | The [`MinigameCard`](/docs/reference/react/components#minigamecard), a `<section>`. Carries `data-minigame` and `data-state`. |
 | `minigame-title` | The minigame's title. |
-| `minigame-state` | The running state's words. |
+| `minigame-state` | The running state's words: a paragraph, or a box of `beat` parts when they are more than one paragraph or have a spoken line or a picture. |
 | `minigame-timer` | The countdown bar, a `progressbar` holding one `<span>` scaled with `transform: scaleX()`. Only while the state has a timer. |
 | `minigame-inputs` | The row of input buttons. |
 | `minigame-input` | One input button. Carries `data-input`. |

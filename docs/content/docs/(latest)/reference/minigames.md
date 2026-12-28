@@ -42,7 +42,27 @@ export const coinToss: MinigameDef = {
 
 One state of a minigame, with its words, its timer, the inputs it listens for and where it goes by itself. Every field is in [`MinigameStateDef`](/docs/api/engine#minigamestatedef).
 
-`label` is the words the player reads while the minigame is in the state, written in place with their tokens filled. The fields that move the minigame on work in this way:
+`label` is the words the player reads while the minigame is in the state, written in place with their tokens filled. It's a string, or a list of [blocks](/docs/reference/scenes#block) as a scene's `body` is, each shown while its `when` holds. This state asks a question over cherries that keep rolling:
+
+```ts
+import { cases, say, text, type MinigameStateDef } from '@ifloom/engine'
+
+export const good: MinigameStateDef = {
+  label: [
+    cases([
+      say('ava', 'Do you like it here?', { when: { kv: 'question', of: 'minigame', is: 1 } }),
+      say('ava', 'Will you stay?', { when: { kv: 'question', of: 'minigame', is: 2 } }),
+    ]),
+    text('A good one rolls past.'),
+  ],
+  after: { ms: 1500, go: 'leaf' },
+  on: [{ input: 'answer', label: 'Answer', effects: [{ kv: 'question', of: 'minigame', by: 1 }] }],
+}
+```
+
+The engine reads each `when` again after every command, so pressing `answer` changes the question and leaves the state and its timer as they were. A block that a flow waits at or jumps to (a decision, a point, a minigame or a panel) works only in a scene's body, and the checker reports one here. A `variants` block doesn't count its draws in a minigame, so its line changes with the turn and not with each state.
+
+The fields that move the minigame on work in this way:
 
 - **`on`** lists what each input does. The engine takes the first entry for the input whose `when` holds, so several entries can share an input. An input with no such entry isn't live, and the engine refuses it with `That does nothing now.` An entry's `label` is the input's words on its button in this state. An entry's `blocked` refuses a live input with a reason, as a [choice's](/docs/reference/scenes#choice) does. The view lists the input with the reason in `disabled`, or leaves it out with `hide`.
 - **`after`** is a timer of the state's own. Once its `ms` of ticks have passed in the state, its transition is taken. The rest of a longer tick carries on into the next state, so one tick can run out several states in a row.
@@ -131,7 +151,7 @@ The minigame being played, as the save keeps it in [`state.minigame`](/docs/refe
 
 The running minigame as [`view.minigame`](/docs/reference/minigames#view) holds it, or `null`. Every field is in [`MinigameView`](/docs/api/engine#minigameview).
 
-`label` is the running state's words with tokens filled, and `view.scene.body` holds the same words as markup. `timeLeft` and `timeTotal` are the state's timer in milliseconds, or `null` for a state with no timer. A UI sends ticks while `timeLeft` isn't `null`, and while [`view.timers`](/docs/reference/timers#view) isn't empty. To render it, see [Render a minigame](/docs/how-to/render/timers-minigames-panels#render-a-minigame).
+`label` is the running state's words as markup text with tokens filled, or `null` when it has none to show. `view.scene.beats` holds the same words rendered, with the speaker of each line and any pictures. `timeLeft` and `timeTotal` are the state's timer in milliseconds, or `null` for a state with no timer. A UI sends ticks while `timeLeft` isn't `null`, and while [`view.timers`](/docs/reference/timers#view) isn't empty. To render it, see [Render a minigame](/docs/how-to/render/timers-minigames-panels#render-a-minigame).
 
 ### MinigameInput
 
@@ -152,6 +172,7 @@ The [content checker](/docs/reference/checks) reports these problems with miniga
 - a `to` whose every state has a `when`, with no `otherwise`, and an `otherwise` with no `to`
 - an unknown minigame in a `minigame` effect or a scene's `minigame` field
 - a key of `of: 'minigame'` that no minigame declares, one a minigame uses but only another declares, and a `copy` of an undeclared key
+- a state's `label` with a decision, a point, a minigame or a panel among its blocks
 - a state's or an `on` entry's `label` written as a prose key, and anything a `when`, a `blocked` or a transition's `effects` names that the game lacks
 
 ## Caveats

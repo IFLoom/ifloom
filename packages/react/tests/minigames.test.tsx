@@ -406,3 +406,53 @@ describe('the notice strip', () => {
     expect(document.querySelector('[data-part="notice-strip"]')).toBeNull()
   })
 })
+
+describe('MinigameCard with a label of blocks', () => {
+  const stateOf = () => document.querySelector('[data-part="minigame-state"]')!
+
+  it('draws one paragraph in place, and a spoken line and more as beats, changing with a press', () => {
+    const asked = { kv: 'asked', of: 'minigame' as const }
+    const { game: g, problems } = loadGame(
+      [
+        {
+          introScene: 'intro',
+          minigames: [
+            {
+              id: 'cherries',
+              start: 'good',
+              kv: { asked: 0 },
+              states: {
+                good: {
+                  label: [{ say: 'Do you like it here?', speaker: 'player', when: { ...asked, gte: 1 } }, { text: 'A *good* one rolls past.' }],
+                  on: [
+                    { input: 'next', effects: [{ ...asked, by: 1 }] },
+                    { input: 'stop', go: 'done' },
+                  ],
+                },
+                done: { final: {} },
+              },
+            },
+          ],
+          scenes: [
+            {
+              id: 'intro',
+              title: 'The orchard',
+              minigame: 'cherries',
+              body: [{ text: 'Trees.' }],
+              choices: [{ id: 'on', label: 'Go on', effects: [{ scene: null }] }],
+            },
+          ],
+        },
+      ],
+      { id: 'orchard', title: 'Orchard' },
+    )
+    expect(problems).toEqual([])
+    render(<GameShell runner={runnerFor(g)} />)
+    expect(stateOf().tagName).toBe('P')
+    expect(stateOf().textContent).toBe('A good one rolls past.')
+    expect(stateOf().querySelector('em')?.textContent).toBe('good')
+    click('Next')
+    expect(stateOf().querySelector('[data-beat="say"]')?.textContent).toContain('Do you like it here?')
+    expect(stateOf().querySelector('[data-beat="text"]')?.textContent).toBe('A good one rolls past.')
+  })
+})

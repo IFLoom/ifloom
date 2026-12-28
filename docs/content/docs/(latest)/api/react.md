@@ -1635,6 +1635,8 @@ Const. Explained in [Components](/docs/reference/react/components#minigamecard).
 Renders the running minigame from `view.minigame` as the `minigame` part, with its title, its words, its timer's
 bar and a button for each live input. `Scene` renders it in place of the scene.
 
+The words are the beats in `view.scene.beats`, so a spoken line has its speaker and a picture is shown.
+
 An input its `blocked` refuses is greyed out with its reason.
 
 The keyboard presses inputs too, by the minigame's `keys`, else the arrow keys and space.

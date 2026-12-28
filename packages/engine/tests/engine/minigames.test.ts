@@ -536,3 +536,93 @@ describe('an input that is `blocked`', () => {
     expect(uiInContent(game).fields).toContainEqual({ on: 'minigame', id: 'lock', where: 'minigame lock state try', ui: { tone: 'tense' } })
   })
 })
+
+describe('a state whose label is blocks', () => {
+  const asked = (n: number) => ({ kv: 'question', of: 'minigame' as const, is: n })
+  /** Sorting cherries while someone asks things: what's rolling is the state, and what's said is a kv key. */
+  const sorting: MinigameDef = {
+    id: 'cherries',
+    title: 'Cherries',
+    start: 'good',
+    kv: { question: 0 },
+    states: {
+      good: {
+        label: [
+          {
+            cases: [
+              { text: 'Do you like it here?', id: 'here', when: asked(1) },
+              { say: 'And *tomorrow*?', speaker: 'player', when: asked(2) },
+            ],
+          },
+          { text: 'A good one rolls past, {{kv:question of=minigame}} asked.' },
+          { text: 'It’s late.', when: { turn: { gte: 99 } } },
+        ],
+        after: { ms: 1000, go: 'leaf' },
+        on: [
+          { input: 'next', effects: [{ kv: 'question', of: 'minigame', by: 1 }] },
+          { input: 'stop', go: 'done' },
+        ],
+      },
+      leaf: { label: [{ text: 'Do you like it here?', id: 'here', when: asked(1) }], on: [{ input: 'stop', go: 'done' }] },
+      done: { final: {} },
+    },
+  }
+  const play = { id: 'play', label: 'Sort', effects: [{ minigame: 'cherries' }] }
+  const made = (minigame = sorting) => withMinigames({ minigames: [minigame], actions: [play], scenes: fixture().scenes })
+
+  it('shows the blocks whose `when` holds, and changes them without leaving the state or its timer', () => {
+    const game = made()
+    let state = run(begin(game), game, { type: 'action', id: 'play' })
+    expect(view(state, game).minigame?.label).toBe('A good one rolls past, 0 asked.')
+    state = run(state, game, { type: 'tick', ms: 400 })
+    state = run(state, game, { type: 'minigame', input: 'next' })
+    expect(view(state, game).minigame).toMatchObject({ state: 'good', timeLeft: 600, label: 'Do you like it here?\n\nA good one rolls past, 1 asked.' })
+    state = run(state, game, { type: 'minigame', input: 'next' })
+    expect(view(state, game).scene.beats[0]).toMatchObject({
+      type: 'say',
+      who: 'player',
+      spans: expect.arrayContaining([{ type: 'italic', text: 'tomorrow' }]),
+    })
+    // The next state has its own words, and none of them hold.
+    state = run(state, game, { type: 'tick', ms: 600 })
+    expect(view(state, game).minigame).toMatchObject({ state: 'leaf', label: null })
+    expect(view(state, game).scene.beats).toEqual([])
+  })
+
+  it('has its words in the words table once each, beside a string’s own key', () => {
+    const game = made()
+    expect(checkGame(game).problems).toEqual([])
+    const keys = translatableFields(game).flatMap((field) => (field.key.startsWith('minigame.cherries') ? [field.key] : []))
+    expect(keys).toContain('minigame.cherries.text.here')
+    expect(keys.filter((key) => key.startsWith('minigame.cherries.text.')).length).toBe(4)
+    const plain = made({ ...sorting, states: { ...sorting.states, leaf: { label: 'A leaf.', on: [{ input: 'stop', go: 'done' }] } } })
+    expect(translatableFields(plain)).toContainEqual(expect.objectContaining({ key: 'minigame.cherries.states.leaf.label', text: 'A leaf.' }))
+  })
+
+  it('has its blocks checked: what they name, keys it doesn’t declare, and blocks only a scene can have', () => {
+    const bad = made({
+      ...sorting,
+      kv: {},
+      states: {
+        ...sorting.states,
+        leaf: {
+          label: [
+            { text: 'Hm.', when: { stat: 'fame', gte: 1 } },
+            { prose: 'no.such.line' },
+            { blocks: [{ decide: 'x', choices: [{ id: 'a', label: 'A' }] }] },
+          ],
+          on: [{ input: 'stop', go: 'done' }],
+        },
+      },
+    })
+    const problems = checkGame(bad).problems.map((problem) => problem.what)
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        'unknown stat "fame"',
+        expect.stringContaining('no.such.line'),
+        'its label has a "decide" block, which only works in a scene\'s body',
+        expect.stringContaining('"question"'),
+      ]),
+    )
+  })
+})

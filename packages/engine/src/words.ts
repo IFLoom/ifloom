@@ -34,7 +34,7 @@ export type WordField = {
  *
  * Each field of the shape is one of these:
  * - `true`: a field of words, or a record of them (a stat's `{ one, other }`);
- * - `'blocks'`: a list of blocks, as a scene's body;
+ * - `'blocks'`: a list of blocks, as a scene's body, or a field of words where a string stands for them;
  * - `'effects'`: a list of effects, for the words of the notices they raise;
  * - `'button'`: a button, as an action is: its label, labels, blocked
  *   reasons, `once` reason, `irreversible` warning and effects;
@@ -134,7 +134,7 @@ class Walk implements WordWalk {
       else if (isRecord(value)) for (const [name, inner] of Object.entries(value)) this.field(`${key}.${name}`, inner, [...at, name], where)
       return
     }
-    if (part === 'blocks') return this.blocks(value, entry, at, where)
+    if (part === 'blocks') return typeof value === 'string' ? this.field(key, value, at, where) : this.blocks(value, entry, at, where)
     if (part === 'effects') return this.effects(value, entry, at, where)
     if (part === 'button') return this.part(BUTTON, value, entry, key, at, where)
     if (Array.isArray(part)) {

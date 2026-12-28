@@ -53,7 +53,7 @@ export const french: Pack = {
 | `checkpoint.chapter.name` | A checkpoint's name on a load page. |
 | `timer.phone.label` | A timer's label. |
 | `journal.hired.text` | A journal entry's words, beside its `.title`, and `journalTag.news.name` a tag's name. |
-| `minigame.arrows.title` | A minigame's title, beside `minigame.arrows.states.round.label`. |
+| `minigame.arrows.title` | A minigame's title, beside `minigame.arrows.states.round.label`. A label of blocks is keyed as a scene's body is, `minigame.arrows.text.<id>`. |
 | `phrase.outfit.verdict.0` | A [phrase](/docs/reference/phrases)'s row, counted from 0. |
 | `quests/quests.coffee.name` | A plugin's content, `<plugin>/<list>.<id>.<field>`. |
 
@@ -103,7 +103,7 @@ What one field of a `WordShape` holds. Every form is in [`WordPart`](/docs/api/e
 | Kind | Meaning |
 |---|---|
 | `true` | A field of words, or a record of them, such as a stat's `{ one, other }` or a person's `pronouns`. |
-| `'blocks'` | A list of blocks, such as a scene's body, with its words, pictures' `alt`, folds and choices. |
+| `'blocks'` | A list of blocks, such as a scene's body, with its words, pictures' `alt`, folds and choices. A string in its place is a field of words. |
 | `'effects'` | A list of effects, with the words of the notices they raise. |
 | `'button'` | A button, as an action is, with its label, labels, refusals, once reason, warning and effects. |
 | A `WordShape` | An object's own fields. |

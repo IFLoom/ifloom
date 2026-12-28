@@ -16,8 +16,6 @@
     "@ifloom/browser": "^0.6.0",
     "@ifloom/engine": "^0.6.0",
     "@ifloom/plugin-journal": "^0.1.0",
-    "@ifloom/plugin-projects": "^0.1.0",
-    "@ifloom/plugin-rivals": "^0.1.0",
     "@ifloom/react": "^0.6.0"
   },
   "devDependencies": {

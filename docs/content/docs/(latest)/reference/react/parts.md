@@ -423,42 +423,6 @@ From [`@ifloom/plugin-achievements/react`](/docs/reference/plugins/achievements#
 | `achievement-progress` | The progress bar. Fill it with `> span`. Kit part: `meter`. |
 | `achievement-progress-text` | The count under it (`5 of 20`). |
 
-### Projects
-
-From [`@ifloom/plugin-projects/react`](/docs/reference/plugins/projects#react-ui).
-
-| Key | Meaning |
-|---|---|
-| `projects` | The whole board. |
-| `projects-title` | Its heading, when it has one. Kit part: `heading`. |
-| `projects-empty` | The line with nothing on offer or under way. Kit part: `note`. |
-| `project` | One project. Carries `data-project`, with `data-planning` for the plan and `data-running` for one under way. Kit part: `card`. |
-| `project-image` | Its picture. Kit part: `thumb`. |
-| `project-title` | Its name, with its target's. Kit part: `title`. |
-| `project-text` | Its description. Kit part: `note`. |
-| `project-details` | Its price, its length or who is on it. Kit part: `note`. |
-| `project-targets` | The buttons for the entities it can be done on. |
-| `project-people` | The buttons for who could go. |
-| `project-person` | One of them, with `aria-pressed` for one chosen. |
-| `project-chance` | The chance with those chosen so far. |
-| `project-meter` | How far along one under way is. Fill it with `> span`. Kit part: `meter`. |
-| `project-left` | The turns it has to go. Kit part: `note`. |
-| `project-actions` | The row with its buttons. Kit part: `commands`. |
-| `project-target` | A button for an entity it can be done on. |
-| `project-cancel` | The button that calls off one under way. |
-
-### Rivals
-
-From [`@ifloom/plugin-rivals/react`](/docs/reference/plugins/rivals#react-ui).
-
-| Key | Meaning |
-|---|---|
-| `rivals` | The list of what the rivals did last turn. |
-| `rival-move` | One move. Carries `data-move` and `data-rival`. Kit part: `item`. |
-| `rival-image` | The rival's picture. Kit part: `thumb`. |
-| `rival-text` | The line about the move. |
-| `rivals-empty` | The line when the player heard of nothing. Kit part: `note`. |
-
 ### Journal
 
 From [`@ifloom/plugin-journal/react`](/docs/reference/plugins/journal#react-ui).

@@ -5,7 +5,7 @@
   "description": "A tiny game with locked content, for the CLI's tests of encrypting it.",
   "dependencies": {
     "@ifloom/cli": "^0.6.0",
-    "@ifloom/engine": "^0.6.0",
+    "@ifloom/engine": "^0.6.1",
     "@ifloom/plugin-unlocks": "^0.6.0"
   }
 }

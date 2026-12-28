@@ -80,8 +80,8 @@ work/
    ```json
    {
      "dependencies": {
-       "@ifloom/engine": "file:../ifloom/packs/ifloom-engine-0.6.0.tgz",
-       "@ifloom/react": "file:../ifloom/packs/ifloom-react-0.6.0.tgz",
+       "@ifloom/engine": "file:../ifloom/packs/ifloom-engine-0.6.1.tgz",
+       "@ifloom/react": "file:../ifloom/packs/ifloom-react-0.6.1.tgz",
        "@ifloom/audio": "file:../ifloom/packs/ifloom-audio-0.6.0.tgz",
        "@ifloom/browser": "file:../ifloom/packs/ifloom-browser-0.6.0.tgz"
      },

@@ -166,6 +166,10 @@ The [dice rolls](/docs/reference/rolls) the save has made, as a [`RollsState`](/
 
 The [timers](/docs/reference/timers) running now, by id, in the order they started, each a [`RunningTimer`](/docs/reference/timers#runningtimer) of the milliseconds `left` and its `total`. A timer's effects stay in the game's `timers`, read when it runs out, so an update to them reaches saves already running the timer.
 
+### journal
+
+The [journal](/docs/reference/journal), as a [`JournalState`](/docs/reference/journal#journalstate): the entries `written` so far with their arguments and dates, and how many older ones were `dropped`. Its words stay in the game's content. A save without it loads with nothing written.
+
 ### changes
 
 The stats the last command moved, the player's and the entities', as [`Change`](/docs/reference/changes#change) entries for [`view.changes`](/docs/reference/changes). A `tick` that moved nothing leaves it as it was, and any other command replaces it.

@@ -27,7 +27,7 @@ A system the game lists in its base's `plugins`, as a plain object of hooks, pro
 Every field but `id` and `version` is optional, and nothing is nested. The fields follow one naming rule, which [How plugins work](/docs/explanation/plugins#hooks-change-the-state-providers-answer) explains:
 
 - **Hooks** run at an event and return the next state: [`onTurn` and `onTurnDone`](#onturn-and-onturndone), [`onStat`](#onstat) and [`onCommand`](#oncommand).
-- **Providers** answer a question and change nothing: [`guard`](#guard), [`price`](#price), [`label`](#label), [`saveName`](#savename), [`statModifiers`](#statmodifiers), [`profile`](#profile), and [`scene`](/docs/reference/plugin-views#scene), [`actions`](/docs/reference/plugin-views#actions), [`action`](/docs/reference/plugin-views#action), [`audio`](/docs/reference/plugin-views#audio) and [`view`](/docs/reference/plugin-views#view).
+- **Providers** answer a question and change nothing: [`guard`](#guard), [`price`](#price), [`label`](#label), [`moment` and `momentLabel`](#moment-and-momentlabel), [`saveName`](#savename), [`statModifiers`](#statmodifiers), [`profile`](#profile), and [`scene`](/docs/reference/plugin-views#scene), [`actions`](/docs/reference/plugin-views#actions), [`action`](/docs/reference/plugin-views#action), [`audio`](/docs/reference/plugin-views#audio) and [`view`](/docs/reference/plugin-views#view).
 - **Tables** of functions content calls by name: `conditions`, [`effects`](#effects), [`macros`](/docs/reference/custom#macros), [`commands`](#plugincommand), [`queries`](/docs/reference/plugin-queries#queries) and [`values`](/docs/reference/custom#values).
 - **Data**: [`calls` and `data`](/docs/reference/plugin-calls), [`content`](/docs/reference/plugin-views#content), [`traits`](/docs/reference/plugin-views#traits), [`strings`](#strings), [`cooperates`](/docs/reference/plugin-queries#cooperates), [`references`](/docs/reference/plugin-checks#pluginreferences-calltable-and-contentreferences) and [`check`](/docs/reference/plugin-checks#check).
 - **Keeping** things for content to give, take and ask about: [`receiver`](#receiver), and [`carry`](#carry) for what a New Game+ keeps.
@@ -233,6 +233,17 @@ The engine works out a command's effects for guards and prices only when some pl
 A provider that returns where the game is in a few words, for a header or a save, such as `'Day 3 · Wednesday morning'`. Every plugin's label, in the order `game.plugins` lists them and joined with ` · `, makes [`view.when`](/docs/reference/view#view), which is `null` when no plugin gives one.
 
 Returning `undefined` adds nothing. With two dishes in the sink and the places plugin listed first, `view.when` is `'Your flat · 2 in the sink'`.
+
+### moment and momentLabel
+
+Two providers for a plugin that keeps the time, which date the [journal](/docs/reference/journal)'s entries. `moment` returns the time now as plain values a save can keep, such as the calendar's `{ day: 3, period: 'morning' }`. `momentLabel` returns the words for a moment kept earlier, such as `'Day 3 · Wednesday morning'`.
+
+The first plugin that answers each one is used. When none does, an entry shows the turn it was written in. A moment comes from a save, so `momentLabel` returns undefined for one it doesn't recognise.
+
+```ts fragment
+moment: (_state, { slice }) => ({ tide: slice.tide }),
+momentLabel: (_state, { tide }) => (typeof tide === 'number' ? `Tide ${tide}` : undefined),
+```
 
 ### saveName
 

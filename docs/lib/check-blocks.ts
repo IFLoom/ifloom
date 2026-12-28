@@ -181,7 +181,6 @@ export const ENTRIES = [
     'feed',
     'inventory',
     'jobs',
-    'journal',
     'messages',
     'places',
     'quests',

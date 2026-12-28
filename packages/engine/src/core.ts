@@ -17,7 +17,7 @@ import { buildEffects, caseThatHolds, customCall, customCondition, customValue }
 import { sceneOf } from './game.ts'
 import { actionOf } from './action.ts'
 import { defaultRuntime, renderScene } from './scene.ts'
-import { fillTokens } from './prose.ts'
+import { fillArgs, fillTokens, namesOfMade } from './prose.ts'
 import { amountOf } from './amount.ts'
 import type { During } from './during.ts'
 import { ownedCount, receiveIn, receiversOf, receiveThing, releaseIn, releaseThing } from './receivers.ts'
@@ -27,6 +27,8 @@ import {
   pluginCommand,
   pluginEffect,
   pluginMacro,
+  pluginMoment,
+  pluginMomentLabel,
   pluginStatModifiers,
   runStatHooks,
   runTurnDoneHooks,
@@ -58,6 +60,10 @@ export function featureContext(): FeatureContext {
     customValue,
     amount: (state, game, amount) => amountOf(state, game, amount),
     fillTokens,
+    fillArgs,
+    namesOfMade,
+    moment: (state, game) => pluginMoment(game, state),
+    momentLabel: (state, game, moment) => pluginMomentLabel(game, state, moment),
     pluginAudio,
     statModifiers: (state, game) => pluginStatModifiers(game, state),
     sceneOf,

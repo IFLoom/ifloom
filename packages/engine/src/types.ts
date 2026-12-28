@@ -1,5 +1,6 @@
 import type { ConditionCall, EffectCall, EffectRef, ValueRef } from './calls.ts'
 import type { Select } from './features/entities.ts'
+import type { JournalAsked } from './features/journal.ts'
 import type { PluginSlice } from './plugin.ts'
 import type { FeatureCommands, FeatureConditions, FeatureEffects, FeatureState } from './features/registry.ts'
 
@@ -100,6 +101,7 @@ export type AmountSource =
   | { kv: string; of?: string }
   | ValueRef
   | { count: string | Select; where?: Condition }
+  | JournalAsked
   | Totals
 
 /**
@@ -107,7 +109,8 @@ export type AmountSource =
  *
  * An amount is a number, a stat of the player's by id, a stat with `{ stat, of? }`, a kv key's number with
  * `{ kv, of? }` (a value that is not a number counts as 0), a value by name with `{ value, with? }`, or a count of
- * entities with `{ count, where? }`, counted as the `count` condition counts, or a total
+ * entities with `{ count, where? }`, counted as the `count` condition counts, a count of what the journal has with
+ * `{ journal, with?, within? }`, or a total
  * over entities with `{ total, over }` and the rest of `Totals`. Amounts combine as a `Formula`
  * does (`sum`, `product`, `min`, `max`, `scale`, `clamp`), with any amount as a part, and `of` names the owner as it
  * does in conditions.

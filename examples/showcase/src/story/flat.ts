@@ -1,7 +1,6 @@
 /** Your flat: home, bed, the wardrobe, Ava's text on the sill, her call, and the rent every Sunday. */
 import { text, type Condition, type Content } from '@ifloom/engine'
 import { calendar } from '@ifloom/plugin-calendar'
-import { journal } from '@ifloom/plugin-journal'
 import { messages } from '@ifloom/plugin-messages'
 import { places } from '@ifloom/plugin-places'
 import { devices } from '@ifloom/plugin-devices'
@@ -57,7 +56,11 @@ export const flat: Content = {
       id: 'rent',
       once: { per: 'turn' },
       when: { all: [calendar.weekday(6), calendar.day({ gte: 7 })] },
-      effects: [{ stat: 'coins', by: -30 }, { notify: 'Rent paid: 30 coins', id: 'rent', tag: 'money' }, journal.write('rent', { left: { stat: 'coins' } })],
+      effects: [
+        { stat: 'coins', by: -30 },
+        { notify: 'Rent paid: 30 coins', id: 'rent', tag: 'money' },
+        { journal: 'rent', with: { left: { stat: 'coins' } } },
+      ],
     },
   ],
   entities: [

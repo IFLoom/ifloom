@@ -21,6 +21,7 @@ import {
   Game,
   GameMenu,
   InputFields,
+  JournalSection,
   Notices,
   Overlay,
   PanelHost,
@@ -50,6 +51,7 @@ export function Layout() {
           <Plugins at="stats" />
         </Section>
         {/* What the plugins' UIs bring to the side column: a Quests button, the People, ... */}
+        <JournalSection />
         <Plugins at="sidebar" />
       </Sidebar>
       <Story>

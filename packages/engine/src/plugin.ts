@@ -1,7 +1,7 @@
 import { NOTHING_RUNNING, type During } from './during.ts'
 import type { Game } from './game.ts'
 import type { ActionCost } from './features/actions.ts'
-import type { Command, Effect, GameState } from './types.ts'
+import type { Command, Effect, GameState, KvValue } from './types.ts'
 import { buildEffects, customContext, type CustomContext, type EffectRef } from './custom.ts'
 import type { QueryAnswer, QueryArgs, QueryRegistry } from './calls.ts'
 // A cycle, and a needed one: applying effects runs plugins' effects and hooks, which apply effects.
@@ -300,6 +300,18 @@ export type Plugin<S = any, V = unknown> = {
   price?: (state: GameState, asked: Asked, context: PluginContext<S>) => string[] | undefined
   /** Returns a few words on the time or place in the game for a header or a save, such as "Day 3 · Wednesday morning". */
   label?: (state: GameState, context: PluginContext<S>) => string | undefined
+  /**
+   * Returns the moment it is now, for a plugin that keeps the time, as plain values a save can keep, such as the
+   * calendar's `{ day: 3, period: 'morning' }`. The journal dates its entries with it.
+   *
+   * The first plugin that answers dates them. With none, they have only their turn.
+   */
+  moment?: (state: GameState, context: PluginContext<S>) => Record<string, KvValue> | undefined
+  /**
+   * Returns the words for a moment its `moment` gave before, such as "Day 3 · Wednesday morning". The moment comes from
+   * a save, so an earlier version of the plugin may have made it.
+   */
+  momentLabel?: (state: GameState, moment: Readonly<Record<string, KvValue>>, context: PluginContext<S>) => string | undefined
   /**
    * Returns the name a save is listed under, such as the name the player typed. It is kept as `SaveMeta.playerName` and
    * shown for `@you`'s lines.
@@ -901,6 +913,24 @@ export function pluginPrices(game: Game, state: GameState, asked: Asked): string
 export function pluginLabel(game: Game, state: GameState): string | null {
   const parts = pluginsOf(game).flatMap((plugin) => plugin.label?.(state, pluginContext(plugin, state, game)) || [])
   return parts.length ? parts.join(' · ') : null
+}
+
+/** The moment it is now, from the first plugin that keeps the time, or undefined if none does. */
+export function pluginMoment(game: Game, state: GameState): Record<string, KvValue> | undefined {
+  for (const plugin of pluginsOf(game)) {
+    const moment = plugin.moment?.(state, pluginContext(plugin, state, game))
+    if (moment) return moment
+  }
+  return undefined
+}
+
+/** A moment's words, from the first plugin that has some for it, or undefined if none does. */
+export function pluginMomentLabel(game: Game, state: GameState, moment: Readonly<Record<string, KvValue>>): string | undefined {
+  for (const plugin of pluginsOf(game)) {
+    const label = plugin.momentLabel?.(state, moment, pluginContext(plugin, state, game))
+    if (label) return label
+  }
+  return undefined
 }
 
 /** The name a save is listed under: the first that answers, the game's `saveName` then each plugin's, or null. */

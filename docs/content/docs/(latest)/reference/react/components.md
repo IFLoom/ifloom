@@ -34,7 +34,7 @@ A layout is a component that renders the page from the regions and parts below. 
 
 `DefaultLayout` is the React UI's own layout, which a `GameShell` with no `layout` renders and the `react` and `next` templates copy into `src/layout.tsx`. Its signature is in [`DefaultLayout`](/docs/api/react#defaultlayout). It renders these regions:
 
-- **A [`Sidebar`](#sidebar)** with the [`Title`](#title), the [`Clock`](#clock), the [`GameMenu`](#gamemenu), and a folding `stats` [section](#section) with the [`StatList`](#statlist). The plugin UIs' parts for the `stats` and `sidebar` spots follow, such as the [inventory plugin](/docs/reference/plugins/inventory#react-ui)'s card. The engine keeps no inventory, so the React UI has none of its own.
+- **A [`Sidebar`](#sidebar)** with the [`Title`](#title), the [`Clock`](#clock), the [`GameMenu`](#gamemenu), and a folding `stats` [section](#section) with the [`StatList`](#statlist). The [`JournalSection`](#journalsection) is there in a game with journal entries. The plugin UIs' parts for the `stats` and `sidebar` spots follow, such as the [inventory plugin](/docs/reference/plugins/inventory#react-ui)'s card. The engine keeps no inventory, so the React UI has none of its own.
 - **A [`Story`](#story)** with the [`Scene`](#scene), the [`Changes`](#changes) and the [`InputFields`](#inputfields), then the plugin UIs' `room` parts, the [`RoomActions`](#roomactions), and the plugin UIs' `story` parts.
 - **A [`PanelHost`](#panelhost)**, and **an [`Overlay`](#overlay)** with the [`Notices`](#notices).
 
@@ -221,7 +221,7 @@ The keys never fire while the player types in a field, holds Ctrl, Alt, Meta or 
 
 Each replacement renders everywhere the UI renders that component, with the same props plus `Default`, the built-in one. These are the names:
 
-- **Layout**: `Game`, `Sidebar`, `Story`, `Overlay`, `Section`, `When`, `Title`, `Clock`, `StatList`, `RoomActions`, `EntityTable`, `EntityCard`, `RegionMap`, `StatChart`, `LinkBoard` and `Icon`.
+- **Layout**: `Game`, `Sidebar`, `Story`, `Overlay`, `Section`, `When`, `Title`, `Clock`, `StatList`, `RoomActions`, `EntityTable`, `EntityCard`, `RegionMap`, `StatChart`, `LinkBoard`, `JournalList` and `Icon`.
 - **Scene**: `Scene`, `Beat`, `SceneHeader`, `BeatGroup`, `Fold`, `InlineAction`, `Tip`, `ChoiceList`, `ChoiceButton`, `PriceTag`, `InputFields`, `InputField`, `Picture`, `Video`, `LayeredPicture`, `Hotspot` and `MediaViewer`.
 - **Around the story**: `Notices`, `Notice`, `NoticeStrip`, `MinigameCard`, `DiceRoll`, `DiceOverlay`, `Countdown`, `Timers`, `Changes`, `ChangeItem` and `PanelHost`.
 - **Menu and pages**: `GameMenu`, `SavesMenu`, `Backlog`, `ModManager`, `TitlePage`, `SettingsPage`, `LoadPage`, `CreditsPage` and `GatePage`.
@@ -741,6 +741,32 @@ Under the board is every link in words, with its stats, for a screen reader and 
 
 Parts: `link-board`, `link-board-view`, `link-board-card` (with `data-entity`), `link-board-list` and `link-board-hint`. Each line has `data-link`, and while a card is chosen `data-on`, `true` or `false`.
 
+### JournalList
+
+`JournalList` renders the entries in [`view.journal`](/docs/reference/journal#journalview), newest first, with each date above what was written then. Its props are in [`JournalListProps`](/docs/api/react#journallistprops).
+
+`tag` lists one tag's entries, and `limit` only the newest few. While there are none it says so, in the `ui.journalEmpty` string. Its parts are under [Journal](/docs/reference/react/parts#journal).
+
+A component of your own reads the entries from the view:
+
+::include[../../../../../snippets/react/use-journal.tsx]
+
+The café passes them to its [`StatChart`](#statchart) as marks, so the chart says what happened when:
+
+```tsx
+import { StatChart, useGame } from '@ifloom/react'
+
+export function Till() {
+  const { view } = useGame()
+  const marks = view.journal.entries.map((entry) => ({ turn: entry.turn, label: entry.title ?? entry.text }))
+  return <StatChart stats={['coins']} marks={marks} />
+}
+```
+
+### JournalSection
+
+`JournalSection` renders the default layout's Journal section, a button that opens the [`JournalList`](#journallist) in a dialog. It renders nothing in a game that declares no journal entries. Its signature is in [`JournalSection`](/docs/api/react#journalsection), and its title is the `ui.journal` string.
+
 ## Inputs
 
 ### InputField
@@ -1200,8 +1226,9 @@ The built-in panels are the ones [`PanelHost`](#panelhost) renders by name for w
 | Name | Meaning |
 |---|---|
 | `stats` | The [`StatList`](#statlist). |
+| `journal` | The [`JournalList`](#journallist), of one tag when the panel's `with` has a `tag`. |
 
-The first-party plugins' panels are on their pages: `inventory`, `shop`, `jobs`, `wardrobe`, `quests`, `people`, `achievements`, `journal` and `statuses`.
+The first-party plugins' panels are on their pages: `inventory`, `shop`, `jobs`, `wardrobe`, `quests`, `people`, `achievements` and `statuses`.
 
 ### PartDialog
 

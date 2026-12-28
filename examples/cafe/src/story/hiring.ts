@@ -1,9 +1,8 @@
 /** Interviews: the scene a card in the window opens, where you hire Dev, Fen or nobody. */
 import type { Content, EffectRef } from '@ifloom/engine'
-import { journal } from '@ifloom/plugin-journal'
 
 /** Whoever was just hired, written in the book. */
-const inTheBook: EffectRef[] = [journal.write('hired', { who: '$', wage: { stat: 'wage', of: '$' } })]
+const inTheBook: EffectRef[] = [{ journal: 'hired', with: { who: '$', wage: { stat: 'wage', of: '$' } } }]
 
 export const hiring: Content = {
   scenes: [

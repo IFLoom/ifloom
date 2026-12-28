@@ -1,6 +1,5 @@
 /** What the café can do in a week: end it, feed the staff, improve the soup, hire. Each is a button the café always has. */
 import type { Content } from '@ifloom/engine'
-import { journal } from '@ifloom/plugin-journal'
 
 export const actions: Content = {
   // The headings the React UI lists the actions under.
@@ -21,7 +20,7 @@ export const actions: Content = {
           effects: [{ each: { of: 'dish', linked: { link: 'cooks', of: '$cook' } }, effects: [{ stat: 'practice', by: 1, of: '$cook', toward: '$' }] }],
         },
         // Anyone at the end of their tether hands in their apron.
-        { each: 'staff', where: { stat: 'morale', of: '$', lt: 20 }, effects: [journal.write('left', { who: '$' }), { remove: '$' }] },
+        { each: 'staff', where: { stat: 'morale', of: '$', lt: 20 }, effects: [{ journal: 'left', with: { who: '$' } }, { remove: '$' }] },
         { turn: true },
       ],
     },

@@ -132,6 +132,10 @@ A plugin's or the game's `onX` function, run at an event, that returns the next 
 
 A word the docs don't use. A thing the player holds is a [thing](#thing), and a member of a list is an entry.
 
+## journal
+
+The record of what happened and when: entries declared in `journal`, written down by the `journal` effect with their arguments, and dated by the calendar or by turn. See [Journal](/docs/reference/journal).
+
 ## jump
 
 A choice's `{ point }` effect, written `jump()`, which sends the [flow](#flow) to a [point](#point). It's the only way a flow loops. See [Flows](/docs/reference/flows).

@@ -13,7 +13,6 @@
  */
 import { loadGame, type Content, type Loaded } from '@ifloom/engine'
 import { defineGame, probe } from '@ifloom/cli/game'
-import { journal } from '@ifloom/plugin-journal'
 import { rules } from './rules.ts'
 import { stats } from './world/stats.ts'
 import { staff } from './world/staff.ts'
@@ -33,8 +32,6 @@ export function cornerCafe(): Loaded {
   return loadGame(content, {
     id: 'corner-cafe',
     title: 'The Corner Café',
-    // The book, where the week's news is written down.
-    plugins: [journal()],
     rules,
   })
 }

@@ -309,6 +309,21 @@ The [`GameMenu`](/docs/reference/react/components#gamemenu) and the dialogs it o
 | `input-submit` | The **Enter** button. |
 | `input-error` | Why the value was refused. |
 
+## Journal
+
+From [`JournalList`](/docs/reference/react/components#journallist).
+
+| Key | Meaning |
+|---|---|
+| `journal` | The list of entries. |
+| `journal-day` | The entries written at one time. |
+| `journal-when` | Their date. Kit part: `note`. |
+| `journal-entry` | One entry. Carries `data-entry`, and `data-tag` when it has a tag. Kit part: `item`. |
+| `journal-image` | Its picture. Kit part: `thumb`. |
+| `journal-title` | Its title. Kit part: `title`. |
+| `journal-text` | Its words. |
+| `journal-empty` | The line while nothing is written. |
+
 ## The plugins' parts
 
 Each plugin's React UI, from its `/react` subpath, renders parts of its own when the game lists it in `plugins` ([Show plugins in the React UI](/docs/how-to/react/show-plugin-uis)). Importing that subpath adds its parts to `PartKey` through [`PartNames`](/docs/reference/react/components#overridablecomponents-and-partnames), so `classes` takes them typed. A part that is like one of the kit's also carries `data-kit` with its [`KitPart`](/docs/reference/react/kit#kitpart), and the presets style the kit's parts, never a plugin's by name.
@@ -422,21 +437,6 @@ From [`@ifloom/plugin-achievements/react`](/docs/reference/plugins/achievements#
 | `achievement-text` | Its description. Kit part: `note`. |
 | `achievement-progress` | The progress bar. Fill it with `> span`. Kit part: `meter`. |
 | `achievement-progress-text` | The count under it (`5 of 20`). |
-
-### Journal
-
-From [`@ifloom/plugin-journal/react`](/docs/reference/plugins/journal#react-ui).
-
-| Key | Meaning |
-|---|---|
-| `journal` | The list of entries. |
-| `journal-day` | The entries written at one time. |
-| `journal-when` | Their date. Kit part: `note`. |
-| `journal-entry` | One entry. Carries `data-entry`, and `data-tag` when it has a tag. Kit part: `item`. |
-| `journal-image` | Its picture. Kit part: `thumb`. |
-| `journal-title` | Its title. Kit part: `title`. |
-| `journal-text` | Its words. |
-| `journal-empty` | The line while nothing is written. |
 
 ### Cheats
 

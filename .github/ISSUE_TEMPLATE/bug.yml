@@ -28,7 +28,6 @@ body:
         - "@ifloom/plugin-feed"
         - "@ifloom/plugin-inventory"
         - "@ifloom/plugin-jobs"
-        - "@ifloom/plugin-journal"
         - "@ifloom/plugin-messages"
         - "@ifloom/plugin-places"
         - "@ifloom/plugin-quests"

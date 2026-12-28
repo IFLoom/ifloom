@@ -178,6 +178,8 @@ describe('the words table', () => {
       triggers: [{ id: 'bell', when: { kv: 'bell' }, effects: [{ notify: 'The bell rings' }] }],
       timers: [{ id: 'kettle', label: 'The kettle', ms: 1000, effects: [{ notify: 'The kettle boils' }] }],
       minigames: [{ id: 'darts', title: 'Darts', start: 'throw', states: { throw: { label: 'Throw', final: {} } } }],
+      journal: [{ id: 'opened', title: 'Open at last', text: 'We opened the doors.' }],
+      journalTags: [{ id: 'news', name: 'News' }],
       phrases: { mood: [{ text: 'cheerful' }] },
       links: [{ id: 'next', from: 'shop', to: 'shop', both: true, label: 'Next door' }],
       credits: [{ id: 'team', title: 'Team', description: 'Who made it', credits: [{ name: 'Ada', role: 'Writer', description: 'Every word' }] }],

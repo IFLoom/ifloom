@@ -4,6 +4,7 @@ import {
   Game,
   GameMenu,
   InputFields,
+  JournalList,
   LinkBoard,
   Notices,
   Overlay,
@@ -17,9 +18,9 @@ import {
   StatList,
   Story,
   Title,
+  useGame,
   useWords,
 } from '@ifloom/react'
-import { JournalList, useJournal } from '@ifloom/plugin-journal/react'
 
 /**
  * The café's layout: the books in the story, where the eye goes. The staff
@@ -27,9 +28,10 @@ import { JournalList, useJournal } from '@ifloom/plugin-journal/react'
  * the week's buttons; the side column keeps the title, the week, the menu and the takings.
  */
 export function Layout() {
+  const { view } = useGame()
   const words = useWords()
   // The news, as notes along the bottom of the till's chart.
-  const marks = useJournal()?.entries.map((entry) => ({ turn: entry.turn, label: entry.title ?? entry.text }))
+  const marks = view.journal.entries.map((entry) => ({ turn: entry.turn, label: entry.title ?? entry.text }))
   return (
     <Game>
       <Sidebar>

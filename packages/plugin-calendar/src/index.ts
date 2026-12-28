@@ -322,6 +322,17 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
     period: stringOf(context.game, `${ID}/period.${clock.period}`),
   })
 
+  /** The calendar's line for a day and a period, each now's when it isn't one the calendar has. */
+  const lineAt = (day: unknown, period: unknown, context: PluginContext<CalendarState>): string =>
+    stringOf(
+      context.game,
+      `${ID}/label`,
+      words(context, {
+        day: typeof day === 'number' && day >= 1 ? Math.floor(day) : context.slice.day,
+        period: typeof period === 'string' && ids.includes(period) ? period : context.slice.period,
+      }),
+    )
+
   return definePlugin<CalendarState, CalendarView, typeof CALLS>({
     id: ID,
     version: 2,
@@ -398,15 +409,7 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       /** Is it a time the player could go to bed? */
       bedtime: (_state, _args, { slice }) => Boolean(sleep?.from.includes(slice.period)),
       /** The calendar's line, as the view's `label` is now, for any day and period. */
-      label: (_state, { day, period }, context) =>
-        stringOf(
-          context.game,
-          `${ID}/label`,
-          words(context, {
-            day: typeof day === 'number' && day >= 1 ? Math.floor(day) : context.slice.day,
-            period: typeof period === 'string' && ids.includes(period) ? period : context.slice.period,
-          }),
-        ),
+      label: (_state, { day, period }, context) => lineAt(day, period, context),
     },
     values: {
       day: (_state, _args, { slice }) => slice.day,
@@ -444,6 +447,9 @@ function calendarPlugin(options: CalendarOptions = {}): DefinedPlugin<CalendarSt
       return [stringOf(context.game, days === 0 ? `${ID}/until` : days === 1 ? `${ID}/tomorrow` : `${ID}/later`, { weekday, period })]
     },
     label: (_state, context) => stringOf(context.game, `${ID}/label`, words(context, context.slice)),
+    moment: (_state, { slice }) => ({ day: slice.day, period: slice.period }),
+    // A save from before the game had a calendar has moments that aren't its own.
+    momentLabel: (_state, { day, period }, context) => (typeof day === 'number' ? lineAt(day, period, context) : undefined),
     view: (state, context): CalendarView => {
       const { slice } = context
       const shown = words(context, slice)

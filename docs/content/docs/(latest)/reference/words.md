@@ -52,6 +52,7 @@ export const french: Pack = {
 | `lock.<id>.reason` | A lock's reason, beside `saveable.<id>.reason`. |
 | `checkpoint.chapter.name` | A checkpoint's name on a load page. |
 | `timer.phone.label` | A timer's label. |
+| `journal.hired.text` | A journal entry's words, beside its `.title`, and `journalTag.news.name` a tag's name. |
 | `minigame.arrows.title` | A minigame's title, beside `minigame.arrows.states.round.label`. |
 | `phrase.outfit.verdict.0` | A [phrase](/docs/reference/phrases)'s row, counted from 0. |
 | `quests/quests.coffee.name` | A plugin's content, `<plugin>/<list>.<id>.<field>`. |

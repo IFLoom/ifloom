@@ -18,7 +18,6 @@ import { quests } from '@ifloom/plugin-quests'
 import { shop } from '@ifloom/plugin-shop'
 import { wardrobe } from '@ifloom/plugin-wardrobe'
 import { inventory } from '@ifloom/plugin-inventory'
-import { journal } from '@ifloom/plugin-journal'
 import { unlocks } from '@ifloom/plugin-unlocks'
 import { devices } from '@ifloom/plugin-devices'
 import { messages } from '@ifloom/plugin-messages'
@@ -108,8 +107,6 @@ export function smallTown({ withDebug = false, unlocked = [], mods = [] }: { wit
         wardrobe(),
         // What you carry, used, dropped and given away: the sandwich, the paper, the shell.
         inventory(),
-        // Your diary, dated by the calendar.
-        journal(),
         // Cheats and supporter codes, for players: one code opens a cheat and a scene. The debugger below is for the developer.
         unlocks(),
         ...(withDebug ? [debug()] : []),

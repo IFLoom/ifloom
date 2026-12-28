@@ -17,7 +17,6 @@
     "@ifloom/plugin-feed": "^0.6.0",
     "@ifloom/plugin-inventory": "^0.6.0",
     "@ifloom/plugin-jobs": "^0.6.0",
-    "@ifloom/plugin-journal": "^0.1.0",
     "@ifloom/plugin-messages": "^0.6.0",
     "@ifloom/plugin-places": "^0.6.0",
     "@ifloom/plugin-quests": "^0.6.0",

@@ -23,6 +23,7 @@ A number content names that the engine works out when it reads it. Every form is
 | `{ kv, of? }` | A key's number in a [kv store](/docs/reference/glossary#kv), the player's or with `of` another's. A value that isn't a number counts as 0. |
 | `{ value, with? }` | A [value](/docs/reference/custom#values) by name, the game's own (`game/…`) or a plugin's, asked with `with`. Text that reads as a number counts as that number. |
 | `{ count, where? }` | The number of entities, counted as the [`count`](/docs/reference/conditions#count) condition counts them. |
+| `{ journal, with?, within? }` | The number of [journal](/docs/reference/journal) entries written, counted as the [`journal`](/docs/reference/conditions#journal) condition counts them. |
 | `{ total, over }`, `{ average, over }`, `{ highest, over }`, `{ lowest, over }` | An amount worked out for each entity of a selection, then put together. See [Totals](#totals). |
 | `{ sum }`, `{ product }`, `{ min }`, `{ max }` | The sum, product, least or greatest of a list of amounts. |
 | `{ scale, by }` | An amount multiplied by the number `by`, so `{ scale: 'coins', by: -1 }` is minus the player's coins. |
@@ -88,7 +89,7 @@ To show a total to the player, give it to a stat's [`derive`](/docs/reference/st
 
 ### AmountSource
 
-The forms of an amount that read something from the game: a stat with `{ stat, of }`, a kv key, a value, a count and the totals. A [`Formula`](/docs/reference/stats#formula) takes them too. Every form is in [`AmountSource`](/docs/api/engine#amountsource).
+The forms of an amount that read something from the game: a stat with `{ stat, of }`, a kv key, a value, a count, the journal and the totals. A [`Formula`](/docs/reference/stats#formula) takes them too. Every form is in [`AmountSource`](/docs/api/engine#amountsource).
 
 ## Functions
 
@@ -116,7 +117,7 @@ The [content checker](/docs/reference/checks) reads every amount content writes,
 | `stat "mood" keeps no history: give it one to read it with ago` | An `ago` reads a stat that keeps no past values. |
 | `unknown storyline "nobody"` | A `{ kv, of: 'storyline:…' }` names a storyline the game doesn't declare. |
 | `no game value named "game/nothing"` | A `{ value }` names a value nobody declares. |
-| `an amount is a number, a stat id, a formula, { stat }, { kv }, { value }, { count } or { total, over }; this one is [3]` | The amount has none of the shapes above. |
+| `an amount is a number, a stat id, a formula, { stat }, { kv }, { value }, { count }, { journal } or { total, over }; this one is [3]` | The amount has none of the shapes above. |
 | `an amount { total } needs over, a kind or a selection` | A total doesn't say what it's over. |
 | `an amount with over says what to work out: total, average, highest or lowest` | An `over` has none of those beside it. |
 | `only an average takes a weight, not { total }` | A `weight` is beside another total. |

@@ -146,7 +146,7 @@ describe('The Corner Café', () => {
 
   it('writes the news in the book, and keeps the name of someone who has left', () => {
     let state = play(open(), act('hire'), { type: 'choose', id: 'dev' })
-    const book = () => view(state, game).plugins.journal!.entries.map(({ title, text, turn }) => [turn, title, text])
+    const book = () => view(state, game).journal.entries.map(({ title, text, turn }) => [turn, title, text])
     expect(book()).toEqual([[0, 'Dev starts', 'Dev starts behind the counter, on £8 a week.']])
     for (let week = 0; week < 9; week += 1) state = play(state, act('end-week'))
     expect(entitiesOf(state, game, 'staff')).toEqual([])

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { OpenPanel } from '@ifloom/engine'
 import { useGame, type PanelComponent } from './context.tsx'
 import { PartDialog } from './dialog.tsx'
+import { JournalList } from './journal.tsx'
 import { overridable } from './overrides.tsx'
 import { StatList } from './sidebar.tsx'
 import { mergedFrom, usePluginUis, type PluginPanel, type PluginUi } from './plugins.tsx'
@@ -9,17 +10,20 @@ import { uiSay, useWords, type UiStringKey } from './words.ts'
 
 /**
  * The panels the React UI draws by name, for `{ panel }`, for
- * what the engine itself keeps: `stats` (the `StatList`). A plugin UI in
+ * what the engine itself keeps: `stats` (the `StatList`) and `journal` (the
+ * `JournalList`, of one tag with `with: { tag }`). A plugin UI in
  * `plugins` adds its own, such as the shop's `shop` or the inventory's
  * `inventory`, and a game's own `panels` of the same name go over both.
  */
 export const BUILT_IN_PANELS: Readonly<Record<string, PanelComponent>> = {
   stats: () => <StatList />,
+  journal: ({ data }) => <JournalList tag={(data as { tag?: string } | null)?.tag} />,
 }
 
 /** The UI word each built-in panel is titled with. */
 const TITLES: Record<string, UiStringKey> = {
   stats: 'stats',
+  journal: 'journal',
 }
 
 /** What draws a panel of one name, and where its dialog's title comes from. */
@@ -99,7 +103,7 @@ function PanelHostImpl() {
  * Renders the open panel, `view.panel`, in a `PartDialog`, and sends `closePanel` when the player closes it. The panel
  * gets its `with` as `data`.
  *
- * It renders the game's own panel of that name, else a plugin UI's, else the built-in `stats`. The
+ * It renders the game's own panel of that name, else a plugin UI's, else the built-in `stats` or `journal`. The
  * default layout has one, and a layout of your own puts it anywhere inside the `GameProvider`.
  */
 export const PanelHost = overridable('PanelHost', PanelHostImpl)

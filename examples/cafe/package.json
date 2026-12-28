@@ -15,7 +15,6 @@
     "@ifloom/audio": "^0.6.0",
     "@ifloom/browser": "^0.6.0",
     "@ifloom/engine": "^0.6.0",
-    "@ifloom/plugin-journal": "^0.1.0",
     "@ifloom/react": "^0.6.0"
   },
   "devDependencies": {

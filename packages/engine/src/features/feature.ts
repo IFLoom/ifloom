@@ -55,6 +55,14 @@ export type FeatureContext = {
   amount: (state: GameState, game: Game, amount: Amount) => number
   /** Returns a line with its prose tokens filled in for this save, as `fillTokens` does. */
   fillTokens: (state: GameState, game: Game, text: string) => string
+  /** Returns a line with each `$name` put in from its arguments and its tokens filled in, as `fillArgs` does. */
+  fillArgs: (state: GameState, game: Game, text: string, args: Readonly<Record<string, string | number>>, gone?: Readonly<Record<string, string>>) => string
+  /** Returns the names of the entities made in play among some arguments, as `namesOfMade` does. */
+  namesOfMade: (state: GameState, game: Game, args: Readonly<Record<string, string | number>>) => Record<string, string>
+  /** Returns the moment it is now, from the first plugin whose `moment` answers. Undefined when none keeps the time. */
+  moment: (state: GameState, game: Game) => Record<string, KvValue> | undefined
+  /** Returns a moment's words, from the first plugin whose `momentLabel` answers. Undefined when none does. */
+  momentLabel: (state: GameState, game: Game, moment: Readonly<Record<string, KvValue>>) => string | undefined
   /** Returns the plugins' `statModifiers` on the player's stats now. */
   statModifiers: (state: GameState, game: Game) => readonly StatModifier[]
   /** Returns the tracks the plugins put on background channels, by channel. */

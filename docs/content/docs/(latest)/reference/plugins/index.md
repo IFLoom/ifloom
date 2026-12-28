@@ -17,7 +17,6 @@ Each package's page documents its factory, its content, its calls and its view.
 | [Calendar](/docs/reference/plugins/calendar) | `@ifloom/plugin-calendar` splits a day into periods and a week into days, adds sleep and an optional curfew, and sets whether a turn is a period, a day or a week. |
 | [Places](/docs/reference/plugins/places) | `@ifloom/plugin-places` adds locations with exits and actions, walking between them, things lying in them, and where the player is. |
 | [Cast](/docs/reference/plugins/cast) | `@ifloom/plugin-cast` adds characters with schedules, who is here, talking and calling, with stats such as a friendship kept on each character. |
-| [Rivals](/docs/reference/plugins/rivals) | `@ifloom/plugin-rivals` gives entities a turn of their own, such as another café or a neighbouring town, by moves with scores. |
 | [Quests](/docs/reference/plugins/quests) | `@ifloom/plugin-quests` adds quests whose stages are done by conditions, with tracking and news. |
 | [Statuses](/docs/reference/plugins/statuses) | `@ifloom/plugin-statuses` adds timed statuses that change what stats read while they last and run effects as they start, each turn and as they end. |
 | [Achievements](/docs/reference/plugins/achievements) | `@ifloom/plugin-achievements` adds achievements earned by a condition or an effect, secret ones, progress counts, and a record in the profile. |
@@ -25,7 +24,6 @@ Each package's page documents its factory, its content, its calls and its view.
 | [Inventory](/docs/reference/plugins/inventory) | `@ifloom/plugin-inventory` adds using, dropping and giving away the things the player holds. |
 | [Shop](/docs/reference/plugins/shop) | `@ifloom/plugin-shop` adds vendors that sell things for spendable stats, with stock, restocking, selling back and seeded daily discounts. |
 | [Jobs](/docs/reference/plugins/jobs) | `@ifloom/plugin-jobs` adds jobs with hiring requirements, shifts that pay a wage, promotions, missed shifts and firing. |
-| [Projects](/docs/reference/plugins/projects) | `@ifloom/plugin-projects` adds work that takes people and time and may not come off, such as a refit or an expedition. |
 | [Wardrobe](/docs/reference/plugins/wardrobe) | `@ifloom/plugin-wardrobe` adds slots, the wearable things that go in them, and what each body has on. |
 | [Messages](/docs/reference/plugins/messages) | `@ifloom/plugin-messages` adds channels and threads of messages that arrive when the story allows, with replies that work as choices. |
 | [Feed](/docs/reference/plugins/feed) | `@ifloom/plugin-feed` adds feeds of posts, the player's own posts, likes and comments. |

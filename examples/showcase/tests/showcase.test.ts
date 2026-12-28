@@ -254,6 +254,26 @@ describe('Small Town', () => {
     expect(view(state, game).notices.unseen.map((notice) => notice.title)).toContain('Achievement: Dusk by the river')
   })
 
+  it('says the rent is paid only when the player has it, and takes what there is when they don’t', () => {
+    const sunday = (coins: number) => {
+      const home = run(startingState(game), { type: 'choose', id: 'unpack' })
+      return run({ ...on(home, 7, 'morning'), stats: { ...home.stats, coins } }, places.go('high-street'))
+    }
+    const told = (state: GameState) => view(state, game).notices.unseen.map((notice) => notice.title)
+    const diary = (state: GameState) => view(state, game).journal.entries[0]!.text
+    const short = sunday(12)
+    expect(short.stats.coins).toBe(0)
+    expect(told(short)).toContain('Short on the rent')
+    expect(told(short)).not.toContain('Rent paid: 30 coins')
+    expect(diary(short)).toBe('Short on the rent. I had 12 coins of the 30.')
+    // The rent to the coin is paid, and it's asked for once that Sunday.
+    const exact = run(sunday(30), places.go('flat'))
+    expect(exact.stats.coins).toBe(0)
+    expect(told(exact)).toContain('Rent paid: 30 coins')
+    expect(told(exact)).not.toContain('Short on the rent')
+    expect(diary(exact)).toBe('Paid the rent. 0 coins until next Sunday.')
+  })
+
   it('keeps a shell from the river, and gives it to Ava at the café', () => {
     let state = run(startingState(game), { type: 'choose', id: 'unpack' })
     state = run(on(state, 2, 'morning'), places.go('high-street'), places.go('cafe'))

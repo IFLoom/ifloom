@@ -57,9 +57,26 @@ export const flat: Content = {
       once: { per: 'turn' },
       when: { all: [calendar.weekday(6), calendar.day({ gte: 7 })] },
       effects: [
-        { stat: 'coins', by: -30 },
-        { notify: 'Rent paid: 30 coins', id: 'rent', tag: 'money' },
-        { journal: 'rent', with: { left: { stat: 'coins' } } },
+        {
+          cases: [
+            {
+              when: { stat: 'coins', gte: 30 },
+              effects: [
+                { stat: 'coins', by: -30 },
+                { notify: 'Rent paid: 30 coins', id: 'rent', tag: 'money' },
+                { journal: 'rent', with: { left: { stat: 'coins' } } },
+              ],
+            },
+            // Short of it: the landlord takes what there is, and the week starts from nothing.
+            {
+              effects: [
+                { journal: 'rent-short', with: { had: { stat: 'coins' } } },
+                { stat: 'coins', to: 0 },
+                { notify: 'Short on the rent', text: 'The landlord takes what you have, and sighs about the rest.', id: 'rent-short', tag: 'money' },
+              ],
+            },
+          ],
+        },
       ],
     },
   ],

@@ -174,6 +174,8 @@ export type CommandEntry<C> = {
 
 /** The parts of a screen a feature's `fromScreen` and view read, the pool picks it made and the track each background channel resolved to. */
 export type ShownScreen = {
+  /** The words on screen as markup text: the open scene's or the room's, or the running minigame's. */
+  scene: { body: string }
   /** The pool picks the screen made, by pick key. */
   picks: Record<string, string>
   /** The track each background channel resolved to. */

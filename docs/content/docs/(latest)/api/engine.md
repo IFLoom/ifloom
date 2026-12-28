@@ -3588,7 +3588,7 @@ A state of a minigame, in its `states`. It can wait (`after`), listen to inputs 
 ```ts shape
 import type { MinigameStateDef } from '@ifloom/engine'
 type MinigameStateDef = {
-  label?: string
+  label?: string | Block[]
   after?: { ms: number } & MinigameTransition
   on?: ({ input: string; when?: Condition; label?: string; blocked?: Blocked[] } & MinigameTransition)[]
   always?: ({ when?: Condition } & MinigameTransition)[]
@@ -3599,7 +3599,7 @@ type MinigameStateDef = {
 
 | Field | Type | Optional | Default | Description |
 |---|---|---|---|---|
-| `label` | `string` | yes |  | The words the player reads while the minigame is in this state, with tokens filled. |
+| `label` | `string \|` [`Block[]`](#block) | yes |  | The words the player reads while the minigame is in this state, with tokens filled. They are a string, or a list of blocks as a scene's `body` is, each shown while its `when` holds. The engine reads each `when` again after every command, so a transition that only changes a kv key changes the words and leaves the state's timer running. A block the flow waits at, such as a decision, can't be one of them. |
 | `after` | `{ ms: number } &` [`MinigameTransition`](#minigametransition) | yes |  | The state's timer. Once `ms` milliseconds of ticks have passed in the state, the engine takes the transition, and one that stays put starts the timer again. The `tick` that runs down the game's named timers runs it down too, in the order they run out. |
 | `on` | `({ input: string; when?:` [`Condition`](#condition)`; label?: string; blocked?:` [`Blocked[]`](#blocked) `} &…` | yes |  | The state's inputs. For each input, the first entry whose `when` holds is taken, and an input with no such entry isn't live. `label` is the input's words for its button in this state, with tokens filled, such as a quiz's answer. The first live entry with one gives it. Without one the button reads the `minigame.<input>` string, else the input's name. `blocked` refuses a live input with a reason while its `when` holds, as a choice's does. The input stays on screen greyed out, or off it with `hide`. |
 | `always` | `({ when?:` [`Condition`](#condition) `} &` [`MinigameTransition`](#minigametransition)`)[]` | yes |  | The state's automatic transitions, the first whose `when` holds taken on entering the state. Use them for a state that only decides where to go next, such as a win. |
@@ -3687,7 +3687,7 @@ type MinigameView = {
 | `id` | `string` |  |  | The minigame's id. |
 | `title` | `string \| null` |  |  | The minigame's title, or null. |
 | `state` | `string` |  |  | The name of the state the minigame is in. |
-| `label` | `string \| null` |  |  | The state's `label`, with tokens filled, or null. `view.scene.body` has it rendered. |
+| `label` | `string \| null` |  |  | The state's `label` as text, with tokens filled, or null when it has none to show. `view.scene.beats` has it rendered, with who says each line and its pictures, which this leaves out. |
 | `timeLeft` | `number \| null` |  |  | The milliseconds left on the state's timer. Null when the state has no timer. |
 | `timeTotal` | `number \| null` |  |  | The whole length of the state's timer in milliseconds. Null when the state has no timer. |
 | `inputs` | [`MinigameInput[]`](#minigameinput) |  |  | The inputs that are live now, in the order the state lists them. One its `blocked` refuses has the reason in `disabled`. |
@@ -6977,7 +6977,7 @@ each `data` list, and a trait's `words` declares one for its data.
 
 Each field of the shape is one of these:
 - `true`: a field of words, or a record of them (a stat's `{ one, other }`);
-- `'blocks'`: a list of blocks, as a scene's body;
+- `'blocks'`: a list of blocks, as a scene's body, or a field of words where a string stands for them;
 - `'effects'`: a list of effects, for the words of the notices they raise;
 - `'button'`: a button, as an action is: its label, labels, blocked
   reasons, `once` reason, `irreversible` warning and effects;

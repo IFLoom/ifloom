@@ -13,6 +13,8 @@ import { reasonOf, stringOf } from '../strings.ts'
 import type { EffectRef } from '../custom.ts'
 import type { Blocked, Game } from '../game.ts'
 import type { Condition, EffectCase, GameState } from '../types.ts'
+import type { Block } from '../scene.ts'
+import { everyBlock } from './flows.ts'
 import { byId, defineFeature, listWords, mergedById, type FeatureCheckTools, type FeatureContext } from './feature.ts'
 import { withUi, type MinigameUi, type Ui } from './ui.ts'
 
@@ -42,8 +44,14 @@ export type MinigameTransition = {
 
 /** A state of a minigame, in its `states`. It can wait (`after`), listen to inputs (`on`), move on by itself (`always`) or end the minigame (`final`). */
 export type MinigameStateDef = {
-  /** The words the player reads while the minigame is in this state, with tokens filled. */
-  label?: string
+  /**
+   * The words the player reads while the minigame is in this state, with tokens filled. They are a string, or a list of
+   * blocks as a scene's `body` is, each shown while its `when` holds.
+   *
+   * The engine reads each `when` again after every command, so a transition that only changes a kv key changes the
+   * words and leaves the state's timer running. A block the flow waits at, such as a decision, can't be one of them.
+   */
+  label?: string | Block[]
   /**
    * The state's timer. Once `ms` milliseconds of ticks have passed in the state, the engine takes the transition, and
    * one that stays put starts the timer again.
@@ -134,7 +142,10 @@ export type MinigameView = {
   title: string | null
   /** The name of the state the minigame is in. */
   state: string
-  /** The state's `label`, with tokens filled, or null. `view.scene.body` has it rendered. */
+  /**
+   * The state's `label` as text, with tokens filled, or null when it has none to show. `view.scene.beats` has it
+   * rendered, with who says each line and its pictures, which this leaves out.
+   */
   label: string | null
   /** The milliseconds left on the state's timer. Null when the state has no timer. */
   timeLeft: number | null
@@ -384,6 +395,18 @@ function inputLabel(game: Game, input: string): string {
   return said === key ? input.charAt(0).toUpperCase() + input.slice(1) : said
 }
 
+/** The minigame's keys a state's words read, in each block's `when` and `gate`. */
+function labelVars(label: MinigameStateDef['label']): string[] {
+  if (!Array.isArray(label)) return []
+  return everyBlock(label).flatMap(({ block }) => [
+    ...conditionVars(block.when),
+    ...('variants' in block ? Object.values(block.gate ?? {}).flatMap(conditionVars) : []),
+  ])
+}
+
+/** The kinds of block a flow waits at or jumps to, by the key that tells each apart. A state's words can't hold one: the state's `on` is what waits. */
+const FLOW_BLOCKS = ['decide', 'point', 'minigame', 'panel'] as const
+
 /** Everything wrong with one minigame. */
 function checkMinigame(minigame: MinigameDef, declaredAnywhere: ReadonlySet<string>, tools: FeatureCheckTools): void {
   const source = { list: 'minigame', id: minigame.id }
@@ -403,7 +426,14 @@ function checkMinigame(minigame: MinigameDef, declaredAnywhere: ReadonlySet<stri
       ...(state.always ?? []).map((entry, index) => [`always ${index + 1}`, entry] as [string, MinigameTransition & { when?: Condition }]),
     ]
     const targets: string[] = []
-    if (state.label !== undefined) tools.check(source, at, [{ words: state.label, field: 'label' }])
+    if (Array.isArray(state.label)) {
+      tools.check(source, at, [{ blocks: state.label }])
+      for (const { block } of everyBlock(state.label)) {
+        const kind = FLOW_BLOCKS.find((key) => key in block)
+        if (kind) tools.problem(source, at, `its label has a "${kind}" block, which only works in a scene's body`)
+      }
+      for (const key of labelVars(state.label)) used.add(key)
+    } else if (state.label !== undefined) tools.check(source, at, [{ words: state.label, field: 'label' }])
     if (state.after && !(Number.isFinite(state.after.ms) && state.after.ms > 0)) tools.problem(source, at, 'a timer needs ms above 0')
     if (state.final && transitions.length) tools.problem(source, at, 'a final state ends the minigame, so its after, on and always never run')
     for (const entry of state.on ?? []) {
@@ -522,7 +552,7 @@ export const minigames = defineFeature<MinigamesShape>({
         title: true,
         states: {
           '*': {
-            label: true,
+            label: 'blocks',
             after: { effects: 'effects' },
             on: [{ label: true, blocked: [{ reason: true }], effects: 'effects' }],
             always: [{ effects: 'effects' }],
@@ -554,7 +584,7 @@ export const minigames = defineFeature<MinigamesShape>({
       minigameKv: (ref) => (keys.has(ref.minigameKv) ? [] : [`minigame key "${ref.minigameKv}" is not in any minigame's kv`]),
     }
   },
-  view: (state, game, _shown, cx) => {
+  view: (state, game, shown, cx) => {
     const running = state.minigame
     const def = running ? minigameOf(game, running.id) : undefined
     if (!running || !def) return { minigame: null }
@@ -565,7 +595,8 @@ export const minigames = defineFeature<MinigamesShape>({
         id: running.id,
         title: def.title ?? null,
         state: running.state,
-        label: current?.label !== undefined ? cx.fillTokens(state, game, current.label) : null,
+        // Blocks are rendered once, by the screen, which is showing them now.
+        label: typeof current?.label === 'string' ? cx.fillTokens(state, game, current.label) : current?.label ? shown.scene.body || null : null,
         timeLeft: timer ? Math.max(0, timer.ms - running.elapsed) : null,
         timeTotal: timer ? timer.ms : null,
         inputs: offered(state, game, current, cx),

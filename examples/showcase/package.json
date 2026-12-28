@@ -16,7 +16,7 @@
   "dependencies": {
     "@ifloom/audio": "^0.6.0",
     "@ifloom/browser": "^0.6.0",
-    "@ifloom/engine": "^0.6.0",
+    "@ifloom/engine": "^0.6.1",
     "@ifloom/plugin-achievements": "^0.6.0",
     "@ifloom/plugin-calendar": "^0.6.0",
     "@ifloom/plugin-cast": "^0.6.0",
@@ -32,7 +32,7 @@
     "@ifloom/plugin-shop": "^0.6.0",
     "@ifloom/plugin-unlocks": "^0.6.0",
     "@ifloom/plugin-wardrobe": "^0.6.0",
-    "@ifloom/react": "^0.6.0"
+    "@ifloom/react": "^0.6.1"
   },
   "devDependencies": {
     "@ifloom/cli": "^0.6.0",

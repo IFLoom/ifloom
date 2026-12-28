@@ -14,8 +14,8 @@
   "dependencies": {
     "@ifloom/audio": "^0.6.0",
     "@ifloom/browser": "^0.6.0",
-    "@ifloom/engine": "^0.6.0",
-    "@ifloom/react": "^0.6.0",
+    "@ifloom/engine": "^0.6.1",
+    "@ifloom/react": "^0.6.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

@@ -1,5 +1,13 @@
 # @ifloom/engine
 
+## 0.6.1
+
+### Patch Changes
+
+- [#136](https://github.com/IFLoom/ifloom/pull/136) [`1cb0cf4`](https://github.com/IFLoom/ifloom/commit/1cb0cf428f095ca58632b85b4677a1e692b26505) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a minigame state's words show `*italics*` and `**bold**` as a scene's do, rather than with their asterisks, and the React UI's minigame card renders them as beats.
+
+- [#136](https://github.com/IFLoom/ifloom/pull/136) [`1cb0cf4`](https://github.com/IFLoom/ifloom/commit/1cb0cf428f095ca58632b85b4677a1e692b26505) Thanks [@ianleckey](https://github.com/ianleckey)! - Added: a minigame state's `label` can be a list of blocks, as a scene's body is, each with its own `when`. What a state says can change with the time of day or a kv key without a state for each, and without starting the state's timer again. A block can be a spoken line or a picture too.
+
 ## 0.6.0
 
 ### Minor Changes

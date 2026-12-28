@@ -6,6 +6,18 @@ From 0.1.2, each package has its own version, and a release publishes only the p
 
 IFLoom is before 1.0, so nothing is a stable API yet: a new minor version of a package, such as 0.2.0, can change what the one before it offered.
 
+## Engine 0.6.1 - 2026-12-28
+
+`@ifloom/engine` 0.6.1, `@ifloom/react` 0.6.1.
+
+### Added
+
+- A minigame state's `label` can be a list of blocks, as a scene's body is, each with its own `when`. What a state says can change with the time of day or a kv key without a state for each, and without starting the state's timer again. A block can be a spoken line or a picture too. (`@ifloom/engine`)
+
+### Fixed
+
+- A minigame state's words show `*italics*` and `**bold**` as a scene's do, rather than with their asterisks, and the React UI's minigame card renders them as beats. (`@ifloom/engine`, `@ifloom/react`)
+
 ## Engine 0.6.0 - 2026-12-26
 
 `@ifloom/audio` 0.6.0, `@ifloom/browser` 0.6.0, `@ifloom/cli` 0.6.0, `@ifloom/engine` 0.6.0, `@ifloom/plugin-achievements` 0.6.0, `@ifloom/plugin-calendar` 0.6.0, `@ifloom/plugin-cast` 0.6.0, `@ifloom/plugin-debug` 0.6.0, `@ifloom/plugin-devices` 0.6.0, `@ifloom/plugin-feed` 0.6.0, `@ifloom/plugin-inventory` 0.6.0, `@ifloom/plugin-jobs` 0.6.0, `@ifloom/plugin-messages` 0.6.0, `@ifloom/plugin-places` 0.6.0, `@ifloom/plugin-quests` 0.6.0, `@ifloom/plugin-shop` 0.6.0, `@ifloom/plugin-statuses` 0.6.0, `@ifloom/plugin-unlocks` 0.6.0, `@ifloom/plugin-wardrobe` 0.6.0, `@ifloom/react` 0.6.0, `create-ifloom` 0.6.0, `ifloom` 0.6.0.

@@ -1,5 +1,13 @@
 # @ifloom/react
 
+## 0.6.1
+
+### Patch Changes
+
+- [#136](https://github.com/IFLoom/ifloom/pull/136) [`1cb0cf4`](https://github.com/IFLoom/ifloom/commit/1cb0cf428f095ca58632b85b4677a1e692b26505) Thanks [@ianleckey](https://github.com/ianleckey)! - Fixed: a minigame state's words show `*italics*` and `**bold**` as a scene's do, rather than with their asterisks, and the React UI's minigame card renders them as beats.
+- Updated dependencies [[`1cb0cf4`](https://github.com/IFLoom/ifloom/commit/1cb0cf428f095ca58632b85b4677a1e692b26505), [`1cb0cf4`](https://github.com/IFLoom/ifloom/commit/1cb0cf428f095ca58632b85b4677a1e692b26505)]:
+  - @ifloom/engine@0.6.1
+
 ## 0.6.0
 
 ### Minor Changes
